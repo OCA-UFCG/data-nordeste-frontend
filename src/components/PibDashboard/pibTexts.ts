@@ -8,8 +8,12 @@ export const PIB_LEAD =
 // Fonte da imagem baixada; na página, ela fica só na seção "Fonte dos dados".
 export const PIB_CARD_SOURCE = "Fonte: IBGE · Data Nordeste";
 
-// Título do card da linha, também no rótulo do SVG e na imagem baixada.
-export const PIB_LINE_TITLE = "Dinâmica temporal do PIB e do PIB per capita";
+// Títulos dos dois cards de linha, também no rótulo do SVG e na imagem
+// baixada. Eram um card só até 26/11/2026; ver `pibLineChart.ts`.
+export const PIB_LINE_TITLES = {
+  pib: "Dinâmica temporal do PIB",
+  perCapita: "Dinâmica temporal do PIB per capita",
+} as const;
 
 // Título do card do mapa, também no subtítulo da tela cheia e no rótulo.
 export const PIB_MAP_TITLE = "PIB por município";
@@ -41,20 +45,16 @@ export const PIB_MAP_INFO: readonly PibInfoParagraph[] = [
   PIB_CURRENT_PRICES_NOTE,
 ];
 
-// ⓘ do gráfico de linha, que traz o PIB e o PIB per capita: o texto da equipe
-// de conteúdo inteiro.
-export const PIB_LINE_INFO: readonly PibInfoParagraph[] = [
-  PIB_DEFINITION,
-  PIB_PER_CAPITA_DEFINITION,
-  PIB_CURRENT_PRICES_NOTE,
-];
-
 // ⓘ de cada big number: a definição do próprio indicador e a Obs., que vale
 // para os dois.
 export const PIB_BIG_NUMBER_INFO = {
   pib: [PIB_DEFINITION, PIB_CURRENT_PRICES_NOTE],
   perCapita: [PIB_PER_CAPITA_DEFINITION, PIB_CURRENT_PRICES_NOTE],
 } as const satisfies Record<string, readonly PibInfoParagraph[]>;
+
+// ⓘ de cada card de linha: o mesmo texto do big number do indicador. Com a
+// linha num card só, o ⓘ trazia as duas definições juntas.
+export const PIB_LINE_INFO = PIB_BIG_NUMBER_INFO;
 
 export const PIB_ATIVIDADE_INFO: readonly PibInfoParagraph[] = [
   {

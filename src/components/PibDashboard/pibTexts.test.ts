@@ -38,17 +38,10 @@ describe("PIB_MAP_INFO", () => {
 });
 
 describe("PIB_LINE_INFO", () => {
-  it("keeps the content team paragraphs verbatim", () => {
-    expect(flatten(PIB_LINE_INFO)).toEqual([
-      PIB_DEFINITION,
-      PIB_PER_CAPITA_DEFINITION,
-      PIB_CURRENT_PRICES_NOTE,
-    ]);
-    expect(PIB_LINE_INFO.map(({ term }) => term)).toEqual([
-      "Produto Interno Bruto (PIB)",
-      "PIB per capita",
-      undefined,
-    ]);
+  // Um card por série desde o #443: cada ⓘ define só o seu indicador.
+  it("gives each line card the same text as its big number", () => {
+    expect(PIB_LINE_INFO.pib).toBe(PIB_BIG_NUMBER_INFO.pib);
+    expect(PIB_LINE_INFO.perCapita).toBe(PIB_BIG_NUMBER_INFO.perCapita);
   });
 });
 

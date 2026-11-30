@@ -277,7 +277,13 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   `gdal_translate -r nearest` repeats each 0.1° pixel on a 0.01° grid (same
   extent, so `manifest.aridez.bounds` holds; no class value changes), then
   `gdalwarp -cutline` with that area's polygon leaves the outside as nodata
-  (transparent after `gdaldem color-relief`). The cutline is the unsimplified
+  (transparent after `gdaldem color-relief`). The same `gdalwarp` reprojects to
+  Web Mercator (`-t_srs EPSG:3857 -te <bounds> -te_srs EPSG:4674 -ts`): the
+  MapLibre `image` source only takes the 4 corners in lon/lat and stretches the
+  image linearly in Mercator, so a lat/lon PNG drew up to ~17 km (0.15°) south
+  of its real place in the middle of the Nordeste (~10 km in RN). `-te` keeps
+  the exact extent (the manifest bounds still hold) and `-ts` instead of `-tr`
+  stops GDAL from rounding the edge. The cutline is the unsimplified
   area polygons in a temp file: the simplified `areas.geojson` has degenerate
   rings that gdalwarp rejects ("Cutline polygon is invalid"). Without the
   finer grid the edge would follow the 0.1° source pixels, since gdalwarp
@@ -311,14 +317,17 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   `build.py` runs them and writes the files. Tests:
   `python3 -m unittest discover -s scripts/geodata/tests -v`.
 
-- **Where it runs: gamma only, for now.** The VM keeps the directory at
-  `/opt/datane/geodata`; `.github/workflows/deploy-gamma.yml` mounts it with
-  `-v /opt/datane/geodata:/geodata:ro -e GEODATA_DIR=/geodata`. Beta and
-  production do not mount it. To publish new data:
+- **Where it runs: gamma and beta.** Each VM keeps the directory at
+  `/opt/datane/geodata`; `.github/workflows/deploy-gamma.yml` and
+  `deploy-beta.yml` mount it with
+  `-v /opt/datane/geodata:/geodata:ro -e GEODATA_DIR=/geodata`, next to
+  `DEMOS_HABILITADAS=1` and `DATA_DB_URL` (secrets `DATA_DB_URL_GAMMA` /
+  `DATA_DB_URL_BETA`). Production mounts none of them. To publish new data,
+  repeat on each VM:
 
   ```bash
   sudo mkdir -p /opt/datane/geodata            # once, on the VM
-  rsync -av --delete "$OUT/" <gamma-host>:/opt/datane/geodata/
+  rsync -av --delete "$OUT/" <gamma-or-beta-host>:/opt/datane/geodata/
   ls /opt/datane/geodata/vector                # the five GeoJSON files
   ```
 
@@ -507,6 +516,10 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   card passes `stateValues`: the aridez does, with the ASD share of the state
   (`aridezStateShares`: summed ASD area over summed classified area of its
   municipalities in the area, not the mean of the municipal %).
+  Between the name and the value a card can add lines with `tooltipDetails`
+  (`MapTooltipDetails`: by `code` for municipalities, by sigla for states;
+  `detailsOf` in `PanelMapTooltip.tsx`). Only the aridez sends them; without
+  the prop the tooltip is name, value and rank, as before.
 - **The map does not correct data.** Values, classes and geometries are drawn
   as delivered: the "Médio" population range with inverted limits, the
   negative PIB lower limit and the rest show in the legend as they are. Only
@@ -526,7 +539,12 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   (`usePanelMapCard` + `panelMapImageSource`: "© OpenStreetMap contributors"
   for the Padrão, "Esri, Maxar, Earthstar Geographics" for the satellite); on
   screen, card and fullscreen credit it in MapLibre's attribution control
-  (the fullscreen footer has no source since PR #413). The OpenStreetMap tile
+  (the fullscreen footer has no source since PR #413). The fullscreen map is
+  a new `PanelMap` on each opening. Card and fullscreen share one basemap,
+  held by `usePanelMapCard` and passed as the controlled `basemap` prop
+  (`mapBinding` and `fullscreenBinding`): fullscreen opens on the card's
+  basemap (the engine is created on it, so the Padrão never flashes) and a
+  switch made in fullscreen is still there when it closes. The OpenStreetMap tile
   server is a shared volunteer service under the
   [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/):
   fair use only, and heavy traffic would need another tile provider. The
@@ -581,6 +599,25 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   offsets both sides (`-mx-2`) and the clipping viewport gets 8 px of padding
   back (`-mx-2 px-2`). Without that, the first and last cards sat on the
   `overflow-hidden` edge and lost their shadow.
+
+## Experimental Catalog (`/demo`)
+
+- **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
+  (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico and
+  Aridez; FNE and the `-powerbi` variants stay out of the catalog.
+- **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
+  without `DEMOS_HABILITADAS=1`. The header button is a client component and
+  cannot read that runtime variable; it shows when `NEXT_PUBLIC_APP_ENV` is
+  `beta` (gamma and beta builds), in `src/features/navigation/experimentalLink.ts`.
+  Turning the demos on in an environment means both together.
+- **Cards:** the `ContentPost` card body (`PostCardBody` with
+  `label="Painel experimental"`, no date) over the Contentful post of the
+  original panel, found by its `link` (`/data-panel/<id>`) in
+  `src/features/experimental/panels.ts`. The card links to `/demo/<route>` in
+  the same tab. A demo whose post is missing is left out; a Contentful failure
+  shows the page with no cards and logs `experimental_panels_contentful_failed`.
+- **Header width:** with the extra item, the desktop menu at 1440 px ends about
+  60 px past the content's right edge (still inside the viewport).
 
 ## FNE Panel Demo (`/demo/fne`)
 
@@ -850,22 +887,21 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   - VAB card (content team review): subtitle unit with the label abbreviation
     ("R$ milhões (Mi)", `formatPibUnit`), footer "VAB total: R$ 304,20 Mi", and
     the ⓘ text `PIB_CARD_INFO.vab` with "Valor Adicionado Bruto (VAB)" in bold.
-  - Line card (content team review): title "Dinâmica temporal do PIB e
-    do PIB per capita" (`PIB_LINE_TITLE`, also the SVG label and the image
-    title). Its ⓘ (`PIB_LINE_INFO`) is the content team's text verbatim: PIB and
-    PIB per capita definitions and the "Obs.". Each Y axis has a title with its unit drawn inside the SVG, so the
-    download keeps it ("PIB (R$ bilhões)" top left, "PIB per capita (R$
-    mil)" top right), plain pt-BR ticks in that unit, and the axis line, ticks
-    and title in the series color (text in the darker `*Ink` for AA). No
-    series legend: the axis titles name the series. `point.pib` and `point.perCapita` are in
-    reais; `pibLineUnits` divides. The total drops to milhões/mil when the
-    series stays under R$ 1 bi (small municipalities), as the VAB axis does.
-    Tooltip and value labels keep `formatPibReais`. Subtitle: place and year
-    span only (`pibLineSubtitle`). Below 560 px the two titles do not fit
-    side by side (~250 px in Inter): they stack as a two-row header with a
-    series marker, the selected year's value right-aligned on each row
-    instead of labels on the lines, the side margins follow the widest tick
-    label, and the selected year always shows on the X axis.
+  - Line cards (content team review; split in two by PR #443 on 26/11/2026):
+    "Dinâmica temporal do PIB" and "Dinâmica temporal do PIB per capita"
+    (`PIB_LINE_TITLES`, also the SVG label and the image title), one
+    `PibEvolutionCard` per `PibLineKey`. In one chart the PIB (bilhões or
+    trilhões) and the per capita (mil) needed two axes, and the difference in
+    scale hurt the reading. Each ⓘ (`PIB_LINE_INFO`) is the same as that
+    indicator's big number: its own content team definition plus the "Obs."
+    (while the line was a single card, the ⓘ had both definitions). Each
+    chart has one axis from zero with its unit drawn above it inside the SVG
+    ("R$ bilhões", "R$ mil"), so the download keeps it, and plain pt-BR
+    ticks in that unit. `point.pib` and `point.perCapita` are in reais;
+    `pibLineUnits` divides. The PIB drops to milhões/mil when the series stays
+    under R$ 1 bi (small municipalities), as the VAB axis does. Tooltip and
+    value labels keep `formatPibReais`. Subtitle: place and year span only
+    (`pibLineSubtitle`).
   - Money uses the existing formatter ("R$ 45,00 Mi"); the prototype drops
     decimals in millions. The change pill reads "em relação a 2022" (shared
     `formatYearChange`), not "vs. 2022".
@@ -949,24 +985,32 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     is the prototype's dark `ProtoTooltip`, driven by one delegated
     `pointermove` on the list, not a handler per segment.
   - No "Atualizado em" on the cards (no load date in the database, as in PIB).
-- Map card (`AridezMapCard`, "Índice de aridez por município"): the shared
+- Map card (`AridezMapCard`, "Índice de aridez", same title on the phone and
+  on the downloaded poster; it was "Índice de aridez por município" until the
+  content team review, PR #430): the shared
   MapLibre `PanelMap` with `indicator="aridez"` and `deepest="municipio"`, as in
   the PIB. Filters go through `usePanelMapFilters(selection, request)`, the same
   `request` as the filter bar (zoom and click set Estado and Município; the
   old click-a-state `onSelectUf` is gone). The main layer is the aridez raster
   of the decade of `selection.ano`; state and municipal outlines (the
-  `vector/municipios.geojson` mesh, no values) go on top. Subtitle "Classe de
+  `vector/municipios.geojson` mesh, no values) go on top. Subtitle "Índice de
   aridez · área · ano" uses `selection.ano`.
-  - Hover shows the municipality and its % of ASD (`formatSharePercent`, the
-    same number as the municipalities card) with its rank in the area, from the
-    `values` prop; with only the area of interest it shows the state and its %
+  - Hover shows the municipality, one line per class with the share of its
+    classified area in that class ("Percentual de área semiárida: 90,00%", in
+    `ARIDEZ_CLASSES` order; a class without area, or one that rounds to
+    0,00%, is left out), then "Percentual de área suscetível à desertificação"
+    (its % of ASD, `formatSharePercent`, the same number as the municipalities
+    card) and its rank in the area, from the `values` prop. With only the area
+    of interest it shows the state, its class lines from the summed areas of
+    its municipalities in the area (not the mean of the municipal %) and its %
     of ASD (`stateValues`, `aridezStateShares`; `AridezMunicipio.uf` comes from
-    `sigla_uf`). The legend below the map is the raster palette
-    (`styles.json`) with, per class, the number of municipalities where it is
+    `sigla_uf`). The class lines are `aridezTooltipDetails`, passed as
+    `tooltipDetails` (content team review, PR #430). The legend below the
+    map is the raster palette (`styles.json`) with, per class, the number of municipalities where it is
     the predominant class (largest area among `dn_uni` 2..5; a tie goes to the
-    drier class), from `classCounts`. Both come from pure functions in
+    drier class), from `classCounts`. All three come from pure functions in
     `features/panels/aridez/aridezMap.ts` (`aridezMapValues`,
-    `aridezClassCounts`), memoized on `data.mapa`.
+    `aridezClassCounts`, `aridezTooltipDetails`), memoized on `data.mapa`.
   - `AridezPanelData.mapa` replaces the old `estados`: every municipality of
     the Área and Ano, ignoring Estado and Município (same query as
     `porMunicipio`, reused when no state or municipality is chosen). Reading
@@ -980,6 +1024,23 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     "geodados indisponíveis" notice. The raster palette (`styles.json`) and the
     `ARIDEZ_CLASSES` colours of the other cards differ slightly; the values
     2 to 5 match.
+- Texts from the content team review (PR #430):
+  - The ⓘ of the map, class and municipalities cards (`AridezIndexInfo`) is
+    the card's own reading (`ARIDEZ_CARD_INFO`) followed by the index
+    definition, word for word (`ARIDEZ_INDEX_DEFINITION`: IA, the UNCCD
+    classes as a list, ASD, ETP and the "Obs."). The approved wording is kept
+    as delivered, including "à regiões" and "sem dados" (the map says "sem
+    dado"); it lists "Hiperárido", which the legend does not show (the panel
+    uses classes 2 to 5). The shared `ProtoCardInfo` popover got
+    `max-h-[60vh]` with scroll, since this text can be taller than the screen.
+    On desktop the popover opens on hover and closes when the pointer leaves
+    the ⓘ button, so reading it to the end needs a click (which pins it).
+  - Subtitles: "<lugar> · <ano> · área por classe de índice de aridez" (class
+    card) and "<lugar> · <ano> · percentual da área por classe de índice de
+    aridez" (municipalities card; the request wrote "Percentual", lowercase
+    here like the other segments after "·").
+  - The "Veja análise" footnote says "Texto gerado conforme os filtros
+    aplicados"; the demographic profile still says "conforme os filtros:".
 - The class columns card stretches to the municipal list beside it
   (`#c-cls .chartbox{flex:1}` in the prototype): the SVG is absolutely
   positioned in a growing box and `useElementWidth` also reports the height.
