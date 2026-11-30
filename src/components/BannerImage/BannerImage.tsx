@@ -14,6 +14,7 @@ const MainBanner = ({ content }: { content: IMainBanner }) => {
         alt=""
         width={1000}
         height={600}
+        sizes="100vw"
       />
       <div className="absolute top-0 right-0 h-full w-[100%] bg-gradient-to-l from-black via-transparent to-transparent"></div>
       <div className="absolute top-0 left-0 h-full w-[140%] bg-gradient-to-r from-black via-transparent to-transparent"></div>

@@ -21,6 +21,7 @@ export const AboutSection = ({ header }: { header?: SectionHeader }) => {
             src={thumb?.url || ""}
             width={462}
             height={374}
+            sizes="(min-width: 1024px) 462px, 100vw"
             className="w-full lg:h-[374px] lg:w-[462px] rounded-lg"
           />
           <div className="flex flex-col items-start justify-between lg:max-h-[375px] lg:max-w-full gap-6">

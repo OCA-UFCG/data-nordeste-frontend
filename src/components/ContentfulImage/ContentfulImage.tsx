@@ -1,23 +1,26 @@
+"use client";
+
 import Image, { type ImageProps } from "next/image";
 import type { ReactElement } from "react";
-
-const CONTENTFUL_ASSET_PROXY_PATH = "/contentful-assets/";
-
-/**
- * Avoids Next's internal optimizer for assets served by the Nginx cache proxy.
- *
- * @example shouldBypassContentfulImageOptimization("/contentful-assets/space/image.png")
- */
-export function shouldBypassContentfulImageOptimization(
-  src: ImageProps["src"],
-): boolean {
-  return typeof src === "string" && src.startsWith(CONTENTFUL_ASSET_PROXY_PATH);
-}
+import {
+  contentfulImageLoader,
+  isContentfulProxyAsset,
+  isResizableContentfulAsset,
+} from "@/features/images/contentfulImageLoader";
 
 /**
  * Renders Contentful cache-proxy assets without routing them through `/_next/image`.
+ * PNG/JPEG/WebP go through `contentfulImageLoader`, so the browser picks a
+ * Contentful-resized file from the `srcset`; SVG/GIF are served untouched.
  *
- * @example <ContentfulImage src="/contentful-assets/space/image.png" alt="" width={1} height={1} />
+ * INTENTIONAL: `"use client"` because `loader` is a function, and functions
+ * cannot be passed from a Server Component into `next/image`.
+ *
+ * WARNING: without `sizes`, the `srcset` follows `width` (1x/2x). When the
+ * image can render wider than `width` (full-width banners, cards at 100% on
+ * mobile), pass `sizes`, or the browser upscales it and it looks blurry.
+ *
+ * @example <ContentfulImage src="/contentful-assets/space/image.png" alt="" width={300} height={300} sizes="(max-width: 640px) 100vw, 370px" />
  */
 export function ContentfulImage({
   alt,
@@ -25,12 +28,18 @@ export function ContentfulImage({
   unoptimized,
   ...props
 }: ImageProps): ReactElement {
+  if (isResizableContentfulAsset(src) && !unoptimized) {
+    return (
+      <Image {...props} alt={alt} src={src} loader={contentfulImageLoader} />
+    );
+  }
+
   return (
     <Image
       {...props}
       alt={alt}
       src={src}
-      unoptimized={unoptimized || shouldBypassContentfulImageOptimization(src)}
+      unoptimized={unoptimized || isContentfulProxyAsset(src)}
     />
   );
 }
