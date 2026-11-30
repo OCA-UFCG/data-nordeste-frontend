@@ -27,6 +27,7 @@ import type {
   PanelIndicator,
 } from "@/features/panelMap/geodataTypes";
 import { legendChips } from "@/features/panelMap/legendChips";
+import { indicatorStyle } from "@/features/panelMap/qgisPaint";
 import { formatNumber } from "@/features/panels/format";
 import type { TerritorialArea } from "@/features/panels/territorialFilters";
 import type { PanelMapEngine } from "@/lib/panelMapEngine";
@@ -154,7 +155,7 @@ function highlightSource(inputs: HighlightInputs): LegendHighlightSource {
 
   return {
     kind: "classes",
-    classes: styles.indicators[indicator].classes,
+    classes: indicatorStyle(styles, indicator).classes,
     ano,
   };
 }

@@ -14,9 +14,12 @@ describe("featureFileFor", () => {
     },
   );
 
-  it("a aridez lê a malha municipal sem valores", () => {
-    expect(featureFileFor("aridez")).toBe("vector/municipios.geojson");
-  });
+  it.each(["aridez", "valores"] as const)(
+    "%s lê a malha municipal sem valores",
+    (indicator) => {
+      expect(featureFileFor(indicator)).toBe("vector/municipios.geojson");
+    },
+  );
 });
 
 describe("areaStatesFileFor", () => {

@@ -1,5 +1,18 @@
 /** Indicadores com classes graduadas no styles.json e anos no manifest. */
-export type ChoroplethIndicator = "pib" | "demografia" | "idh";
+export type FileChoroplethIndicator = "pib" | "demografia" | "idh";
+
+/**
+ * Indicador pintado com os números e as classes do próprio painel, sobre a
+ * malha municipal (`municipios`): não está no styles.json nem no manifest. O
+ * `PanelMap` grava os `values` em `v<ano>` e as `classes` no estilo dele
+ * (`withPanelValues`), e o resto do mapa o trata como os outros.
+ */
+export type PanelValuesIndicator = "valores";
+
+/** Indicadores com classes graduadas, do styles.json ou do painel. */
+export type ChoroplethIndicator =
+  | FileChoroplethIndicator
+  | PanelValuesIndicator;
 
 /**
  * Indicador do mapa. A aridez não tem classes por feição: o raster da década
@@ -31,14 +44,18 @@ export type AridezPaletteEntry = {
 };
 
 export type GeodataStyles = {
-  indicators: Record<ChoroplethIndicator, IndicatorStyle>;
   stateOutline: QgisOutline;
   aridez: AridezPaletteEntry[];
+
+  // O styles.json só traz os FileChoroplethIndicator; o `valores` entra no
+  // `PanelMap` (`withPanelValues`). Leia com `indicatorStyle`.
+  indicators: Record<FileChoroplethIndicator, IndicatorStyle> &
+    Partial<Record<PanelValuesIndicator, IndicatorStyle>>;
 };
 
 export type GeodataManifest = {
   generatedAt: string;
-  years: Record<ChoroplethIndicator, number[]>;
+  years: Record<FileChoroplethIndicator, number[]>;
   aridez: { years: number[]; bounds: [[number, number], [number, number]] };
 };
 
