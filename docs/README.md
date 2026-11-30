@@ -1094,3 +1094,33 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `hbarChart.ts`, `gaugeArc.ts`), so "Baixar imagem" works on every card.
   Tests draw them in jsdom with `stubChartWidth`. PIB and Perfil still use
   their own bars and columns; moving them is a separate step.
+
+## Literacy Panel Demos (`/demo/alfabetizacao-quilombola`, `/demo/alfabetizacao-indigena`)
+
+- One module serves both populations (`grupo`: `quilombola` or `indigena`).
+  `features/panels/alfabetizacao/alfabetizacaoGrupos.ts` holds what differs in
+  the data (view, column names, Caatinga column, years, Contentful entry);
+  `components/AlfabetizacaoDashboard/alfabetizacaoTexts.ts` holds the copy.
+  Both routes render `AlfabetizacaoDemoPage` and `AlfabetizacaoLoading`.
+- Data: `edu_alfabetizacao_quilombola.vw_alfabetizacao_quilombola` (Census
+  2022 only, no Ano filter) and `edu_alfabetizacao_indigena.vw_alfabetizacao_indigena`
+  (2010 and 2022; Caatinga in `caat_25`, the quilombola view uses `caat_24`).
+  `cd_mun` and `ano` are text in both views; `alfabetizacaoRows` trims and
+  casts them. One row per municipality, year and age band, plus `Total`.
+- Rates are computed from the counts (`taxaAlfabetizacao`, one decimal). The
+  numbers match the Figma for the Nordeste (indigenous 82,0% in 2022, 75,6% in
+  2010, total population 85,8%; checked on 30/11/2026).
+- With more than one census (`temSerieHistorica`) the panel shows the Ano
+  filter and the "Série histórica" card next to the comparison card. The series
+  ignores the Ano filter (every census of the selection).
+- Deliberate deviations from the Figma: the age card shows the bands the
+  database has (15–19 and 20–24), while the quilombola Figma splits 15–17/18–19
+  and the indigenous one merges 15–24; the map legend uses "90% ou mais" and
+  tenths in the bounds; no "Fonte dos dados" line above the
+  catalog button (team request, 30/11/2026).
+- The map uses `indicator="valores"` (as in Analfabetismo) with the Figma
+  classes in `ALFABETIZACAO_MAP_CLASSES`
+  (`features/panels/alfabetizacao/alfabetizacaoMapClasses.ts`).
+- The columns (comparison and series), the state bars and the age pyramid are
+  still the panel's own markup, not `ProtoColumnChart`/`ProtoHBarChart`;
+  moving them is a separate step.

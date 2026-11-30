@@ -5,8 +5,24 @@ import type { ReactNode } from "react";
 // Os nomes idh/idhad/gini/renda/rend vêm dos cards de IDH; `users` (perfil)
 // usa o desenho do idh. `usd` é o cifrão do PIB; a carteira do PIB per capita
 // é o mesmo desenho de `renda`. `aridez` (a folha da capa), `area` e `pct`
-// vêm do painel de aridez; `text` é o ícone do "Veja mais".
+// vêm do painel de aridez; `text` é o ícone do "Veja mais". `pen` e `penoff`
+// (alfabetizados e não alfabetizados, Figma da alfabetização) usam o traço da
+// lucide (pencil e pencil-off): o HTML do protótipo não traz esses desenhos.
 const PATHS_24: Record<string, ReactNode> = {
+  pen: (
+    <>
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+      <path d="m15 5 4 4" />
+    </>
+  ),
+  penoff: (
+    <>
+      <path d="m10 10-6.157 6.162a2 2 0 0 0-.5.833l-1.322 4.36a.5.5 0 0 0 .622.624l4.358-1.323a2 2 0 0 0 .83-.5L14 13.982" />
+      <path d="m12.829 7.172 4.359-4.346a1 1 0 1 1 3.986 3.986l-4.353 4.353" />
+      <path d="m15 5 4 4" />
+      <path d="m2 2 20 20" />
+    </>
+  ),
   idh: (
     <>
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />

@@ -8,6 +8,14 @@ export const EXPERIMENTAL_PANELS = [
   { link: "/data-panel/populacao", href: "/demo/perfil-demografico" },
   { link: "/data-panel/aridez", href: "/demo/aridez" },
   { link: "/data-panel/analfabetismo", href: "/demo/analfabetismo" },
+  {
+    link: "/data-panel/alfabetizacao_quilombola",
+    href: "/demo/alfabetizacao-quilombola",
+  },
+  {
+    link: "/data-panel/alfabetizacao_indigena",
+    href: "/demo/alfabetizacao-indigena",
+  },
 ];
 
 export type ExperimentalPanel = { href: string; post: IPublication };
