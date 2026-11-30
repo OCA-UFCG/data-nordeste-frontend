@@ -616,8 +616,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 - **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
   (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico,
-  Aridez and Analfabetismo; FNE and the `-powerbi` variants stay out of the
-  catalog.
+  Aridez, Analfabetismo and Estabelecimentos de saúde; FNE and the `-powerbi`
+  variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
   cannot read that runtime variable; it shows when `NEXT_PUBLIC_APP_ENV` is
@@ -1124,3 +1124,37 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - The columns (comparison and series), the state bars and the age pyramid are
   still the panel's own markup, not `ProtoColumnChart`/`ProtoHBarChart`;
   moving them is a separate step.
+
+## Health Facilities Panel Demo (`/demo/estabelecimentos-de-saude`)
+
+- Reference: section `#saude` of the same prototype HTML. Tone `saude`
+  (`SA_THEME`: `#e5333f` / `#bf1621`), icons `health`, `clinic`,
+  `shieldCross`, `pulse`, `medKit`. Contentful "panels" entry `estabelecimentos`
+  (`/data-panel/estabelecimentos`); the prototype's `estabelecimentos_de_saude`
+  does not exist.
+- Data: `sau_estabelecimento_de_saude.estabelecimento_saude`, only in gamma on
+  30/11/2026. **Its rows are triplicated** (ingestion bug outside this repo):
+  the panel keeps one row per municipality, year and `tipo_estab` with
+  `MAX(total)` before summing (`SAUDE_VIEW`). The `estabelecimento_saude_geral`
+  view does the same but groups by 17 columns; the panel's dedup gives the
+  same numbers in all 7 years and is ~2.8× faster (cold Nordeste load ~7 s
+  instead of ~9 s). A materialized view by the data team is the real fix.
+  Years: 2010 and 2020–2025. Area flags are `ne`, `semi_21`, `caat_25` (not
+  `caat_24`), `aas_21`; `nm_mun` already carries the UF ("Fortaleza (CE)").
+- Big numbers by `cat_estabelecimento` (`SAUDE_CATEGORIAS`, fixed SQL
+  literals): total, `Hospital` (general + specialized + day hospital),
+  `Centro de saúde/ Unidade básica`, `Posto de saúde`. Nordeste 2025:
+  90.966 / 2.332 / 16.878 / 3.130, as in the prototype. `ProtoStatCards`
+  got a `quad` variant (4 columns, 2 on tablet, carousel on phone).
+- Map: `indicator="valores"` with the prototype's fixed classes
+  (`SAUDE_MAP_CLASSES`); the last one is open ("Mais de 3.000") instead of the
+  prototype's "3.001 a 8.000", so a municipality above 8.000 is not "sem dado".
+  Counts add up, so there is no `stateValues`: the state hover sums the
+  municipalities. Types card: `ProtoHBarChart` with a wider label column
+  (`labelWidth`) and "…" for long names (`fitHBarLabel`), full name in the
+  tooltip; the list scrolls inside the card. No "Veja mais": the prototype has
+  no text for this panel.
+- Shared with the illiteracy panel (and meant for PIB/Aridez later):
+  `useTerritorialPanel` (navigation, pending filters, retry, card states,
+  reset), `useProtoCardMenuValue` (share link and poster context) and
+  `ProtoPanelFooter` (source and catalog button), all in `ProtoPanel/`.
