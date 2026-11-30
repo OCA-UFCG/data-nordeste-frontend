@@ -1,26 +1,46 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ProtoSaibaMais } from "@/components/ProtoPanel/ProtoSaibaMais";
 
 afterEach(cleanup);
 
+const SUMMARY = "O perfil demográfico reúne faixa etária, sexo e cor ou raça.";
+const PARAGRAPH = "Os municípios são agrupados pelo porte populacional.";
+
 const renderSaibaMais = (alwaysOpen?: boolean) =>
   render(
     <ProtoSaibaMais
-      tone="pib"
+      tone="idh"
       title="Saiba mais"
-      summary="Resumo"
-      paragraphs={["Parágrafo um"]}
+      summary={SUMMARY}
+      paragraphs={[PARAGRAPH]}
       alwaysOpen={alwaysOpen}
-      themeHref={null}
+      themeHref="/macrothemes/desenvolvimento-social"
     />,
   );
 
 describe("ProtoSaibaMais", () => {
-  it("por padrão, tem o botão Ler mais", () => {
+  it("mostra o resumo de cara, sem sanfona no celular", () => {
     renderSaibaMais();
-    expect(screen.getByRole("button", { name: "Ler mais" })).toBeTruthy();
+
+    const summary = screen.getByText(SUMMARY);
+
+    expect(summary.closest(".max-\\[700px\\]\\:hidden")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Expandir Saiba mais" }),
+    ).toBeNull();
+  });
+
+  it("abre e fecha o texto completo pelo Ler mais", () => {
+    renderSaibaMais();
+    const readMore = screen.getByRole("button", { name: "Ler mais" });
+
+    expect(readMore.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(readMore);
+
+    expect(readMore.getAttribute("aria-expanded")).toBe("true");
+    expect(readMore.textContent).toBe("Ler menos");
   });
 
   it("com alwaysOpen, mostra os parágrafos sem botão Ler mais", () => {
@@ -29,7 +49,7 @@ describe("ProtoSaibaMais", () => {
       screen.queryByRole("button", { name: /Ler (mais|menos)/ }),
     ).toBeNull();
     expect(
-      screen.getByText("Parágrafo um").closest("[aria-hidden]"),
+      screen.getByText(PARAGRAPH).closest("[aria-hidden]"),
     ).toHaveAttribute("aria-hidden", "false");
   });
 });
