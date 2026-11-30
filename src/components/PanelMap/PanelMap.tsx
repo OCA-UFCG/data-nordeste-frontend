@@ -18,6 +18,7 @@ import { usePanelMapAridez } from "@/components/PanelMap/usePanelMapAridez";
 import { usePanelMapControls } from "@/components/PanelMap/usePanelMapControls";
 import { usePanelMapEngine } from "@/components/PanelMap/usePanelMapEngine";
 import { usePanelMapLayers } from "@/components/PanelMap/usePanelMapLayers";
+import { usePanelValuesGeodata } from "@/components/PanelMap/usePanelValuesGeodata";
 import {
   aridezModeFor,
   type PanelMapAridez,
@@ -27,8 +28,12 @@ import {
   featureLevelFor,
   recorteForLevel,
 } from "@/features/panelMap/featureLevel";
-import type { PanelIndicator } from "@/features/panelMap/geodataTypes";
+import type {
+  PanelIndicator,
+  QgisClass,
+} from "@/features/panelMap/geodataTypes";
 import { hoverLevelFor } from "@/features/panelMap/hoverLevel";
+import type { MapTooltipDetails } from "@/features/panelMap/mapTooltip";
 import type { MapLevel, MapRecorte } from "@/features/panelMap/mapRecorte";
 import type { TerritorialArea } from "@/features/panels/territorialFilters";
 import type {
@@ -71,6 +76,16 @@ export type PanelMapProps = {
   // do estado que estão na área.
   stateValues?: ReadonlyMap<string, number>;
 
+  // Indicador `valores`: as classes do painel (limites, rótulo, cor), na
+  // semântica do QGIS. Os `values` pintam as feições e vão para o tooltip.
+  // Nos outros indicadores, ignoradas: as classes vêm do styles.json.
+  classes?: readonly QgisClass[];
+
+  // Linhas extras do tooltip, entre o nome e o valor (aridez: % de cada classe
+  // por município e por estado). Chaves: `code` IBGE e sigla. Sem ele, só o
+  // nome, o valor e a posição.
+  tooltipDetails?: MapTooltipDetails;
+
   // Legenda da aridez: quantas feições por valor de classe da paleta.
   classCounts?: ReadonlyMap<number, number>;
 
@@ -85,6 +100,11 @@ export type PanelMapProps = {
 
   // O usuário trocou o basemap (o card ajusta o crédito da imagem baixada).
   onBasemapChange?: (kind: BasemapKind) => void;
+
+  // Basemap controlado por fora (sem ele, o mapa guarda o seu e começa no
+  // Padrão). O card e a tela cheia leem o mesmo valor: abrir a tela cheia
+  // mantém o basemap do card, e a troca feita nela volta para o card.
+  basemap?: BasemapKind;
 
   // Gestos cooperativos (Ctrl/⌘ + roda, dois dedos): o mapa no card não
   // sequestra a rolagem da página. A tela cheia deixa desligado.
@@ -165,10 +185,15 @@ function usePanelMapStage(
   const { containerRef, engine, failed } = usePanelMapEngine({
     municipal: level === "municipio",
     cooperative: props.cooperative ?? false,
+    basemap: props.basemap,
     createEngine: props.createEngine,
     onEngine: props.onEngine,
   });
-  const controls = usePanelMapControls(engine, props.onBasemapChange);
+  const controls = usePanelMapControls(
+    engine,
+    props.onBasemapChange,
+    props.basemap,
+  );
   const { features, states } = geodata;
   const tooltip = usePanelMapTooltip({ ...props, engine, features, states });
 
@@ -191,10 +216,11 @@ function useReportGeodata(
 }
 
 const PanelMapStage = ({
-  geodata,
+  geodata: loaded,
   ...props
 }: PanelMapProps & { geodata: ReadyGeodata }) => {
   const level = featureLevelFor(props.indicator);
+  const geodata = usePanelValuesGeodata(loaded, props);
 
   useReportGeodata(geodata, props.onGeodata);
   const stage = usePanelMapStage(props, geodata, level);
@@ -242,14 +268,17 @@ const PanelMapStage = ({
 };
 
 /**
- * Mapa MapLibre compartilhado dos painéis (PIB, Demografia, IDH, aridez):
- * carrega os geodados, pinta o indicador com as classes do `.qgz` e transforma
- * o zoom do usuário no recorte territorial do painel. Na aridez, o raster da
- * década é a camada principal e as feições são só contornos, com os números
- * do painel (`values`, `classCounts`). Sem geodados no ambiente, mostra um
- * aviso no lugar do mapa e o card continua de pé.
+ * Mapa MapLibre compartilhado dos painéis (PIB, Demografia, IDH, aridez,
+ * analfabetismo): carrega os geodados, pinta o indicador com as classes do
+ * `.qgz` e transforma o zoom do usuário no recorte territorial do painel. Na
+ * aridez, o raster da década é a camada principal e as feições são só
+ * contornos, com os números do painel (`values`, `classCounts`,
+ * `tooltipDetails`). No `valores`, a malha municipal é pintada com os
+ * `values` e as `classes` do painel, sem arquivo próprio no GEODATA_DIR. Sem
+ * geodados no ambiente, mostra um aviso no lugar do mapa e o card continua de pé.
  *
- * @example <PanelMap indicator="aridez" ano={2021} area="semiarido" recorte={recorte} deepest="municipio" onRecorteChange={apply} values={asdPorMunicipio} classCounts={predominantes} formatValue={formatPercent} valueLabel="Área suscetível" label="Mapa do índice de aridez" />
+ * @example <PanelMap indicator="aridez" ano={2021} area="semiarido" recorte={recorte} deepest="municipio" onRecorteChange={apply} values={asdPorMunicipio} classCounts={predominantes} tooltipDetails={linhasPorClasse} formatValue={formatPercent} valueLabel="Percentual de área suscetível à desertificação" label="Mapa do índice de aridez" />
+ * @example <PanelMap indicator="valores" ano={2022} area="nordeste" recorte={recorte} deepest="municipio" onRecorteChange={apply} values={taxaPorMunicipio} stateValues={taxaPorEstado} classes={classesDaMedia} formatValue={formatPercent} valueLabel="Taxa de analfabetismo" label="Mapa da taxa de analfabetismo" />
  * @example <PanelMap indicator="pib" ano={2023} area="nordeste" recorte={recorte} deepest="municipio" onRecorteChange={apply} formatValue={formatPibReais} valueLabel="PIB" label="Mapa do PIB por município" />
  */
 export const PanelMap = (props: PanelMapProps) => {

@@ -18,6 +18,7 @@ const AboutBigCard = ({ content }: { content: IAbout }) => {
             alt={"Sobre nós"}
             width={450}
             height={337}
+            sizes="(min-width: 1024px) 450px, 100vw"
           />
         )}
         <div className="text-[16px] leading-[24px] text-[#292829] order-2 text-justify prose prose-lg max-w-none lg:flex-1">

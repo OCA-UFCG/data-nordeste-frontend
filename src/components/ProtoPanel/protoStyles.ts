@@ -7,7 +7,13 @@ import type { CSSProperties } from "react";
 // do protótipo: o tema o escureceu para 4,5:1 com texto branco (WCAG 1.4.3).
 // A cor de destaque é uma variável CSS: cada painel define o seu tom em
 // `protoToneStyle` no elemento raiz (portais incluídos, porque saem da árvore).
-export type ProtoTone = "idh" | "perfil" | "pib" | "aridez";
+export type ProtoTone =
+  | "idh"
+  | "perfil"
+  | "pib"
+  | "aridez"
+  | "educacao"
+  | "saude";
 
 export type ProtoToneColors = {
   accent: string;
@@ -47,6 +53,22 @@ export const PROTO_TONES: Record<ProtoTone, ProtoToneColors> = {
     accentSoft: "#f1f6d1",
     accentLine: "#e1eda9",
   },
+
+  // Amarelo-laranja dos painéis de Educação (`AL_THEME` do protótipo).
+  educacao: {
+    accent: "#f99c07",
+    accentStrong: "#b75006",
+    accentSoft: "#fff3c6",
+    accentLine: "#ffe588",
+  },
+
+  // Vermelho dos painéis de Saúde (`SA_THEME` do protótipo).
+  saude: {
+    accent: "#e5333f",
+    accentStrong: "#bf1621",
+    accentSoft: "#ffe4e6",
+    accentLine: "#ffc8cc",
+  },
 };
 
 /**
@@ -80,6 +102,10 @@ export const PROTO_INK_STRONG = "#1b1a1c";
 
 export const FOCUS_RING =
   "focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-(--proto-accent)";
+
+// Espaço entre os cards do painel: 24 px fixo, 16 px só no celular (revisão
+// de 26/11/2026; antes cada painel misturava 16 e 24 px).
+export const PROTO_GAP = "gap-6 max-[700px]:gap-4";
 
 // `.wrap`: 80 px de margem, 32 px até 1100 px e 16 px no celular.
 export const WRAP =

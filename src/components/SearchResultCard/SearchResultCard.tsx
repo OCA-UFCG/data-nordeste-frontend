@@ -1,4 +1,5 @@
 import { ContentfulImage } from "@/components/ContentfulImage/ContentfulImage";
+import { POST_CARD_THUMB_SIZES } from "@/features/images/contentfulImageLoader";
 import Link from "next/link";
 import { Icon } from "@/components/Icon/Icon";
 import { getSearchTypeLabel } from "@/features/search/search";
@@ -31,6 +32,7 @@ const SearchResultImage = ({ result }: { result: SearchResult }) => {
         alt=""
         className="block aspect-7/4 w-full object-cover object-top transition-transform duration-300 group-hover:scale-102"
         height={300}
+        sizes={POST_CARD_THUMB_SIZES}
         src={result.thumb}
         width={300}
       />

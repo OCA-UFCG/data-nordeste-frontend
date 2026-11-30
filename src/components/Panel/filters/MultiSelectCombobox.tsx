@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import {
   createContext,
+  type Ref,
   useContext,
   useEffect,
   useMemo,
@@ -46,7 +47,10 @@ const filterOptions = (options: SelectOption[], search: string) => {
 };
 
 // PERF: ~1.800 municípios; marcadas primeiro, o resto aparece pela busca.
+// Se tudo cabe, a ordem original fica (anos em sequência, estados em ordem
+// alfabética): subir a marcada só serve para ela não ficar fora do corte.
 const limitOptions = (options: SelectOption[], checked: string[]) => {
+  if (options.length <= MAX_RENDERED) return options;
   const marked = options.filter((option) => checked.includes(option.value));
   const others = options.filter((option) => !checked.includes(option.value));
 
@@ -158,7 +162,11 @@ const OptionList = ({
   single,
   onToggle,
 }: OptionListProps) => (
-  <div role="group" aria-label={label} className="max-h-72 overflow-y-auto">
+  <div
+    role="group"
+    aria-label={label}
+    className="max-h-72 min-h-0 overflow-y-auto"
+  >
     {options.length === 0 && (
       <p className="px-2 py-3 text-base text-grey-900">Nenhum resultado</p>
     )}
@@ -200,13 +208,18 @@ const LimitNotice = ({
   </p>
 );
 
+type SelectionRules = Pick<
+  MultiSelectComboboxProps,
+  "max" | "single" | "required"
+>;
+
 // Marca e desmarca na hora; a navegação sai agrupada (useDebouncedApply).
-// `single`: marcar outra opção troca a escolhida, e marcar a escolhida limpa.
+// `single`: marcar outra opção troca a escolhida, e marcar a escolhida limpa
+// (exceto com `required`, em que ela continua marcada).
 const useComboboxSelection = (
   values: string[],
   onChange: (values: string[]) => void,
-  max?: number,
-  single?: boolean,
+  { max, single, required }: SelectionRules,
 ) => {
   const [selected, setSelected] = useSelection(values);
   const { schedule, flush } = useDebouncedApply(onChange);
@@ -217,6 +230,7 @@ const useComboboxSelection = (
     schedule(next);
   };
   const toggle = (value: string) => {
+    if (single && required && selected.includes(value)) return;
     if (single) return update(selected.includes(value) ? [] : [value]);
 
     update(
@@ -233,24 +247,32 @@ const useComboboxSelection = (
 const TRIGGER_CLASS =
   "flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-grey-300 bg-white px-3 text-left text-base text-grey-1100 focus:outline-2 focus:outline-green-800";
 
+// `asChild` com um <button> nosso: no React 18 o `PopoverTrigger` do shadcn
+// (função sem forwardRef) não repassa a `ref`, e o PIB precisa dela.
 const ComboboxTrigger = ({
   id,
   labelId,
   summary,
   className,
+  triggerRef,
 }: {
   id: string;
   labelId: string;
   summary: string;
   className?: string;
+  triggerRef?: Ref<HTMLButtonElement>;
 }) => (
-  <PopoverTrigger
-    id={id}
-    aria-labelledby={`${labelId} ${id}`}
-    className={className ?? TRIGGER_CLASS}
-  >
-    <span className="truncate">{summary}</span>
-    <ChevronDown aria-hidden className="size-4 shrink-0" />
+  <PopoverTrigger asChild>
+    <button
+      ref={triggerRef}
+      type="button"
+      id={id}
+      aria-labelledby={`${labelId} ${id}`}
+      className={className ?? TRIGGER_CLASS}
+    >
+      <span className="truncate">{summary}</span>
+      <ChevronDown aria-hidden className="size-4 shrink-0" />
+    </button>
   </PopoverTrigger>
 );
 
@@ -302,6 +324,12 @@ type MultiSelectComboboxProps = ComboboxLook & {
 
   // Uma escolha só, com o mesmo visual (o painel do protótipo).
   single?: boolean;
+
+  // Nunca fica vazio (ex.: Área de interesse): some o "Limpar seleção".
+  required?: boolean;
+
+  // O botão que abre a lista (o PIB foca e faz piscar o Ano por ele).
+  triggerRef?: Ref<HTMLButtonElement>;
 };
 
 // Abrir ou fechar zera a busca; fechar aplica na hora o que estava pendente.
@@ -320,7 +348,7 @@ const usePopoverState = (flush: () => void) => {
 
 type ComboboxPanelProps = Pick<
   MultiSelectComboboxProps,
-  "label" | "plural" | "options" | "max" | "single"
+  "label" | "plural" | "options" | "max" | "single" | "required"
 > & {
   selection: ReturnType<typeof useComboboxSelection>;
   search: string;
@@ -334,10 +362,16 @@ const ComboboxPanel = (props: ComboboxPanelProps) => {
     [options, search],
   );
 
+  // INTENTIONAL: sempre abre para baixo, colado no filtro. Com a barra perto
+  // do pé da tela o Radix virava a lista para cima, cobrindo o título do
+  // painel; agora ela encolhe até a altura que sobra (e rola por dentro),
+  // com um piso de 11rem para a busca e algumas opções continuarem usáveis.
   return (
     <PopoverContent
       align="start"
-      className="flex w-(--radix-popover-trigger-width) min-w-72 flex-col gap-2 bg-white p-2"
+      side="bottom"
+      avoidCollisions={false}
+      className="flex max-h-[max(11rem,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width) min-w-72 flex-col gap-2 bg-white p-2"
     >
       <OptionSearch label={label} search={search} onSearch={props.onSearch} />
       <OptionList
@@ -353,7 +387,7 @@ const ComboboxPanel = (props: ComboboxPanelProps) => {
         max={props.max}
         plural={props.plural}
       />
-      {selection.selected.length > 0 && (
+      {!props.required && selection.selected.length > 0 && (
         <ClearSelectionButton onClear={() => selection.update([])} />
       )}
     </PopoverContent>
@@ -365,6 +399,7 @@ const ComboboxPanel = (props: ComboboxPanelProps) => {
  * vale na hora; cliques seguidos viram uma navegação só.
  *
  * `single`: só uma opção por vez; `max` não vale nele.
+ * `required` (com `single`): a opção marcada não desmarca e não há "Limpar seleção".
  * `max`: acima dele o servidor corta a seleção sem avisar; aqui as opções não
  * marcadas travam e aparece o aviso. Sem `max`, não há limite.
  *
@@ -372,12 +407,7 @@ const ComboboxPanel = (props: ComboboxPanelProps) => {
  */
 export const MultiSelectCombobox = (props: MultiSelectComboboxProps) => {
   const insideDialog = useContext(InsideDialogContext);
-  const selection = useComboboxSelection(
-    props.values,
-    props.onChange,
-    props.max,
-    props.single,
-  );
+  const selection = useComboboxSelection(props.values, props.onChange, props);
   const popover = usePopoverState(selection.flush);
   const labelId = `${props.id}-label`;
   const summary = summarize(selection.selected, props.options, props.plural);
@@ -402,6 +432,7 @@ export const MultiSelectCombobox = (props: MultiSelectComboboxProps) => {
           labelId={labelId}
           summary={summary}
           className={props.triggerClassName}
+          triggerRef={props.triggerRef}
         />
         <ComboboxPanel
           label={props.label}
@@ -409,6 +440,7 @@ export const MultiSelectCombobox = (props: MultiSelectComboboxProps) => {
           options={props.options}
           max={props.max}
           single={props.single}
+          required={props.required}
           selection={selection}
           search={popover.search}
           onSearch={popover.setSearch}

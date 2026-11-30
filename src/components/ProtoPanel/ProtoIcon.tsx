@@ -5,8 +5,24 @@ import type { ReactNode } from "react";
 // Os nomes idh/idhad/gini/renda/rend vêm dos cards de IDH; `users` (perfil)
 // usa o desenho do idh. `usd` é o cifrão do PIB; a carteira do PIB per capita
 // é o mesmo desenho de `renda`. `aridez` (a folha da capa), `area` e `pct`
-// vêm do painel de aridez; `text` é o ícone do "Veja mais".
+// vêm do painel de aridez; `text` é o ícone do "Veja mais". `pen` e `penoff`
+// (alfabetizados e não alfabetizados, Figma da alfabetização) usam o traço da
+// lucide (pencil e pencil-off): o HTML do protótipo não traz esses desenhos.
 const PATHS_24: Record<string, ReactNode> = {
+  pen: (
+    <>
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+      <path d="m15 5 4 4" />
+    </>
+  ),
+  penoff: (
+    <>
+      <path d="m10 10-6.157 6.162a2 2 0 0 0-.5.833l-1.322 4.36a.5.5 0 0 0 .622.624l4.358-1.323a2 2 0 0 0 .83-.5L14 13.982" />
+      <path d="m12.829 7.172 4.359-4.346a1 1 0 1 1 3.986 3.986l-4.353 4.353" />
+      <path d="m15 5 4 4" />
+      <path d="m2 2 20 20" />
+    </>
+  ),
   idh: (
     <>
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -66,6 +82,54 @@ const PATHS_24: Record<string, ReactNode> = {
       <path d="M2 21c0-3 1.9-5.4 5-6 3-.5 6-2 7-5" />
     </>
   ),
+
+  // Livro aberto dos painéis de Educação (`IC.book` do protótipo).
+  book: (
+    <>
+      <path d="M2 4h6a4 4 0 014 4v13a3 3 0 00-3-3H2z" />
+      <path d="M22 4h-6a4 4 0 00-4 4v13a3 3 0 013-3h7z" />
+    </>
+  ),
+
+  // Páginas (`IC.pages` do protótipo): o número de destaque do analfabetismo.
+  pages: (
+    <>
+      <path d="M8 3h13v14H8z" />
+      <path d="M3 7v14h14" />
+      <path d="M11 7h7M11 10.5h7M11 14h4" />
+    </>
+  ),
+
+  // Cruz dos painéis de Saúde (`IC.health` do protótipo).
+  health: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M12 8v8M8 12h8" />
+    </>
+  ),
+
+  // Números de destaque dos estabelecimentos de saúde (`IC.sahouse`,
+  // `IC.sashield`, `IC.sapulse` e `IC.sakit` do protótipo).
+  clinic: (
+    <>
+      <path d="M3 11l9-8 9 8v10H3z" />
+      <path d="M12 11v6M9 14h6" />
+    </>
+  ),
+  shieldCross: (
+    <>
+      <path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" />
+      <path d="M12 9v6M9 12h6" />
+    </>
+  ),
+  pulse: <path d="M3 12h4l2-6 4 12 2-6h6" />,
+  medKit: (
+    <>
+      <rect x="3" y="7" width="18" height="14" rx="2" />
+      <path d="M9 7V4h6v3M12 11v6M9 14h6" />
+    </>
+  ),
+
   area: (
     <>
       <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />

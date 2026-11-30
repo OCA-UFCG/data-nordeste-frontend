@@ -89,6 +89,7 @@ export function MacroThemeBanner({
             alt={title}
             width={1920}
             height={1080}
+            sizes="100vw"
             priority={priorityImage}
           />
         ) : (
