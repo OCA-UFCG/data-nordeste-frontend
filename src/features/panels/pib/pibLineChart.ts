@@ -136,7 +136,7 @@ const pickValue = (key: PibLineKey) => (point: PibYearPoint) =>
   key === "pib" ? point.pib : point.perCapita;
 
 /**
- * Unidade do eixo de cada série: o PIB total em bilhões (ou menos, se a série
+ * Unidade do eixo de cada série: o PIB em bilhões (ou menos, se a série
  * não chega a R$ 1 bi) e o per capita sempre em R$ mil.
  *
  * @example pibLineUnits(serie).pib // { divisor: 1e9, label: "bilhões" }
@@ -165,7 +165,7 @@ const axisFor = (values: number[], unit: PibBarUnit) =>
   buildZeroAxis(Math.max(...values) || ZERO_AXIS_STEPS * unit.divisor);
 
 /**
- * Geometria de um gráfico de linha do PIB (`key`: o PIB total ou o per
+ * Geometria de um gráfico de linha do PIB (`key`: o PIB ou o per
  * capita), com um eixo só, a partir de zero, e as medidas do protótipo.
  * `serie` precisa de ao menos um ano.
  *

@@ -11,12 +11,12 @@ export const PIB_CARD_SOURCE = "Fonte: IBGE · Data Nordeste";
 // Títulos dos dois cards de linha, também no rótulo do SVG e na imagem
 // baixada. Eram um card só até 26/11/2026; ver `pibLineChart.ts`.
 export const PIB_LINE_TITLES = {
-  pib: "Dinâmica temporal do PIB total",
+  pib: "Dinâmica temporal do PIB",
   perCapita: "Dinâmica temporal do PIB per capita",
 } as const;
 
 // Título do card do mapa, também no subtítulo da tela cheia e no rótulo.
-export const PIB_MAP_TITLE = "PIB total por município";
+export const PIB_MAP_TITLE = "PIB por município";
 
 // Trecho do ⓘ do VAB que o card destaca em negrito.
 export const PIB_VAB_TERM = "Valor Adicionado Bruto (VAB)";
@@ -25,24 +25,36 @@ export const PIB_VAB_TERM = "Valor Adicionado Bruto (VAB)";
 // negrito no card) separado do resto.
 export type PibInfoParagraph = { term?: string; rest: string };
 
-// O primeiro parágrafo é nosso: diz como o mapa MapLibre filtra o painel. Os
-// outros são da equipe de conteúdo, sem mudança.
+const PIB_DEFINITION: PibInfoParagraph = {
+  term: "Produto Interno Bruto (PIB)",
+  rest: " é a soma de todos os bens e serviços finais produzidos em um país, estado ou município durante um determinado período.",
+};
+
+const PIB_PER_CAPITA_DEFINITION: PibInfoParagraph = {
+  term: "PIB per capita",
+  rest: " indica a produção econômica média por habitante. É obtido dividindo-se o PIB total pela população do município. Em 2023, foi usada a população do Censo Demográfico de 2022, segundo nota do Instituto Brasileiro de Geografia e Estatística (IBGE).",
+};
+
+const PIB_CURRENT_PRICES_NOTE: PibInfoParagraph = {
+  rest: "Obs.: Os valores do PIB são apresentados a preços correntes de cada ano. A evolução nominal incorpora tanto variações na produção quanto nos preços.",
+};
+
+// ⓘ do mapa: só o PIB e a Obs.
 export const PIB_MAP_INFO: readonly PibInfoParagraph[] = [
-  {
-    rest: "Cada município recebe a cor da faixa do seu PIB total. Aproxime o mapa ou clique nele para filtrar o painel: o primeiro clique escolhe o estado e o seguinte, um município desse estado; clicar de novo no município escolhido volta ao estado, e clicar fora do estado escolhido volta à área de interesse. Passe o mouse sobre uma faixa da legenda para destacar os municípios dela no mapa.",
-  },
-  {
-    term: "Produto Interno Bruto (PIB)",
-    rest: " é a soma de todos os bens e serviços finais produzidos em um país, estado ou município durante um determinado período.",
-  },
-  {
-    term: "PIB per capita",
-    rest: " indica a produção econômica média por habitante. É obtido dividindo-se o PIB total pela população do município. Em 2023, foi usada a população do Censo Demográfico de 2022, segundo nota do Instituto Brasileiro de Geografia e Estatística (IBGE).",
-  },
-  {
-    rest: "Obs.: Os valores do PIB são apresentados a preços correntes de cada ano. A evolução nominal incorpora tanto variações na produção quanto nos preços.",
-  },
+  PIB_DEFINITION,
+  PIB_CURRENT_PRICES_NOTE,
 ];
+
+// ⓘ de cada big number: a definição do próprio indicador e a Obs., que vale
+// para os dois.
+export const PIB_BIG_NUMBER_INFO = {
+  pib: [PIB_DEFINITION, PIB_CURRENT_PRICES_NOTE],
+  perCapita: [PIB_PER_CAPITA_DEFINITION, PIB_CURRENT_PRICES_NOTE],
+} as const satisfies Record<string, readonly PibInfoParagraph[]>;
+
+// ⓘ de cada card de linha: o mesmo texto do big number do indicador. Com a
+// linha num card só, o ⓘ trazia as duas definições juntas.
+export const PIB_LINE_INFO = PIB_BIG_NUMBER_INFO;
 
 export const PIB_ATIVIDADE_INFO: readonly PibInfoParagraph[] = [
   {
@@ -59,10 +71,6 @@ export const PIB_ATIVIDADE_UNIT = "Percentual do PIB (%)";
 
 // Textos do ⓘ de cada card, do protótipo.
 export const PIB_CARD_INFO = {
-  linePib:
-    "Evolução anual do PIB total, na unidade escrita acima do eixo. Clique em um ponto para mudar o ano.",
-  linePerCapita:
-    "Evolução anual do PIB per capita (PIB dividido pela população), na unidade escrita acima do eixo. Clique em um ponto para mudar o ano.",
   vab: `${PIB_VAB_TERM} por setor representa o quanto cada setor da economia contribui para a geração de riqueza, ou seja, para o Produto Interno Bruto (PIB).`,
 } as const;
 

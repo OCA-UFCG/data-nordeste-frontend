@@ -33,7 +33,7 @@ type PibLineSeries = {
 
 const SERIES: Record<PibLineKey, PibLineSeries> = {
   pib: {
-    shortLabel: "PIB total",
+    shortLabel: "PIB",
     color: PIB_COLORS.total,
     ink: PIB_COLORS.totalInk,
     pick: (point) => point.pib,
@@ -246,7 +246,7 @@ const LineSvg = ({
 };
 
 /**
- * Gráfico de linha de uma série do PIB (`seriesKey`: o PIB total ou o per
+ * Gráfico de linha de uma série do PIB (`seriesKey`: o PIB ou o per
  * capita), em SVG, com eixo próprio a partir de zero. Clique num ponto ou use
  * as setas para escolher o ano.
  *

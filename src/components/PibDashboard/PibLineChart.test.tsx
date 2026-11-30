@@ -67,7 +67,7 @@ describe("PibLineChart", () => {
         onSelectYear={vi.fn()}
       />,
     );
-    const svg = chartSvg(/^Dinâmica temporal do PIB total, 2022 a 2023$/);
+    const svg = chartSvg(/^Dinâmica temporal do PIB, 2022 a 2023$/);
 
     expect(svg.getByText("R$ bilhões")).toBeTruthy();
     expect(svg.getByText("1.600")).toBeTruthy();

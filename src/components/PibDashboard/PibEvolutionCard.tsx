@@ -5,8 +5,9 @@ import {
   PibLineChart,
   PibLineChartSkeleton,
 } from "@/components/PibDashboard/PibLineChart";
+import { PibInfoParagraphs } from "@/components/PibDashboard/PibInfoParagraphs";
 import {
-  PIB_CARD_INFO,
+  PIB_LINE_INFO,
   PIB_LINE_TITLES,
 } from "@/components/PibDashboard/pibTexts";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
@@ -20,14 +21,9 @@ import {
   pibLineSubtitle,
 } from "@/features/panels/pib/pibLineChart";
 
-const INFO: Record<PibLineKey, string> = {
-  pib: PIB_CARD_INFO.linePib,
-  perCapita: PIB_CARD_INFO.linePerCapita,
-};
-
 /**
- * Card de linha de uma série do PIB (`seriesKey`): "Dinâmica temporal do PIB
- * total" ou "do PIB per capita", cada um com o seu eixo. `ano`: o ano
+ * Card de linha de uma série do PIB (`seriesKey`): "Dinâmica temporal do PIB"
+ * ou "do PIB per capita", cada um com o seu eixo. `ano`: o ano
  * pedido, destacado na hora.
  *
  * @example <PibEvolutionCard seriesKey="pib" data={panel} place="Nordeste" state="ok" ano={2021} onRetry={retry} onSelectYear={pickYear} />
@@ -59,7 +55,10 @@ export const PibEvolutionCard = ({
       skeleton={<PibLineChartSkeleton />}
       actions={
         <>
-          <ProtoCardInfo title={title} text={INFO[seriesKey]} />
+          <ProtoCardInfo
+            title={title}
+            text={<PibInfoParagraphs paragraphs={PIB_LINE_INFO[seriesKey]} />}
+          />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }
