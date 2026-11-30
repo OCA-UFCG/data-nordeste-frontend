@@ -7,6 +7,7 @@ export const EXPERIMENTAL_PANELS = [
   { link: "/data-panel/idh", href: "/demo/idh" },
   { link: "/data-panel/populacao", href: "/demo/perfil-demografico" },
   { link: "/data-panel/aridez", href: "/demo/aridez" },
+  { link: "/data-panel/analfabetismo", href: "/demo/analfabetismo" },
 ];
 
 export type ExperimentalPanel = { href: string; post: IPublication };
