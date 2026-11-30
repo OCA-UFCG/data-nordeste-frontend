@@ -88,23 +88,29 @@ const TerritorialFilterFields = ({
     ),
   };
 
+  // INTENTIONAL: com um ano só (alfabetização quilombola, Censo 2022) não há
+  // o que escolher, e o Figma não tem o campo Ano.
+  const showYear = years.length > 1;
+
   return (
     <>
-      <MultiSelectCombobox
-        id={`${id}-ano`}
-        label="Ano"
-        plural="anos"
-        single
-        required
-        values={[String(filters.ano)]}
-        options={years.map((year) => ({
-          value: String(year),
-          label: String(year),
-        }))}
-        onChange={([ano]) => onChange({ ...filters, ano: Number(ano) })}
-        triggerRef={wide ? undefined : yearRef}
-        {...yearLook}
-      />
+      {showYear ? (
+        <MultiSelectCombobox
+          id={`${id}-ano`}
+          label="Ano"
+          plural="anos"
+          single
+          required
+          values={[String(filters.ano)]}
+          options={years.map((year) => ({
+            value: String(year),
+            label: String(year),
+          }))}
+          onChange={([ano]) => onChange({ ...filters, ano: Number(ano) })}
+          triggerRef={wide ? undefined : yearRef}
+          {...yearLook}
+        />
+      ) : null}
 
       {/*
        * INTENTIONAL: trocar a área mantém Estado e Município escolhidos,
