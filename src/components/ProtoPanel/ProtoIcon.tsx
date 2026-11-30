@@ -66,6 +66,23 @@ const PATHS_24: Record<string, ReactNode> = {
       <path d="M2 21c0-3 1.9-5.4 5-6 3-.5 6-2 7-5" />
     </>
   ),
+
+  // Livro aberto dos painéis de Educação (`IC.book` do protótipo).
+  book: (
+    <>
+      <path d="M2 4h6a4 4 0 014 4v13a3 3 0 00-3-3H2z" />
+      <path d="M22 4h-6a4 4 0 00-4 4v13a3 3 0 013-3h7z" />
+    </>
+  ),
+
+  // Páginas (`IC.pages` do protótipo): o número de destaque do analfabetismo.
+  pages: (
+    <>
+      <path d="M8 3h13v14H8z" />
+      <path d="M3 7v14h14" />
+      <path d="M11 7h7M11 10.5h7M11 14h4" />
+    </>
+  ),
   area: (
     <>
       <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />

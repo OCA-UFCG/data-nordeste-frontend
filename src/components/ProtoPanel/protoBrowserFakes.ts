@@ -66,3 +66,29 @@ export const stubPhoneMedia = () => {
       new MediaQueryListFake(media, media === "(max-width: 700px)"),
   );
 };
+
+// Observador que já mede ao começar a observar: com `clientWidth` fixo, os
+// gráficos SVG desenham no jsdom como numa tela daquela largura.
+class SizedResizeObserverFake {
+  constructor(private readonly callback: ResizeObserverCallback) {}
+
+  observe() {
+    this.callback([], this as unknown as ResizeObserver);
+  }
+
+  unobserve() {}
+
+  disconnect() {}
+}
+
+/**
+ * Faz os gráficos que medem a largura (`useElementWidth`) desenharem no jsdom,
+ * como se o contêiner tivesse `width` px. Desfaça com `vi.unstubAllGlobals()` e
+ * `vi.restoreAllMocks()` (o setup global já chama este).
+ *
+ * @example beforeEach(() => stubChartWidth(640))
+ */
+export const stubChartWidth = (width: number) => {
+  vi.stubGlobal("ResizeObserver", SizedResizeObserverFake);
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+};
