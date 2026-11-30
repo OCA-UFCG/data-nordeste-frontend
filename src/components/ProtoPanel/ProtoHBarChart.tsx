@@ -9,6 +9,7 @@ import { PROTO_CHART_FONT } from "@/components/ProtoPanel/protoStyles";
 import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildHBarGeometry,
+  fitHBarLabel,
   type HBarGeometry,
   type HBarRow,
 } from "@/features/panels/hbarChart";
@@ -21,6 +22,8 @@ const REFERENCE = "#49454a";
 const LABEL_WIDTH = { wide: 132, narrow: 104 } as const;
 const NARROW_WIDTH = 520;
 
+export type HBarLabelWidth = { wide: number; narrow: number };
+
 export type ProtoHBarChartProps = {
   label: string;
   rows: readonly HBarRow[];
@@ -31,6 +34,10 @@ export type ProtoHBarChartProps = {
   valueLabel: string;
   formatValue: (value: number) => string;
 
+  // Largura da coluna dos nomes, larga e no celular; nome mais longo ganha
+  // "…" e aparece inteiro no tooltip. Padrão: 132 e 104 px.
+  labelWidth?: HBarLabelWidth;
+
   // Linha tracejada e a frase dela abaixo do gráfico (vai na imagem baixada).
   reference?: { value: number; caption: string };
   svgRef?: Ref<SVGSVGElement>;
@@ -40,10 +47,12 @@ type HBarHover = { row: HBarGeometry } & TooltipAt;
 
 const HBarRows = ({
   rows,
+  labelWidth,
   formatValue,
   onHover,
 }: {
   rows: HBarGeometry[];
+  labelWidth: number;
   formatValue: (value: number) => string;
   onHover: (hover: HBarHover | null) => void;
 }) => (
@@ -66,7 +75,7 @@ const HBarRows = ({
           fontSize={12}
           fill={INK}
         >
-          {row.label}
+          {fitHBarLabel(row.label, labelWidth)}
         </text>
         <rect
           x={row.barX}
@@ -136,8 +145,8 @@ const ReferenceLine = ({
 export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
   const { ref, width } = useElementWidth();
   const [hover, setHover] = useState<HBarHover | null>(null);
-  const labelWidth =
-    width < NARROW_WIDTH ? LABEL_WIDTH.narrow : LABEL_WIDTH.wide;
+  const widths = props.labelWidth ?? LABEL_WIDTH;
+  const labelWidth = width < NARROW_WIDTH ? widths.narrow : widths.wide;
   const geometry = width
     ? buildHBarGeometry({
         width,
@@ -162,6 +171,7 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
         >
           <HBarRows
             rows={geometry.rows}
+            labelWidth={labelWidth}
             formatValue={props.formatValue}
             onHover={setHover}
           />

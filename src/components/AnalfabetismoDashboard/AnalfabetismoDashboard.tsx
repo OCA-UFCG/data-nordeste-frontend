@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo } from "react";
 import {
   AnalfabetismoEmptyLayout,
   AnalfabetismoGrids,
@@ -13,17 +11,10 @@ import {
   ANALFABETISMO_SOURCE,
   ANALFABETISMO_TITLE,
 } from "@/components/AnalfabetismoDashboard/analfabetismoTheme";
-import { usePanelNavigation } from "@/components/Panel/filters/useTerritorialNavigation";
+import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
+import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
+import type { PosterPanelInfo } from "@/components/ProtoPanel/posterBase";
 import {
-  ProtoCardMenuContext,
-  type ProtoCardMenuContextValue,
-} from "@/components/ProtoPanel/ProtoCardMenu";
-import {
-  buildPosterBase,
-  type PosterPanelInfo,
-} from "@/components/ProtoPanel/posterBase";
-import {
-  BUTTON,
   PROTO_TEXT,
   protoToneStyle,
   WRAP,
@@ -31,9 +22,9 @@ import {
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
-import { usePendingFilters } from "@/components/ProtoPanel/usePendingFilters";
-import { useProtoRetry } from "@/components/ProtoPanel/useProtoRetry";
+import { useProtoCardMenuValue } from "@/components/ProtoPanel/useProtoCardMenuValue";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
+import { useTerritorialPanel } from "@/components/ProtoPanel/useTerritorialPanel";
 import { buildAnalfabetismoAnalise } from "@/features/panels/analfabetismo/analfabetismoAnalise";
 import {
   type AnalfabetismoCardStates,
@@ -43,20 +34,12 @@ import {
   ANALFABETISMO_YEAR_RANGE,
   type AnalfabetismoPanelData,
 } from "@/features/panels/analfabetismo/analfabetismoPanel";
-import { posterPlace } from "@/features/panels/mapPosterBuild";
-import {
-  buildTerritorialSearch,
-  defaultTerritorialFilters,
-  listYears,
-  type TerritorialFilters,
-} from "@/features/panels/territorialFilters";
+import { listYears } from "@/features/panels/territorialFilters";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import {
   describeTerritorialPlace,
-  describeTerritorialShareChips,
   isDefaultTerritorialFilters,
 } from "@/features/panels/territorialPlace";
-import { cn } from "@/lib/utils";
 
 const YEARS = listYears(ANALFABETISMO_YEAR_RANGE);
 
@@ -68,61 +51,6 @@ const LOADING_STATES: AnalfabetismoCardStates = {
   corIdade: "loading",
   meta: "loading",
   serie: "loading",
-};
-
-const buildAnalfabetismoSearch = (filters: TerritorialFilters): string =>
-  buildTerritorialSearch(filters, ANALFABETISMO_YEAR_RANGE);
-
-// O link de compartilhar leva os filtros da carga atual, com o caminho da página.
-const useCardMenuValue = (
-  data: AnalfabetismoPanelData,
-  pathname: string,
-  catalogHref: string | null,
-  { macroTheme = ANALFABETISMO_MACROTHEME, updatedAt }: PosterPanelInfo,
-): ProtoCardMenuContextValue =>
-  useMemo(
-    () => ({
-      share: {
-        path: `${pathname}${buildAnalfabetismoSearch(data.filters)}`,
-        chips: describeTerritorialShareChips(data),
-      },
-      catalogHref,
-      imageSource: ANALFABETISMO_CARD_SOURCE,
-      poster: buildPosterBase({
-        macroTheme,
-        icon: ANALFABETISMO_ICON,
-        tone: "educacao",
-        updatedAt,
-        place: posterPlace(data),
-        chips: describeTerritorialShareChips(data),
-      }),
-    }),
-    [data, pathname, catalogHref, macroTheme, updatedAt],
-  );
-
-const usePanelState = (
-  data: AnalfabetismoPanelData,
-  { failed, loading }: { failed: boolean; loading: boolean },
-) => {
-  const { isPending, pathname, applyFilters } = usePanelNavigation(
-    buildAnalfabetismoSearch,
-  );
-  const { retrying, retry } = useProtoRetry();
-  const { pending, selection, request } = usePendingFilters(
-    data.filters,
-    applyFilters,
-    isPending,
-  );
-  const states = loading
-    ? LOADING_STATES
-    : resolveAnalfabetismoCardStates(
-        { failed, retrying, pending },
-        data.filters,
-      );
-  const reset = () =>
-    request(defaultTerritorialFilters(ANALFABETISMO_YEAR_RANGE));
-
-  return { pathname, retry, selection, request, states, reset };
 };
 
 /**
@@ -142,7 +70,7 @@ export const AnalfabetismoDashboard = ({
   failed = false,
   loading = false,
   catalogHref,
-  macroTheme,
+  macroTheme = ANALFABETISMO_MACROTHEME,
   updatedAt,
 }: PosterPanelInfo & {
   data: AnalfabetismoPanelData;
@@ -150,9 +78,19 @@ export const AnalfabetismoDashboard = ({
   loading?: boolean;
   catalogHref: string | null;
 }) => {
-  const panel = usePanelState(data, { failed, loading });
+  const panel = useTerritorialPanel(data.filters, {
+    range: ANALFABETISMO_YEAR_RANGE,
+    failed,
+    loading,
+    loadingStates: LOADING_STATES,
+    resolveStates: resolveAnalfabetismoCardStates,
+  });
   const sticky = useProtoSticky();
-  const cardMenu = useCardMenuValue(data, panel.pathname, catalogHref, {
+  const cardMenu = useProtoCardMenuValue(data, panel.pathname, catalogHref, {
+    range: ANALFABETISMO_YEAR_RANGE,
+    icon: ANALFABETISMO_ICON,
+    tone: "educacao",
+    imageSource: ANALFABETISMO_CARD_SOURCE,
     macroTheme,
     updatedAt,
   });
@@ -205,15 +143,10 @@ export const AnalfabetismoDashboard = ({
             <AnalfabetismoGrids {...layout} />
           )}
         </ProtoCardMenuContext.Provider>
-        <p className="mt-4 text-xs leading-4 text-grey-1100">
-          {ANALFABETISMO_SOURCE}
-        </p>
-        <Link
-          href={catalogHref ?? "/catalog"}
-          className={cn(BUTTON, "mt-4 flex w-full")}
-        >
-          Acessar o catálogo de dados
-        </Link>
+        <ProtoPanelFooter
+          source={ANALFABETISMO_SOURCE}
+          catalogHref={catalogHref}
+        />
       </div>
     </ProtoToneContext.Provider>
   );

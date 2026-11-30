@@ -49,7 +49,9 @@ export type ProtoStatCell = {
 // `row`: a faixa de cinco indicadores do IDH. `hero`: o número de destaque do
 // perfil demográfico, em card único e maior. `pair`: os dois números do PIB
 // (`.pib .bns`), do tamanho do `hero`, lado a lado e em carrossel só até 700 px.
-export type ProtoStatVariant = "row" | "hero" | "pair";
+// `quad`: os quatro números dos estabelecimentos de saúde (`.sa-bns`), do
+// tamanho do `hero`: quatro colunas, duas no tablet, carrossel só até 700 px.
+export type ProtoStatVariant = "row" | "hero" | "pair" | "quad";
 
 // `hero` nos cards: o tamanho grande, que o `pair` também usa.
 const CELL_BASE = `flex h-full min-w-0 flex-col rounded-[8px] border border-grey-300 bg-white p-4 ${CARD_SHADOW}`;
@@ -270,6 +272,16 @@ const CAROUSEL_LAYOUT = {
     },
     track:
       "-ml-3 min-[701px]:ml-0 min-[701px]:grid min-[701px]:grid-cols-2 min-[701px]:gap-6",
+    item: "basis-full pl-3 min-[701px]:basis-auto min-[701px]:pl-0",
+    controls: "min-[701px]:hidden",
+  },
+  quad: {
+    opts: {
+      align: "start",
+      breakpoints: { "(min-width: 701px)": { active: false } },
+    },
+    track:
+      "-ml-3 min-[701px]:ml-0 min-[701px]:grid min-[701px]:grid-cols-2 min-[701px]:gap-6 min-[1100px]:grid-cols-4",
     item: "basis-full pl-3 min-[701px]:basis-auto min-[701px]:pl-0",
     controls: "min-[701px]:hidden",
   },

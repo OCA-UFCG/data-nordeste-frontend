@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHBarGeometry } from "@/features/panels/hbarChart";
+import { buildHBarGeometry, fitHBarLabel } from "@/features/panels/hbarChart";
 
 const ROWS = [
   { label: "Mais de 500 mil", value: 5.6, color: "#FFD65A" },
@@ -71,5 +71,21 @@ describe("buildHBarGeometry", () => {
     expect(
       buildHBarGeometry({ width: 500, labelWidth: 120, rows: ROWS }).reference,
     ).toBeNull();
+  });
+});
+
+describe("fitHBarLabel", () => {
+  it("keeps a label that fits", () => {
+    expect(fitHBarLabel("Farmácia", 120)).toBe("Farmácia");
+  });
+
+  it("cuts a long label with an ellipsis inside the width", () => {
+    const fitted = fitHBarLabel(
+      "Central de Notificação, Captação e Distribuição de Órgãos Estadual",
+      160,
+    );
+
+    expect(fitted.endsWith("…")).toBe(true);
+    expect(fitted.length).toBeLessThanOrEqual(Math.floor(160 / 6.4));
   });
 });

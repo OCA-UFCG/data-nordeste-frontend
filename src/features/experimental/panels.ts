@@ -16,6 +16,10 @@ export const EXPERIMENTAL_PANELS = [
     link: "/data-panel/alfabetizacao_indigena",
     href: "/demo/alfabetizacao-indigena",
   },
+  {
+    link: "/data-panel/estabelecimentos",
+    href: "/demo/estabelecimentos-de-saude",
+  },
 ];
 
 export type ExperimentalPanel = { href: string; post: IPublication };
