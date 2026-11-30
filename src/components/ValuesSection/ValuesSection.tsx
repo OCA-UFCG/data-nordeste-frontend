@@ -19,6 +19,7 @@ const ValuesSection = ({ content }: { content: IValues[] }) => {
               alt={"Sobre nós"}
               width={274}
               height={248}
+              sizes="(min-width: 1024px) 274px, 100vw"
             />
           )}
           <div className="prose max-w-none lg:flex-1 [&>p]:text-[18px] [&>p]:font-normal [&>p]:leading-[24px] [&>p]:text-[#292829] [&_*]:text-[#292829]">

@@ -3,6 +3,7 @@ import { POST_TYPE_LABELS } from "@/features/posts/postTypes";
 import { resolvePostHref } from "@/features/posts/postHref";
 import Link from "next/link";
 import { ContentfulImage } from "@/components/ContentfulImage/ContentfulImage";
+import { POST_CARD_THUMB_SIZES } from "@/features/images/contentfulImageLoader";
 import { Icon } from "@/components/Icon/Icon";
 
 const CARD_CLASS_NAME =
@@ -54,6 +55,7 @@ export const PostCardBody = ({
         <ContentfulImage
           width={300}
           height={300}
+          sizes={POST_CARD_THUMB_SIZES}
           alt=""
           src={thumb?.url || ""}
           className="w-full aspect-7/4 block object-cover object-top transition-transform group-hover:scale-102 duration-300"
