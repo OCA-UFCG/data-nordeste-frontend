@@ -1,3 +1,7 @@
+import type { QgisClass } from "@/features/panelMap/geodataTypes";
+import { dropFloatNoise } from "@/features/panels/floatNoise";
+import { formatPercent } from "@/features/panels/format";
+
 // Classes da taxa de analfabetismo em múltiplos da média nacional do ano
 // (`media_nacional` da vw_analfabetismo: 12,94% em 2000, 9,62% em 2010 e 7% em
 // 2022, conferido no gamma em 30/11/2026). O mapa e as barras por porte usam
@@ -49,3 +53,37 @@ export const classifyAnalfabetismo = (
     ANALFABETISMO_CLASSES[ANALFABETISMO_CLASSES.length - 1]
   );
 };
+
+/**
+ * A média nacional como o protótipo a escreve: sem casas quando é redonda.
+ *
+ * @example formatMediaNacional(7) // "7%"
+ * @example formatMediaNacional(9.62) // "9,62%"
+ */
+export const formatMediaNacional = (media: number): string =>
+  formatPercent(media, Number.isInteger(media) ? 0 : 2);
+
+// Teto da última classe: uma taxa não passa de 100%.
+const MAX_TAXA = 100;
+
+/**
+ * As classes do mapa em taxa (%), no formato que o `PanelMap` usa (semântica
+ * do QGIS: a 1ª fechada nos dois lados, as demais abertas embaixo), com os
+ * mesmos limites inclusivos de `classifyAnalfabetismo`.
+ *
+ * @example analfabetismoMapClasses(7)[1] // { lower: 7, upper: 14, label: "1 a 2x a média", color: "#FFBE20" }
+ */
+export const analfabetismoMapClasses = (mediaNacional: number): QgisClass[] =>
+  ANALFABETISMO_CLASSES.map((item, index) => ({
+    lower:
+      index === 0
+        ? 0
+        : dropFloatNoise(
+            mediaNacional * ANALFABETISMO_CLASSES[index - 1].maxRatio,
+          ),
+    upper: Number.isFinite(item.maxRatio)
+      ? dropFloatNoise(mediaNacional * item.maxRatio)
+      : MAX_TAXA,
+    label: item.label(formatMediaNacional(mediaNacional)),
+    color: item.color,
+  }));

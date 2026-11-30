@@ -65,6 +65,9 @@ class AnalfabetismoDatabaseFake {
         },
       ];
     }
+    if (sql.includes("GROUP BY sigla_uf")) {
+      return [{ sigla_uf: "PE ", taxa: "11.5" }];
+    }
     if (sql.includes("SUM(total) AS total")) return [this.resumo];
 
     return [];
@@ -90,6 +93,7 @@ describe("loadAnalfabetismoPanel", () => {
     expect(panel.mapa).toEqual([
       { cdMun: "2611606", uf: "PE", nome: "Recife (PE)", taxa: 4.1 },
     ]);
+    expect(panel.estados).toEqual([{ uf: "PE", taxa: 11.5 }]);
   });
 
   it("returns no summary when the selection has nobody aged 15 or more", async () => {
@@ -110,7 +114,7 @@ describe("loadAnalfabetismoPanel", () => {
     expect(serie.params).toEqual(["PE"]);
   });
 
-  it("draws every municipality of the area on the map, whatever the filter", async () => {
+  it("draws every municipality and state of the area on the map, whatever the filter", async () => {
     const db = new AnalfabetismoDatabaseFake();
 
     await loadAnalfabetismoPanel(db.query, {
@@ -120,6 +124,7 @@ describe("loadAnalfabetismoPanel", () => {
     });
 
     expect(db.callFor("GROUP BY cd_mun").params).toEqual([2022]);
+    expect(db.callFor("GROUP BY sigla_uf").params).toEqual([2022]);
     expect(db.callFor("porte_municipio AS porte").params).toEqual([
       2022,
       "PE",

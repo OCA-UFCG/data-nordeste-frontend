@@ -7,7 +7,7 @@ import type { CSSProperties } from "react";
 // do protótipo: o tema o escureceu para 4,5:1 com texto branco (WCAG 1.4.3).
 // A cor de destaque é uma variável CSS: cada painel define o seu tom em
 // `protoToneStyle` no elemento raiz (portais incluídos, porque saem da árvore).
-export type ProtoTone = "idh" | "perfil" | "pib" | "aridez";
+export type ProtoTone = "idh" | "perfil" | "pib" | "aridez" | "educacao";
 
 export type ProtoToneColors = {
   accent: string;
@@ -46,6 +46,14 @@ export const PROTO_TONES: Record<ProtoTone, ProtoToneColors> = {
     accentStrong: "#596e1d",
     accentSoft: "#f1f6d1",
     accentLine: "#e1eda9",
+  },
+
+  // Amarelo-laranja dos painéis de Educação (`AL_THEME` do protótipo).
+  educacao: {
+    accent: "#f99c07",
+    accentStrong: "#b75006",
+    accentSoft: "#fff3c6",
+    accentLine: "#ffe588",
   },
 };
 

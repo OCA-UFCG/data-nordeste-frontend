@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   ANALFABETISMO_CLASSES,
+  analfabetismoMapClasses,
   classifyAnalfabetismo,
+  formatMediaNacional,
 } from "@/features/panels/analfabetismo/analfabetismoClasses";
 
 describe("classifyAnalfabetismo", () => {
@@ -30,5 +32,31 @@ describe("classifyAnalfabetismo", () => {
 describe("ANALFABETISMO_CLASSES", () => {
   it("writes the national average into the first label", () => {
     expect(ANALFABETISMO_CLASSES[0].label("7%")).toBe("≤ Média nacional (7%)");
+  });
+});
+
+describe("formatMediaNacional", () => {
+  it("drops the decimals only when the average is round", () => {
+    expect(formatMediaNacional(7)).toBe("7%");
+    expect(formatMediaNacional(9.62)).toBe("9,62%");
+  });
+});
+
+describe("analfabetismoMapClasses", () => {
+  it("turns the multiples of the average into rate limits", () => {
+    expect(
+      analfabetismoMapClasses(7).map(({ lower, upper }) => [lower, upper]),
+    ).toEqual([
+      [0, 7],
+      [7, 14],
+      [14, 21],
+      [21, 100],
+    ]);
+  });
+
+  it("writes the average of the year in the first label", () => {
+    expect(analfabetismoMapClasses(12.94)[0].label).toBe(
+      "≤ Média nacional (12,94%)",
+    );
   });
 });

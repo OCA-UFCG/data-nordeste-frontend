@@ -1,7 +1,9 @@
 import type { ExpressionSpecification } from "maplibre-gl";
 
 import type {
+  ChoroplethIndicator,
   GeodataStyles,
+  IndicatorStyle,
   PanelIndicator,
   QgisClass,
   QgisOutline,
@@ -13,6 +15,26 @@ export const NO_DATA_COLOR = "#d9d9d9";
 // aparece na tela; o usuário avisou em 24/11/2026 que os limites dos estados
 // não estavam visíveis. A cor do qgz fica, só a espessura ganha um piso.
 export const STATE_OUTLINE_MIN_WIDTH_PX = 1.5;
+
+/**
+ * Estilo de um indicador com classes. O `valores` só existe depois do
+ * `withPanelValues`; sem ele, o erro diz o que falta em vez de quebrar longe.
+ * Ex.: `indicatorStyle(styles, "pib").classes` → as classes do pib.qgz.
+ */
+export function indicatorStyle(
+  styles: GeodataStyles,
+  indicator: ChoroplethIndicator,
+): IndicatorStyle {
+  const style = styles.indicators[indicator];
+
+  if (!style) {
+    throw new Error(
+      `Map indicator "${indicator}" has no style; expected the panel classes applied by withPanelValues before drawing.`,
+    );
+  }
+
+  return style;
+}
 
 /** Nome da propriedade da feição para um ano: `yearField(2023)` → `"v2023"`. */
 export function yearField(ano: number): string {
@@ -161,7 +183,7 @@ export function featurePaint(
   if (indicator === "aridez") {
     return { color: TRANSPARENT_FILL, outline: styles.stateOutline };
   }
-  const style = styles.indicators[indicator];
+  const style = indicatorStyle(styles, indicator);
 
   return {
     color: indicatorFillColor(style.classes, ano, rasterBase),

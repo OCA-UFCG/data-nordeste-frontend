@@ -1,0 +1,110 @@
+import type { FeatureCollection } from "geojson";
+
+import type {
+  GeodataStyles,
+  MapFeatureProps,
+  QgisClass,
+} from "@/features/panelMap/geodataTypes";
+import { yearField } from "@/features/panelMap/qgisPaint";
+
+export type PanelValuesGeodata = {
+  styles: GeodataStyles;
+  features: FeatureCollection;
+};
+
+export type PanelValuesInput = {
+  ano: number;
+
+  // Número de cada município por `code` IBGE; sem número = "sem dado".
+  values: ReadonlyMap<string, number>;
+
+  // Classes na semântica do QGIS (`classForValue`): a 1ª fechada nos dois
+  // lados, as demais abertas embaixo.
+  classes: readonly QgisClass[];
+};
+
+const withYearValue = (
+  props: MapFeatureProps,
+  field: string,
+  values: ReadonlyMap<string, number>,
+): MapFeatureProps => ({ ...props, [field]: values.get(props.code) ?? null });
+
+/**
+ * O indicador `valores` pronto para o mapa: grava o número de cada município
+ * em `v<ano>` na malha e as `classes` como estilo do indicador, com o contorno
+ * dos estados (o mesmo #666666 dos `.qgz`). Daí em diante, preenchimento,
+ * legenda, destaque, tooltip e cartaz funcionam como no PIB.
+ *
+ * @example withPanelValues({ styles, features: municipios }, { ano: 2022, values: taxas, classes }).features.features[0].properties.v2022 // 23.16
+ */
+export function withPanelValues(
+  geodata: PanelValuesGeodata,
+  { ano, values, classes }: PanelValuesInput,
+): PanelValuesGeodata {
+  const field = yearField(ano);
+  const { styles, features } = geodata;
+  const style = {
+    attribute: field,
+    classes: [...classes],
+    outline: styles.stateOutline,
+  };
+
+  return {
+    styles: { ...styles, indicators: { ...styles.indicators, valores: style } },
+    features: {
+      ...features,
+      features: features.features.map((feature) => ({
+        ...feature,
+        properties: withYearValue(
+          feature.properties as MapFeatureProps,
+          field,
+          values,
+        ),
+      })),
+    },
+  };
+}
+
+/**
+ * Mesmo conteúdo em dois mapas de números. O painel monta um Map novo a cada
+ * resposta do servidor; comparar o conteúdo evita reenviar a malha ao motor
+ * (e reenquadrar) quando só o Estado do filtro mudou.
+ *
+ * @example sameValues(new Map([["a", 1]]), new Map([["a", 1]])) // true
+ */
+export function sameValues(
+  a: ReadonlyMap<string, number>,
+  b: ReadonlyMap<string, number>,
+): boolean {
+  if (a === b) return true;
+  if (a.size !== b.size) return false;
+
+  for (const [code, value] of a) {
+    if (b.get(code) !== value) return false;
+  }
+
+  return true;
+}
+
+/**
+ * Mesmas classes (limites, rótulos e cores), na mesma ordem.
+ *
+ * @example sameClasses(classes, [...classes]) // true
+ */
+export function sameClasses(
+  a: readonly QgisClass[],
+  b: readonly QgisClass[],
+): boolean {
+  if (a === b) return true;
+
+  return (
+    a.length === b.length &&
+    a.every(
+      (item, index) =>
+        item.lower === b[index].lower &&
+        item.upper === b[index].upper &&
+        item.label === b[index].label &&
+        item.color === b[index].color,
+    )
+  );
+}

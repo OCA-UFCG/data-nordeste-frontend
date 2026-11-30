@@ -18,6 +18,7 @@ import { usePanelMapAridez } from "@/components/PanelMap/usePanelMapAridez";
 import { usePanelMapControls } from "@/components/PanelMap/usePanelMapControls";
 import { usePanelMapEngine } from "@/components/PanelMap/usePanelMapEngine";
 import { usePanelMapLayers } from "@/components/PanelMap/usePanelMapLayers";
+import { usePanelValuesGeodata } from "@/components/PanelMap/usePanelValuesGeodata";
 import {
   aridezModeFor,
   type PanelMapAridez,
@@ -27,7 +28,10 @@ import {
   featureLevelFor,
   recorteForLevel,
 } from "@/features/panelMap/featureLevel";
-import type { PanelIndicator } from "@/features/panelMap/geodataTypes";
+import type {
+  PanelIndicator,
+  QgisClass,
+} from "@/features/panelMap/geodataTypes";
 import { hoverLevelFor } from "@/features/panelMap/hoverLevel";
 import type { MapTooltipDetails } from "@/features/panelMap/mapTooltip";
 import type { MapLevel, MapRecorte } from "@/features/panelMap/mapRecorte";
@@ -71,6 +75,11 @@ export type PanelMapProps = {
   // do estado, não a soma dos %). Sem ele, a soma do `v<ano>` dos municípios
   // do estado que estão na área.
   stateValues?: ReadonlyMap<string, number>;
+
+  // Indicador `valores`: as classes do painel (limites, rótulo, cor), na
+  // semântica do QGIS. Os `values` pintam as feições e vão para o tooltip.
+  // Nos outros indicadores, ignoradas: as classes vêm do styles.json.
+  classes?: readonly QgisClass[];
 
   // Linhas extras do tooltip, entre o nome e o valor (aridez: % de cada classe
   // por município e por estado). Chaves: `code` IBGE e sigla. Sem ele, só o
@@ -207,10 +216,11 @@ function useReportGeodata(
 }
 
 const PanelMapStage = ({
-  geodata,
+  geodata: loaded,
   ...props
 }: PanelMapProps & { geodata: ReadyGeodata }) => {
   const level = featureLevelFor(props.indicator);
+  const geodata = usePanelValuesGeodata(loaded, props);
 
   useReportGeodata(geodata, props.onGeodata);
   const stage = usePanelMapStage(props, geodata, level);
@@ -258,14 +268,17 @@ const PanelMapStage = ({
 };
 
 /**
- * Mapa MapLibre compartilhado dos painéis (PIB, Demografia, IDH, aridez):
- * carrega os geodados, pinta o indicador com as classes do `.qgz` e transforma
- * o zoom do usuário no recorte territorial do painel. Na aridez, o raster da
- * década é a camada principal e as feições são só contornos, com os números
- * do painel (`values`, `classCounts`, `tooltipDetails`). Sem geodados no
- * ambiente, mostra um aviso no lugar do mapa e o card continua de pé.
+ * Mapa MapLibre compartilhado dos painéis (PIB, Demografia, IDH, aridez,
+ * analfabetismo): carrega os geodados, pinta o indicador com as classes do
+ * `.qgz` e transforma o zoom do usuário no recorte territorial do painel. Na
+ * aridez, o raster da década é a camada principal e as feições são só
+ * contornos, com os números do painel (`values`, `classCounts`,
+ * `tooltipDetails`). No `valores`, a malha municipal é pintada com os
+ * `values` e as `classes` do painel, sem arquivo próprio no GEODATA_DIR. Sem
+ * geodados no ambiente, mostra um aviso no lugar do mapa e o card continua de pé.
  *
  * @example <PanelMap indicator="aridez" ano={2021} area="semiarido" recorte={recorte} deepest="municipio" onRecorteChange={apply} values={asdPorMunicipio} classCounts={predominantes} tooltipDetails={linhasPorClasse} formatValue={formatPercent} valueLabel="Percentual de área suscetível à desertificação" label="Mapa do índice de aridez" />
+ * @example <PanelMap indicator="valores" ano={2022} area="nordeste" recorte={recorte} deepest="municipio" onRecorteChange={apply} values={taxaPorMunicipio} stateValues={taxaPorEstado} classes={classesDaMedia} formatValue={formatPercent} valueLabel="Taxa de analfabetismo" label="Mapa da taxa de analfabetismo" />
  * @example <PanelMap indicator="pib" ano={2023} area="nordeste" recorte={recorte} deepest="municipio" onRecorteChange={apply} formatValue={formatPibReais} valueLabel="PIB" label="Mapa do PIB por município" />
  */
 export const PanelMap = (props: PanelMapProps) => {

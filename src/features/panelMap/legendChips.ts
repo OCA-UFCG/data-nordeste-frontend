@@ -10,6 +10,7 @@ import type {
   PanelIndicator,
 } from "@/features/panelMap/geodataTypes";
 import { featureProps, featuresInArea } from "@/features/panelMap/mapSelection";
+import { indicatorStyle } from "@/features/panelMap/qgisPaint";
 import type { TerritorialArea } from "@/features/panels/territorialFilters";
 
 export type LegendChipInputs = {
@@ -39,5 +40,5 @@ export function legendChips(inputs: LegendChipInputs): LegendChip[] {
   }
   const inArea = featuresInArea(featureProps(features), indicator, area);
 
-  return countByClass(inArea, styles.indicators[indicator].classes, ano);
+  return countByClass(inArea, indicatorStyle(styles, indicator).classes, ano);
 }

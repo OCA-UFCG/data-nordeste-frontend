@@ -554,6 +554,18 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   only inside the panel's Área: the URL comes from
   `aridezRasterFile(year, area)` (`features/panelMap/aridezRaster.ts`) and
   changing the area swaps the image (`usePanelMapAridez`).
+- **Panel-valued indicator `valores`** (added for the illiteracy panel,
+  30/11/2026): a choropleth with no file of its own in GEODATA_DIR. The panel
+  passes `values` (number per municipality code) and `classes` (QGIS-style
+  limits, labels, colours); `usePanelValuesGeodata` writes them into
+  `v<ano>` on `vector/municipios.geojson` and into `styles.indicators.valores`
+  (`withPanelValues`), so fill, legend counts, chip highlight, tooltip and
+  poster work as for the PIB. Values are re-injected only when their content
+  changes (`sameValues`/`sameClasses`): new sources re-frame the map, and the
+  panel builds a new `Map` on every server response. `styles.json` has no
+  `valores`, so the type makes it optional; read styles through
+  `indicatorStyle()`, which throws a named error if the classes are missing.
+  Rates do not add up: a `valores` panel must also pass `stateValues`.
 - **Card pieces** (`src/components/PanelMap/`): `PanelMapCardActions` (the
   shared `ProtoFullscreenButton`, ⓘ and the menu with the basemap credit),
   `usePanelMapCard`, `PanelMapSkeleton` (the loading card keeps the map box
@@ -603,8 +615,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 ## Experimental Catalog (`/demo`)
 
 - **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
-  (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico and
-  Aridez; FNE and the `-powerbi` variants stay out of the catalog.
+  (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico,
+  Aridez and Analfabetismo; FNE and the `-powerbi` variants stay out of the
+  catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
   cannot read that runtime variable; it shows when `NEXT_PUBLIC_APP_ENV` is
@@ -1053,3 +1066,31 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Headless Chrome screenshots (`--screenshot` with `--virtual-time-budget`)
   often capture the SVG charts empty because `ResizeObserver` has not fired;
   check the layout in a real browser or with Playwright waiting for the chart.
+
+## Illiteracy Panel Demo (`/demo/analfabetismo`)
+
+- Reference: section `#analf` of "Painéis · Protótipo navegável · Data
+  Nordeste" (HTML sent by the design team, 30/11/2026). Tone `educacao`
+  (`AL_THEME`: `#f99c07` / `#b75006`), icons `book` and `pages`. Texts and
+  related content come from the Contentful "panels" entry `analfabetismo`.
+- Data: `edu_analfabetismo.vw_analfabetismo`, only in gamma on 30/11/2026. One
+  row per municipality × census × sexo × cor ou raça × faixa etária (60 per
+  municipality and year); censuses 2000, 2010 and 2022 only
+  (`ANALFABETISMO_YEAR_RANGE.available`); 11 UFs (Sudene area). The view also
+  has the territorial flags (`ne`, `semi_21`, `caat_24`, `aas_21`, same as the
+  PIB view), `porte_municipio` (8 bands) and `media_nacional` (a fraction:
+  0.1294 / 0.0962 / 0.07). Rate = `nao_alfabetizadas / total`, as in the
+  Automatic-Reporting; in 2000 and 2010 some rows have alfabetizadas + não
+  alfabetizadas up to 3 people off `total` (IBGE rounding, no effect on the
+  rate). Prototype numbers match the database for Nordeste 2022.
+- Cards: big number, rate by municipal size (`ProtoHBarChart`, bar colours =
+  map classes, dashed national average), the map (`indicator="valores"`, 4
+  classes in multiples of the year's national average, upper limit inclusive:
+  `analfabetismoMapClasses`), rate by age × cor ou raça (`ProtoColumnChart`
+  with legend), literacy goal (`ProtoGauge`, 100 − rate) and the census series
+  (`ProtoColumnChart`, single series; ignores the Ano filter).
+- `ProtoColumnChart`, `ProtoHBarChart` and `ProtoGauge` are generic SVG charts
+  in `ProtoPanel/` (geometry in `features/panels/columnChart.ts`,
+  `hbarChart.ts`, `gaugeArc.ts`), so "Baixar imagem" works on every card.
+  Tests draw them in jsdom with `stubChartWidth`. PIB and Perfil still use
+  their own bars and columns; moving them is a separate step.

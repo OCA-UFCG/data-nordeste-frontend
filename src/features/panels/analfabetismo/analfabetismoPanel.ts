@@ -35,6 +35,7 @@ export type AnalfabetismoResumo = {
 };
 
 export type AnalfabetismoAno = { ano: number; naoAlfabetizadas: number };
+export type AnalfabetismoEstado = { uf: string; taxa: number };
 export type AnalfabetismoPorte = { porte: string; taxa: number };
 
 export type AnalfabetismoMunicipio = {
@@ -45,8 +46,10 @@ export type AnalfabetismoMunicipio = {
 };
 
 // `resumo` é null quando o recorte não tem ninguém de 15 anos ou mais no ano.
-// `porte`, `corIdade` e `serie` seguem Estado e Município do filtro; `mapa`
-// não: são todos os municípios da área, como no PIB e na Aridez.
+// `porte`, `corIdade` e `serie` seguem Estado e Município do filtro; `mapa` e
+// `estados` não: são todos os municípios e estados da área, como no PIB e na
+// Aridez. `estados` é a taxa de cada UF só com os municípios da área (o hover
+// por estado do mapa): taxas não se somam.
 export type AnalfabetismoPanelData = TerritorialSelection & {
   mediaNacional: number | null;
   resumo: AnalfabetismoResumo | null;
@@ -54,6 +57,7 @@ export type AnalfabetismoPanelData = TerritorialSelection & {
   porte: AnalfabetismoPorte[];
   corIdade: AnalfabetismoFaixaTaxas[];
   mapa: AnalfabetismoMunicipio[];
+  estados: AnalfabetismoEstado[];
 };
 
 /**
@@ -74,6 +78,7 @@ export const emptyAnalfabetismoPanel = (
   porte: [],
   corIdade: [],
   mapa: [],
+  estados: [],
 });
 
 // Uma linha por município, ano, sexo, cor ou raça e faixa etária, com as
@@ -203,10 +208,25 @@ const loadMapa = async (query: SqlQuery, filters: TerritorialFilters) => {
   }));
 };
 
+const loadEstados = async (query: SqlQuery, filters: TerritorialFilters) => {
+  const where = whereFor({ ano: filters.ano, area: filters.area }, true);
+  const rows = await query<{ sigla_uf: string; taxa: NumericCell }>(
+    `SELECT sigla_uf, ${TAXA_SQL} AS taxa FROM ${ANALFABETISMO_VIEW}
+     WHERE ${where.sql} GROUP BY sigla_uf HAVING SUM(total) > 0`,
+    where.params,
+  );
+
+  return rows.map((row) => ({
+    uf: row.sigla_uf.trim(),
+    taxa: toNumber(row.taxa),
+  }));
+};
+
 /**
  * Dados do painel de analfabetismo para os filtros da URL: opções de Estado e
  * Município, média nacional do ano, total e taxa do recorte, série dos três
- * censos, taxa por porte, por faixa etária × cor ou raça e por município.
+ * censos, taxa por porte, por faixa etária × cor ou raça, por município e
+ * por estado.
  *
  * @example await loadAnalfabetismoPanel(queryDataDb, { ano: 2022, area: "nordeste" })
  */
@@ -220,7 +240,7 @@ export const loadAnalfabetismoPanel = async (
     requested,
   );
   const { filters } = selection;
-  const [mediaNacional, resumo, serie, porte, corIdade, mapa] =
+  const [mediaNacional, resumo, serie, porte, corIdade, mapa, estados] =
     await Promise.all([
       loadMediaNacional(query, filters.ano),
       loadResumo(query, filters),
@@ -228,7 +248,17 @@ export const loadAnalfabetismoPanel = async (
       loadPorte(query, filters),
       loadCorIdade(query, filters),
       loadMapa(query, filters),
+      loadEstados(query, filters),
     ]);
 
-  return { ...selection, mediaNacional, resumo, serie, porte, corIdade, mapa };
+  return {
+    ...selection,
+    mediaNacional,
+    resumo,
+    serie,
+    porte,
+    corIdade,
+    mapa,
+    estados,
+  };
 };
