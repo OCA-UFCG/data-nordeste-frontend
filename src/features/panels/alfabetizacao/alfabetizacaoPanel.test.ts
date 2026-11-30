@@ -1,0 +1,270 @@
+import { describe, expect, it } from "vitest";
+import { ALFABETIZACAO_GRUPOS } from "@/features/panels/alfabetizacao/alfabetizacaoGrupos";
+import {
+  ALFABETIZACAO_FAIXAS,
+  emptyAlfabetizacaoPanel,
+  loadAlfabetizacaoPanel,
+  ordenarFaixas,
+  taxaAlfabetizacao,
+} from "@/features/panels/alfabetizacao/alfabetizacaoPanel";
+
+type RecordedQuery = { sql: string; params: unknown[] };
+
+// Linhas com os números do Nordeste no Censo 2022 (banco do gamma, 30/11/2026).
+class AlfabetizacaoDatabaseFake {
+  readonly calls: RecordedQuery[] = [];
+
+  readonly query = async <Row>(sql: string, params: unknown[]) => {
+    this.calls.push({ sql, params });
+
+    return this.rowsFor(sql) as Row[];
+  };
+
+  callFor(fragment: string): RecordedQuery {
+    const call = this.calls.find(({ sql }) => sql.includes(fragment));
+
+    if (!call) throw new Error(`No query containing "${fragment}" was run.`);
+
+    return call;
+  }
+
+  private rowsFor(sql: string): object[] {
+    if (sql.includes("DISTINCT sigla_uf")) {
+      return [
+        { sigla_uf: "AL", estado_uf: "Alagoas" },
+        { sigla_uf: "PE", estado_uf: "Pernambuco" },
+      ];
+    }
+    if (sql.includes("municipio_uf FROM")) {
+      return [{ cd_mun: "2611606", municipio_uf: "Recife (PE)" }];
+    }
+    if (sql.includes("SUM(geral_pop)")) {
+      return [
+        {
+          grupo_pop: "690459",
+          grupo_alf: "541313",
+          grupo_nalf: "149146",
+          geral_pop: "42949009",
+          geral_alf: "36859333",
+          geral_nalf: "6089676",
+        },
+      ];
+    }
+    if (sql.includes("GROUP BY sigla_uf")) {
+      return [
+        { sigla_uf: "AL", estado_uf: "Alagoas", alf: "702", pop: "1000" },
+        { sigla_uf: "BA", estado_uf: "Bahia", alf: "817", pop: "1000" },
+      ];
+    }
+    if (sql.includes("GROUP BY idade")) {
+      return [
+        {
+          idade: "65 anos ou mais",
+          homens_alf: "423",
+          homens_pop: "1000",
+          mulheres_alf: "408",
+          mulheres_pop: "1000",
+        },
+      ];
+    }
+    if (sql.includes("GROUP BY ano")) {
+      return [
+        {
+          ano: 2010,
+          grupo_pop: "160640",
+          grupo_alf: "121455",
+          grupo_nalf: "39181",
+        },
+        {
+          ano: 2022,
+          grupo_pop: "405132",
+          grupo_alf: "332213",
+          grupo_nalf: "72919",
+        },
+      ];
+    }
+    if (sql.includes("grupo_pop > 0") && sql.includes("ano = $1")) {
+      return [
+        {
+          cd_mun: "2611606",
+          nm_mun: "Recife",
+          sigla_uf: "PE",
+          alf: 94,
+          pop: 97,
+        },
+      ];
+    }
+
+    return [];
+  }
+}
+
+const { quilombola: QUILOMBOLA, indigena: INDIGENA } = ALFABETIZACAO_GRUPOS;
+
+describe("taxaAlfabetizacao", () => {
+  it("rounds to one decimal, like the panel shows", () => {
+    expect(taxaAlfabetizacao(541_313, 690_459)).toBe(78.4);
+  });
+
+  it("has no rate without population", () => {
+    expect(taxaAlfabetizacao(0, 0)).toBeNull();
+  });
+});
+
+describe("ordenarFaixas", () => {
+  it("keeps the card order and leaves missing groups empty", () => {
+    const faixas = ordenarFaixas([
+      {
+        idade: "15 a 19 anos",
+        homens_alf: 95,
+        homens_pop: 100,
+        mulheres_alf: 0,
+        mulheres_pop: 0,
+      },
+    ]);
+
+    expect(faixas.map(({ faixa }) => faixa)).toEqual([...ALFABETIZACAO_FAIXAS]);
+    expect(faixas[0]).toEqual({
+      faixa: "65 anos ou mais",
+      homens: null,
+      mulheres: null,
+    });
+    expect(faixas.at(-1)).toEqual({
+      faixa: "15 a 19 anos",
+      homens: 95,
+      mulheres: null,
+    });
+  });
+});
+
+describe("loadAlfabetizacaoPanel", () => {
+  it("returns totals, state and age rates and the municipal map", async () => {
+    const db = new AlfabetizacaoDatabaseFake();
+    const panel = await loadAlfabetizacaoPanel(db.query, QUILOMBOLA, {
+      ano: 2022,
+      area: "nordeste",
+    });
+
+    expect(panel.grupo).toEqual({
+      populacao: 690_459,
+      alfabetizados: 541_313,
+      naoAlfabetizados: 149_146,
+    });
+    expect(panel.geral.alfabetizados).toBe(36_859_333);
+    expect(panel.faixas[0]).toEqual({
+      faixa: "65 anos ou mais",
+      homens: 42.3,
+      mulheres: 40.8,
+    });
+    expect(panel.mapa).toEqual([
+      { code: "2611606", name: "Recife", uf: "PE", taxa: 96.9 },
+    ]);
+  });
+
+  it("lists the states from the highest rate to the lowest", async () => {
+    const db = new AlfabetizacaoDatabaseFake();
+    const panel = await loadAlfabetizacaoPanel(db.query, QUILOMBOLA, {
+      ano: 2022,
+      area: "nordeste",
+    });
+
+    expect(panel.estados).toEqual([
+      { sigla: "BA", nome: "Bahia", taxa: 81.7 },
+      { sigla: "AL", nome: "Alagoas", taxa: 70.2 },
+    ]);
+  });
+
+  it("offers only municipalities with a quilombola population", async () => {
+    const db = new AlfabetizacaoDatabaseFake();
+
+    await loadAlfabetizacaoPanel(db.query, QUILOMBOLA, {
+      ano: 2022,
+      area: "nordeste",
+    });
+
+    expect(db.callFor("municipio_uf FROM").sql).toContain("grupo_pop > 0");
+  });
+
+  it("cuts states by area and state but not by municipality", async () => {
+    const db = new AlfabetizacaoDatabaseFake();
+
+    await loadAlfabetizacaoPanel(db.query, QUILOMBOLA, {
+      ano: 2022,
+      area: "nordeste",
+      uf: ["PE"],
+      mun: ["2611606"],
+    });
+
+    const estados = db.callFor("GROUP BY sigla_uf");
+    const totais = db.callFor("SUM(geral_pop)");
+
+    expect(estados.sql).not.toContain("cd_mun =");
+    expect(estados.params).toEqual([2022, "PE"]);
+    expect(totais.params).toEqual([2022, "PE", "2611606"]);
+  });
+
+  it("loads the map for every municipality, whatever the filters", async () => {
+    const db = new AlfabetizacaoDatabaseFake();
+
+    await loadAlfabetizacaoPanel(db.query, QUILOMBOLA, {
+      ano: 2022,
+      area: "semiarido",
+      uf: ["PE"],
+    });
+
+    expect(db.callFor("ano = $1 AND grupo_pop > 0").params).toEqual([2022]);
+  });
+});
+
+describe("loadAlfabetizacaoPanel for the indigenous population", () => {
+  it("reads the indigenous view with the 2025 Caatinga column", async () => {
+    const db = new AlfabetizacaoDatabaseFake();
+
+    await loadAlfabetizacaoPanel(db.query, INDIGENA, {
+      ano: 2010,
+      area: "caatinga",
+    });
+
+    const totais = db.callFor("SUM(geral_pop)");
+
+    expect(totais.sql).toContain("vw_alfabetizacao_indigena");
+    expect(totais.sql).toContain("caat_25 AS caatinga");
+    expect(totais.params).toEqual([2010]);
+  });
+
+  it("loads every census of the place for the historical series", async () => {
+    const db = new AlfabetizacaoDatabaseFake();
+    const panel = await loadAlfabetizacaoPanel(db.query, INDIGENA, {
+      ano: 2022,
+      area: "nordeste",
+      uf: ["PE"],
+    });
+
+    expect(db.callFor("GROUP BY ano").params).toEqual(["PE"]);
+    expect(panel.serie.map(({ ano }) => ano)).toEqual([2010, 2022]);
+    expect(panel.serie[0].contagem.alfabetizados).toBe(121_455);
+  });
+
+  it("skips the series for the quilombola census, which has one year", async () => {
+    const db = new AlfabetizacaoDatabaseFake();
+    const panel = await loadAlfabetizacaoPanel(db.query, QUILOMBOLA, {
+      ano: 2022,
+      area: "nordeste",
+    });
+
+    expect(db.calls.some(({ sql }) => sql.includes("GROUP BY ano"))).toBe(
+      false,
+    );
+    expect(panel.serie).toEqual([]);
+  });
+});
+
+describe("emptyAlfabetizacaoPanel", () => {
+  it("keeps the filters and has no data", () => {
+    const panel = emptyAlfabetizacaoPanel({ ano: 2022, area: "nordeste" });
+
+    expect(panel.filters).toEqual({ ano: 2022, area: "nordeste" });
+    expect(panel.grupo.populacao).toBe(0);
+    expect(panel.mapa).toEqual([]);
+  });
+});

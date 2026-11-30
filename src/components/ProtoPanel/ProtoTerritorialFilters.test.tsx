@@ -34,11 +34,11 @@ const DATA: TerritorialSelection = {
   ],
 };
 
-const renderBar = (onChange = vi.fn()) => {
+const renderBar = (onChange = vi.fn(), years = [2022, 2021]) => {
   render(
     <ProtoTerritorialFilters
       data={DATA}
-      years={[2022, 2021]}
+      years={years}
       onChange={onChange}
       onClear={vi.fn()}
       isDefault={false}
@@ -107,5 +107,26 @@ describe("ProtoTerritorialFilters single choice", () => {
     expect(
       screen.queryByRole("button", { name: "Limpar seleção" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("ProtoTerritorialFilters years", () => {
+  // Painel de um ano só (alfabetização quilombola, Censo 2022): o Figma não
+  // tem o campo Ano, e não haveria o que escolher.
+  it("hides the year field when the panel has a single year", () => {
+    renderBar(vi.fn(), [2022]);
+
+    expect(screen.queryByRole("button", { name: /^Ano/ })).toBeNull();
+    expect(
+      screen.getAllByRole("button", { name: /^Estado/ }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("shows the year field when there is a year to choose", () => {
+    renderBar();
+
+    expect(
+      screen.getAllByRole("button", { name: /^Ano/ }).length,
+    ).toBeGreaterThan(0);
   });
 });
