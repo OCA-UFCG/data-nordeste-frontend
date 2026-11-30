@@ -99,6 +99,37 @@ const PATHS_24: Record<string, ReactNode> = {
       <path d="M11 7h7M11 10.5h7M11 14h4" />
     </>
   ),
+
+  // Cruz dos painéis de Saúde (`IC.health` do protótipo).
+  health: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M12 8v8M8 12h8" />
+    </>
+  ),
+
+  // Números de destaque dos estabelecimentos de saúde (`IC.sahouse`,
+  // `IC.sashield`, `IC.sapulse` e `IC.sakit` do protótipo).
+  clinic: (
+    <>
+      <path d="M3 11l9-8 9 8v10H3z" />
+      <path d="M12 11v6M9 14h6" />
+    </>
+  ),
+  shieldCross: (
+    <>
+      <path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" />
+      <path d="M12 9v6M9 12h6" />
+    </>
+  ),
+  pulse: <path d="M3 12h4l2-6 4 12 2-6h6" />,
+  medKit: (
+    <>
+      <rect x="3" y="7" width="18" height="14" rx="2" />
+      <path d="M9 7V4h6v3M12 11v6M9 14h6" />
+    </>
+  ),
+
   area: (
     <>
       <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
