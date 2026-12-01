@@ -116,7 +116,11 @@ export type PanelMapProps = {
   createEngine?: typeof createPanelMapEngine;
 };
 
-const FRAME = "relative w-full overflow-hidden";
+// WARNING: o CSS do MapLibre põe `.maplibregl-cooperative-gesture-screen` (o
+// aviso "Use Ctrl + roda do mouse") com z-index 99999. `isolate` cria um
+// contexto de empilhamento no quadro, então esse aviso fica dentro do card e
+// não passa por cima do cabeçalho fixo do site.
+const FRAME = "relative isolate w-full overflow-hidden";
 const DEFAULT_FRAME_HEIGHT = "min-h-80";
 
 const frameClass = (className: string | undefined) =>
