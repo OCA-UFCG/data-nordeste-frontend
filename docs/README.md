@@ -614,6 +614,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 ## Experimental Catalog (`/demo`)
 
+- **Porting a Power BI panel:** the workflow, team decisions and the Power BI
+  parity check live in the project skill `.claude/skills/painel-nativo/SKILL.md`
+  (Claude Code loads it when a new panel is requested).
 - **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
   (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico,
   Aridez, Analfabetismo, Estabelecimentos de saúde and População quilombola;
