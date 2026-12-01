@@ -75,7 +75,7 @@ const IDHM_BIG_NUMBERS: readonly {
  * Os seis números do município no Censo do filtro. Sem dado, o valor fica
  * vazio ("sem dado neste ano").
  *
- * @example idhmBigNumbers(panel, "Recife (PE)")[0].value // "0,772"
+ * @example idhmBigNumbers(panel, "Recife (PE)")[0].value // "0,77"
  */
 export const idhmBigNumbers = (
   data: IdhmPanelData,

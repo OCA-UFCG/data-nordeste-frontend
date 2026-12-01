@@ -7,9 +7,9 @@ import {
 } from "@/features/panels/idhm/idhmFormat";
 
 describe("idhm format", () => {
-  it("writes the index with the Atlas' three digits", () => {
-    expect(formatIdhm(0.772)).toBe("0,772");
-    expect(formatIdhm(0.66)).toBe("0,660");
+  it("writes the index with two digits, as in the prototype", () => {
+    expect(formatIdhm(0.772)).toBe("0,77");
+    expect(formatIdhm(0.66)).toBe("0,66");
   });
 
   it("writes the Gini with two digits", () => {

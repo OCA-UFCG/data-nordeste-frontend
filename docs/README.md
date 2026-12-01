@@ -1213,8 +1213,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (`IDHM_CLASSES`). The map gets an empty `stateValues`: the state hover must
   not show a sum of indices. Zooming the map out does not clear the
   municipality; only picking another one changes the filter.
-- Deviations from the prototype: three decimals (Atlas precision; with two,
-  Recife's Educação 0,698 read "0,70", the next band), and the source names
+- Two decimals on screen (big numbers, column labels, tooltips), as in the
+  prototype (review of PR #458); the Atlas publishes three. Only the display
+  rounds: the band colour comes from the raw value, so Recife's Educação
+  shows "0,70" while staying in the "Médio" band (0,698).
+- Deviation from the prototype: the source names
   the Atlas do Desenvolvimento Humano (PNUD, Ipea, FJP) besides the IBGE.
 - In 2010 no municipality of the area reaches "Muito alto" (max 0,788), so
   that legend chip shows 0.

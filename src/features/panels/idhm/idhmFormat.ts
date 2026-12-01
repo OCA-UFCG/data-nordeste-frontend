@@ -1,14 +1,15 @@
 import { formatNumber, formatReaisCompact } from "@/features/panels/format";
 
-// INTENTIONAL: três casas, como o Atlas publica. O protótipo arredonda para
-// duas ("0,77"), mas aí Recife teria Educação "0,70" (faixa alta) com o
-// valor real 0,698 (faixa média).
-export const IDHM_DIGITS = 3;
+// INTENTIONAL: duas casas na tela, como no protótipo ("0,77"), a pedido da
+// revisão do PR #458; o Atlas publica três. Só a exibição arredonda: a faixa
+// (cor da coluna e do mapa) sai do valor bruto, então Educação de Recife
+// aparece "0,70" na faixa média (0,698).
+export const IDHM_DIGITS = 2;
 
 /**
- * IDHM e seus componentes, com as três casas do Atlas.
+ * IDHM e seus componentes, com duas casas.
  *
- * @example formatIdhm(0.772) // "0,772"
+ * @example formatIdhm(0.772) // "0,77"
  */
 export const formatIdhm = (value: number): string =>
   formatNumber(value, IDHM_DIGITS);

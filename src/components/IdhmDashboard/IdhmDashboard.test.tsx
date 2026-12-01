@@ -69,10 +69,10 @@ describe("idhmBigNumbers", () => {
     const cells = idhmBigNumbers(PANEL, "Recife (PE)");
 
     expect(cells.map((cell) => cell.value)).toEqual([
-      "0,772",
-      "0,698",
-      "0,825",
-      "0,798",
+      "0,77",
+      "0,70",
+      "0,83",
+      "0,80",
       "0,68",
       "R$ 1,14 mil",
     ]);
@@ -109,6 +109,17 @@ describe("IdhmDashboard", () => {
     expect(screen.getAllByText(IDHM_CARD_TITLES.map).length).toBeGreaterThan(0);
     expect(screen.getByText("Índice de Gini")).toBeTruthy();
     expect(screen.getByText("Recife (PE) · 1991, 2000 e 2010")).toBeTruthy();
+  });
+
+  it("rounds the column label but colours the band by the raw value", () => {
+    const { container } = renderPanel({
+      ...PANEL,
+      serie: [{ ano: 2010, idhm: 0.698 }],
+    });
+
+    expect(screen.getAllByText("0,70").length).toBeGreaterThan(0);
+    expect(container.querySelector('svg rect[fill="#FFBE20"]')).not.toBeNull();
+    expect(container.querySelector('svg rect[fill="#00BD47"]')).toBeNull();
   });
 
   it("has no area filter", () => {
