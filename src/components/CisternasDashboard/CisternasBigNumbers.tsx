@@ -9,7 +9,7 @@ import {
   CISTERNAS_BIG_NUMBER_INFO,
   CISTERNAS_BIG_NUMBER_LABELS,
 } from "@/components/CisternasDashboard/cisternasTexts";
-import { CISTERNAS_ICON } from "@/components/CisternasDashboard/cisternasTheme";
+import type { ProtoIconName } from "@/components/ProtoPanel/ProtoIcon";
 import { formatPessoas } from "@/features/panels/format";
 import type {
   CisternasPanelData,
@@ -17,17 +17,29 @@ import type {
 } from "@/features/panels/cisternas/cisternasPanel";
 import { describeTerritorialSelection } from "@/features/panels/territorialOptions";
 
-// Chip do ícone no tom hídrico: o fundo é o accent do tom; a gota segue o azul
-// do Figma, que não tem token no tom.
-const ICON_CLASS = "bg-(--proto-accent-soft) text-[#35b2db]";
+// Chip do ícone no tom hídrico, como o `.bn .ico` do protótipo: fundo no
+// accent-soft e ícone no accent-strong do tom.
+const ICON_CLASS = "bg-(--proto-accent-soft) text-(--proto-accent-strong)";
 
 // Os quatro números do painel, na ordem do Figma: o total e as três finalidades.
-const CISTERNAS_BIG_NUMBER_KEYS: readonly (keyof CisternasResumo)[] = [
+const CISTERNAS_BIG_NUMBER_KEYS = [
   "total",
   "abastecimento",
   "producao",
   "escolares",
-];
+] as const satisfies readonly (keyof CisternasResumo)[];
+
+// Um ícone por número, como o `CI_BN` do protótipo navegável: casa (total),
+// copo (1ª água), trator (2ª água) e escola.
+const CISTERNAS_BIG_NUMBER_ICONS: Record<
+  (typeof CISTERNAS_BIG_NUMBER_KEYS)[number],
+  ProtoIconName
+> = {
+  total: "cihouse",
+  abastecimento: "ciglass",
+  producao: "citractor",
+  escolares: "cischool",
+};
 
 /**
  * Os quatro números de destaque do recorte e ano. Sem cisterna no recorte, os
@@ -41,7 +53,7 @@ export const cisternasBigNumbers = (
   const caption = describeTerritorialSelection(data, true);
 
   return CISTERNAS_BIG_NUMBER_KEYS.map((key) => ({
-    icon: CISTERNAS_ICON,
+    icon: CISTERNAS_BIG_NUMBER_ICONS[key],
     label: CISTERNAS_BIG_NUMBER_LABELS[key],
     caption,
     info: CISTERNAS_BIG_NUMBER_INFO[key],

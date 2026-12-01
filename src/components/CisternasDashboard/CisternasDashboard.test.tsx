@@ -94,6 +94,15 @@ describe("cisternasBigNumbers", () => {
     ]);
   });
 
+  it("gives each number its own icon, as in the prototype", () => {
+    expect(cisternasBigNumbers(PANEL).map(({ icon }) => icon)).toEqual([
+      "cihouse",
+      "ciglass",
+      "citractor",
+      "cischool",
+    ]);
+  });
+
   it("uses the selection as caption", () => {
     expect(cisternasBigNumbers(PANEL)[0].caption).toBe("Nordeste · 2026");
   });
@@ -148,10 +157,12 @@ describe("CisternasDashboard", () => {
     expect(lastMapProps().variant).toBe("flat");
   });
 
-  it("gives the map card the mobile title for narrow screens", () => {
+  it("gives the map card one title on every screen width", () => {
     renderPanel();
 
-    expect(screen.getByText("Quantidade de cisternas entregues")).toBeTruthy();
+    expect(
+      screen.getAllByText("Quantidade de cisternas entregues").length,
+    ).toBeGreaterThan(0);
   });
 
   it("sends the map zoom through the same request as the filter bar", () => {
@@ -165,15 +176,19 @@ describe("CisternasDashboard", () => {
     );
   });
 
-  // A unidade acompanha as colunas: abaixo de 560 px do gráfico vai para o
-  // subtítulo e o título do download; acima, o número inteiro e o período.
-  it("puts the unit in the subtitle and the download title on a phone-width chart", () => {
+  // WHY: no celular as colunas viram "1,16" e a unidade vai para a nota abaixo
+  // do gráfico; o eixo continua "mi" e o subtítulo mantém o período.
+  it("shows short labels, compact ticks and the unit note on a phone-width chart", () => {
     stubChartWidth(393);
     renderPanel();
 
     expect(screen.getByText("1,16")).toBeInTheDocument();
+    expect(screen.getAllByText(/\d mi$/).length).toBeGreaterThan(0);
     expect(
-      screen.getAllByText("Nordeste · valores em milhões").length,
+      screen.getByText("Valores sobre as colunas em milhões de cisternas."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Nordeste · 2010 e 2020 e 2026").length,
     ).toBeGreaterThan(0);
     expect(
       screen.getByRole("button", {
@@ -182,12 +197,13 @@ describe("CisternasDashboard", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the full numbers and the period on a wide chart", () => {
+  it("shows the full numbers, the period and no note on a wide chart", () => {
     stubChartWidth(1200);
     renderPanel();
 
     expect(screen.getByText("1.160.120")).toBeInTheDocument();
     expect(screen.queryByText("1,16")).toBeNull();
+    expect(screen.queryByText(/Valores sobre as colunas/)).toBeNull();
     expect(
       screen.getAllByText("Nordeste · 2010 e 2020 e 2026").length,
     ).toBeGreaterThan(0);
@@ -206,16 +222,22 @@ describe("CisternasDashboard", () => {
     );
   });
 
-  it("opens the Veja análise without text", () => {
+  it("opens the Veja análise with the Panorama text", () => {
     renderPanel();
 
     const button = screen.getByRole("button", { name: /Veja análise/ });
 
     fireEvent.click(button);
 
-    expect(
-      screen.getByRole("dialog", { name: "Veja análise" }).textContent,
-    ).toContain("Não há texto disponível para a combinação de filtros");
+    const dialog = screen.getByRole("dialog", { name: "Veja análise" });
+
+    expect(dialog.textContent).toContain("Panorama");
+    expect(dialog.textContent).toContain(
+      "O recorte selecionado (Nordeste) soma 1,28 milhão de cisternas entregues.",
+    );
+    expect(dialog.textContent).not.toContain(
+      "Não há texto disponível para a combinação de filtros",
+    );
   });
 
   it("shows the no-data notice, the map alone and no Veja análise without cisternas", () => {

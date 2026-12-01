@@ -33,25 +33,20 @@ const pickEscala = (maxValue: number): Escala => {
   return ESCALA_UNIDADES;
 };
 
-// WHY: eixo sem zeros à direita ("1,5" e "1", não "1,50" e "1,00"); os rótulos
-// das colunas mantêm as casas fixas ("1,16").
-const formatTrimmed = (value: number, digits: number): string =>
-  new Intl.NumberFormat("pt-BR", { maximumFractionDigits: digits }).format(
-    value,
-  );
-
 export type CisternasEscala = {
   divisor: number;
   unidade: CisternasUnidade;
-  suffix: string | null;
+
+  // Nota abaixo do gráfico no celular ("Valores sobre as colunas em milhões de
+  // cisternas."); `null` quando o valor já sai na unidade e não há o que dizer.
+  nota: string | null;
   formatLabel: (value: number) => string;
-  formatTick: (value: number) => string;
 };
 
 /**
  * Escala de exibição do gráfico de cisternas, escolhida pelo maior total da
- * série. `suffix` vai para o subtítulo no celular ("valores em milhões") e é
- * `null` quando o valor já sai na unidade.
+ * série. `formatLabel` é o rótulo curto das colunas ("1,16"); a `nota` explica
+ * a unidade fora do SVG.
  *
  * @example cisternasEscala(1_278_849).formatLabel(1_160_120) // "1,16"
  */
@@ -61,8 +56,9 @@ export const cisternasEscala = (maxValue: number): CisternasEscala => {
   return {
     divisor,
     unidade,
-    suffix: unidade ? `valores em ${unidade}` : null,
+    nota: unidade
+      ? `Valores sobre as colunas em ${unidade} de cisternas.`
+      : null,
     formatLabel: (value) => formatNumber(value / divisor, digits),
-    formatTick: (value) => formatTrimmed(value / divisor, digits),
   };
 };

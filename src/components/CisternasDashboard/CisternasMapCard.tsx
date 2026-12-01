@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import type { CisternasCardProps } from "@/components/CisternasDashboard/cisternasCardProps";
 import {
   CISTERNAS_CARD_INFO,
-  CISTERNAS_CARD_MOBILE_TITLES,
   CISTERNAS_CARD_SOURCE,
   CISTERNAS_CARD_TITLES,
   CISTERNAS_VALUE_LABEL,
@@ -22,7 +21,6 @@ import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { areaLabel } from "@/features/panels/territorialOptions";
 
 const TITLE = CISTERNAS_CARD_TITLES.map;
-const MOBILE_TITLE = CISTERNAS_CARD_MOBILE_TITLES.map;
 
 // Figma mobile: caixa do mapa de 311 × 320, em vez dos 400 px do PROTO_MAP_FILL_CLASS.
 const MOBILE_BOX_CLASS = `${PROTO_MAP_FILL_CLASS} max-[700px]:h-[320px]`;
@@ -78,7 +76,6 @@ export const CisternasMapCard = ({
   return (
     <ProtoValuesMapCard
       title={TITLE}
-      mobileTitle={MOBILE_TITLE}
       subtitle={`Municípios · ${areaLabel(selection.area)} · ${selection.ano}`}
       info={CISTERNAS_CARD_INFO.map}
       source={CISTERNAS_CARD_SOURCE}

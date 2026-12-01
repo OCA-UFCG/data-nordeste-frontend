@@ -26,6 +26,7 @@ import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { useProtoCardMenuValue } from "@/components/ProtoPanel/useProtoCardMenuValue";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
 import { useTerritorialPanel } from "@/components/ProtoPanel/useTerritorialPanel";
+import { buildCisternasAnalise } from "@/features/panels/cisternas/cisternasAnalise";
 import {
   resolveCisternasCardStates,
   type CisternasCardStates,
@@ -35,6 +36,7 @@ import {
   type CisternasPanelData,
 } from "@/features/panels/cisternas/cisternasPanel";
 import { listYears } from "@/features/panels/territorialFilters";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import {
   describeTerritorialPlace,
   isDefaultTerritorialFilters,
@@ -51,16 +53,20 @@ const LOADING_STATES: CisternasCardStates = {
   municipios: "loading",
 };
 
+// Texto do "Veja análise": o lugar curto vai na frase, o completo no rodapé.
+const buildAnalise = (data: CisternasPanelData) =>
+  buildCisternasAnalise({
+    data,
+    place: describeSelectedTerritory(data),
+    placeFull: describeTerritorialPlace(data),
+  });
+
 /**
  * Painel de cisternas no formato do protótipo: barra de filtros, grade de
  * cards, o "Veja análise" e a fonte com o catálogo. `failed`: a consulta falhou
  * e os cards mostram o erro com "Tentar de novo". Sem cisterna no território e
  * ano, mostra o aviso e o mapa. `loading`: a página ainda carrega
  * (`loading.tsx`) e todos os cards mostram o esqueleto.
- *
- * INTENTIONAL: o "Veja análise" aparece sem texto por enquanto (decisão do time,
- * 01/12/2026); o botão já abre com o aviso de texto indisponível. Quando houver
- * texto, criar cisternasAnalise.ts como aridezAnalise.ts.
  *
  * @example <CisternasDashboard data={panel} catalogHref="/catalog?category=agua" macroTheme="Segurança Hídrica" updatedAt="11/2026" />
  */
@@ -128,7 +134,11 @@ export const CisternasDashboard = ({
         {/* Mesmo espaço até os cards que no Perfil: 24 px, 16 no celular. */}
         {showEmpty ? null : (
           <div className="mb-6 max-[700px]:mb-4">
-            <ProtoVejaMais analysis={null} state={panel.states.bigNumbers} />
+            <ProtoVejaMais
+              analysis={buildAnalise(data)}
+              state={panel.states.bigNumbers}
+              icon={CISTERNAS_ICON}
+            />
           </div>
         )}
         <ProtoCardMenuContext.Provider value={cardMenu}>

@@ -43,37 +43,28 @@ const SERIES = [
 ];
 
 // Subtítulo: "Nordeste · 2010 e 2020 a 2026". Sem anos na série, só o lugar.
-const describePeriodoSubtitle = (
-  place: string,
-  anos: readonly number[],
-): string => {
+const describeSubtitle = (place: string, anos: readonly number[]): string => {
   const periodo = describeYearSpans(anos);
 
   return periodo ? `${place} · ${periodo}` : place;
 };
 
-// Em chart estreito, o subtítulo leva a unidade ("valores em milhões"); sem
-// unidade (valores já na escala cheia), vale o período como no desktop.
-const describeSubtitle = (
-  place: string,
-  anos: readonly number[],
-  escala: CisternasEscala,
-  narrow: boolean,
-): string =>
-  narrow && escala.suffix
-    ? `${place} · ${escala.suffix}`
-    : describePeriodoSubtitle(place, anos);
-
-// Título do download: a unidade entra no nome da imagem junto com os números.
+// Título do download: a unidade entra no nome da imagem junto com os números,
+// porque a nota de unidade fica fora do SVG.
 const describeMenuTitle = (escala: CisternasEscala, narrow: boolean): string =>
   narrow && escala.unidade ? `${TITLE} (${escala.unidade})` : TITLE;
 
-// Escala e formatadores só mudam em chart estreito; no desktop o número sai
-// inteiro ("1.160.120") e o eixo em forma curta, como antes.
-const chartFormatters = (escala: CisternasEscala, narrow: boolean) =>
-  narrow
-    ? { formatLabel: escala.formatLabel, formatTick: escala.formatTick }
-    : { formatLabel: undefined, formatTick: formatNumberAxis };
+// WHY: só os rótulos das colunas encurtam no celular ("1,16"); o eixo segue o
+// formato compacto do desktop ("1,2 mi") e a unidade vai na nota abaixo.
+const labelFormatter = (escala: CisternasEscala, narrow: boolean) =>
+  narrow ? escala.formatLabel : undefined;
+
+// Nota centralizada abaixo do gráfico; sem unidade (valores na escala cheia),
+// não há nota.
+const NoteBelow = ({ nota }: { nota: string | null }) =>
+  nota ? (
+    <p className="mt-2 text-center text-[11px] text-grey-800">{nota}</p>
+  ) : null;
 
 /**
  * Card da evolução do número acumulado de cisternas: uma coluna por ano da
@@ -91,13 +82,12 @@ export const CisternasEvolucaoCard = ({
   const anos = data.serie.map((point) => point.ano);
   const escala = cisternasEscala(maxTotal(data.serie));
   const narrow = isNarrowChart(width);
-  const formatters = chartFormatters(escala, narrow);
 
   return (
     <ProtoCard
       {...status}
       title={TITLE}
-      subtitle={describeSubtitle(place, anos, escala, narrow)}
+      subtitle={describeSubtitle(place, anos)}
       kind="line"
       actions={
         <>
@@ -119,12 +109,14 @@ export const CisternasEvolucaoCard = ({
           series={SERIES}
           valueLabel={CISTERNAS_VALUE_LABEL}
           formatValue={formatPessoas}
-          formatLabel={formatters.formatLabel}
-          formatTick={formatters.formatTick}
+          formatLabel={labelFormatter(escala, narrow)}
+          formatTick={formatNumberAxis}
           showValues
+          showGrid={false}
           height={250}
           svgRef={chart.ref}
         />
+        {narrow ? <NoteBelow nota={escala.nota} /> : null}
       </div>
     </ProtoCard>
   );

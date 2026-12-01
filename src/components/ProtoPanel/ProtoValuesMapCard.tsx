@@ -22,9 +22,6 @@ export const PROTO_MAP_FILL_CLASS =
 
 export type ProtoValuesMapCardProps = {
   title: string;
-
-  // Título abaixo de 700 px; sem ele, o mesmo `title`.
-  mobileTitle?: string;
   subtitle: string;
   info: string;
 
@@ -50,7 +47,6 @@ export type ProtoValuesMapCardProps = {
  */
 export const ProtoValuesMapCard = ({
   title,
-  mobileTitle,
   subtitle,
   info,
   source,
@@ -69,7 +65,6 @@ export const ProtoValuesMapCard = ({
       state={state}
       onRetry={onRetry}
       title={title}
-      mobileTitle={mobileTitle}
       subtitle={subtitle}
       kind="map"
       skeleton={<PanelMapSkeleton boxClassName={boxClassName} />}

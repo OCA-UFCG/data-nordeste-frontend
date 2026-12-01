@@ -1262,7 +1262,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (`features/panelMap/stateLabels.ts`; they are not in the downloaded image),
   no controls in the card (zoom only in fullscreen) and legend chips without
   counts. Every other panel keeps the basemap style. Ranking, evolution and uses follow the full filter.
-- "Veja análise" is rendered without text on purpose (team decision on
-  01/12/2026). When the analysis has text, add `cisternasAnalise.ts` the same
-  way Aridez does it.
+- "Veja análise" text comes from the navigable prototype (`ciText()`), built by
+  `features/panels/cisternas/cisternasAnalise.ts` from the filters: "Panorama"
+  (largest use share of the total) and "Evolução" (first year, 2020 when it
+  is in the series, and the selected year). Null without cisterna in the
+  territory.
 - Source: SESAN (`CISTERNAS_SOURCE`).
