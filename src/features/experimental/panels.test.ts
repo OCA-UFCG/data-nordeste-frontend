@@ -7,9 +7,11 @@ const post = (link: string) => ({ title: link, link }) as IPublication;
 describe("pickExperimentalPanels", () => {
   it("segue a ordem do catálogo e aponta para a demo", () => {
     const panels = pickExperimentalPanels([
+      post("/data-panel/demografia_quilombola"),
       post("/data-panel/alfabetizacao_indigena"),
       post("/data-panel/mortalidade"),
       post("/data-panel/estabelecimentos"),
+      post("/data-panel/imunizacao"),
       post("/data-panel/analfabetismo"),
       post("/data-panel/aridez"),
       post("/data-panel/pib"),
@@ -22,6 +24,8 @@ describe("pickExperimentalPanels", () => {
       "/demo/analfabetismo",
       "/demo/alfabetizacao-indigena",
       "/demo/estabelecimentos-de-saude",
+      "/demo/populacao-quilombola",
+      "/demo/imunizacao",
       "/demo/mortalidade-infantil",
     ]);
   });

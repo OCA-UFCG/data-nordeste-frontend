@@ -616,7 +616,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 - **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
   (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico,
-  Aridez, Analfabetismo and Estabelecimentos de saúde; FNE and the `-powerbi`
+  Aridez, Analfabetismo, Estabelecimentos de saúde and População quilombola;
+  FNE and the `-powerbi`
   variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
@@ -1158,6 +1159,82 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `useTerritorialPanel` (navigation, pending filters, retry, card states,
   reset), `useProtoCardMenuValue` (share link and poster context) and
   `ProtoPanelFooter` (source and catalog button), all in `ProtoPanel/`.
+
+## Quilombola Population Panel Demo (`/demo/populacao-quilombola`)
+
+- Reference: section `quilombola` (default panel) of the same prototype HTML.
+  Tone `perfil` (the Demografia pink), icon `users`. Contentful "panels" entry
+  `demografia_quilombola` (`/data-panel/demografia_quilombola`). **Its
+  `macroTheme` was "População quilombola" on 01/12/2026**, not "Demografia":
+  with it the cover reads "Painel de População quilombola" and the catalog
+  button disappears (no macrotheme route). The fix is in Contentful.
+- Data: `dem_demografia_quilombola.vw_demografia_quilombola_faixas_agrupadas`
+  (one row per municipality, 2.074 in the Sudene area) and
+  `vw_quilombolas_fxetaria` (5-year age groups by `ordem_idade`, 0 = total,
+  21 = 100+; no `ano` column, so the panel adds `2022 AS ano`). Only the 2022
+  census. Area flags `ne`, `semi_21`, `caat_24`, `aas_21`; `nm_mun` has no UF.
+  Nordeste: 906.337 people, matching the prototype in every card.
+- **Territory donut:** 17 Nordeste municipalities (11.233 people, e.g.
+  Caetité-BA) have quilombola population but zero "em" and "fora do
+  território" in the source. As in the prototype, the donut uses em + fora
+  (89.395 + 805.709), not the total. Fix belongs to the data team.
+- Cards: big number, top 14 municipalities by people, map of the share of the
+  population (`QUILOMBOLA_MAP_CLASSES`: exact 0% is "Sem registro", then
+  0–5, 5–20, 20–50, >50%), sex, age pyramid (10-year groups, the same
+  `FAIXAS_DECENAIS` as Perfil), top 30 by share (scrolls), territory donut.
+  Shares do not add up, so the map gets `stateValues` (sum of quilombola /
+  sum of population per UF).
+- New shared pieces in `ProtoPanel/`: `ProtoPyramidCard` and `ProtoSexoCard`
+  (taken out of Perfil, which now wraps them), `ProtoDonutChart` (geometry in
+  `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the
+  `valores` indicator; Saúde and Analfabetismo still have their own copy).
+
+## Immunization Panel Demo (`/demo/imunizacao`)
+
+- Replaces the Power BI `imunizacao` panel (Contentful entry `imunizacao`,
+  "Painel de Saúde"). Code: `features/panels/imunizacao/` (data, "Veja mais",
+  card states, map classes) and `components/ImunizacaoDashboard/` (copy in
+  `imunizacaoTexts.ts`). Same `saude` tone as the Health Facilities panel;
+  new `hospital` icon in `ProtoPanel`.
+- Data: `sau_imunizacao.vw_imunizacao_anual`, one row per municipality, year
+  and vaccine. `cd_mun` is an integer (7-digit IBGE code); `categoria` is the
+  age target group of the Figma columns ("Ao nascer", "Menores de 1 ano de
+  idade", "1 ano de idade", "Multifaixa etária"); Caatinga in `caat_24`.
+  `IMUNIZACAO_ROWS` (`imunizacaoRows.ts`) renames the columns. Checked on
+  gamma on 01/12/2026.
+- Years 2023–2025, the same as the Power BI. 2026 stays out: it is the current
+  year and incoherent in the source (partial doses, coverages above the
+  closed years; INC-5 of the chatbot's database notes). 2023 has no Influenza
+  (the whole "Multifaixa etária" group) and no Hepatitis B ≤ 1/≤ 2 days, so
+  its totals are not comparable (9.5 mi doses against 16.6 mi in 2025); the
+  panel shows `ImunizacaoAnoAviso` (a `ProtoInlineNotice` above the cards)
+  for the years listed in `vacinasAusentesNoAno`. 2024 and 2025 have 19
+  vaccines each; only the oral polio booster (2024) becomes the VIP booster
+  (2025).
+- Compared with the Power BI on 01/12/2026 (its own query responses against
+  `loadImunizacaoPanel`): 3 years × 4 areas, every state, sample
+  municipalities and the whole map matched value for value. The Power BI
+  shows 2023 with the same missing vaccines.
+- Doses and target population in the big numbers and columns are sums over
+  every vaccine (as in the Power BI); the ⓘ texts say they are not people.
+  Coverage is always aggregate: summed doses ÷ summed target, never the mean
+  of municipal coverages. Nordeste 2025: 16,569,868 doses, target 24,157,178.
+- Vaccine card: `ProtoHBarChart` with the new opt-in props `note` ("(Meta:
+  95%)", moved to the tooltip on narrow charts), `valueRoom` and
+  `HBarRow.shortLabel` for phones (still trimmed by `fitHBarLabel`). Label and
+  value widths were measured in the browser so the downloaded image does not
+  cut the longest name or "115,18% (Meta: 95%)". Its values now carry a white halo and the
+  reference line is drawn behind the bars (all hbar panels). `meta_cobertura`
+  is null for Hepatitis B ≤ 1/≤ 2 days, which show no note.
+- Map: `indicator="valores"` with `IMUNIZACAO_MAP_CLASSES`, in its own card
+  (not `ProtoValuesMapCard`, which has no note under the legend nor a custom
+  poster subtitle). Poster title "Mapa da cobertura vacinal" via the new
+  optional `article` of `buildMapPoster` (also used by Alfabetização); coverage reaches
+  1,400% in some municipalities, so the last class has a large finite upper
+  bound. Labels close the Figma gaps ("Até 50%", "50,1% a 70%", …, "Mais de
+  110%"). Vaccine names are shown as the database spells them ("1° Dose").
+- No "Fonte dos dados" line above the catalog button (team decision of
+  30/11/2026 for the new panels).
 
 ## Infant Mortality Panel Demo (`/demo/mortalidade-infantil`)
 

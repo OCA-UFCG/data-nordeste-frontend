@@ -152,6 +152,9 @@ describe("buildMapPoster", () => {
     expect(titleOf({ name: "Índice de aridez" })).toBe(
       "Mapa do Índice de aridez - Pernambuco",
     );
+    expect(titleOf({ name: "cobertura vacinal", article: "da" })).toBe(
+      "Mapa da cobertura vacinal - Pernambuco",
+    );
   });
 
   it("leaves the year out of the subtitle when the panel has none", () => {

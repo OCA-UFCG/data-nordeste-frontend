@@ -20,6 +20,11 @@ export const EXPERIMENTAL_PANELS = [
     link: "/data-panel/estabelecimentos",
     href: "/demo/estabelecimentos-de-saude",
   },
+  {
+    link: "/data-panel/demografia_quilombola",
+    href: "/demo/populacao-quilombola",
+  },
+  { link: "/data-panel/imunizacao", href: "/demo/imunizacao" },
   { link: "/data-panel/mortalidade", href: "/demo/mortalidade-infantil" },
 ];
 
