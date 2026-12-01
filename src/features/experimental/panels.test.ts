@@ -10,6 +10,7 @@ describe("pickExperimentalPanels", () => {
       post("/data-panel/demografia_quilombola"),
       post("/data-panel/alfabetizacao_indigena"),
       post("/data-panel/estabelecimentos"),
+      post("/data-panel/imunizacao"),
       post("/data-panel/analfabetismo"),
       post("/data-panel/aridez"),
       post("/data-panel/pib"),
@@ -25,6 +26,7 @@ describe("pickExperimentalPanels", () => {
       "/demo/alfabetizacao-indigena",
       "/demo/estabelecimentos-de-saude",
       "/demo/populacao-quilombola",
+      "/demo/imunizacao",
     ]);
   });
 });

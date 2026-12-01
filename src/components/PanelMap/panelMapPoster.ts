@@ -3,9 +3,11 @@ import type { ReadyGeodata } from "@/components/PanelMap/useGeodata";
 import type { MapPosterCardInput } from "@/features/panels/mapPosterBuild";
 
 // O que é próprio de cada painel no cartaz: o indicador do título ("Mapa do
-// {name} - …"), o texto do subtítulo e a fonte, sem o crédito do basemap.
+// {name} - …", ou "da" com `article`), o texto do subtítulo e a fonte, sem o
+// crédito do basemap.
 export type PanelMapPosterTexts = {
   name: string;
+  article?: "do" | "da";
   subtitle: string;
   source: string;
 };

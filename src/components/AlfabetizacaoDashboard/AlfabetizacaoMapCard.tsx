@@ -11,7 +11,10 @@ import {
 } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTexts";
 import { PanelMap, type PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { PanelMapCardActions } from "@/components/PanelMap/PanelMapCardActions";
-import { panelMapPosterInput } from "@/components/PanelMap/panelMapPoster";
+import {
+  panelMapPosterInput,
+  type PanelMapPosterTexts,
+} from "@/components/PanelMap/panelMapPoster";
 import { PanelMapSkeleton } from "@/components/PanelMap/PanelMapSkeleton";
 import { PANEL_MAP_HINT } from "@/components/PanelMap/panelMapTexts";
 import { usePanelMapCard } from "@/components/PanelMap/usePanelMapCard";
@@ -26,8 +29,10 @@ import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 const TITLE = ALFABETIZACAO_CARD_TITLES.mapa;
 
 // O cartaz de download: "Mapa da Taxa de alfabetização - {lugar}".
-const posterTexts = (texts: AlfabetizacaoTexts) => ({
-  name: TITLE,
+// "Mapa da taxa de alfabetização - {lugar}".
+const posterTexts = (texts: AlfabetizacaoTexts): PanelMapPosterTexts => ({
+  name: TITLE.toLowerCase(),
+  article: "da",
   subtitle: texts.posterSubtitle,
   source: texts.cardSource,
 });
