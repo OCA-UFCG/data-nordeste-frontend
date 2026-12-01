@@ -10,9 +10,9 @@ export const SAUDE_LEAD =
 export const SAUDE_CARD_SOURCE = "Fonte: CNES · Data Nordeste";
 
 export const SAUDE_CARD_TITLES = {
-  evolucao: "Evolução do número de estabelecimentos de saúde",
+  evolucao: "Dinâmica temporal do número de estabelecimentos de saúde",
   map: "Estabelecimentos de saúde por município",
-  tipos: "Estabelecimentos por tipo",
+  tipos: "Distribuição por tipo de estabelecimento de saúde",
 } as const;
 
 export const SAUDE_CARD_INFO = {
