@@ -1,4 +1,10 @@
-import { buildZeroAxis } from "@/features/panels/zeroAxis";
+import {
+  buildCategoryAxis,
+  type CategoryAxis,
+  highestPlottedValue,
+  visibleSeriesIndexes,
+} from "@/features/panels/categoryAxis";
+import { textWidth } from "@/features/panels/mapPosterText";
 
 // Um grupo do eixo x (um censo, uma faixa etária) com um valor por série, na
 // ordem das séries; null = sem dado (não desenha coluna).
@@ -43,10 +49,6 @@ export type ColumnChartGeometry = {
   columns: ColumnRect[];
 };
 
-// Margens do desenho: o eixo à esquerda, o rótulo do valor acima da coluna e
-// o do grupo abaixo da base.
-const PAD = { left: 44, right: 8, top: 22, bottom: 28 };
-
 // Abaixo disso, os grupos usam `shortLabel`.
 export const COLUMN_NARROW_WIDTH = 560;
 
@@ -55,49 +57,32 @@ const GROUP_SHARE = 0.72;
 const SINGLE_MAX_WIDTH = 120;
 const COLUMN_GAP = 1;
 
-const visibleSeries = (input: ColumnChartInput): number[] => {
-  const count = input.groups[0]?.values.length ?? 0;
-
-  return Array.from({ length: count }, (_, index) => index).filter(
-    (index) => input.visible?.[index] ?? true,
-  );
-};
+const visibleSeries = (input: ColumnChartInput): number[] =>
+  visibleSeriesIndexes(input.groups[0]?.values.length ?? 0, input.visible);
 
 const highestValue = (input: ColumnChartInput, series: number[]): number =>
-  Math.max(
-    input.minMax ?? 0,
-    ...input.groups.flatMap((group) =>
-      series.map((index) => group.values[index] ?? 0),
-    ),
+  highestPlottedValue(
+    input.groups.flatMap((group) => series.map((index) => group.values[index])),
+    input.minMax,
   );
 
 type ColumnScale = {
-  slot: number;
   columnWidth: number;
   y: (value: number) => number;
   groupLeft: (group: number) => number;
 };
 
-const columnScale = (
-  input: ColumnChartInput,
-  seriesCount: number,
-  axisMax: number,
-): ColumnScale => {
-  const plotWidth = input.width - PAD.left - PAD.right;
-  const plotHeight = input.height - PAD.top - PAD.bottom;
-  const slot = plotWidth / Math.max(1, input.groups.length);
+const columnScale = (seriesCount: number, axis: CategoryAxis): ColumnScale => {
   const groupWidth =
     seriesCount === 1
-      ? Math.min(SINGLE_MAX_WIDTH, slot * 0.56)
-      : slot * GROUP_SHARE;
+      ? Math.min(SINGLE_MAX_WIDTH, axis.slot * 0.56)
+      : axis.slot * GROUP_SHARE;
   const columnWidth = groupWidth / Math.max(1, seriesCount) - COLUMN_GAP;
 
   return {
-    slot,
     columnWidth,
-    y: (value) => PAD.top + plotHeight * (1 - value / axisMax),
-    groupLeft: (group) =>
-      PAD.left + slot * group + (slot - groupWidth) / 2 + COLUMN_GAP / 2,
+    y: axis.y,
+    groupLeft: (group) => axis.x(group) - groupWidth / 2 + COLUMN_GAP / 2,
   };
 };
 
@@ -153,20 +138,43 @@ export const buildColumnGeometry = (
   input: ColumnChartInput,
 ): ColumnChartGeometry => {
   const series = visibleSeries(input);
-  const axis = buildZeroAxis(highestValue(input, series));
-  const scale = columnScale(input, series.length, axis.max);
+  const axis = buildCategoryAxis({
+    width: input.width,
+    height: input.height,
+    count: input.groups.length,
+    highest: highestValue(input, series),
+  });
   const narrow = input.width < COLUMN_NARROW_WIDTH;
 
   return {
     width: input.width,
     height: input.height,
-    base: scale.y(0),
-    plot: { x1: PAD.left, x2: input.width - PAD.right },
-    ticks: axis.ticks.map((value) => ({ y: scale.y(value), value })),
+    base: axis.base,
+    plot: axis.plot,
+    ticks: axis.ticks,
     groups: input.groups.map((group, index) => ({
-      x: PAD.left + scale.slot * (index + 0.5),
+      x: axis.x(index),
       label: groupLabel(group, narrow),
     })),
-    columns: buildColumns(input, series, scale),
+    columns: buildColumns(input, series, columnScale(series.length, axis)),
   };
 };
+
+// Rótulo do valor nas colunas agrupadas (`.ru-b b` do protótipo): menor que o
+// da série única, que tem a coluna inteira para si.
+export const GROUPED_COLUMN_LABEL = { size: 11, weight: 600 } as const;
+
+// Folga mínima entre os rótulos de duas colunas vizinhas.
+const LABEL_BREATHING = 4;
+
+/**
+ * Se o rótulo do valor cabe acima de uma coluna agrupada sem invadir o da
+ * vizinha (o vão entre as duas é de 1 px). Num gráfico estreito ele some, e
+ * o valor continua no tooltip.
+ *
+ * @example columnLabelFits("27 mil", 42) // true
+ */
+export const columnLabelFits = (text: string, columnWidth: number): boolean =>
+  textWidth(text, GROUPED_COLUMN_LABEL.size, GROUPED_COLUMN_LABEL.weight) +
+    LABEL_BREATHING <=
+  columnWidth + COLUMN_GAP;

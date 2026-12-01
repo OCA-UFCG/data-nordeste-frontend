@@ -616,9 +616,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 - **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
   (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico,
-  Aridez, Analfabetismo, Alfabetização quilombola e indígena, Estabelecimentos
-  de saúde, População quilombola, Imunização and Destino do lixo; FNE and the
-  `-powerbi` variants stay out of the catalog.
+  Aridez, Analfabetismo, Alfabetização quilombola and indígena,
+  Estabelecimentos de saúde, População em situação de rua, População
+  quilombola, Imunização and Destino do lixo; FNE and the `-powerbi` variants
+  stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
   cannot read that runtime variable; it shows when `NEXT_PUBLIC_APP_ENV` is
@@ -1162,6 +1163,54 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `useTerritorialPanel` (navigation, pending filters, retry, card states,
   reset), `useProtoCardMenuValue` (share link and poster context) and
   `ProtoPanelFooter` (source and catalog button), all in `ProtoPanel/`.
+
+## Homeless Population Panel Demo (`/demo/populacao-em-situacao-de-rua`)
+
+- Reference: section `#rua` of the same prototype HTML (`renderRua`, `RU_*`).
+  Tone `perfil` (the Demografia pink; no new tone), icons `users` (title and
+  people) and `houseHeart` (Centros POP, the prototype's `IC.ruhouse`).
+  Contentful "panels" entry `populacaorua` (`/data-panel/populacaorua`). The
+  cover h1 is the prototype's "População em situação de rua no CadÚnico"
+  (`ProtoCover` `heading`); breadcrumb and filter bar use the short title.
+- Data: `dem_rua.dados_brutos_pop_rua` (6-digit `cd_mun`) joined to
+  `dem_rua.auxiliar` (7-digit `cd_mun`, `nm_mun` without UF, area flags `ne`,
+  `semi_21`, `caat_24`, `ass_21`). **Not `dem_rua.vw_pop`:** it wraps every
+  metric in `COALESCE(..., 0)`, turning "no data" into zero. The panel keeps
+  the NULLs (`RUA_VIEW` in `features/panels/rua/ruaPanel.ts`), so a SUM of
+  only NULLs stays NULL and the UI shows a gap or "sem dado".
+- Years 2022–2026. 2022–2025 are the December snapshot of the CadÚnico;
+  **2026 is March/2026 (partial year)**. The year filter labels stay plain
+  years; every card's ⓘ text says 2026 is March.
+- Coverage gaps (by design, not bugs): Centros POP start in 07/2023 (2022 is
+  NULL → big number "—" / "sem dado neste ano"); crianças e adolescentes only
+  exist for 2022 and 2025 (gaps in the line chart, isolated points are just a
+  marker); PCD and idosos come from BPC records and cover 300–553
+  municipalities, so their sums are partial.
+- Cards and the filters they depend on (`features/panels/rua/ruaCardState.ts`):
+  two big numbers, `pair` variant (pessoas "57,84 mil", Centros POP) — all
+  filters; Famílias e pessoas (`ProtoColumnChart`, two series with value
+  labels), Crianças/PCDs/idosos (`ProtoLineChart`) and Bolsa Família
+  (single-series columns, full width) — Área/Estado/Município, every year;
+  map — Área/Ano (all municipalities of the area, like Saúde); income bands
+  (`ProtoDonutLegendChart`; bands count families and add up to total families) — all
+  filters; Top 5 (semantic table, total of the recorte in `tfoot`) —
+  Área/Estado/Ano, it ignores Município, so its subtitle drops the
+  municipality (`dropSelectedMunicipios`). Zero is data: the CadÚnico records
+  0 for a municipality with nobody registered (981 of 1,794 in 2026, e.g.
+  Passira-PE), and the cards show 0. Only a recorte with no rows at all
+  (`resumo === null`, null sum, like PIB) shows the no-data notice and the map
+  alone. Saúde/Analfabetismo treat `<= 0` as empty, which is harmless there
+  because a zero practically never happens; here it would hide most
+  municipalities.
+- Map: `indicator="valores"` with `RUA_MAP_CLASSES` (the prototype's `RU_CL`):
+  `0` is a real class (most municipalities), then 1–10, 11–50, 51–100,
+  101–500 and an open "Mais de 500". Counts add up, so no `stateValues`.
+- Deviations from the prototype: column legends sit above the chart (shared
+  `ProtoSeriesLegend`), not below; on phones the Famílias e pessoas labels keep
+  "mil" and hide when the column is too narrow, instead of the prototype's
+  "em milhares" subtitle; Centros POP without data shows the shared "—" /
+  "sem dado neste ano" of `ProtoStatCards`; the map box has a fixed height
+  (560 px) rather than stretching to the stacked cards. No "Veja mais".
 
 ## Quilombola Population Panel Demo (`/demo/populacao-quilombola`)
 

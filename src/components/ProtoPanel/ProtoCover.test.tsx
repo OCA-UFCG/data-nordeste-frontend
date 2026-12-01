@@ -43,4 +43,24 @@ describe("ProtoCover", () => {
     expect(screen.getByText("Atualizado em: 25/02/26")).toBeInTheDocument();
     expect(screen.queryByText(/Publicado em/)).not.toBeInTheDocument();
   });
+
+  it("uses the longer heading in the h1 and the title in the trail", () => {
+    render(
+      <ProtoCover
+        tone="perfil"
+        icon="users"
+        title="População em situação de rua"
+        heading="População em situação de rua no CadÚnico"
+        lead="Texto de abertura"
+        macroTheme="Demografia"
+      />,
+    );
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "População em situação de rua no CadÚnico",
+    );
+    expect(
+      screen.getByRole("navigation", { name: "Você está em" }),
+    ).toHaveTextContent(/População em situação de rua$/);
+  });
 });
