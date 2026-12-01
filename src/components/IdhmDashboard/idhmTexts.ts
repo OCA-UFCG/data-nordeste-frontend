@@ -6,7 +6,11 @@
 export const IDHM_LEAD =
   "Veja o IDHM do município, seus três componentes, a desigualdade de renda e como o índice mudou entre 1991 e 2010.";
 
-// Fonte da imagem baixada; na página, ela fica só na seção "Fonte dos dados".
+// Fonte da imagem baixada; a página não tem a linha "Fonte dos dados" (decisão
+// da equipe de 30/11/2026 para os painéis novos).
+// INTENTIONAL: o protótipo diz só "IBGE". O IDHM é calculado pelo Atlas do
+// Desenvolvimento Humano no Brasil (PNUD, Ipea e FJP) a partir dos Censos do
+// IBGE.
 export const IDHM_CARD_SOURCE =
   "Fonte: Atlas do Desenvolvimento Humano no Brasil (PNUD, Ipea e FJP) · Data Nordeste";
 

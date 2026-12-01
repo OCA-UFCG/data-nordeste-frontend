@@ -1217,8 +1217,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   prototype (review of PR #458); the Atlas publishes three. Only the display
   rounds: the band colour comes from the raw value, so Recife's Educação
   shows "0,70" while staying in the "Médio" band (0,698).
-- Deviation from the prototype: the source names
-  the Atlas do Desenvolvimento Humano (PNUD, Ipea, FJP) besides the IBGE.
+- No "Fonte dos dados" line above the catalog button (team decision of
+  30/11/2026 for the new panels; `ProtoPanelFooter` without `source`). The
+  source survives only in the downloaded images (`IDHM_CARD_SOURCE`), which
+  name the Atlas do Desenvolvimento Humano (PNUD, Ipea, FJP), not only the
+  IBGE as in the prototype.
 - In 2010 no municipality of the area reaches "Muito alto" (max 0,788), so
   that legend chip shows 0.
 

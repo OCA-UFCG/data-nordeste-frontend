@@ -122,6 +122,15 @@ describe("IdhmDashboard", () => {
     expect(container.querySelector('svg rect[fill="#00BD47"]')).toBeNull();
   });
 
+  it("has the catalog button without the data source line", () => {
+    renderPanel();
+
+    expect(
+      screen.getByRole("link", { name: "Acessar o catálogo de dados" }),
+    ).toHaveAttribute("href", "/catalog");
+    expect(screen.queryByText(/Fonte dos dados/)).toBeNull();
+  });
+
   it("has no area filter", () => {
     renderPanel();
 

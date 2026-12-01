@@ -8,7 +8,6 @@ import { IDHM_CARD_SOURCE } from "@/components/IdhmDashboard/idhmTexts";
 import {
   IDHM_ICON,
   IDHM_MACROTHEME,
-  IDHM_SOURCE,
   IDHM_TITLE,
 } from "@/components/IdhmDashboard/idhmTheme";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
@@ -123,7 +122,7 @@ export const IdhmDashboard = ({
             <IdhmGrids {...layout} />
           )}
         </ProtoCardMenuContext.Provider>
-        <ProtoPanelFooter source={IDHM_SOURCE} catalogHref={catalogHref} />
+        <ProtoPanelFooter catalogHref={catalogHref} />
       </div>
     </ProtoToneContext.Provider>
   );
