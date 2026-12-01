@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildColumnGeometry } from "@/features/panels/columnChart";
+import {
+  buildColumnGeometry,
+  resolveColumnLook,
+} from "@/features/panels/columnChart";
 
 const SERIE = [
   { label: "2000", values: [7.9] },
@@ -98,5 +101,82 @@ describe("buildColumnGeometry", () => {
 
     expect(wide.groups[1].label).toBe("60 anos ou mais");
     expect(narrow.groups[1].label).toBe("60+");
+  });
+});
+
+describe("buildColumnGeometry with a panel look", () => {
+  const TAXAS = [
+    { label: "2010", values: [15.57] },
+    { label: "2025", values: [13.11] },
+  ];
+
+  it("uses the panel ticks and a fixed column width", () => {
+    const geometry = buildColumnGeometry({
+      width: 1000,
+      height: 240,
+      groups: TAXAS,
+      ticks: [0, 10, 20],
+      columnWidth: 64,
+    });
+
+    expect(geometry.ticks.map((tick) => tick.value)).toEqual([0, 10, 20]);
+    expect(geometry.columns[0].width).toBe(63);
+  });
+
+  it("falls back to the automatic axis when a value passes the last tick", () => {
+    const geometry = buildColumnGeometry({
+      width: 1000,
+      height: 240,
+      groups: [{ label: "2010", values: [25] }],
+      ticks: [0, 10, 20],
+    });
+
+    expect(geometry.ticks.at(-1)?.value).toBeGreaterThanOrEqual(25);
+  });
+
+  it("starts the plot at the left edge without the value axis", () => {
+    const geometry = buildColumnGeometry({
+      width: 600,
+      height: 240,
+      groups: TAXAS,
+      hideValueAxis: true,
+    });
+
+    expect(geometry.plot.x1).toBe(0);
+  });
+});
+
+describe("resolveColumnLook", () => {
+  const LOOK = {
+    valueFontSize: 12,
+    columnWidth: 40,
+    narrow: { valueFontSize: 9 },
+  };
+
+  it("keeps the wide look from the narrow breakpoint up", () => {
+    expect(resolveColumnLook(LOOK, 560)).toEqual({
+      valueFontSize: 12,
+      columnWidth: 40,
+    });
+  });
+
+  it("lays the narrow options over the wide ones on a phone", () => {
+    expect(resolveColumnLook(LOOK, 329)).toEqual({
+      valueFontSize: 9,
+      columnWidth: 40,
+    });
+  });
+});
+
+describe("buildColumnGeometry with a narrow value axis", () => {
+  it("starts the plot after the given axis width", () => {
+    const geometry = buildColumnGeometry({
+      width: 329,
+      height: 200,
+      groups: [{ label: "2010", values: [15.57] }],
+      valueAxisWidth: 20,
+    });
+
+    expect(geometry.plot.x1).toBe(20);
   });
 });

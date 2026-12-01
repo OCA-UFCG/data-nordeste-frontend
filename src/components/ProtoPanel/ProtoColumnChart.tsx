@@ -14,8 +14,11 @@ import { PROTO_CHART_FONT } from "@/components/ProtoPanel/protoStyles";
 import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildColumnGeometry,
+  resolveColumnLook,
   type ColumnChartGeometry,
+  type ColumnChartLook,
   type ColumnGroup,
+  type ColumnLookBase,
   type ColumnRect,
 } from "@/features/panels/columnChart";
 
@@ -47,37 +50,55 @@ export type ProtoColumnChartProps = {
   minMax?: number;
   height: number;
   svgRef?: Ref<SVGSVGElement>;
+  look?: ColumnChartLook;
 };
+
+// `look`: opções de desenho de um painel só (a mortalidade segue o Figma),
+// com `narrow` para o celular. Sem `look`, o desenho de sempre: os outros
+// painéis não mudam.
+const NO_LOOK: ColumnChartLook = {};
+const VALUE_FONT_SIZE = 13;
+const INSIDE_FONT_SIZE = 12;
+const GROUP_FONT_SIZE = 12;
+
+// O valor dentro da coluna fica 6 px abaixo do topo dela.
+const INSIDE_TOP_GAP = 6;
 
 type ColumnHover = { column: ColumnRect } & TooltipAt;
 
 const ColumnAxis = ({
   geometry,
   formatTick,
+  look,
 }: {
   geometry: ColumnChartGeometry;
   formatTick: (value: number) => string;
+  look: ColumnLookBase;
 }) => (
   <>
     {geometry.ticks.map((tick) => (
       <g key={tick.value}>
-        <line
-          x1={geometry.plot.x1}
-          x2={geometry.plot.x2}
-          y1={tick.y}
-          y2={tick.y}
-          stroke={tick.value === 0 ? BASELINE : GRID}
-          strokeWidth={tick.value === 0 ? 1.5 : 1}
-        />
-        <text
-          x={geometry.plot.x1 - 8}
-          y={tick.y + 4}
-          textAnchor="end"
-          fontSize={11}
-          fill={MUTED}
-        >
-          {formatTick(tick.value)}
-        </text>
+        {tick.value === 0 || !look.hideGrid ? (
+          <line
+            x1={geometry.plot.x1}
+            x2={geometry.plot.x2}
+            y1={tick.y}
+            y2={tick.y}
+            stroke={tick.value === 0 ? BASELINE : GRID}
+            strokeWidth={tick.value === 0 ? 1.5 : 1}
+          />
+        ) : null}
+        {look.hideValueAxis ? null : (
+          <text
+            x={geometry.plot.x1 - 8}
+            y={tick.y + 4}
+            textAnchor="end"
+            fontSize={11}
+            fill={MUTED}
+          >
+            {formatTick(tick.value)}
+          </text>
+        )}
       </g>
     ))}
     {geometry.groups.map((group) => (
@@ -86,7 +107,7 @@ const ColumnAxis = ({
         x={group.x}
         y={geometry.base + 18}
         textAnchor="middle"
-        fontSize={12}
+        fontSize={look.groupFontSize ?? GROUP_FONT_SIZE}
         fill={INK}
       >
         {group.label}
@@ -95,18 +116,53 @@ const ColumnAxis = ({
   </>
 );
 
+// O valor acima da coluna, ou em branco dentro do topo dela (`valuesInside`).
+// Dentro da coluna, o texto não pode roubar o hover do retângulo
+// (`pointerEvents="none"`).
+const valueFontSize = (look: ColumnLookBase) =>
+  look.valueFontSize ??
+  (look.valuesInside ? INSIDE_FONT_SIZE : VALUE_FONT_SIZE);
+
+const ColumnValue = ({
+  column,
+  text,
+  look,
+}: {
+  column: ColumnRect;
+  text: string;
+  look: ColumnLookBase;
+}) => (
+  <text
+    x={column.x + column.width / 2}
+    y={
+      look.valuesInside
+        ? column.y + INSIDE_TOP_GAP + valueFontSize(look)
+        : column.y - 7
+    }
+    textAnchor="middle"
+    fontSize={valueFontSize(look)}
+    fontWeight={600}
+    fill={look.valuesInside ? "#ffffff" : INK}
+    pointerEvents={look.valuesInside ? "none" : undefined}
+  >
+    {text}
+  </text>
+);
+
 const Columns = ({
   geometry,
   colors,
   showValues,
   formatValue,
   onHover,
+  look,
 }: {
   geometry: ColumnChartGeometry;
   colors: readonly string[];
   showValues: boolean;
   formatValue: (value: number) => string;
   onHover: (hover: ColumnHover | null) => void;
+  look: ColumnLookBase;
 }) => (
   <>
     {geometry.columns.map((column) => (
@@ -126,16 +182,11 @@ const Columns = ({
           onPointerLeave={() => onHover(null)}
         />
         {showValues ? (
-          <text
-            x={column.x + column.width / 2}
-            y={column.y - 7}
-            textAnchor="middle"
-            fontSize={13}
-            fontWeight={600}
-            fill={INK}
-          >
-            {formatValue(column.value)}
-          </text>
+          <ColumnValue
+            column={column}
+            text={formatValue(column.value)}
+            look={look}
+          />
         ) : null}
       </g>
     ))}
@@ -164,6 +215,7 @@ export const ProtoColumnChart = ({
   const { ref, width } = useElementWidth();
   const [hover, setHover] = useState<ColumnHover | null>(null);
   const legend = useColumnLegend(props.series);
+  const look = resolveColumnLook(props.look ?? NO_LOOK, width);
   const geometry = width
     ? buildColumnGeometry({
         width,
@@ -171,6 +223,10 @@ export const ProtoColumnChart = ({
         groups: props.groups,
         visible: legend.visible,
         minMax: props.minMax,
+        columnWidth: look.columnWidth,
+        ticks: look.ticks,
+        hideValueAxis: look.hideValueAxis,
+        valueAxisWidth: look.valueAxisWidth,
       })
     : null;
   const hovered = hover ? props.series[hover.column.series] : null;
@@ -195,13 +251,18 @@ export const ProtoColumnChart = ({
             fontFamily={PROTO_CHART_FONT}
             className="block w-full overflow-visible [font-variant-numeric:tabular-nums]"
           >
-            <ColumnAxis geometry={geometry} formatTick={props.formatTick} />
+            <ColumnAxis
+              geometry={geometry}
+              formatTick={props.formatTick}
+              look={look}
+            />
             <Columns
               geometry={geometry}
               colors={props.series.map((item) => item.color)}
               showValues={props.showValues ?? false}
               formatValue={props.formatLabel ?? props.formatValue}
               onHover={setHover}
+              look={look}
             />
           </svg>
         ) : null}
