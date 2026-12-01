@@ -14,9 +14,11 @@ describe("pickExperimentalPanels", () => {
       post("/data-panel/aridez"),
       post("/data-panel/pib"),
       post("/data-panel/populacao"),
+      post("/data-panel/idhm"),
     ]);
     expect(panels.map((panel) => panel.href)).toEqual([
       "/demo/pib",
+      "/demo/idhm",
       "/demo/perfil-demografico",
       "/demo/aridez",
       "/demo/analfabetismo",

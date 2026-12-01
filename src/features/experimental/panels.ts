@@ -5,6 +5,7 @@ import type { IPublication } from "@/utils/interfaces";
 export const EXPERIMENTAL_PANELS = [
   { link: "/data-panel/pib", href: "/demo/pib" },
   { link: "/data-panel/idh", href: "/demo/idh" },
+  { link: "/data-panel/idhm", href: "/demo/idhm" },
   { link: "/data-panel/populacao", href: "/demo/perfil-demografico" },
   { link: "/data-panel/aridez", href: "/demo/aridez" },
   { link: "/data-panel/analfabetismo", href: "/demo/analfabetismo" },

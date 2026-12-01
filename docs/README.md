@@ -615,7 +615,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 ## Experimental Catalog (`/demo`)
 
 - **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
-  (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico,
+  (header button after "Relatório"). Today: PIB, IDH, IDHM, Perfil demográfico,
   Aridez, Analfabetismo, Estabelecimentos de saúde and População quilombola;
   FNE and the `-powerbi`
   variants stay out of the catalog.
@@ -1188,3 +1188,33 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (taken out of Perfil, which now wraps them), `ProtoDonutChart` (geometry in
   `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the
   `valores` indicator; Saúde and Analfabetismo still have their own copy).
+
+## Municipal HDI Panel Demo (`/demo/idhm`)
+
+- Reference: section `idhm` of the same prototype HTML. Tone `idh` (purple),
+  icon `idh`. Contentful "panels" entry `idhm` (`/data-panel/idhm`,
+  macroTheme "Desenvolvimento Social"); the trail says "IDHM" and the h1 the
+  long name (`ProtoCover` `heading`).
+- Data: `des_idhm.vw_idhm`, one row per municipality and census (1991, 2000,
+  2010), 2.074 municipalities each, all in the Sudene area. The view already
+  has `sigla_uf`, `uf` and the area flags; the Sudene flag is `ass_21` there
+  (INC-10). Recife 2010 matches the prototype: 0,772 / 0,698 / 0,825 / 0,798,
+  Gini 0,68, R$ 1.144,26.
+- **Municipality-only panel.** The IDH does not aggregate to areas (PR #403),
+  so every number is one municipality's. The Área filter is hidden and the
+  area is fixed to the Sudene area (`YearRange.area`). Estado and Município are
+  required (`requiredPlaces`): without a municipality the loader picks the
+  state capital (Recife by default; the first municipality for MG and ES,
+  whose capitals are outside the area). "Limpar filtros" goes back to Recife,
+  2010 (`isDefaultIdhmFilters`).
+- Cards: six big numbers (`ProtoStatCards` variant `trio`, "/1,00" via the
+  cell `unit`), the three-census column chart coloured by band (`ColumnGroup`
+  `color`/`hint`), and the municipal map in the five PNUD bands
+  (`IDHM_CLASSES`). The map gets an empty `stateValues`: the state hover must
+  not show a sum of indices. Zooming the map out does not clear the
+  municipality; only picking another one changes the filter.
+- Deviations from the prototype: three decimals (Atlas precision; with two,
+  Recife's Educação 0,698 read "0,70", the next band), and the source names
+  the Atlas do Desenvolvimento Humano (PNUD, Ipea, FJP) besides the IBGE.
+- In 2010 no municipality of the area reaches "Muito alto" (max 0,788), so
+  that legend chip shows 0.
