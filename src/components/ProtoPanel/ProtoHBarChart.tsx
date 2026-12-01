@@ -10,6 +10,10 @@ import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildHBarGeometry,
   fitHBarLabel,
+  wrapHBarLabel,
+  HBAR_NARROW_WIDTH,
+  resolveHBarLook,
+  type HBarChartLook,
   type HBarGeometry,
   type HBarRow,
 } from "@/features/panels/hbarChart";
@@ -20,7 +24,6 @@ const REFERENCE = "#49454a";
 
 // Coluna dos nomes: o protótipo encurta os rótulos no celular.
 const LABEL_WIDTH = { wide: 132, narrow: 104 } as const;
-const NARROW_WIDTH = 520;
 
 export type HBarLabelWidth = { wide: number; narrow: number };
 
@@ -41,6 +44,59 @@ export type ProtoHBarChartProps = {
   // Linha tracejada e a frase dela abaixo do gráfico (vai na imagem baixada).
   reference?: { value: number; caption: string };
   svgRef?: Ref<SVGSVGElement>;
+  look?: HBarChartLook;
+};
+
+// `look`: opções de desenho de um painel só (a mortalidade segue o Figma),
+// com `narrow` para o celular. Sem `look`, o desenho de sempre: os outros
+// painéis não mudam.
+const NO_LOOK: HBarChartLook = {};
+const VALUE_WEIGHT = 600;
+const FONT_SIZE = 12;
+
+// Peso do valor e tamanho dos textos de cada linha.
+type HBarText = { weight: number; size: number; wrap: boolean };
+
+// Entrelinha do nome em duas linhas, proporcional à fonte.
+const LINE_HEIGHT = 1.2;
+
+// O nome em uma linha cortada com "…" ou, com `wrap`, em até duas linhas
+// centradas na barra.
+const RowLabel = ({
+  row,
+  labelWidth,
+  text,
+}: {
+  row: HBarGeometry;
+  labelWidth: number;
+  text: HBarText;
+}) => {
+  const lines = text.wrap
+    ? wrapHBarLabel(row.label, labelWidth, text.size)
+    : [fitHBarLabel(row.label, labelWidth, text.size)];
+  const lineHeight = text.size * LINE_HEIGHT;
+  const firstY = row.centerY + 4 - ((lines.length - 1) * lineHeight) / 2;
+  const textProps = {
+    x: row.labelX,
+    y: firstY,
+    textAnchor: "end",
+    fontSize: text.size,
+    fill: INK,
+  } as const;
+
+  // INTENTIONAL: numa linha só, o mesmo `<text>` de antes (sem `<tspan>`),
+  // para o SVG dos outros painéis não mudar.
+  if (lines.length === 1) return <text {...textProps}>{lines[0]}</text>;
+
+  return (
+    <text {...textProps}>
+      {lines.map((line, index) => (
+        <tspan key={line} x={row.labelX} dy={index === 0 ? 0 : lineHeight}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
 };
 
 type HBarHover = { row: HBarGeometry } & TooltipAt;
@@ -50,11 +106,13 @@ const HBarRows = ({
   labelWidth,
   formatValue,
   onHover,
+  text,
 }: {
   rows: HBarGeometry[];
   labelWidth: number;
   formatValue: (value: number) => string;
   onHover: (hover: HBarHover | null) => void;
+  text: HBarText;
 }) => (
   <>
     {rows.map((row) => (
@@ -68,15 +126,7 @@ const HBarRows = ({
         }
         onPointerLeave={() => onHover(null)}
       >
-        <text
-          x={row.labelX}
-          y={row.centerY + 4}
-          textAnchor="end"
-          fontSize={12}
-          fill={INK}
-        >
-          {fitHBarLabel(row.label, labelWidth)}
-        </text>
+        <RowLabel row={row} labelWidth={labelWidth} text={text} />
         <rect
           x={row.barX}
           y={row.y}
@@ -88,8 +138,8 @@ const HBarRows = ({
         <text
           x={row.valueX}
           y={row.centerY + 4}
-          fontSize={12}
-          fontWeight={600}
+          fontSize={text.size}
+          fontWeight={text.weight}
           fill={INK}
         >
           {formatValue(row.value)}
@@ -146,13 +196,17 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
   const { ref, width } = useElementWidth();
   const [hover, setHover] = useState<HBarHover | null>(null);
   const widths = props.labelWidth ?? LABEL_WIDTH;
-  const labelWidth = width < NARROW_WIDTH ? widths.narrow : widths.wide;
+  const labelWidth = width < HBAR_NARROW_WIDTH ? widths.narrow : widths.wide;
+  const look = resolveHBarLook(props.look ?? NO_LOOK, width);
   const geometry = width
     ? buildHBarGeometry({
         width,
         labelWidth,
         rows: props.rows,
         reference: props.reference?.value,
+        rowHeight: look.rowHeight,
+        barHeight: look.barHeight,
+        fitHighest: look.fitHighest,
       })
     : null;
   const captionRoom = props.reference ? CAPTION_ROOM : 0;
@@ -174,6 +228,11 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
             labelWidth={labelWidth}
             formatValue={props.formatValue}
             onHover={setHover}
+            text={{
+              weight: look.valueWeight ?? VALUE_WEIGHT,
+              size: look.fontSize ?? FONT_SIZE,
+              wrap: look.wrapLabels ?? false,
+            }}
           />
           {geometry.reference && props.reference ? (
             <ReferenceLine
