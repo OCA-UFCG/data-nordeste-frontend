@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildHBarGeometry,
   fitHBarLabel,
-  resolveHBarLook,
   wrapHBarLabel,
 } from "@/features/panels/hbarChart";
 
@@ -92,39 +91,6 @@ describe("fitHBarLabel", () => {
 
     expect(fitted.endsWith("…")).toBe(true);
     expect(fitted.length).toBeLessThanOrEqual(Math.floor(160 / 6.4));
-  });
-});
-
-describe("buildHBarGeometry with a panel look", () => {
-  it("sizes rows and bars and stretches the highest bar to the track", () => {
-    const geometry = buildHBarGeometry({
-      width: 500,
-      labelWidth: 150,
-      rows: ROWS,
-      rowHeight: 50,
-      barHeight: 20,
-      fitHighest: true,
-    });
-    const [, highest] = geometry.rows;
-
-    expect(highest.barHeight).toBe(20);
-    expect(geometry.height).toBe(4 * 2 + 50 * 2);
-    expect(highest.barX + highest.barWidth).toBe(500 - 52);
-  });
-});
-
-describe("resolveHBarLook", () => {
-  const LOOK = { rowHeight: 50, valueWeight: 400, narrow: { rowHeight: 38 } };
-
-  it("keeps the wide look from the narrow breakpoint up", () => {
-    expect(resolveHBarLook(LOOK, 520)).toEqual({
-      rowHeight: 50,
-      valueWeight: 400,
-    });
-  });
-
-  it("lays the narrow options over the wide ones on a phone", () => {
-    expect(resolveHBarLook(LOOK, 329).rowHeight).toBe(38);
   });
 });
 

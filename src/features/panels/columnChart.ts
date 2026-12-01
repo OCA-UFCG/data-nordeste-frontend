@@ -23,32 +23,21 @@ export type ColumnChartInput = {
   minMax?: number;
 } & ColumnGeometryLook;
 
-// Opções de desenho de um painel só (a mortalidade infantil segue o Figma).
-// Sem elas, o desenho de sempre: os outros painéis não mudam. `columnWidth`:
-// largura fixa da coluna de série única (64 px na série da mortalidade); num
-// vão estreito (celular), encolhe para caber.
-export type ColumnGeometryLook = {
-  columnWidth?: number;
+// Opções de legibilidade de um gráfico com muitas colunas (a série de 7 anos e
+// os 11 estados da mortalidade infantil). Sem elas, o desenho de sempre: os
+// outros painéis não mudam.
+// INTENTIONAL: só entram aqui opções que evitam rótulos sobrepostos no
+// celular. Medidas que só copiam o Figma (largura fixa da coluna, valor dentro
+// da coluna, marcas fixas do eixo) ficaram de fora: entre o Figma e o padrão
+// dos painéis, vale o padrão (revisão da #464).
+// `hideValueAxis`: sem eixo de valores à esquerda, o desenho começa na borda e
+// cada coluna ganha o espaço do eixo. Só faz sentido com o valor na coluna.
+export type ColumnGeometryLook = { hideValueAxis?: boolean };
 
-  // Marcas do eixo escolhidas pelo painel ("0, 10, 20"); o teto é a maior.
-  // Se um valor passar dela, volta o eixo automático.
-  ticks?: readonly number[];
-
-  // Sem eixo de valores à esquerda: o desenho começa na borda.
-  hideValueAxis?: boolean;
-
-  // Largura reservada ao eixo de valores (padrão: 44 px). O Figma mobile da
-  // mortalidade usa um eixo estreito para sobrar espaço às colunas.
-  valueAxisWidth?: number;
-};
-
-// Opções de desenho completas de um painel: as da geometria e as do SVG (sem
-// grade, valor dentro da coluna, tamanhos de fonte). `narrow` troca algumas
-// delas quando o gráfico fica estreito (`COLUMN_NARROW_WIDTH`), como o Figma
-// mobile, que usa fontes e colunas menores para os rótulos não se tocarem.
+// Opções de desenho completas: as da geometria e os tamanhos de fonte.
+// `narrow` troca algumas delas quando o gráfico fica estreito
+// (`COLUMN_NARROW_WIDTH`), para os rótulos não se tocarem a 390 px.
 export type ColumnLookBase = ColumnGeometryLook & {
-  hideGrid?: boolean;
-  valuesInside?: boolean;
   valueFontSize?: number;
   groupFontSize?: number;
 };
@@ -97,12 +86,7 @@ const PAD = { left: 44, right: 8, top: 22, bottom: 28 };
 const PAD_LEFT_WITHOUT_AXIS = 0;
 
 const padLeft = (input: ColumnChartInput) =>
-  input.hideValueAxis
-    ? PAD_LEFT_WITHOUT_AXIS
-    : input.valueAxisWidth ?? PAD.left;
-
-// Fração máxima do vão que uma coluna de largura fixa pode ocupar.
-const FIXED_MAX_SHARE = 0.9;
+  input.hideValueAxis ? PAD_LEFT_WITHOUT_AXIS : PAD.left;
 
 // Abaixo disso, os grupos usam `shortLabel`.
 export const COLUMN_NARROW_WIDTH = 560;
@@ -128,26 +112,12 @@ const highestValue = (input: ColumnChartInput, series: number[]): number =>
     ),
   );
 
-// Marcas do painel quando cobrem todos os valores; senão, o eixo automático.
-const buildAxis = (input: ColumnChartInput, highest: number) => {
-  const top = input.ticks?.[input.ticks.length - 1];
-
-  if (top === undefined || highest > top) return buildZeroAxis(highest);
-
-  return { max: top, ticks: [...(input.ticks ?? [])] };
-};
-
 type ColumnScale = {
   slot: number;
   columnWidth: number;
   y: (value: number) => number;
   groupLeft: (group: number) => number;
 };
-
-const singleColumnWidth = (input: ColumnChartInput, slot: number) =>
-  input.columnWidth === undefined
-    ? Math.min(SINGLE_MAX_WIDTH, slot * 0.56)
-    : Math.min(input.columnWidth, slot * FIXED_MAX_SHARE);
 
 const columnScale = (
   input: ColumnChartInput,
@@ -159,7 +129,9 @@ const columnScale = (
   const plotHeight = input.height - PAD.top - PAD.bottom;
   const slot = plotWidth / Math.max(1, input.groups.length);
   const groupWidth =
-    seriesCount === 1 ? singleColumnWidth(input, slot) : slot * GROUP_SHARE;
+    seriesCount === 1
+      ? Math.min(SINGLE_MAX_WIDTH, slot * 0.56)
+      : slot * GROUP_SHARE;
   const columnWidth = groupWidth / Math.max(1, seriesCount) - COLUMN_GAP;
 
   return {
@@ -223,7 +195,7 @@ export const buildColumnGeometry = (
   input: ColumnChartInput,
 ): ColumnChartGeometry => {
   const series = visibleSeries(input);
-  const axis = buildAxis(input, highestValue(input, series));
+  const axis = buildZeroAxis(highestValue(input, series));
   const scale = columnScale(input, series.length, axis.max);
   const narrow = input.width < COLUMN_NARROW_WIDTH;
   const left = padLeft(input);

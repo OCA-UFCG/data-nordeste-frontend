@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   MORTALIDADE_ESTADOS_LOOK,
-  MORTALIDADE_RANKING_LABEL_WIDTH,
-  MORTALIDADE_RANKING_LOOK,
   MORTALIDADE_SERIE_LOOK,
 } from "@/components/MortalidadeDashboard/mortalidadeChartLooks";
-import {
-  buildHBarGeometry,
-  resolveHBarLook,
-} from "@/features/panels/hbarChart";
 import {
   buildColumnGeometry,
   resolveColumnLook,
@@ -76,44 +70,12 @@ describe("mortality charts on a 393 px phone", () => {
     expect(textWidth("2,3 mil", 12)).toBeGreaterThan(slot);
   });
 
-  it("keeps each yearly rate inside its column with room on both sides", () => {
+  it("leaves room between the yearly rates", () => {
     const { resolved, geometry } = phoneGeometry(MORTALIDADE_SERIE_LOOK, SERIE);
-    const room = geometry.columns[0].width - 8;
+    const slot = geometry.groups[1].x - geometry.groups[0].x;
 
-    expect(textWidth("15,57", resolved.valueFontSize ?? 0)).toBeLessThan(room);
-    expect(textWidth("15,57", 12)).toBeGreaterThan(room);
-  });
-});
-
-const RANKING = [111.11, 111.11, 96.77, 89.04, 85.71].map((value, index) => ({
-  label: `Município ${index}`,
-  value,
-  color: "#F53E4A",
-}));
-
-const rankingGeometry = (width: number) => {
-  const look = resolveHBarLook(MORTALIDADE_RANKING_LOOK, width);
-  const geometry = buildHBarGeometry({
-    width,
-    labelWidth: MORTALIDADE_RANKING_LABEL_WIDTH.narrow,
-    rows: RANKING,
-    ...look,
-  });
-
-  return { look, pitch: geometry.rows[1].y - geometry.rows[0].y, geometry };
-};
-
-// Regressão: no celular, as linhas seguiam o passo do desktop (50 px).
-describe("mortality ranking on a 393 px phone", () => {
-  it("spaces the rows like the Figma mobile: 30 px rows, 8 px apart", () => {
-    const { look, pitch, geometry } = rankingGeometry(PHONE_CHART_WIDTH);
-
-    expect(pitch).toBe(38);
-    expect(geometry.rows[0].barHeight).toBe(20);
-    expect(look.fontSize).toBe(11);
-  });
-
-  it("keeps the desktop spacing on a wide card", () => {
-    expect(rankingGeometry(596).pitch).toBe(50);
+    expect(textWidth("15,57", resolved.valueFontSize ?? 0)).toBeLessThan(
+      slot - 8,
+    );
   });
 });

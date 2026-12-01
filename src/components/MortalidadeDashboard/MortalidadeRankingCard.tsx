@@ -1,10 +1,7 @@
 "use client";
 
 import type { MortalidadeCardProps } from "@/components/MortalidadeDashboard/mortalidadeCardProps";
-import {
-  MORTALIDADE_RANKING_LABEL_WIDTH,
-  MORTALIDADE_RANKING_LOOK,
-} from "@/components/MortalidadeDashboard/mortalidadeChartLooks";
+import { MORTALIDADE_RANKING_LABEL_WIDTH } from "@/components/MortalidadeDashboard/mortalidadeChartLooks";
 import {
   MORTALIDADE_CARD_INFO,
   MORTALIDADE_CARD_TITLES,
@@ -72,7 +69,7 @@ export const MortalidadeRankingCard = ({
         labelWidth={MORTALIDADE_RANKING_LABEL_WIDTH}
         valueLabel={MORTALIDADE_VALUE_LABELS.taxa}
         formatValue={formatTaxaMortalidade}
-        look={MORTALIDADE_RANKING_LOOK}
+        wrapLabels
         svgRef={chart.ref}
       />
     </ProtoCard>

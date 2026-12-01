@@ -11,9 +11,6 @@ import {
   buildHBarGeometry,
   fitHBarLabel,
   wrapHBarLabel,
-  HBAR_NARROW_WIDTH,
-  resolveHBarLook,
-  type HBarChartLook,
   type HBarGeometry,
   type HBarRow,
 } from "@/features/panels/hbarChart";
@@ -25,6 +22,7 @@ const MUTED = "#595557";
 
 // Coluna dos nomes: o protótipo encurta os rótulos no celular.
 const LABEL_WIDTH = { wide: 132, narrow: 104 } as const;
+const NARROW_WIDTH = 520;
 
 export type HBarLabelWidth = { wide: number; narrow: number };
 
@@ -49,58 +47,55 @@ export type ProtoHBarChartProps = {
   // ele, passe `valueRoom` para a nota caber à direita da barra mais longa.
   note?: (row: HBarRow) => string | null;
   valueRoom?: number;
+
+  // Nome longo em até duas linhas, quebrando entre palavras ("Cedro de São
+  // João" / "(SE)"), em vez de cortado com "…". Para nomes de município, que
+  // no celular perdem a UF no corte.
+  wrapLabels?: boolean;
   svgRef?: Ref<SVGSVGElement>;
-  look?: HBarChartLook;
 };
 
-// `look`: opções de desenho de um painel só (a mortalidade segue o Figma),
-// com `narrow` para o celular. Sem `look`, o desenho de sempre: os outros
-// painéis não mudam.
-const NO_LOOK: HBarChartLook = {};
-const VALUE_WEIGHT = 600;
-const FONT_SIZE = 12;
-
-// Peso do valor e tamanho dos textos de cada linha.
-type HBarText = { weight: number; size: number; wrap: boolean };
-
-// Entrelinha do nome em duas linhas, proporcional à fonte.
-const LINE_HEIGHT = 1.2;
+// Entrelinha do nome em duas linhas (fonte de 12 px).
+const LABEL_LINE_HEIGHT = 14;
 
 // O nome (o `shortLabel` no gráfico estreito, se houver) em uma linha cortada
 // com "…" ou, com `wrap`, em até duas linhas centradas na barra.
+// INTENTIONAL: numa linha só, o mesmo `<text>` de antes (sem `<tspan>`), para
+// o SVG dos outros painéis não mudar.
 const RowLabel = ({
   row,
   labelWidth,
-  text,
   narrow,
+  wrap,
 }: {
   row: HBarGeometry;
   labelWidth: number;
-  text: HBarText;
   narrow: boolean;
+  wrap: boolean;
 }) => {
   const label = narrow ? row.shortLabel ?? row.label : row.label;
-  const lines = text.wrap
-    ? wrapHBarLabel(label, labelWidth, text.size)
-    : [fitHBarLabel(label, labelWidth, text.size)];
-  const lineHeight = text.size * LINE_HEIGHT;
-  const firstY = row.centerY + 4 - ((lines.length - 1) * lineHeight) / 2;
+  const lines = wrap
+    ? wrapHBarLabel(label, labelWidth)
+    : [fitHBarLabel(label, labelWidth)];
+  const y = row.centerY + 4 - ((lines.length - 1) * LABEL_LINE_HEIGHT) / 2;
   const textProps = {
     x: row.labelX,
-    y: firstY,
+    y,
     textAnchor: "end",
-    fontSize: text.size,
+    fontSize: 12,
     fill: INK,
   } as const;
 
-  // INTENTIONAL: numa linha só, o mesmo `<text>` de antes (sem `<tspan>`),
-  // para o SVG dos outros painéis não mudar.
   if (lines.length === 1) return <text {...textProps}>{lines[0]}</text>;
 
   return (
     <text {...textProps}>
       {lines.map((line, index) => (
-        <tspan key={line} x={row.labelX} dy={index === 0 ? 0 : lineHeight}>
+        <tspan
+          key={line}
+          x={row.labelX}
+          dy={index === 0 ? 0 : LABEL_LINE_HEIGHT}
+        >
           {line}
         </tspan>
       ))}
@@ -125,16 +120,16 @@ const HBarRows = ({
   formatValue,
   note,
   narrow,
+  wrap,
   onHover,
-  text,
 }: {
   rows: HBarGeometry[];
   labelWidth: number;
   formatValue: (value: number) => string;
   note?: (row: HBarRow) => string | null;
   narrow: boolean;
+  wrap: boolean;
   onHover: (hover: HBarHover | null) => void;
-  text: HBarText;
 }) => (
   <>
     {rows.map((row) => (
@@ -151,8 +146,8 @@ const HBarRows = ({
         <RowLabel
           row={row}
           labelWidth={labelWidth}
-          text={text}
           narrow={narrow}
+          wrap={wrap}
         />
         <rect
           x={row.barX}
@@ -165,8 +160,8 @@ const HBarRows = ({
         <text
           x={row.valueX}
           y={row.centerY + 4}
-          fontSize={text.size}
-          fontWeight={text.weight}
+          fontSize={12}
+          fontWeight={600}
           fill={INK}
           {...VALUE_HALO}
         >
@@ -226,10 +221,9 @@ const ReferenceLine = ({
 // balão; com ela, as barras não teriam espaço ao lado dos nomes.
 const useHBarLayout = (props: ProtoHBarChartProps) => {
   const { ref, width } = useElementWidth();
-  const narrow = width < HBAR_NARROW_WIDTH;
+  const narrow = width < NARROW_WIDTH;
   const labels = props.labelWidth ?? LABEL_WIDTH;
   const labelWidth = narrow ? labels.narrow : labels.wide;
-  const look = resolveHBarLook(props.look ?? NO_LOOK, width);
   const geometry = width
     ? buildHBarGeometry({
         width,
@@ -237,13 +231,10 @@ const useHBarLayout = (props: ProtoHBarChartProps) => {
         rows: props.rows,
         reference: props.reference?.value,
         valueRoom: narrow ? undefined : props.valueRoom,
-        rowHeight: look.rowHeight,
-        barHeight: look.barHeight,
-        fitHighest: look.fitHighest,
       })
     : null;
 
-  return { ref, narrow, labelWidth, look, geometry };
+  return { ref, narrow, labelWidth, geometry };
 };
 
 // Título do balão: a linha (ou a descrição dela) e a nota, se houver.
@@ -262,7 +253,7 @@ const tooltipTitle = (props: ProtoHBarChartProps, row: HBarRow) => {
  * @example <ProtoHBarChart label="Taxa por porte" rows={[{ label: "Mais de 500 mil", value: 5.6, color: "#FFD65A" }]} valueLabel="Taxa de analfabetismo" formatValue={formatPercent} reference={{ value: 7, caption: "Taxa média nacional: 7%" }} />
  */
 export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
-  const { ref, narrow, labelWidth, look, geometry } = useHBarLayout(props);
+  const { ref, narrow, labelWidth, geometry } = useHBarLayout(props);
   const [hover, setHover] = useState<HBarHover | null>(null);
   const captionRoom = props.reference ? CAPTION_ROOM : 0;
 
@@ -292,12 +283,8 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
             formatValue={props.formatValue}
             note={narrow ? undefined : props.note}
             narrow={narrow}
+            wrap={props.wrapLabels ?? false}
             onHover={setHover}
-            text={{
-              weight: look.valueWeight ?? VALUE_WEIGHT,
-              size: look.fontSize ?? FONT_SIZE,
-              wrap: look.wrapLabels ?? false,
-            }}
           />
         </svg>
       ) : null}

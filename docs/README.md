@@ -1268,13 +1268,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   the prototype only label Baixo/Médio/Alto. Until the data team decides,
   ≤ 10, 10–20 and > 20 deaths per 1.000 births. Small municipalities (fewer
   than 20 births) reach 111 per 1.000, so any fixed limit keeps them "Alto".
-- Chart measures follow the Figma through an optional `look` on
-  `ProtoColumnChart` and `ProtoHBarChart` (`mortalidadeChartLooks.ts`): fixed
-  column width, panel ticks, no grid, value inside the column, row height,
-  font size, two-line names. `look.narrow` applies the Figma mobile measures
-  below `COLUMN_NARROW_WIDTH` (560 px) / `HBAR_NARROW_WIDTH` (520 px); at
-  393 px the desktop sizes made the series and state labels overlap. Without
-  `look`, the charts draw as before, so the other panels do not change.
+- Charts keep the standard `ProtoPanel` drawing (review of #464: where the
+  Figma and the panel standard differ, the standard wins). The only extras
+  are legibility options for many columns on a phone: `look` on
+  `ProtoColumnChart` (`hideValueAxis`, value/group font sizes, and
+  `look.narrow` below `COLUMN_NARROW_WIDTH`, 560 px) and `wrapLabels` on
+  `ProtoHBarChart` (municipality names in two lines instead of cut before
+  the UF). Values: `mortalidadeChartLooks.ts`. Without them, the charts draw
+  as before. The map card is the shared `ProtoValuesMapCard` with
+  `PROTO_MAP_FILL_CLASS`, as in the Lixo panel.
 - "Veja mais" (`buildMortalidadeAnalise`): panorama of the selection with the
   first year of the series, the state with most deaths and every municipality
   tied at the top rate.

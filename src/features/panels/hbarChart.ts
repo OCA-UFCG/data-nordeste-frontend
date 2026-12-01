@@ -21,52 +21,6 @@ export type HBarChartInput = {
   // Espaço à direita da barra mais longa para o valor (e a nota dele, se
   // houver). Sem ele, `VALUE_ROOM`.
   valueRoom?: number;
-} & HBarGeometryLook;
-
-// Opções de desenho de um painel só (a mortalidade segue o Figma). Sem elas,
-// o desenho de sempre: os outros painéis não mudam. `rowHeight` e
-// `barHeight`: altura de cada linha e da barra dentro dela (Figma: 20 px).
-export type HBarGeometryLook = {
-  rowHeight?: number;
-  barHeight?: number;
-
-  // A maior barra vai até o fim da trilha, em vez do teto "redondo" do eixo.
-  fitHighest?: boolean;
-};
-
-// Abaixo desta largura o gráfico é "estreito": coluna de nomes menor e, com
-// `look.narrow`, as medidas do celular.
-export const HBAR_NARROW_WIDTH = 520;
-
-// Opções de desenho completas de um painel: as da geometria, o peso do valor
-// e o tamanho dos textos (padrão: 600 e 12 px). `narrow` troca algumas delas
-// no gráfico estreito, como o Figma mobile da mortalidade (linhas mais juntas
-// e texto de 11 px).
-export type HBarLookBase = HBarGeometryLook & {
-  valueWeight?: number;
-  fontSize?: number;
-
-  // Nome longo em até duas linhas (`wrapHBarLabel`), como no Figma mobile da
-  // mortalidade, em vez de cortado com "…" numa linha só.
-  wrapLabels?: boolean;
-};
-
-export type HBarChartLook = HBarLookBase & { narrow?: HBarLookBase };
-
-/**
- * As opções de desenho para a largura atual: abaixo de `HBAR_NARROW_WIDTH`,
- * as de `narrow` por cima das de sempre.
- *
- * @example resolveHBarLook({ rowHeight: 50, narrow: { rowHeight: 38 } }, 329).rowHeight // 38
- */
-export const resolveHBarLook = (
-  look: HBarChartLook,
-  width: number,
-): HBarLookBase => {
-  const { narrow, ...base } = look;
-  if (!narrow || width >= HBAR_NARROW_WIDTH) return base;
-
-  return { ...base, ...narrow };
 };
 
 export type HBarGeometry = HBarRow & {
@@ -100,15 +54,12 @@ type HBarScale = {
   xOf: (value: number) => number;
 };
 
-const axisMax = (input: HBarChartInput, highest: number) =>
-  input.fitHighest && highest > 0 ? highest : buildZeroAxis(highest).max;
-
 const hbarScale = (input: HBarChartInput): HBarScale => {
   const highest = Math.max(
     input.reference ?? 0,
     ...input.rows.map((row) => row.value),
   );
-  const max = axisMax(input, highest);
+  const axis = buildZeroAxis(highest);
   const barX = input.labelWidth + LABEL_GAP;
   const track = Math.max(
     1,
@@ -118,24 +69,16 @@ const hbarScale = (input: HBarChartInput): HBarScale => {
   return {
     barX,
     labelX: input.labelWidth,
-    xOf: (value) => barX + (track * value) / max,
+    xOf: (value) => barX + (track * value) / axis.max,
   };
 };
-
-type HBarRowSize = { row: number; bar: number };
-
-const rowSize = (input: HBarChartInput): HBarRowSize => ({
-  row: input.rowHeight ?? ROW_HEIGHT,
-  bar: input.barHeight ?? BAR_HEIGHT,
-});
 
 const hbarRow = (
   row: HBarRow,
   index: number,
-  scale: HBarScale & { size: HBarRowSize },
+  scale: HBarScale,
 ): HBarGeometry => {
-  const { size } = scale;
-  const y = TOP + size.row * index + (size.row - size.bar) / 2;
+  const y = TOP + ROW_HEIGHT * index + (ROW_HEIGHT - BAR_HEIGHT) / 2;
   const end = scale.xOf(row.value);
 
   return {
@@ -143,10 +86,10 @@ const hbarRow = (
     y,
     barX: scale.barX,
     barWidth: end - scale.barX,
-    barHeight: size.bar,
+    barHeight: BAR_HEIGHT,
     labelX: scale.labelX,
     valueX: end + 6,
-    centerY: y + size.bar / 2,
+    centerY: y + BAR_HEIGHT / 2,
   };
 };
 
@@ -158,9 +101,8 @@ const hbarRow = (
  * @example buildHBarGeometry({ width: 500, labelWidth: 120, rows: [{ label: "Mais de 500 mil", value: 5.6, color: "#FFD65A" }], reference: 7 }).reference?.x
  */
 export const buildHBarGeometry = (input: HBarChartInput): HBarChartGeometry => {
-  const size = rowSize(input);
-  const scale = { ...hbarScale(input), size };
-  const height = TOP * 2 + size.row * input.rows.length;
+  const scale = hbarScale(input);
+  const height = TOP * 2 + ROW_HEIGHT * input.rows.length;
   const { reference } = input;
 
   return {
