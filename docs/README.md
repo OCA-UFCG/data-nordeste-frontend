@@ -616,9 +616,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 - **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
   (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico,
-  Aridez, Analfabetismo, Estabelecimentos de saúde and População quilombola;
-  FNE and the `-powerbi`
-  variants stay out of the catalog.
+  Aridez, Analfabetismo, Alfabetização quilombola e indígena, Estabelecimentos
+  de saúde, População quilombola, Imunização and Destino do lixo; FNE and the
+  `-powerbi` variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
   cannot read that runtime variable; it shows when `NEXT_PUBLIC_APP_ENV` is
@@ -630,6 +630,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `src/features/experimental/panels.ts`. The card links to `/demo/<route>` in
   the same tab. A demo whose post is missing is left out; a Contentful failure
   shows the page with no cards and logs `experimental_panels_contentful_failed`.
+  `EXPERIMENTAL_PANELS_QUERY` asks for up to 50 posts; it used to ask for 10,
+  and the 11th panel (Destino do lixo) silently had no card. A test in
+  `panels.test.ts` keeps the limit above the number of panels.
 - **Header width:** with the extra item, the desktop menu at 1440 px ends about
   60 px past the content's right edge (still inside the viewport).
 
@@ -1235,3 +1238,45 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   110%"). Vaccine names are shown as the database spells them ("1° Dose").
 - No "Fonte dos dados" line above the catalog button (team decision of
   30/11/2026 for the new panels).
+
+## Household Waste Panel Demo (`/demo/destino-do-lixo`)
+
+- Replaces the Power BI `lixo` panel ("Domicílios por destino do lixo",
+  Contentful entry `lixo`, post `/data-panel/lixo`, "Painel de
+  Infraestrutura e Saneamento"). Code: `features/panels/lixo/` (data, "Veja
+  análise", card states, map classes) and `components/LixoDashboard/` (copy in
+  `lixoTexts.ts`, colours in `lixoTheme.ts`). New tone `infra` (Figma navy:
+  `#0625AC` icon box, `#001A72` icon on the `#E5EEFF` chip) and icon `wrench`.
+- Data: `infra_destino_lixo.destinacao_lixo_geral_view`, one row per
+  municipality and census (2010 and 2022, 2.074 municipalities of the Sudene
+  area in each). `cd_mun` is bigint; Caatinga in `caat_25`; `nm_mun` has no
+  UF. `total` equals the sum of the six destinations in every row (checked on
+  gamma on 01/12/2026). `LIXO_DESTINOS` (`lixoRows.ts`) lists them in the Figma
+  order with their view column.
+- Two indicators, as in the Power BI: the first big number is only
+  "coletado no domicílio por serviço de limpeza" ÷ total (74,6% for the
+  Nordeste in 2022); the series, the map and the "Veja análise" use "com
+  coleta" = coletado + caçamba (83,3%; `domiciliosComColeta`). The ⓘ texts say
+  which is which.
+- Cards: two big numbers (coletado, jogado em terreno baldio), the census
+  series (`ProtoColumnChart`, axis fixed at 100%, ignores the Ano filter), the
+  destinations donut, the map (`ProtoValuesMapCard`, `LIXO_MAP_CLASSES`: exact
+  0%, then 0–25, 25–50, 50–75, over 75%, labels closed at tenths) and every
+  municipality of the selection as 100% bars, largest number of households
+  first (the Power BI orders by households with collection and stops at 1.000
+  rows).
+- New shared pieces: `ProtoDonutChart` got `legend="table"` (label and % right
+  aligned, beside the donut from 520 px of chart width and below it on
+  phones, no % on the arcs; geometry in `buildDonutTableLayout` and
+  `wrapLegendLabel`); `ProtoStackedBarList` (generic 100% bars with axis,
+  legend and delegated tooltip; `features/panels/stackedShares.ts`). The
+  Aridez municipal list still has its own copy, and on phones its rows
+  overlap (the `li` shrinks to 26 px in the scrolling flex column); the new
+  list fixes it with `shrink-0`.
+- Compared with the Power BI on 01/12/2026 (its own query responses against
+  `loadLixoPanel`): 2 censuses × 4 areas, the 11 states, 8 municipalities in
+  both years, the municipal list and the whole map (Nordeste and Sudene):
+  94.348 values, no difference.
+- The "Saiba mais" is the Contentful description, copied into
+  `lixoTexts.ts` with two missing spaces ("informações,as", "anose") and a
+  comma before the verb ("descartados, influencia") fixed.
