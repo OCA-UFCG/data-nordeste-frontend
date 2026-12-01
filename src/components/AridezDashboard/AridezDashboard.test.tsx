@@ -124,6 +124,22 @@ describe("AridezDashboard", () => {
     expect(screen.queryByText(ARIDEZ_CARD_SOURCE)).toBeNull();
   });
 
+  // Regressão do 2cfd7f6: o `gap-4` virou margens e o `flex-col` saiu junto,
+  // mas o `flex` ficou. Em linha, cards, fonte e o botão do catálogo ficavam
+  // lado a lado no gamma. O jsdom não calcula layout; a classe decide o eixo.
+  it("stacks the cards, the source and the catalog button in a column", () => {
+    render(<AridezDashboard data={PANEL} catalogHref="/catalog" />);
+
+    const content = screen.getByRole("link", {
+      name: "Acessar o catálogo de dados",
+    }).parentElement;
+    const classes = content?.className.split(/\s+/) ?? [];
+
+    expect(classes.includes("flex") && !classes.includes("flex-col")).toBe(
+      false,
+    );
+  });
+
   it("shows the panel brand in the desktop filter bar", () => {
     render(<AridezDashboard data={PANEL} catalogHref="/catalog" />);
 
