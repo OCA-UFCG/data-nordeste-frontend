@@ -21,7 +21,7 @@ export const RUA_CARD_TITLES = {
 export const RUA_BIG_NUMBER_LABELS = {
   pessoas: "Pessoas em situação de rua",
   centrosPop:
-    "Nº de Centros de Referência Especializados para População em Situação de Rua",
+    "Centro de Referência Especializado à População em Situação de Rua",
 } as const;
 
 // IMPORTANT: 2026 é a foto de março do CadÚnico, não a de dezembro (ver
