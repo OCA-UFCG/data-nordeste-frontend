@@ -47,8 +47,8 @@ const MapCard = ({
 
 /**
  * Grade do painel de analfabetismo (`renderAnalf` do protótipo): o número de
- * destaque e o porte ao lado do mapa; cor ou raça na largura toda; a meta e a
- * série dos censos lado a lado.
+ * destaque e o porte ao lado do mapa; a meta e a série dos censos lado a lado;
+ * cor ou raça na largura toda, por último (ordem do Figma, 01/12).
  *
  * @example <AnalfabetismoGrids data={panel} selection={filters} place="Nordeste" states={states} onRetry={retry} onFiltersChange={request} />
  */
@@ -67,11 +67,11 @@ export const AnalfabetismoGrids = ({
         </div>
         <MapCard {...props} states={states} />
       </div>
-      <AnalfabetismoCorIdadeCard {...card} state={states.corIdade} />
       <div className={PAIR_GRID}>
         <AnalfabetismoMetaCard {...card} state={states.meta} />
         <AnalfabetismoSerieCard {...card} state={states.serie} />
       </div>
+      <AnalfabetismoCorIdadeCard {...card} state={states.corIdade} />
     </div>
   );
 };
