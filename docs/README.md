@@ -1188,3 +1188,43 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (taken out of Perfil, which now wraps them), `ProtoDonutChart` (geometry in
   `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the
   `valores` indicator; Saúde and Analfabetismo still have their own copy).
+
+## Immunization Panel Demo (`/demo/imunizacao`)
+
+- Replaces the Power BI `imunizacao` panel (Contentful entry `imunizacao`,
+  "Painel de Saúde"). Code: `features/panels/imunizacao/` (data, "Veja mais",
+  card states, map classes) and `components/ImunizacaoDashboard/` (copy in
+  `imunizacaoTexts.ts`). Same `saude` tone as the Health Facilities panel;
+  new `hospital` icon in `ProtoPanel`.
+- Data: `sau_imunizacao.vw_imunizacao_anual`, one row per municipality, year
+  and vaccine. `cd_mun` is an integer (7-digit IBGE code); `categoria` is the
+  age target group of the Figma columns ("Ao nascer", "Menores de 1 ano de
+  idade", "1 ano de idade", "Multifaixa etária"); Caatinga in `caat_24`.
+  `IMUNIZACAO_ROWS` (`imunizacaoRows.ts`) renames the columns. Checked on
+  gamma on 01/12/2026.
+- Years 2024–2025 only. 2026 is the current year and incoherent in the source
+  (partial doses, coverages above the closed years; INC-5 of the chatbot's
+  database notes). 2023 has no Influenza (the whole "Multifaixa etária"
+  group) and no Hepatitis B ≤ 1/≤ 2 days, so its totals are not comparable
+  (9.5 mi doses against 16.6 mi in 2025). 2024 and 2025 have 19 vaccines
+  each; only the oral polio booster (2024) becomes the VIP booster (2025).
+- Doses and target population in the big numbers and columns are sums over
+  every vaccine (as in the Power BI); the ⓘ texts say they are not people.
+  Coverage is always aggregate: summed doses ÷ summed target, never the mean
+  of municipal coverages. Nordeste 2025: 16,569,868 doses, target 24,157,178.
+- Vaccine card: `ProtoHBarChart` with the new opt-in props `note` ("(Meta:
+  95%)", moved to the tooltip on narrow charts), `valueRoom` and
+  `HBarRow.shortLabel` for phones (still trimmed by `fitHBarLabel`). Label and
+  value widths were measured in the browser so the downloaded image does not
+  cut the longest name or "115,18% (Meta: 95%)". Its values now carry a white halo and the
+  reference line is drawn behind the bars (all hbar panels). `meta_cobertura`
+  is null for Hepatitis B ≤ 1/≤ 2 days, which show no note.
+- Map: `indicator="valores"` with `IMUNIZACAO_MAP_CLASSES`, in its own card
+  (not `ProtoValuesMapCard`, which has no note under the legend nor a custom
+  poster subtitle). Poster title "Mapa da cobertura vacinal" via the new
+  optional `article` of `buildMapPoster` (also used by Alfabetização); coverage reaches
+  1,400% in some municipalities, so the last class has a large finite upper
+  bound. Labels close the Figma gaps ("Até 50%", "50,1% a 70%", …, "Mais de
+  110%"). Vaccine names are shown as the database spells them ("1° Dose").
+- No "Fonte dos dados" line above the catalog button (team decision of
+  30/11/2026 for the new panels).

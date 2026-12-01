@@ -37,6 +37,10 @@ export type PosterGeodata = PosterShapes & { styles: GeodataStyles };
 // entra aqui), a fonte (sem o crédito do basemap) e o recorte desenhado.
 export type MapPosterCardInput = {
   name: string;
+
+  // Contração do título: "Mapa do PIB", mas "Mapa da cobertura vacinal".
+  // Sem ela, "do".
+  article?: "do" | "da";
   subtitle: string;
   source: string;
   indicator: PanelIndicator;
@@ -90,7 +94,7 @@ export const buildMapPoster = (
   panelName: base.panelName,
   icon: base.icon,
   accent: base.accent,
-  title: `Mapa do ${input.name} - ${base.place}`,
+  title: `Mapa ${input.article ?? "do"} ${input.name} - ${base.place}`,
   subtitle: withPosterYear(input.subtitle, input.ano),
   chips: base.chips,
   legend: posterLegend(input),
