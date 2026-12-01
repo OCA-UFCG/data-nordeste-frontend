@@ -24,6 +24,10 @@ export const EXPERIMENTAL_PANELS = [
     link: "/data-panel/populacaorua",
     href: "/demo/populacao-em-situacao-de-rua",
   },
+  {
+    link: "/data-panel/demografia_quilombola",
+    href: "/demo/populacao-quilombola",
+  },
 ];
 
 export type ExperimentalPanel = { href: string; post: IPublication };

@@ -6,7 +6,7 @@ import {
   ProtoCardMenu,
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
-import { ProtoDonutChart } from "@/components/ProtoPanel/ProtoDonutChart";
+import { ProtoDonutLegendChart } from "@/components/ProtoPanel/ProtoDonutLegendChart";
 import type { RuaCardProps } from "@/components/RuaDashboard/ruaCardProps";
 import {
   RUA_CARD_INFO,
@@ -61,7 +61,7 @@ export const RuaRendaCard = ({ data, place, ...status }: RuaCardProps) => {
       }
     >
       {hasFamilias(data) ? (
-        <ProtoDonutChart
+        <ProtoDonutLegendChart
           label={TITLE}
           slices={rendaSlices(data)}
           valueLabel={RUA_VALUE_LABELS.familias}

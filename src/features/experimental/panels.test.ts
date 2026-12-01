@@ -8,6 +8,7 @@ describe("pickExperimentalPanels", () => {
   it("segue a ordem do catálogo e aponta para a demo", () => {
     const panels = pickExperimentalPanels([
       post("/data-panel/populacaorua"),
+      post("/data-panel/demografia_quilombola"),
       post("/data-panel/alfabetizacao_indigena"),
       post("/data-panel/estabelecimentos"),
       post("/data-panel/analfabetismo"),
@@ -23,6 +24,7 @@ describe("pickExperimentalPanels", () => {
       "/demo/alfabetizacao-indigena",
       "/demo/estabelecimentos-de-saude",
       "/demo/populacao-em-situacao-de-rua",
+      "/demo/populacao-quilombola",
     ]);
   });
 });

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubChartWidth } from "@/components/ProtoPanel/protoBrowserFakes";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
-import { ProtoDonutChart } from "@/components/ProtoPanel/ProtoDonutChart";
+import { ProtoDonutLegendChart } from "@/components/ProtoPanel/ProtoDonutLegendChart";
 import { ProtoGauge } from "@/components/ProtoPanel/ProtoGauge";
 import { ProtoHBarChart } from "@/components/ProtoPanel/ProtoHBarChart";
 import { ProtoLineChart } from "@/components/ProtoPanel/ProtoLineChart";
@@ -173,10 +173,10 @@ describe("ProtoLineChart", () => {
   });
 });
 
-describe("ProtoDonutChart", () => {
+describe("ProtoDonutLegendChart", () => {
   const renderDonut = () =>
     render(
-      <ProtoDonutChart
+      <ProtoDonutLegendChart
         label="Famílias por faixa de renda"
         slices={[
           {

@@ -617,8 +617,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
   (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico,
   Aridez, Analfabetismo, Alfabetização quilombola and indígena,
-  Estabelecimentos de saúde and População em situação de rua; FNE and the
-  `-powerbi` variants stay out of the catalog.
+  Estabelecimentos de saúde, População em situação de rua and População
+  quilombola; FNE and the `-powerbi` variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
   cannot read that runtime variable; it shows when `NEXT_PUBLIC_APP_ENV` is
@@ -1188,7 +1188,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   labels), Crianças/PCDs/idosos (`ProtoLineChart`) and Bolsa Família
   (single-series columns, full width) — Área/Estado/Município, every year;
   map — Área/Ano (all municipalities of the area, like Saúde); income bands
-  (`ProtoDonutChart`; bands count families and add up to total families) — all
+  (`ProtoDonutLegendChart`; bands count families and add up to total families) — all
   filters; Top 5 (semantic table, total of the recorte in `tfoot`) —
   Área/Estado/Ano, it ignores Município, so its subtitle drops the
   municipality (`dropSelectedMunicipios`). Zero is data: the CadÚnico records
@@ -1207,3 +1207,32 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   "em milhares" subtitle; Centros POP without data shows the shared "—" /
   "sem dado neste ano" of `ProtoStatCards`; the map box has a fixed height
   (560 px) rather than stretching to the stacked cards. No "Veja mais".
+
+## Quilombola Population Panel Demo (`/demo/populacao-quilombola`)
+
+- Reference: section `quilombola` (default panel) of the same prototype HTML.
+  Tone `perfil` (the Demografia pink), icon `users`. Contentful "panels" entry
+  `demografia_quilombola` (`/data-panel/demografia_quilombola`). **Its
+  `macroTheme` was "População quilombola" on 01/12/2026**, not "Demografia":
+  with it the cover reads "Painel de População quilombola" and the catalog
+  button disappears (no macrotheme route). The fix is in Contentful.
+- Data: `dem_demografia_quilombola.vw_demografia_quilombola_faixas_agrupadas`
+  (one row per municipality, 2.074 in the Sudene area) and
+  `vw_quilombolas_fxetaria` (5-year age groups by `ordem_idade`, 0 = total,
+  21 = 100+; no `ano` column, so the panel adds `2022 AS ano`). Only the 2022
+  census. Area flags `ne`, `semi_21`, `caat_24`, `aas_21`; `nm_mun` has no UF.
+  Nordeste: 906.337 people, matching the prototype in every card.
+- **Territory donut:** 17 Nordeste municipalities (11.233 people, e.g.
+  Caetité-BA) have quilombola population but zero "em" and "fora do
+  território" in the source. As in the prototype, the donut uses em + fora
+  (89.395 + 805.709), not the total. Fix belongs to the data team.
+- Cards: big number, top 14 municipalities by people, map of the share of the
+  population (`QUILOMBOLA_MAP_CLASSES`: exact 0% is "Sem registro", then
+  0–5, 5–20, 20–50, >50%), sex, age pyramid (10-year groups, the same
+  `FAIXAS_DECENAIS` as Perfil), top 30 by share (scrolls), territory donut.
+  Shares do not add up, so the map gets `stateValues` (sum of quilombola /
+  sum of population per UF).
+- New shared pieces in `ProtoPanel/`: `ProtoPyramidCard` and `ProtoSexoCard`
+  (taken out of Perfil, which now wraps them), `ProtoDonutChart` (geometry in
+  `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the
+  `valores` indicator; Saúde and Analfabetismo still have their own copy).
