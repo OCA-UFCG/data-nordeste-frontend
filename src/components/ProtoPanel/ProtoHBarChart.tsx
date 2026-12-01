@@ -20,7 +20,7 @@ const REFERENCE = "#49454a";
 
 // Coluna dos nomes: o protótipo encurta os rótulos no celular.
 const LABEL_WIDTH = { wide: 132, narrow: 104 } as const;
-const NARROW_WIDTH = 520;
+export const HBAR_NARROW_WIDTH = 520;
 
 export type HBarLabelWidth = { wide: number; narrow: number };
 
@@ -146,7 +146,7 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
   const { ref, width } = useElementWidth();
   const [hover, setHover] = useState<HBarHover | null>(null);
   const widths = props.labelWidth ?? LABEL_WIDTH;
-  const labelWidth = width < NARROW_WIDTH ? widths.narrow : widths.wide;
+  const labelWidth = width < HBAR_NARROW_WIDTH ? widths.narrow : widths.wide;
   const geometry = width
     ? buildHBarGeometry({
         width,

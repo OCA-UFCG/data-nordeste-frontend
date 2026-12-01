@@ -8,6 +8,9 @@ import type { ReactNode } from "react";
 // vêm do painel de aridez; `text` é o ícone do "Veja mais". `pen` e `penoff`
 // (alfabetizados e não alfabetizados, Figma da alfabetização) usam o traço da
 // lucide (pencil e pencil-off): o HTML do protótipo não traz esses desenhos.
+// `water` (gota do macrotema Segurança Hídrica, painel de Cisternas) é o
+// desenho preenchido do Figma "Novos painéis" (desenho do Figma, preenchido),
+// com o brilho interno; por isso é uma forma cheia, não um traço.
 const PATHS_24: Record<string, ReactNode> = {
   pen: (
     <>
@@ -22,6 +25,17 @@ const PATHS_24: Record<string, ReactNode> = {
       <path d="m15 5 4 4" />
       <path d="m2 2 20 20" />
     </>
+  ),
+
+  // Desenho do Figma em viewBox 48: `scale(0.5)` leva para a grade 24 deste
+  // mapa. `fill` e `stroke="none"` anulam o traço do <svg>, que contornaria a gota.
+  water: (
+    <path
+      transform="scale(0.5)"
+      fill="currentColor"
+      stroke="none"
+      d="M24 4C13.34 13.1 8 20.96 8 27.6C8 37.56 15.6 44 24 44C32.4 44 40 37.56 40 27.6C40 20.96 34.66 13.1 24 4ZM24 40C17.3 40 12 34.86 12 27.6C12 22.92 15.9 16.72 24 9.32C32.1 16.72 36 22.9 36 27.6C36 34.86 30.7 40 24 40ZM15.66 28C16.4 28 17 28.52 17.14 29.24C17.96 33.68 21.7 35.2 24.42 34.98C25.28 34.94 26 35.62 26 36.48C26 37.28 25.36 37.94 24.56 37.98C20.3 38.24 15.32 35.8 14.18 29.74C14.02 28.84 14.74 28 15.66 28Z"
+    />
   ),
   idh: (
     <>
