@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { IPublication } from "@/utils/interfaces";
-import { pickExperimentalPanels } from "./panels";
+import { EXPERIMENTAL_PANELS_QUERY } from "@/utils/queries";
+import { EXPERIMENTAL_PANELS, pickExperimentalPanels } from "./panels";
 
 const post = (link: string) => ({ title: link, link }) as IPublication;
 
@@ -28,5 +29,14 @@ describe("pickExperimentalPanels", () => {
       "/demo/imunizacao",
       "/demo/cisternas",
     ]);
+  });
+});
+
+describe("EXPERIMENTAL_PANELS_QUERY", () => {
+  // Regressão: com `limit: 10` e 11 painéis, o último card sumia de /demo.
+  it("pede posts suficientes para todos os painéis do catálogo", () => {
+    const limit = Number(/limit: (\d+)/.exec(EXPERIMENTAL_PANELS_QUERY)?.[1]);
+
+    expect(limit).toBeGreaterThanOrEqual(EXPERIMENTAL_PANELS.length);
   });
 });

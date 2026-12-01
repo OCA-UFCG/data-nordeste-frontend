@@ -10,6 +10,7 @@ import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildDonutArcs,
   buildDonutSideLayout,
+  buildDonutTableLayout,
   DONUT_CENTER,
   DONUT_LEGEND_FONT,
   DONUT_LEGEND_INDENT,
@@ -17,11 +18,13 @@ import {
   DONUT_RADIUS,
   DONUT_SIZE,
   DONUT_STROKE,
+  DONUT_TABLE_WIDTH,
   type DonutArcGeometry,
   type DonutLegendBox,
   type DonutLegendRow,
   type DonutSideLayout,
   type DonutSlice,
+  type DonutTableLayout,
 } from "@/features/panels/donutChart";
 import { formatPercent } from "@/features/panels/format";
 
@@ -50,6 +53,12 @@ export type ProtoDonutChartProps = {
   // "lateral": legenda ao lado da rosca (embaixo no celular) e sem percentual
   // sobre o traço, que passa para a legenda.
   layout?: DonutLayout;
+
+  // Só no layout "abaixo". "center" (padrão): legenda centrada embaixo e o %
+  // sobre o traço. "table": rótulo e % alinhado à direita, ao lado da rosca
+  // quando cabe; sem o % sobre o traço, que não cabe em fatias finas (0,3% no
+  // destino do lixo).
+  legend?: "center" | "table";
   svgRef?: Ref<SVGSVGElement>;
 };
 
@@ -58,8 +67,8 @@ type DonutHover = { arc: DonutArc } & TooltipAt;
 const sharePercent = (arc: DonutArc, digits: number) =>
   formatPercent(arc.share * 100, digits);
 
-// `withLabels` falso tira o percentual do traço: o layout lateral põe o
-// percentual na legenda, então o traço fica limpo.
+// `withLabels` falso tira o percentual do traço: o layout lateral e a legenda
+// em tabela põem o percentual na legenda, então o traço fica limpo.
 const DonutArcs = ({
   arcs,
   onHover,
@@ -159,6 +168,10 @@ const DonutCenter = ({
 // fatia abaixo da rosca.
 const LEGEND_ROW = 22;
 
+// Legenda em tabela: ao lado da rosca a partir desta largura do gráfico (a
+// coluna de um card de meia largura no desktop); abaixo, embaixo dela.
+const TABLE_SIDE_MIN_WIDTH = 520;
+
 const DonutLegend = ({ arcs }: { arcs: DonutArc[] }) => (
   <>
     {arcs.map((arc, index) => {
@@ -199,40 +212,123 @@ const DonutTooltip = ({
   />
 );
 
+// Uma linha por fatia: bolinha, rótulo (quebrado em linhas) e o % à direita.
+const DonutTableLegend = ({
+  arcs,
+  layout,
+}: {
+  arcs: DonutArc[];
+  layout: DonutTableLayout;
+}) =>
+  arcs.map((arc, index) => {
+    const row = layout.rows[index];
+
+    return (
+      <g key={arc.label} transform={`translate(${layout.legendX} ${row.y})`}>
+        <circle r={5} cx={5} cy={-4} fill={arc.color} />
+        <text x={16} fontSize={12} fill={INK}>
+          {row.lines.map((line, lineIndex) => (
+            <tspan key={line} x={16} dy={lineIndex === 0 ? 0 : 15}>
+              {line}
+            </tspan>
+          ))}
+        </text>
+        <text
+          x={DONUT_TABLE_WIDTH}
+          textAnchor="end"
+          fontSize={12}
+          fontWeight={600}
+          fill={INK}
+        >
+          {sharePercent(arc, 1)}
+        </text>
+      </g>
+    );
+  });
+
+// O viewBox e a posição da rosca em cada modo de legenda.
+const donutFrame = (
+  arcs: DonutArc[],
+  legend: "center" | "table",
+  width: number,
+) => {
+  if (legend === "center") {
+    return {
+      width: DONUT_SIZE,
+      height: DONUT_SIZE + 8 + arcs.length * LEGEND_ROW,
+      donutX: 0,
+      table: null,
+    };
+  }
+  const table = buildDonutTableLayout(
+    arcs.map((arc) => arc.label),
+    width >= TABLE_SIDE_MIN_WIDTH,
+  );
+
+  return { ...table, table };
+};
+
+// A letra fica perto de 12 px: a tabela ao lado ocupa a coluna do card; a
+// empilhada (300 px de viewBox) não passa de 360 px.
+const svgWidthClass = (frame: ReturnType<typeof donutFrame>) => {
+  if (!frame.table) return "w-[min(100%,320px)]";
+
+  return frame.table.donutX === 0
+    ? "w-full max-w-[620px]"
+    : "w-full max-w-[360px]";
+};
+
 /**
  * Rosca em SVG dos painéis (`terrBody` do protótipo) no layout "abaixo": uma
  * fatia por parte, com o percentual sobre o traço, um número no furo e a
- * legenda embaixo. Passe o mouse numa fatia para ver o valor.
+ * legenda embaixo. Com `legend="table"`, a legenda leva o % de cada parte e
+ * vai ao lado da rosca quando há largura. Passe o mouse numa fatia para ver o
+ * valor.
  *
  * @example <ProtoDonutChart label="Residência" slices={[{ label: "Em território", value: 89_395, color: "#AA2C51", textColor: "#fff" }]} centerValue="89.395" centerCaption="em território" valueLabel="Pessoas" formatValue={formatPessoas} />
  */
-const BelowDonutChart = ({ svgRef, ...props }: ProtoDonutChartProps) => {
+const BelowDonutChart = ({
+  svgRef,
+  legend = "center",
+  ...props
+}: ProtoDonutChartProps) => {
   const [hover, setHover] = useState<DonutHover | null>(null);
+  const { ref: boxRef, width } = useElementWidth();
   const arcs = buildDonutArcs(props.slices);
-  const height = DONUT_SIZE + 8 + arcs.length * LEGEND_ROW;
+  const frame = donutFrame(arcs, legend, width);
 
   return (
-    <div className="flex justify-center py-2">
+    <div ref={boxRef} className="flex justify-center py-2">
       <svg
         ref={svgRef}
-        viewBox={`0 0 ${DONUT_SIZE} ${height}`}
+        viewBox={`0 0 ${frame.width} ${frame.height}`}
         role="img"
         aria-label={donutAriaLabel(props)}
         fontFamily={PROTO_CHART_FONT}
-        className="h-auto w-[min(100%,320px)] [font-variant-numeric:tabular-nums]"
+        className={`h-auto [font-variant-numeric:tabular-nums] ${svgWidthClass(frame)}`}
       >
-        <DonutArcs arcs={arcs} onHover={setHover} />
-        <DonutCenter
-          x={DONUT_CENTER}
-          y={DONUT_CENTER}
-          value={props.centerValue}
-          caption={props.centerCaption}
-          valueSize={24}
-          valueWeight={600}
-          captionSize={13}
-          captionOffset={20}
-        />
-        <DonutLegend arcs={arcs} />
+        <g transform={`translate(${frame.donutX} 0)`}>
+          <DonutArcs
+            arcs={arcs}
+            onHover={setHover}
+            withLabels={frame.table === null}
+          />
+          <DonutCenter
+            x={DONUT_CENTER}
+            y={DONUT_CENTER}
+            value={props.centerValue}
+            caption={props.centerCaption}
+            valueSize={24}
+            valueWeight={600}
+            captionSize={13}
+            captionOffset={20}
+          />
+        </g>
+        {frame.table ? (
+          <DonutTableLegend arcs={arcs} layout={frame.table} />
+        ) : (
+          <DonutLegend arcs={arcs} />
+        )}
       </svg>
       {hover ? <DonutTooltip hover={hover} props={props} /> : null}
     </div>
@@ -369,7 +465,8 @@ const LateralDonutChart = ({ svgRef, ...props }: ProtoDonutChartProps) => {
 
 /**
  * Rosca dos painéis do protótipo. `layout="lateral"` põe a legenda ao lado
- * (embaixo no celular) e tira o percentual do traço; o padrão é o "abaixo".
+ * (embaixo no celular) e tira o percentual do traço; o padrão é o "abaixo",
+ * que aceita `legend="table"` (legenda com o % alinhado à direita).
  *
  * @example <ProtoDonutChart label="Cisternas" slices={SLICES} centerValue="1,3 mi" centerCaption="cisternas" valueLabel="Cisternas" formatValue={formatPessoas} layout="lateral" />
  */
