@@ -10,9 +10,6 @@ export const CISTERNAS_TONE: ProtoTone = "hidrica";
 // Selo da capa quando o Contentful não responde ("Painel de Segurança Hídrica").
 export const CISTERNAS_MACROTHEME = "Segurança Hídrica";
 
-export const CISTERNAS_SOURCE =
-  "Fonte dos dados: Secretaria Nacional de Segurança Alimentar e Nutricional (SESAN).";
-
 // Cor da coluna da evolução. Literal: o SVG baixado como imagem não enxerga as
 // variáveis CSS do painel.
 export const CISTERNAS_EVOLUCAO_COLOR = "#1995C1";

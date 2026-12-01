@@ -48,7 +48,11 @@ const SERIE_NORDESTE = [
 class CisternasDatabaseFake {
   readonly calls: RecordedQuery[] = [];
 
-  constructor(private readonly resumo: object = RESUMO_NORDESTE) {}
+  // `mes`: último mês carregado no ano; 4 é 2026 no gamma (01/12/2026).
+  constructor(
+    private readonly resumo: object = RESUMO_NORDESTE,
+    private readonly mes: number | null = 4,
+  ) {}
 
   readonly query = async <Row>(sql: string, params: unknown[]) => {
     this.calls.push({ sql, params });
@@ -83,6 +87,7 @@ class CisternasDatabaseFake {
         { cd_mun: "2604106", municipio_uf: "Caruaru (PE)" },
       ];
     }
+    if (sql.includes("ref_total_fonte")) return [{ mes: this.mes }];
     if (sql.includes("LIMIT 8")) return [ITAPIPOCA, CARUARU];
     if (sql.includes("ano <=")) return SERIE_NORDESTE;
     if (sql.includes("ORDER BY municipio_uf")) return [CARUARU, ITAPIPOCA];
@@ -166,6 +171,23 @@ describe("loadCisternasPanel", () => {
       producao: 964,
       escolares: 45,
     });
+  });
+
+  it("reads the last loaded month of the selected year", async () => {
+    const db = new CisternasDatabaseFake();
+    const panel = await loadCisternasPanel(db.query, NORDESTE_2026);
+    const referencia = db.callFor("ref_total_fonte");
+
+    expect(panel.mesReferencia).toBe(4);
+    expect(referencia.params).toEqual([2026]);
+    expect(referencia.sql).toContain("WHERE ano = $1");
+  });
+
+  it("returns no reference month when the year has no load date", async () => {
+    const db = new CisternasDatabaseFake(RESUMO_NORDESTE, null);
+    const panel = await loadCisternasPanel(db.query, NORDESTE_2026);
+
+    expect(panel.mesReferencia).toBeNull();
   });
 
   it("merges the state and municipality from the resolved selection", async () => {

@@ -76,6 +76,7 @@ const PANEL: CisternasPanelData = {
   ],
   mapa: [ITAPIPOCA, CARUARU],
   porMunicipio: [ITAPIPOCA, CARUARU],
+  mesReferencia: 12,
 };
 
 const renderPanel = (data = PANEL) =>
@@ -240,10 +241,34 @@ describe("CisternasDashboard", () => {
     );
   });
 
-  it("shows the no-data notice, the map alone and no Veja análise without cisternas", () => {
+  it("warns that a partial year goes up to the last loaded month", () => {
+    renderPanel({ ...PANEL, mesReferencia: 4 });
+
+    expect(screen.getByRole("note").textContent).toContain(
+      "os dados de 2026 vão até abril",
+    );
+  });
+
+  it("shows no partial-year notice for a complete year", () => {
+    renderPanel({ ...PANEL, mesReferencia: 12 });
+
+    expect(screen.queryByRole("note")).toBeNull();
+  });
+
+  it("has the catalog button without the data source line above it", () => {
+    renderPanel();
+
+    expect(
+      screen.getByRole("link", { name: "Acessar o catálogo de dados" }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Fonte dos dados/)).toBeNull();
+  });
+
+  it("says no cisterna was delivered, shows the map alone and no Veja análise", () => {
     renderPanel(emptyCisternasPanel(PANEL.filters));
 
-    expect(screen.getByText(/não há dados para/)).toBeTruthy();
+    expect(screen.getByText(/nenhuma cisterna entregue em/)).toBeTruthy();
+    expect(screen.queryByText(/não há dados/)).toBeNull();
     expect(screen.getByTestId("panel-map")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Veja análise/ })).toBeNull();
     expect(screen.queryByText(CISTERNAS_CARD_TITLES.uso)).toBeNull();

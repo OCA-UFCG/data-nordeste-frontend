@@ -45,11 +45,14 @@ export type CisternasMunicipio = CisternasResumo & {
 // Estado e Município do filtro, mas não o Ano: vai do primeiro ano até o
 // escolhido. `mapa` ignora Estado e Município, como no PIB, para a legenda
 // não mudar a cada filtro. `porMunicipio` segue todo o filtro.
+// `mesReferencia`: último mês carregado no Ano (12 no ano fechado; 4 em 2026,
+// carga até abril no gamma em 01/12/2026), ou null sem referência.
 export type CisternasPanelData = TerritorialSelection & {
   resumo: CisternasResumo | null;
   serie: CisternasAno[];
   mapa: CisternasMunicipio[];
   porMunicipio: CisternasMunicipio[];
+  mesReferencia: number | null;
 };
 
 /**
@@ -68,6 +71,7 @@ export const emptyCisternasPanel = (
   serie: [],
   mapa: [],
   porMunicipio: [],
+  mesReferencia: null,
 });
 
 // Uma linha por município e ano, com as áreas já prontas (ne, semi_21, caat_24,
@@ -185,10 +189,31 @@ const loadPorMunicipio = async (
   return rows.map(toMunicipio);
 };
 
+type ReferenciaRow = { mes: NumericCell };
+
+// A view do painel não traz a data da carga; ela vem da tabela que alimenta a
+// view (mesmo cd_mun e ano). Conferido no gamma em 01/12/2026: 2010 a 2025
+// fecham em dezembro e 2026 vai até abril (carga mensal da SESAN).
+// TODO: ler da view quando a equipe de dados expuser `ref_total_fonte` em
+// view_cisternas_todos_anos.
+const loadMesReferencia = async (
+  query: SqlQuery,
+  ano: number,
+): Promise<number | null> => {
+  const [row] = await query<ReferenciaRow>(
+    `SELECT EXTRACT(MONTH FROM MAX(ref_total_fonte))::int AS mes
+     FROM hidr_cisternas.final_tecnologias_sociais_de_acesso_a_agua
+     WHERE ano = $1`,
+    [ano],
+  );
+
+  return row?.mes == null ? null : toNumber(row.mes);
+};
+
 /**
  * Dados do painel de cisternas para os filtros da URL: opções de Estado e
- * Município, o total e os usos do recorte, a série até o ano, o mapa da área
- * e os municípios com mais cisternas.
+ * Município, o total e os usos do recorte, a série até o ano, o mapa da área,
+ * os municípios com mais cisternas e o último mês carregado no ano.
  *
  * @example await loadCisternasPanel(queryDataDb, { ano: 2026, area: "nordeste" })
  */
@@ -202,12 +227,13 @@ export const loadCisternasPanel = async (
     requested,
   );
   const { filters } = selection;
-  const [resumo, serie, mapa, porMunicipio] = await Promise.all([
+  const [resumo, serie, mapa, porMunicipio, mesReferencia] = await Promise.all([
     loadResumo(query, filters),
     loadSerie(query, filters),
     loadMapa(query, filters),
     loadPorMunicipio(query, filters),
+    loadMesReferencia(query, filters.ano),
   ]);
 
-  return { ...selection, resumo, serie, mapa, porMunicipio };
+  return { ...selection, resumo, serie, mapa, porMunicipio, mesReferencia };
 };

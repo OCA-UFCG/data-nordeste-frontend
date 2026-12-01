@@ -1,4 +1,5 @@
 import type { CisternasCardProps } from "@/components/CisternasDashboard/cisternasCardProps";
+import { CisternasAnoAviso } from "@/components/CisternasDashboard/CisternasAnoAviso";
 import { CisternasBigNumbers } from "@/components/CisternasDashboard/CisternasBigNumbers";
 import { CisternasEvolucaoCard } from "@/components/CisternasDashboard/CisternasEvolucaoCard";
 import { CisternasMapCard } from "@/components/CisternasDashboard/CisternasMapCard";
@@ -58,6 +59,10 @@ export const CisternasGrids = ({
 
   return (
     <div className={`flex flex-col ${PROTO_GAP}`}>
+      <CisternasAnoAviso
+        ano={props.data.filters.ano}
+        mesReferencia={props.data.mesReferencia}
+      />
       <CisternasBigNumbers {...card} state={states.bigNumbers} />
       <CisternasEvolucaoCard {...card} state={states.evolucao} />
       <div className={PAIR_GRID}>
@@ -78,6 +83,10 @@ export const CisternasGrids = ({
 /**
  * Sem cisterna no recorte e ano escolhidos: o aviso com o atalho para o padrão
  * do painel e o mapa sozinho, como na Saúde.
+ * INTENTIONAL: o texto diz "nenhuma cisterna entregue", e não "não há dados".
+ * A view traz uma linha por município e ano, e o total 0 vem informado pela
+ * SESAN (ex.: Fortaleza, linhas "validado" com valor 0 de 2023 a 2026). O
+ * Programa Cisternas atende só a zona rural, por isso capitais ficam em 0.
  *
  * @example <CisternasEmptyLayout data={panel} selection={filters} place="Recife (PE)" states={states} onRetry={retry} onFiltersChange={request} onReset={reset} />
  */
@@ -94,8 +103,9 @@ export const CisternasEmptyLayout = ({
           onClick: onReset,
         }}
       >
-        <b>ATENÇÃO:</b> não há dados para{" "}
-        <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
+        <b>ATENÇÃO:</b> nenhuma cisterna entregue em{" "}
+        <b>{`${props.place} · ${props.data.filters.ano}`}</b>. O Programa
+        Cisternas atende famílias e escolas da zona rural.
       </ProtoCardNotice>
     </article>
     <MapCard {...props} />

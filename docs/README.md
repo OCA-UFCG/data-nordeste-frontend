@@ -1274,4 +1274,17 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (largest use share of the total) and "Evolução" (first year, 2020 when it
   is in the series, and the selected year). Null without cisterna in the
   territory.
-- Source: SESAN (`CISTERNAS_SOURCE`).
+- Source: SESAN. No "Fonte dos dados" line above the catalog button (team
+  decision, like Imunização); the source goes in the downloaded image
+  (`CISTERNAS_CARD_SOURCE`).
+- Zero is a real value, not missing data: the view has one row per
+  municipality and year, and SESAN reports 0 explicitly (Fortaleza: rows
+  "validado" with 0 from 2023 to 2026). The programme serves only rural
+  families and schools, so capitals stay at 0. The empty notice says
+  "nenhuma cisterna entregue", not "não há dados".
+- Partial year: the load is monthly. `mesReferencia` is
+  `MAX(ref_total_fonte)` of the selected year, read from
+  `final_tecnologias_sociais_de_acesso_a_agua` (the view does not expose it).
+  On 01/12/2026, 2010–2025 end in December and 2026 in April; a notice above
+  the cards says the year goes "até abril". The Power BI shows 2026 in the
+  cards but drops it from the evolution chart.
