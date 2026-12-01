@@ -1188,7 +1188,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   labels), Crianças/PCDs/idosos (`ProtoLineChart`) and Bolsa Família
   (single-series columns, full width) — Área/Estado/Município, every year;
   map — Área/Ano (all municipalities of the area, like Saúde); income bands
-  (`ProtoDonutLegendChart`; bands count families and add up to total families) — all
+  (`ProtoDonutChart` variant `legend`; bands count families and add up to total families) — all
   filters; Top 5 (semantic table, total of the recorte in `tfoot`) —
   Área/Estado/Ano, it ignores Município, so its subtitle drops the
   municipality (`dropSelectedMunicipios`). Zero is data: the CadÚnico records
@@ -1233,6 +1233,6 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Shares do not add up, so the map gets `stateValues` (sum of quilombola /
   sum of population per UF).
 - New shared pieces in `ProtoPanel/`: `ProtoPyramidCard` and `ProtoSexoCard`
-  (taken out of Perfil, which now wraps them), `ProtoDonutChart` (geometry in
-  `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the
+  (taken out of Perfil, which now wraps them), `ProtoDonutChart` (one component for both prototype donuts: variant
+  `center` here, `legend` in Rua; geometry in `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the
   `valores` indicator; Saúde and Analfabetismo still have their own copy).
