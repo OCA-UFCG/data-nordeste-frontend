@@ -97,6 +97,15 @@ const PATHS_24: Record<string, ReactNode> = {
     </>
   ),
 
+  // Cruz de hospital dos painéis de Saúde: o "Local hospital" do Figma da
+  // imunização, redesenhado em traço como os outros ícones.
+  hospital: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M12 7.5v9M7.5 12h9" />
+    </>
+  ),
+
   // Livro aberto dos painéis de Educação (`IC.book` do protótipo).
   book: (
     <>
