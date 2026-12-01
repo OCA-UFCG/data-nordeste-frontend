@@ -177,7 +177,7 @@ describe("ProtoDonutChart", () => {
   const renderDonut = () =>
     render(
       <ProtoDonutChart
-        variant="legend"
+        variant="list"
         label="Famílias por faixa de renda"
         slices={[
           {
@@ -252,6 +252,27 @@ describe("ProtoHBarChart", () => {
     expect(
       screen.getByText("Municípios com 2 mil a 5 mil habitantes"),
     ).toBeInTheDocument();
+  });
+
+  it("writes the optional note after the value, only where it exists", () => {
+    const { container } = render(
+      <ProtoHBarChart
+        label="Cobertura por imunobiológico"
+        rows={[
+          { label: "BCG", value: 102.9, color: "#FD6C76" },
+          { label: "Hepatite B", value: 72.9, color: "#FD6C76" },
+        ]}
+        valueLabel="Cobertura vacinal"
+        formatValue={format}
+        note={(row) => (row.label === "BCG" ? "(Meta: 90%)" : null)}
+        valueRoom={122}
+      />,
+    );
+
+    expect(container.querySelectorAll("svg tspan")).toHaveLength(1);
+    expect(container.querySelector("svg tspan")).toHaveTextContent(
+      "(Meta: 90%)",
+    );
   });
 });
 

@@ -13,7 +13,8 @@ export type ProtoTone =
   | "pib"
   | "aridez"
   | "educacao"
-  | "saude";
+  | "saude"
+  | "infra";
 
 export type ProtoToneColors = {
   accent: string;
@@ -68,6 +69,16 @@ export const PROTO_TONES: Record<ProtoTone, ProtoToneColors> = {
     accentStrong: "#bf1621",
     accentSoft: "#ffe4e6",
     accentLine: "#ffc8cc",
+  },
+
+  // Azul do Figma de Infraestrutura e Saneamento ("Destino do lixo · desktop"):
+  // #0625AC na caixa do ícone da capa e da barra, #001A72 no ícone sobre o
+  // chip #E5EEFF dos big numbers.
+  infra: {
+    accent: "#0625ac",
+    accentStrong: "#001a72",
+    accentSoft: "#e5eeff",
+    accentLine: "#a7c5ff",
   },
 };
 

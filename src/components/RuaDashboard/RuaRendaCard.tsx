@@ -62,7 +62,7 @@ export const RuaRendaCard = ({ data, place, ...status }: RuaCardProps) => {
     >
       {hasFamilias(data) ? (
         <ProtoDonutChart
-          variant="legend"
+          variant="list"
           label={TITLE}
           slices={rendaSlices(data)}
           valueLabel={RUA_VALUE_LABELS.familias}
