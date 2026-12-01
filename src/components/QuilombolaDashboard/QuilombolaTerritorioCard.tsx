@@ -17,7 +17,7 @@ import {
   ProtoDonutChart,
   type ProtoDonutSlice,
 } from "@/components/ProtoPanel/ProtoDonutChart";
-import { formatPessoas } from "@/features/panels/format";
+import { formatPercent, formatPessoas } from "@/features/panels/format";
 import type { QuilombolaResumo } from "@/features/panels/quilombola/quilombolaPanel";
 import { withYear } from "@/features/panels/territorialFilters";
 
@@ -29,16 +29,21 @@ const territorioSlices = (
   resumo: QuilombolaResumo | null,
 ): ProtoDonutSlice[] => [
   {
+    key: "em",
     label: "Em território",
     value: resumo?.emTerritorio ?? 0,
     ...QUILOMBOLA_TERRITORIO_COLORS.em,
   },
   {
+    key: "fora",
     label: "Fora do território",
     value: resumo?.foraTerritorio ?? 0,
     ...QUILOMBOLA_TERRITORIO_COLORS.fora,
   },
 ];
+
+// "9,99%": duas casas na legenda e no tooltip, como no protótipo.
+const formatShare = (share: number) => formatPercent(share, 2);
 
 /**
  * Card "Residência em território quilombola": rosca com quem vive dentro e
@@ -68,12 +73,14 @@ export const QuilombolaTerritorioCard = ({
       }
     >
       <ProtoDonutChart
+        variant="center"
         label={TITLE}
         slices={territorioSlices(data.resumo)}
         centerValue={formatPessoas(data.resumo?.emTerritorio ?? 0)}
         centerCaption="em território"
         valueLabel={QUILOMBOLA_VALUE_LABEL}
         formatValue={formatPessoas}
+        formatShare={formatShare}
         svgRef={chart.ref}
       />
     </ProtoCard>
