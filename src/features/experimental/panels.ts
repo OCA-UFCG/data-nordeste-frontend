@@ -26,6 +26,7 @@ export const EXPERIMENTAL_PANELS = [
   },
   { link: "/data-panel/imunizacao", href: "/demo/imunizacao" },
   { link: "/data-panel/cisternas", href: "/demo/cisternas" },
+  { link: "/data-panel/lixo", href: "/demo/destino-do-lixo" },
   { link: "/data-panel/mortalidade", href: "/demo/mortalidade-infantil" },
 ];
 
