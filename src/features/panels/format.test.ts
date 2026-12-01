@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   capitalizeScale,
   formatNumber,
@@ -57,6 +57,28 @@ describe("formatNumber and formatReais", () => {
     expect(formatNumber(54_658_515)).toBe("54.658.515");
     expect(formatNumber(0.7021, 3)).toBe("0,702");
     expect(formatReais(467.43)).toBe("R$ 467,43");
+  });
+
+  // Regressão: no painel de aridez cada clique no mapa formatava ~8 300
+  // números (tooltip de todos os municípios), um Intl.NumberFormat novo por
+  // número, e o mapa travava ~0,4 s no meio do enquadramento.
+  it("reuse one Intl.NumberFormat per digit count instead of one per call", () => {
+    formatNumber(1, 2);
+    formatReais(1);
+    const RealNumberFormat = Intl.NumberFormat;
+    const numberFormat = vi
+      .spyOn(Intl, "NumberFormat")
+      .mockImplementation(function countedNumberFormat(locales, options) {
+        return new RealNumberFormat(locales, options);
+      });
+
+    for (let index = 0; index < 1_000; index += 1) {
+      formatNumber(index / 7, 2);
+      formatReais(index);
+    }
+
+    expect(numberFormat).not.toHaveBeenCalled();
+    expect(formatNumber(1 / 7, 2)).toBe("0,14");
   });
 });
 

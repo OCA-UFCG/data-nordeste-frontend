@@ -575,6 +575,15 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   so its map lists no filter dependency (`map: []` in `idhCardState.ts`): the
   map draws geodata for the requested filters and needs no server data. Only
   the first load, a failed query and its retry show the skeleton.
+- **Main thread during the fit** (user report 30/11/2026, "lentidão no mapa
+  após clicar em um estado ou município"): the map fits on the optimistic
+  recorte at once (600 ms animation), and the server response usually lands in
+  the middle of it. Everything the panel renders then shares the main thread
+  with the animation, so a long task freezes the map and it jumps to the end.
+  The aridez cost was `formatNumber` building a new `Intl.NumberFormat` per
+  call (~8 300 per click, ~0.4 s); `src/features/panels/format.ts` now keeps
+  one formatter per digit count. Never build an `Intl` formatter inside a
+  per-row or per-municipality function.
 - **Removed by this swap** (see each panel section): `IdhMapLegend`,
   `buildIdhMapProps`, `buildIdhLegend`; `pibStates.ts` (`PIB_STATE_BINS`,
   `buildPibStateLookup`), `buildPibMapProps` and the card legend;
