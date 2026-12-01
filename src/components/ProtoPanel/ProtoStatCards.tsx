@@ -51,7 +51,9 @@ export type ProtoStatCell = {
 // (`.pib .bns`), do tamanho do `hero`, lado a lado e em carrossel só até 700 px.
 // `quad`: os quatro números dos estabelecimentos de saúde (`.sa-bns`), do
 // tamanho do `hero`: quatro colunas, duas no tablet, carrossel só até 700 px.
-export type ProtoStatVariant = "row" | "hero" | "pair" | "quad";
+// `trio`: os três números da mortalidade infantil (`.mi-bns`), do tamanho do
+// `hero`: três colunas, carrossel só até 700 px.
+export type ProtoStatVariant = "row" | "hero" | "pair" | "trio" | "quad";
 
 // `hero` nos cards: o tamanho grande, que o `pair` também usa.
 const CELL_BASE = `flex h-full min-w-0 flex-col rounded-[8px] border border-grey-300 bg-white p-4 ${CARD_SHADOW}`;
@@ -272,6 +274,16 @@ const CAROUSEL_LAYOUT = {
     },
     track:
       "-ml-3 min-[701px]:ml-0 min-[701px]:grid min-[701px]:grid-cols-2 min-[701px]:gap-6",
+    item: "basis-full pl-3 min-[701px]:basis-auto min-[701px]:pl-0",
+    controls: "min-[701px]:hidden",
+  },
+  trio: {
+    opts: {
+      align: "start",
+      breakpoints: { "(min-width: 701px)": { active: false } },
+    },
+    track:
+      "-ml-3 min-[701px]:ml-0 min-[701px]:grid min-[701px]:grid-cols-3 min-[701px]:gap-6",
     item: "basis-full pl-3 min-[701px]:basis-auto min-[701px]:pl-0",
     controls: "min-[701px]:hidden",
   },
