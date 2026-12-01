@@ -24,6 +24,7 @@ export const EXPERIMENTAL_PANELS = [
     link: "/data-panel/demografia_quilombola",
     href: "/demo/populacao-quilombola",
   },
+  { link: "/data-panel/cisternas", href: "/demo/cisternas" },
 ];
 
 export type ExperimentalPanel = { href: string; post: IPublication };
