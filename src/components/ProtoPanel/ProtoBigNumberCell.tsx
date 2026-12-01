@@ -42,7 +42,8 @@ const BigNumberTop = ({
     <span
       className={`grid size-10 flex-none place-items-center rounded-[10px] ${iconClassName}`}
     >
-      <ProtoIcon name={icon} size={28} />
+      {/* 24 px dentro do chip de 40: a mesma proporção do protótipo (20 px em 32). */}
+      <ProtoIcon name={icon} size={24} />
     </span>
     <div className="min-w-0 flex-1 text-[14px] leading-5 font-medium text-[#292829]">
       {label}

@@ -8,7 +8,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { ProtoIcon } from "@/components/ProtoPanel/ProtoIcon";
+import {
+  ProtoIcon,
+  type ProtoIconName,
+} from "@/components/ProtoPanel/ProtoIcon";
 import { ProtoSheet } from "@/components/ProtoPanel/ProtoSheet";
 import { FOCUS_RING } from "@/components/ProtoPanel/protoStyles";
 import { protoScrollBehavior } from "@/components/ProtoPanel/useProtoSticky";
@@ -80,17 +83,20 @@ const useAnalysisNews = (analysis: PanelAnalysis | null) => {
   };
 };
 
+// Ícone do botão: o do painel (a gota no Cisternas); o texto é o padrão.
 const FloatingButton = ({
   buttonRef,
   open,
   controls,
   updated,
+  icon,
   onClick,
 }: {
   buttonRef: RefObject<HTMLButtonElement>;
   open: boolean;
   controls: string;
   updated: boolean;
+  icon: ProtoIconName;
   onClick: () => void;
 }) => (
   <button
@@ -101,7 +107,7 @@ const FloatingButton = ({
     onClick={onClick}
     className={`fixed right-6 bottom-6 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-(--proto-accent-strong) px-5 text-[15px] leading-5 font-bold text-white hover:brightness-110 max-[700px]:right-4 max-[700px]:bottom-4 ${FLOATING_SHADOW} ${FOCUS_RING}`}
   >
-    <ProtoIcon name="text" size={20} />
+    <ProtoIcon name={icon} size={20} />
     {TITLE}
     {updated ? <UpdatedDot /> : null}
   </button>
@@ -162,9 +168,11 @@ const AnalysisCard = ({
 export const ProtoVejaMais = ({
   analysis,
   state,
+  icon = "text",
 }: {
   analysis: PanelAnalysis | null;
   state: PanelCardState;
+  icon?: ProtoIconName;
 }) => {
   const cardId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -199,6 +207,7 @@ export const ProtoVejaMais = ({
         open={open}
         controls={cardId}
         updated={!open && state === "ok" && news.changedSinceSeen}
+        icon={icon}
         onClick={toggle}
       />
       {mode === "card" ? (

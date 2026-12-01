@@ -44,6 +44,10 @@ export type ProtoColumnChartProps = {
   // com `formatLabel` (ex.: "6,1 mi"); sem ele, `formatValue`.
   showValues?: boolean;
   formatLabel?: (value: number) => string;
+
+  // Linhas de grade em cada marca do eixo; `false` deixa só a linha de zero
+  // (o protótipo do Cisternas), mantendo os rótulos do eixo.
+  showGrid?: boolean;
   minMax?: number;
   height: number;
   svgRef?: Ref<SVGSVGElement>;
@@ -54,21 +58,25 @@ type ColumnHover = { column: ColumnRect } & TooltipAt;
 const ColumnAxis = ({
   geometry,
   formatTick,
+  showGrid,
 }: {
   geometry: ColumnChartGeometry;
   formatTick: (value: number) => string;
+  showGrid: boolean;
 }) => (
   <>
     {geometry.ticks.map((tick) => (
       <g key={tick.value}>
-        <line
-          x1={geometry.plot.x1}
-          x2={geometry.plot.x2}
-          y1={tick.y}
-          y2={tick.y}
-          stroke={tick.value === 0 ? BASELINE : GRID}
-          strokeWidth={tick.value === 0 ? 1.5 : 1}
-        />
+        {showGrid || tick.value === 0 ? (
+          <line
+            x1={geometry.plot.x1}
+            x2={geometry.plot.x2}
+            y1={tick.y}
+            y2={tick.y}
+            stroke={tick.value === 0 ? BASELINE : GRID}
+            strokeWidth={tick.value === 0 ? 1.5 : 1}
+          />
+        ) : null}
         <text
           x={geometry.plot.x1 - 8}
           y={tick.y + 4}
@@ -195,7 +203,11 @@ export const ProtoColumnChart = ({
             fontFamily={PROTO_CHART_FONT}
             className="block w-full overflow-visible [font-variant-numeric:tabular-nums]"
           >
-            <ColumnAxis geometry={geometry} formatTick={props.formatTick} />
+            <ColumnAxis
+              geometry={geometry}
+              formatTick={props.formatTick}
+              showGrid={props.showGrid ?? true}
+            />
             <Columns
               geometry={geometry}
               colors={props.series.map((item) => item.color)}

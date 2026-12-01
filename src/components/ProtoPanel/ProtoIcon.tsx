@@ -8,9 +8,10 @@ import type { ReactNode } from "react";
 // vêm do painel de aridez; `text` é o ícone do "Veja mais". `pen` e `penoff`
 // (alfabetizados e não alfabetizados, Figma da alfabetização) usam o traço da
 // lucide (pencil e pencil-off): o HTML do protótipo não traz esses desenhos.
-// `water` (gota do macrotema Segurança Hídrica, painel de Cisternas) é o
-// desenho preenchido do Figma "Novos painéis" (desenho do Figma, preenchido),
-// com o brilho interno; por isso é uma forma cheia, não um traço.
+// `water` (gota do macrotema Segurança Hídrica) e os quatro `ci*` do painel de
+// Cisternas (casa, copo, trator e escola) vêm do protótipo navegável (`IC.drop`,
+// `IC.cihouse`, `IC.ciglass`, `IC.citractor` e `IC.cischool`), em traço como os
+// demais: a gota antes era o desenho preenchido do Figma e saiu do painel.
 const PATHS_24: Record<string, ReactNode> = {
   pen: (
     <>
@@ -27,15 +28,34 @@ const PATHS_24: Record<string, ReactNode> = {
     </>
   ),
 
-  // Desenho do Figma em viewBox 48: `scale(0.5)` leva para a grade 24 deste
-  // mapa. `fill` e `stroke="none"` anulam o traço do <svg>, que contornaria a gota.
-  water: (
-    <path
-      transform="scale(0.5)"
-      fill="currentColor"
-      stroke="none"
-      d="M24 4C13.34 13.1 8 20.96 8 27.6C8 37.56 15.6 44 24 44C32.4 44 40 37.56 40 27.6C40 20.96 34.66 13.1 24 4ZM24 40C17.3 40 12 34.86 12 27.6C12 22.92 15.9 16.72 24 9.32C32.1 16.72 36 22.9 36 27.6C36 34.86 30.7 40 24 40ZM15.66 28C16.4 28 17 28.52 17.14 29.24C17.96 33.68 21.7 35.2 24.42 34.98C25.28 34.94 26 35.62 26 36.48C26 37.28 25.36 37.94 24.56 37.98C20.3 38.24 15.32 35.8 14.18 29.74C14.02 28.84 14.74 28 15.66 28Z"
-    />
+  // Gota de água do macrotema Segurança Hídrica (`IC.drop` do protótipo).
+  water: <path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z" />,
+
+  // Ícones do painel de Cisternas (`IC.cihouse`, `IC.ciglass`, `IC.citractor`
+  // e `IC.cischool` do protótipo): casa, copo d'água, trator e escola.
+  cihouse: (
+    <>
+      <path d="M3 11l9-8 9 8M5 9.5V21h14V9.5" />
+      <path d="M12 10.5s3 3.2 3 5.2a3 3 0 0 1-6 0c0-2 3-5.2 3-5.2z" />
+    </>
+  ),
+  ciglass: (
+    <>
+      <path d="M5 4h14l-2 17H7zM6 9h12" />
+      <path d="M12 12s2 2.1 2 3.5a2 2 0 0 1-4 0c0-1.4 2-3.5 2-3.5z" />
+    </>
+  ),
+  citractor: (
+    <>
+      <circle cx="7" cy="16" r="4" />
+      <circle cx="18.5" cy="17.5" r="2.5" />
+      <path d="M5 12V5h7l2 6h6v5M11 16h5M10 5l1 6h3" />
+    </>
+  ),
+  cischool: (
+    <>
+      <path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6" />
+    </>
   ),
   idh: (
     <>

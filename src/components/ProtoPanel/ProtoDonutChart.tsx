@@ -330,9 +330,9 @@ const DonutSideSvg = ({
         y={box.y + box.size / 2 + 4}
         value={props.centerValue}
         caption={props.centerCaption}
-        valueSize={26}
+        valueSize={28}
         valueWeight={700}
-        captionSize={12}
+        captionSize={13}
         captionOffset={20}
       />
       <DonutSideLegend arcs={arcs} legend={layout.legend} />
