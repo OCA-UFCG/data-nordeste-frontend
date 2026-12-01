@@ -130,6 +130,32 @@ const PATHS_24: Record<string, ReactNode> = {
     </>
   ),
 
+  // Números de destaque do IDHM (`IC.idbars`, `IC.idedu`, `IC.idlife`,
+  // `IC.idwallet` e `IC.idgini` do protótipo); a renda per capita usa `usd`,
+  // o mesmo desenho do `IC.idmoney`.
+  bars: <path d="M3 21h18M4 21v-9h5v9M9.5 21V4h5v17M15 21v-6h5v6" />,
+  graduation: (
+    <path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6" />
+  ),
+  heartPulse: (
+    <>
+      <path d="M12 20S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 1-.2 1.8-.6 2.6" />
+      <path d="M14 16c1.5-2.3 3-2.3 4 0s2.5 2.3 3.5 0c-1-2.3-2.5-2.3-3.5 0s-2.5 2.3-4 0z" />
+    </>
+  ),
+  wallet: (
+    <>
+      <path d="M4 4h16v4M4 4v16h16V8H6a2 2 0 0 1-2-2" />
+      <rect x="14" y="12" width="6" height="4" rx="1" />
+    </>
+  ),
+  lorenz: (
+    <>
+      <path d="M3 3v18h18" />
+      <path d="M6 17V9l4 4 4-6 3 4 3-3v9z" />
+    </>
+  ),
+
   area: (
     <>
       <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />

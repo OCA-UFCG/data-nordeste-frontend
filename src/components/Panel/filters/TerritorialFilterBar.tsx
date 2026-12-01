@@ -73,6 +73,9 @@ export type PlaceFilterProps = {
 
   // Com `multiple`: a multisseleção aceita só uma opção (painéis do protótipo).
   single?: boolean;
+
+  // Com `multiple` e `single`: a opção marcada não desmarca (sem "Todos").
+  required?: boolean;
   max?: number;
   values?: string[];
   options: SelectOption[];

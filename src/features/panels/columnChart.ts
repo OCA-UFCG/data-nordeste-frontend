@@ -8,6 +8,11 @@ export type ColumnGroup = {
   // Rótulo do eixo quando o gráfico é estreito ("60+" em vez de "60 anos ou mais").
   shortLabel?: string;
   values: readonly (number | null)[];
+
+  // Série única: cor própria da coluna (a faixa do IDHM em cada censo) e o
+  // nome dela no título do tooltip ("2010 · Alto"). Sem elas, a cor da série.
+  color?: string;
+  hint?: string;
 };
 
 export type ColumnChartInput = {

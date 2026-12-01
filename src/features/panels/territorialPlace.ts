@@ -36,17 +36,19 @@ const listOrAll = (names: string[]): string =>
 
 /**
  * Chips do "Compartilhar" do card: ano, área, estados e municípios, com
- * "Todos" quando o filtro está vazio.
+ * "Todos" quando o filtro está vazio. `showArea={false}`: sem a área, para o
+ * painel que não tem o filtro de Área (o IDHM).
  *
  * @example describeTerritorialShareChips(selection) // ["Ano: 2022", "Área: Nordeste", "Estado: Todos", "Município: Todos"]
  */
 export const describeTerritorialShareChips = (
   selection: TerritorialSelection,
+  showArea = true,
 ): string[] => [
   ...(selection.filters.ano === NO_YEAR
     ? []
     : [`Ano: ${selection.filters.ano}`]),
-  `Área: ${areaLabel(selection.filters.area)}`,
+  ...(showArea ? [`Área: ${areaLabel(selection.filters.area)}`] : []),
   `Estado: ${listOrAll(selectedUfNames(selection))}`,
   `Município: ${listOrAll(selectedMunicipioNames(selection))}`,
 ];

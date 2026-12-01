@@ -95,15 +95,36 @@ const ColumnAxis = ({
   </>
 );
 
+// A cor da coluna: a do grupo, quando ele tem uma; senão, a da série.
+const columnColor = (
+  column: ColumnRect,
+  groups: readonly ColumnGroup[],
+  series: ProtoColumnChartProps["series"],
+) => groups[column.group]?.color ?? series[column.series].color;
+
+const tooltipTitle = (
+  column: ColumnRect,
+  groups: readonly ColumnGroup[],
+  series: ProtoColumnChartProps["series"],
+) => {
+  const group = groups[column.group];
+  const title =
+    series.length > 1
+      ? `${series[column.series].label} · ${group.label}`
+      : group.label;
+
+  return group.hint ? `${title} · ${group.hint}` : title;
+};
+
 const Columns = ({
   geometry,
-  colors,
+  colorOf,
   showValues,
   formatValue,
   onHover,
 }: {
   geometry: ColumnChartGeometry;
-  colors: readonly string[];
+  colorOf: (column: ColumnRect) => string;
   showValues: boolean;
   formatValue: (value: number) => string;
   onHover: (hover: ColumnHover | null) => void;
@@ -116,7 +137,7 @@ const Columns = ({
           y={column.y}
           width={column.width}
           height={Math.max(1, column.height)}
-          fill={colors[column.series]}
+          fill={colorOf(column)}
           onPointerEnter={(event) =>
             onHover({ column, x: event.clientX, y: event.clientY })
           }
@@ -198,7 +219,9 @@ export const ProtoColumnChart = ({
             <ColumnAxis geometry={geometry} formatTick={props.formatTick} />
             <Columns
               geometry={geometry}
-              colors={props.series.map((item) => item.color)}
+              colorOf={(column) =>
+                columnColor(column, props.groups, props.series)
+              }
               showValues={props.showValues ?? false}
               formatValue={props.formatLabel ?? props.formatValue}
               onHover={setHover}
@@ -208,14 +231,10 @@ export const ProtoColumnChart = ({
         {hover && hovered ? (
           <ProtoTooltip
             at={hover}
-            title={
-              props.series.length > 1
-                ? `${hovered.label} · ${props.groups[hover.column.group].label}`
-                : props.groups[hover.column.group].label
-            }
+            title={tooltipTitle(hover.column, props.groups, props.series)}
             rows={[
               {
-                color: hovered.color,
+                color: columnColor(hover.column, props.groups, props.series),
                 label: props.valueLabel,
                 value: props.formatValue(hover.column.value),
               },

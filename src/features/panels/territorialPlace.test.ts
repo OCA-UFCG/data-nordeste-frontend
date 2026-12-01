@@ -68,6 +68,14 @@ describe("describeTerritorialShareChips", () => {
     ]);
   });
 
+  it("leaves the area out when the panel has no area filter", () => {
+    const filters = { ano: 2010, area: "sudene" as const };
+
+    expect(
+      describeTerritorialShareChips({ ...OPTIONS, filters }, false),
+    ).toEqual(["Ano: 2010", "Estado: Todos", "Município: Todos"]);
+  });
+
   it("names the chosen states and municipalities", () => {
     const filters = {
       ano: 2010,

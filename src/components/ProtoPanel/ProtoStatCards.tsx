@@ -42,6 +42,9 @@ export type ProtoStatCell = {
   caption?: string;
   pill?: ProtoStatPill | null;
 
+  // Unidade menor e cinza depois do valor ("0,77 /1,00", `.v small` do IDHM).
+  unit?: string;
+
   // Texto do ⓘ ao lado do ⋮: o que o indicador mede (revisão do IDH, 25/11).
   info?: ReactNode;
 };
@@ -51,7 +54,9 @@ export type ProtoStatCell = {
 // (`.pib .bns`), do tamanho do `hero`, lado a lado e em carrossel só até 700 px.
 // `quad`: os quatro números dos estabelecimentos de saúde (`.sa-bns`), do
 // tamanho do `hero`: quatro colunas, duas no tablet, carrossel só até 700 px.
-export type ProtoStatVariant = "row" | "hero" | "pair" | "quad";
+// `trio`: os seis números do IDHM (`.id-bns`), do tamanho do `hero`: três
+// colunas (duas linhas) do tablet em diante, carrossel só até 700 px.
+export type ProtoStatVariant = "row" | "hero" | "pair" | "quad" | "trio";
 
 // `hero` nos cards: o tamanho grande, que o `pair` também usa.
 const CELL_BASE = `flex h-full min-w-0 flex-col rounded-[8px] border border-grey-300 bg-white p-4 ${CARD_SHADOW}`;
@@ -67,7 +72,14 @@ const DEFAULT_ICON_CLASS =
 // "Baixar imagem" do indicador: o card é HTML, então o número é redesenhado
 // em SVG a partir da célula. Só no card carregado; com erro não há o que baixar.
 const statCardImage = (cell: ProtoStatCell): ProtoCardImage => ({
-  getSource: () => svgMarkupSource(buildStatImage(cell)),
+  getSource: () =>
+    svgMarkupSource(
+      buildStatImage({
+        ...cell,
+        value:
+          cell.value && cell.unit ? `${cell.value} ${cell.unit}` : cell.value,
+      }),
+    ),
 });
 
 const CellTop = ({
@@ -192,6 +204,11 @@ const CellValue = ({ cell, hero }: { cell: ProtoStatCell; hero: boolean }) => (
       className={`${hero ? HERO_VALUE_CLASS : VALUE_CLASS} ${cell.value ? "" : "text-[#b7b3b5]"}`}
     >
       {cell.value ?? "—"}
+      {cell.value && cell.unit ? (
+        <small className="ml-1 text-[0.55em] font-semibold text-grey-800">
+          {cell.unit}
+        </small>
+      ) : null}
     </div>
     {cell.value === null ? (
       <div className="mt-0.5 text-[11.5px] leading-[14px] text-grey-800">
@@ -282,6 +299,16 @@ const CAROUSEL_LAYOUT = {
     },
     track:
       "-ml-3 min-[701px]:ml-0 min-[701px]:grid min-[701px]:grid-cols-2 min-[701px]:gap-6 min-[1100px]:grid-cols-4",
+    item: "basis-full pl-3 min-[701px]:basis-auto min-[701px]:pl-0",
+    controls: "min-[701px]:hidden",
+  },
+  trio: {
+    opts: {
+      align: "start",
+      breakpoints: { "(min-width: 701px)": { active: false } },
+    },
+    track:
+      "-ml-3 min-[701px]:ml-0 min-[701px]:grid min-[701px]:grid-cols-3 min-[701px]:gap-6",
     item: "basis-full pl-3 min-[701px]:basis-auto min-[701px]:pl-0",
     controls: "min-[701px]:hidden",
   },

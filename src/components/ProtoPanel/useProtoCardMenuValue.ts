@@ -22,6 +22,9 @@ export type ProtoCardMenuPanel = {
   imageSource: string;
   macroTheme: string;
   updatedAt?: string;
+
+  // `false`: o painel não tem o filtro de Área e os chips não a citam (IDHM).
+  showArea?: boolean;
 };
 
 /**
@@ -38,12 +41,13 @@ export const useProtoCardMenuValue = (
   panel: ProtoCardMenuPanel,
 ): ProtoCardMenuContextValue => {
   const { range, icon, tone, imageSource, macroTheme, updatedAt } = panel;
+  const showArea = panel.showArea ?? true;
 
   return useMemo(
     () => ({
       share: {
         path: `${pathname}${buildTerritorialSearch(data.filters, range)}`,
-        chips: describeTerritorialShareChips(data),
+        chips: describeTerritorialShareChips(data, showArea),
       },
       catalogHref,
       imageSource,
@@ -53,7 +57,7 @@ export const useProtoCardMenuValue = (
         tone,
         updatedAt,
         place: posterPlace(data),
-        chips: describeTerritorialShareChips(data),
+        chips: describeTerritorialShareChips(data, showArea),
       }),
     }),
     [
@@ -66,6 +70,7 @@ export const useProtoCardMenuValue = (
       imageSource,
       macroTheme,
       updatedAt,
+      showArea,
     ],
   );
 };
