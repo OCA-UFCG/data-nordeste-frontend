@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ImunizacaoAnoAviso } from "@/components/ImunizacaoDashboard/ImunizacaoAnoAviso";
 import { ImunizacaoBigNumbers } from "@/components/ImunizacaoDashboard/ImunizacaoBigNumbers";
 import type { ImunizacaoCardProps } from "@/components/ImunizacaoDashboard/imunizacaoCardProps";
 import {
@@ -55,7 +56,8 @@ const MapSlot = (props: ImunizacaoGridsProps) => (
 
 /**
  * Grade do Figma da imunização: linha A (dois números), linha B (meta e doses
- * por público-alvo) e linha C (mapa + cobertura por vacina).
+ * por público-alvo) e linha C (mapa + cobertura por vacina). Num ano com
+ * vacinas faltando, o aviso vem antes de tudo.
  *
  * @example <ImunizacaoGrids data={panel} place="Nordeste · 2025" states={states} selection={filters} onFiltersChange={request} mapView={mapView} onRetry={retry} />
  */
@@ -65,6 +67,7 @@ export const ImunizacaoGrids = (props: ImunizacaoGridsProps) => {
 
   return (
     <div className={`flex flex-col ${PROTO_GAP}`}>
+      <ImunizacaoAnoAviso ano={data.filters.ano} />
       <ImunizacaoBigNumbers {...card} state={states.bigNumbers} />
       <ImunizacaoPublicosCard {...card} state={states.publicos} />
       <div className={ROW_C}>
