@@ -1158,3 +1158,52 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `useTerritorialPanel` (navigation, pending filters, retry, card states,
   reset), `useProtoCardMenuValue` (share link and poster context) and
   `ProtoPanelFooter` (source and catalog button), all in `ProtoPanel/`.
+
+## Infant Mortality Panel Demo (`/demo/mortalidade-infantil`)
+
+- Reference: Figma "Mortalidade infantil · desktop" and "· mobile" (team copy
+  of "Data Nordeste 2.0"; the MCP needs a file the account's plan owns) and
+  section `#mortalidade` of the prototype HTML. Tone `saude`, icon `health`.
+  Contentful "panels" entry `mortalidade` (`/data-panel/mortalidade`).
+- Data: `sau_mortalidade.vw_mortalidade` (DATASUS), checked in gamma on
+  30/11/2026: one row per municipality and year (2010, 2020–2025), with
+  `nascidos` and `obitos_infantis`; 2.074 municipalities (11 UFs, Sudene area).
+  - **The view has a "Brasil" row** (`cd_mun = 0`, null area flags) in every
+    year; `MORTALIDADE_VIEW` drops it explicitly (INC-1 in
+    `chatbot/docs/inconsistencias-do-banco.md`).
+  - The Sudene flag here is **`ass_21`**, not `aas_21` as in the other views.
+    `nm_mun` has no UF; the view appends it ("Parari (PB)").
+  - A municipality with no record comes with `nascidos = 0`: no rate (null),
+    shown as "sem dado" on the map.
+- Rate = `obitos × 1000 / nascidos` from the **summed counts** of the
+  selection (`taxaMortalidadeInfantil`), never the mean of municipal rates.
+  Nordeste 2025: 679.235 births, 8.907 deaths, 13,11, as in the Figma. The
+  map's state hover gets `stateValues` from summed counts
+  (`mortalidadeTaxaPorEstado`): without it, the shared map would add up the
+  municipal rates.
+- Cards: three big numbers (`ProtoStatCards` variant `trio`), the yearly rate
+  series (ignores Ano), the map, deaths by state and the 5 municipalities with
+  the highest rate. The rankings ignore the Município filter; the map ignores
+  Estado and Município, as in PIB. Rate ties sort by name (Parari before São
+  Félix do Piauí, both 111,11 in 2025), so the order does not depend on
+  Postgres.
+- Map classes (`MORTALIDADE_MAP_CLASSES`) are **provisional**: the Figma and
+  the prototype only label Baixo/Médio/Alto. Until the data team decides,
+  ≤ 10, 10–20 and > 20 deaths per 1.000 births. Small municipalities (fewer
+  than 20 births) reach 111 per 1.000, so any fixed limit keeps them "Alto".
+- Chart measures follow the Figma through an optional `look` on
+  `ProtoColumnChart` and `ProtoHBarChart` (`mortalidadeChartLooks.ts`): fixed
+  column width, panel ticks, no grid, value inside the column, row height,
+  font size, two-line names. `look.narrow` applies the Figma mobile measures
+  below `COLUMN_NARROW_WIDTH` (560 px) / `HBAR_NARROW_WIDTH` (520 px); at
+  393 px the desktop sizes made the series and state labels overlap. Without
+  `look`, the charts draw as before, so the other panels do not change.
+- "Veja mais" (`buildMortalidadeAnalise`): panorama of the selection with the
+  first year of the series, the state with most deaths and every municipality
+  tied at the top rate.
+- Deliberate deviations from the Figma, all in shared components: the opening
+  text comes from Contentful (longer than the Figma's); the floating button
+  reads "Veja análise"; the map keeps the OSM basemap, municipal borders and
+  counts in the legend; cards keep 20 px side padding (Figma 16 px); the
+  big-number icon box is 28 px (Figma 40 px). Two-line names break a bit
+  earlier than the Figma (character-width estimate, as `fitHBarLabel`).
