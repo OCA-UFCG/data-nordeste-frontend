@@ -13,7 +13,8 @@ export type ProtoTone =
   | "pib"
   | "aridez"
   | "educacao"
-  | "saude";
+  | "saude"
+  | "hidrica";
 
 export type ProtoToneColors = {
   accent: string;
@@ -68,6 +69,15 @@ export const PROTO_TONES: Record<ProtoTone, ProtoToneColors> = {
     accentStrong: "#bf1621",
     accentSoft: "#ffe4e6",
     accentLine: "#ffc8cc",
+  },
+
+  // Azul do macrotema Segurança Hídrica, como no protótipo navegável
+  // (`SH_THEME`); o painel de Cisternas é o único que o usa.
+  hidrica: {
+    accent: "#1878a2",
+    accentStrong: "#1a6184",
+    accentSoft: "#d3f2fa",
+    accentLine: "#ade5f4",
   },
 };
 

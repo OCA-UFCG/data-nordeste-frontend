@@ -22,7 +22,7 @@ const MUTED = "#595557";
 
 // Coluna dos nomes: o protótipo encurta os rótulos no celular.
 const LABEL_WIDTH = { wide: 132, narrow: 104 } as const;
-const NARROW_WIDTH = 520;
+export const HBAR_NARROW_WIDTH = 520;
 
 export type HBarLabelWidth = { wide: number; narrow: number };
 
@@ -221,7 +221,7 @@ const ReferenceLine = ({
 // balão; com ela, as barras não teriam espaço ao lado dos nomes.
 const useHBarLayout = (props: ProtoHBarChartProps) => {
   const { ref, width } = useElementWidth();
-  const narrow = width < NARROW_WIDTH;
+  const narrow = width < HBAR_NARROW_WIDTH;
   const labels = props.labelWidth ?? LABEL_WIDTH;
   const labelWidth = narrow ? labels.narrow : labels.wide;
   const geometry = width

@@ -39,6 +39,8 @@ export const PANEL_MAP_SOURCE = {
 // A aridez entra sob demanda logo abaixo de indicatorFill (ver panelMapAridez).
 export const PANEL_MAP_LAYER = {
   aridez: "aridez",
+  flatOcean: "flat-ocean",
+  flatStates: "flat-states",
   indicatorFill: "indicator-fill",
   classMuted: "class-muted",
   veilStates: "veil-states",
@@ -56,6 +58,13 @@ export const PANEL_MAP_LAYER = {
 
 // Semitransparente: o basemap (relevo, litoral) continua legível sob as classes.
 const INDICATOR_FILL_OPACITY = 0.85;
+
+// Estilo chapado do Figma ("Novos painéis", opt-in via `flat`): sem ladrilhos,
+// o oceano é azul claro e os estados vizinhos ficam cinza. O contorno estadual
+// é branco e fino para separar os estados sobre o preenchimento opaco.
+export const FLAT_OCEAN_COLOR = "#d3f2fa";
+export const FLAT_NEIGHBOUR_COLOR = "#dcdbdc";
+export const FLAT_STATE_OUTLINE = { color: "#ffffff", width: 1.5 } as const;
 
 // Contornos do qgz chegam pelo setIndicatorPaint; até lá, nada aparece.
 const UNPAINTED_LINE: LineStyle = { color: "rgba(0, 0, 0, 0)", width: 0 };
@@ -250,11 +259,31 @@ function overlayLayers(municipal: boolean): LayerSpecification[] {
   ];
 }
 
-function panelMapSources(): StyleSpecification["sources"] {
-  const basemaps = BASEMAP_KINDS.map((kind) => [
-    basemapLayerId(kind),
-    basemapSource(kind),
-  ]);
+// Fundo do modo chapado: o oceano é o fundo do mapa e os vizinhos (estados
+// fora do recorte, sem preenchimento do indicador) ficam cinza logo acima.
+function flatBackdropLayers(): LayerSpecification[] {
+  const { flatOcean, flatStates } = PANEL_MAP_LAYER;
+
+  return [
+    {
+      id: flatOcean,
+      type: "background",
+      paint: { "background-color": FLAT_OCEAN_COLOR },
+    },
+    {
+      id: flatStates,
+      type: "fill",
+      source: PANEL_MAP_SOURCE.states,
+      paint: { "fill-color": FLAT_NEIGHBOUR_COLOR },
+    },
+  ];
+}
+
+function panelMapSources(flat: boolean): StyleSpecification["sources"] {
+  // WHY sem fontes de basemap no chapado: nenhum ladrilho é pedido nem creditado.
+  const basemaps = flat
+    ? []
+    : BASEMAP_KINDS.map((kind) => [basemapLayerId(kind), basemapSource(kind)]);
 
   return {
     ...Object.fromEntries(basemaps),
@@ -272,18 +301,26 @@ function panelMapSources(): StyleSpecification["sources"] {
  * indicador e os filtros chegam depois, pelo motor. `municipal`: as feições
  * são municípios (decide o zoom em que o contorno delas aparece).
  *
+ * `flat`: estilo chapado do Figma, sem basemap (ver flatBackdropLayers); o
+ * `basemap` é ignorado nele.
+ *
  * @example new maplibre.Map({ container, style: panelMapStyle("padrao", true) })
  */
 export function panelMapStyle(
   basemap: BasemapKind,
   municipal: boolean,
+  flat = false,
 ): StyleSpecification {
   return {
     version: 8,
-    sources: panelMapSources(),
+    sources: panelMapSources(flat),
     layers: [
-      ...BASEMAP_KINDS.map((kind) => basemapLayer(kind, basemap)),
+      ...(flat ? flatBackdropLayers() : basemapLayers(basemap)),
       ...overlayLayers(municipal),
     ],
   };
+}
+
+function basemapLayers(basemap: BasemapKind): LayerSpecification[] {
+  return BASEMAP_KINDS.map((kind) => basemapLayer(kind, basemap));
 }

@@ -60,17 +60,28 @@ const chipHighlightHandlers = (index: number, onHighlight: ChipHighlight) => ({
 const CHIP_CLASS =
   "inline-flex items-center gap-1.5 rounded-[6px] border border-grey-300 bg-white px-2.5 py-1 text-[11.5px] font-medium hover:border-grey-500 focus-visible:outline-2 focus-visible:outline-(--proto-accent)";
 
-const chipText = ({ label, count }: LegendChipData) =>
-  count === undefined ? label : `${label} (${formatNumber(count)})`;
+// WHY showCounts: o chapado do Figma mostra só a faixa ("1 a 1.000"), sem o
+// número de municípios entre parênteses.
+const chipText = ({ label, count }: LegendChipData, showCounts: boolean) =>
+  showCounts && count !== undefined
+    ? `${label} (${formatNumber(count)})`
+    : label;
 
 type LegendChipProps = {
   chip: LegendChipData;
   index: number;
   hintId: string;
+  showCounts: boolean;
   onHighlight: ChipHighlight;
 };
 
-const LegendChip = ({ chip, index, hintId, onHighlight }: LegendChipProps) => (
+const LegendChip = ({
+  chip,
+  index,
+  hintId,
+  showCounts,
+  onHighlight,
+}: LegendChipProps) => (
   <li>
     <button
       type="button"
@@ -83,7 +94,7 @@ const LegendChip = ({ chip, index, hintId, onHighlight }: LegendChipProps) => (
         className="inline-block size-3 rounded-full border border-black/10"
         style={{ background: chip.color }}
       />
-      {chipText(chip)}
+      {chipText(chip, showCounts)}
     </button>
   </li>
 );
@@ -93,7 +104,12 @@ type LegendChipsProps = Omit<LegendChipProps, "chip" | "index" | "hintId"> & {
   chips: LegendChipData[];
 };
 
-const LegendChips = ({ label, chips, onHighlight }: LegendChipsProps) => {
+const LegendChips = ({
+  label,
+  chips,
+  showCounts,
+  onHighlight,
+}: LegendChipsProps) => {
   const hintId = useId();
 
   return (
@@ -105,7 +121,7 @@ const LegendChips = ({ label, chips, onHighlight }: LegendChipsProps) => {
         {chips.map((chip, index) => (
           <LegendChip
             key={`${index}-${chip.label}`}
-            {...{ chip, index, hintId, onHighlight }}
+            {...{ chip, index, hintId, showCounts, onHighlight }}
           />
         ))}
       </ul>
@@ -126,6 +142,10 @@ type PanelMapLegendProps = {
   // Aridez: classe predominante por `code` do município, para o destaque.
   classOf?: ReadonlyMap<string, number>;
   engine: PanelMapEngine | null;
+
+  // Sem a contagem entre parênteses ("1 a 1.000", não "1 a 1.000 (791)").
+  // Padrão: true.
+  showCounts?: boolean;
 };
 
 const LEGEND_HINT =
@@ -200,12 +220,14 @@ function useChipHighlight(props: PanelMapLegendProps): ChipHighlight {
 export const PanelMapLegend = (props: PanelMapLegendProps) => {
   const chips = useLegendChips(props);
   const onHighlight = useChipHighlight(props);
+  const showCounts = props.showCounts ?? true;
 
   return (
     <div className="mt-3">
       <LegendChips
         label="Legenda do mapa"
         chips={chips}
+        showCounts={showCounts}
         onHighlight={onHighlight}
       />
     </div>

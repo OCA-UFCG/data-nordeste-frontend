@@ -72,6 +72,7 @@ export const MortalidadeEstadosCard = ({
         formatLabel={(value) => formatContagemCompacta(value, maior)}
         formatTick={formatNumberAxis}
         showValues
+        showGrid={false}
         look={MORTALIDADE_ESTADOS_LOOK}
         height={CHART_HEIGHT}
         svgRef={chart.ref}

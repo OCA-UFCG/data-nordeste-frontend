@@ -7,7 +7,8 @@ export const MORTALIDADE_SERIE_LOOK: ColumnChartLook = {
 };
 
 // Óbitos por estado (até 11 UFs): cada coluna já mostra o valor, então o eixo
-// de valores sai e as colunas ganham o espaço dele. Rótulo de 12 px; no
+// de valores (e a grade, `showGrid={false}` no card) sai e as colunas ganham
+// o espaço dele. Rótulo de 12 px; no
 // celular, 9 px, porque com 12 px "2,3 mil" (~39 px) passava do vão de cada
 // estado (~36 px) e invadia o vizinho.
 export const MORTALIDADE_ESTADOS_LOOK: ColumnChartLook = {

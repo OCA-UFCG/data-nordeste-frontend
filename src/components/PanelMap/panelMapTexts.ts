@@ -10,11 +10,17 @@ export const PANEL_MAP_HINT =
  * Fonte da imagem baixada do mapa: a fonte do dado do painel e o crédito do
  * basemap que aparece nela (o Padrão credita o OpenStreetMap; o satélite, Esri,
  * Maxar e Earthstar). Sem
- * `basemap`, o crédito do padrão.
+ * `basemap`, o crédito do padrão. No chapado (`flat`) não há ladrilho, então
+ * não há o que creditar: a fonte sai sozinha.
  *
  * @example panelMapImageSource("Fonte: IBGE · Data Nordeste", "satelite") // "Fonte: IBGE · Data Nordeste · Basemap: Esri, Maxar, Earthstar Geographics"
  */
 export const panelMapImageSource = (
   cardSource: string,
   basemap: BasemapKind = DEFAULT_BASEMAP,
-): string => `${cardSource} · Basemap: ${BASEMAPS[basemap].attribution}`;
+  flat = false,
+): string => {
+  if (flat) return cardSource;
+
+  return `${cardSource} · Basemap: ${BASEMAPS[basemap].attribution}`;
+};

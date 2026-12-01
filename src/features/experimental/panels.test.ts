@@ -16,6 +16,7 @@ describe("pickExperimentalPanels", () => {
       post("/data-panel/aridez"),
       post("/data-panel/pib"),
       post("/data-panel/populacao"),
+      post("/data-panel/cisternas"),
     ]);
     expect(panels.map((panel) => panel.href)).toEqual([
       "/demo/pib",
@@ -26,6 +27,7 @@ describe("pickExperimentalPanels", () => {
       "/demo/estabelecimentos-de-saude",
       "/demo/populacao-quilombola",
       "/demo/imunizacao",
+      "/demo/cisternas",
       "/demo/mortalidade-infantil",
     ]);
   });

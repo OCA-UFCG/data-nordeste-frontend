@@ -48,6 +48,13 @@ export type PanelMapOptionsInput = {
   basemap: BasemapKind;
   cooperative: boolean;
   municipal: boolean;
+
+  // Estilo chapado do Figma (sem ladrilhos, oceano e vizinhos cinza). Default false.
+  flat?: boolean;
+
+  // +/−/bússola e escala no mapa. Default true. Lido por createMap
+  // (addPanelMapControls), não pelas opções do MapLibre.
+  controls?: boolean;
 };
 
 /**
@@ -60,11 +67,11 @@ export type PanelMapOptionsInput = {
  */
 export function panelMapOptions(
   container: HTMLElement,
-  { basemap, cooperative, municipal }: PanelMapOptionsInput,
+  { basemap, cooperative, municipal, flat = false }: PanelMapOptionsInput,
 ): MapOptions {
   return {
     container,
-    style: panelMapStyle(basemap, municipal),
+    style: panelMapStyle(basemap, municipal, flat),
     bounds: NORDESTE_BOUNDS,
 
     // IMPORTANT: sem isto o toDataURL do "Baixar imagem" sai em branco.

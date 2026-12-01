@@ -1,6 +1,11 @@
+import { textWidth, wrapWords } from "@/features/panels/mapPosterText";
+
 // Rosca no viewBox 280 × 280 do protótipo (`terrBody`): centro em (140, 140),
 // raio 100 e traço de 48. As fatias começam no topo e seguem em sentido horário.
 export const DONUT_SIZE = 280;
+
+// Rosca empilhada (abaixo de DONUT_SIDE_MIN_WIDTH) do Figma mobile: 220 px, centrada.
+export const DONUT_STACKED_SIZE = 220;
 export const DONUT_CENTER = 140;
 export const DONUT_RADIUS = 100;
 export const DONUT_STROKE = 48;
@@ -63,3 +68,169 @@ export const buildDonutArcs = <Slice extends DonutSlice>(
     return arc;
   });
 };
+
+// Layout "lateral" (card de cisternas): rosca de 208 px à esquerda e legenda à
+// direita. Abaixo de `DONUT_SIDE_MIN_WIDTH` não há lugar para as duas, então a
+// rosca sobe, centrada, e a legenda desce para a largura toda.
+export const DONUT_SIDE_SIZE = 208;
+export const DONUT_SIDE_GAP = 32;
+export const DONUT_SIDE_LEGEND_WIDTH = 290;
+export const DONUT_SIDE_LEGEND_MIN_WIDTH = 240;
+export const DONUT_SIDE_MIN_WIDTH =
+  DONUT_SIDE_SIZE + DONUT_SIDE_GAP + DONUT_SIDE_LEGEND_MIN_WIDTH;
+
+// Tipografia da legenda: a mesma linha de base e recuo nos dois layouts.
+export const DONUT_LEGEND_FONT = 12;
+export const DONUT_LEGEND_LINE = 16;
+export const DONUT_LEGEND_INDENT = 16;
+
+const LEGEND_PAD_Y = 12;
+const LEGEND_ROW_GAP = 10;
+const LEGEND_MAX_LINES = 2;
+const STACKED_GAP = 16;
+const PERCENT_GAP = 8;
+
+// Diâmetro externo do anel na geometria de 280 e a margem em volta dele, que
+// `buildDonutArcs` deixa para os percentuais sobre o traço.
+const DONUT_RING_DIAMETER = 2 * DONUT_RADIUS + DONUT_STROKE;
+const DONUT_RING_INSET = (DONUT_SIZE - DONUT_RING_DIAMETER) / 2;
+
+// `x`, `y` e `size`: o quadrado que o anel ocupa na tela. `scale` e `inset`
+// levam a geometria de 280 até ele: o layout lateral não desenha percentuais
+// sobre o traço, então o anel ocupa o box inteiro, como no Figma (208 px).
+export type DonutBox = {
+  x: number;
+  y: number;
+  size: number;
+  scale: number;
+  inset: number;
+};
+
+const ringBox = (x: number, y: number, size: number): DonutBox => {
+  const scale = size / DONUT_RING_DIAMETER;
+
+  return { x, y, size, scale, inset: DONUT_RING_INSET * scale };
+};
+
+export type DonutLegendRow = { y: number; lines: string[] };
+
+export type DonutLegendBox = {
+  x: number;
+  width: number;
+  rows: DonutLegendRow[];
+};
+
+export type DonutSideLayout = {
+  width: number;
+  height: number;
+  stacked: boolean;
+  donut: DonutBox;
+  legend: DonutLegendBox;
+};
+
+// Coluna do percentual à direita: o nome ocupa o que sobra dela.
+const percentColumnWidth = (): number =>
+  textWidth("100,0%", DONUT_LEGEND_FONT, 600) + PERCENT_GAP;
+
+const wrapLegendLabel = (label: string, legendWidth: number): string[] =>
+  wrapWords(
+    label,
+    legendWidth - DONUT_LEGEND_INDENT - percentColumnWidth(),
+    DONUT_LEGEND_FONT,
+    400,
+    LEGEND_MAX_LINES,
+  );
+
+// Linhas relativas ao topo da legenda (y = 0); quem chama as desloca.
+const stackLegendRows = (
+  labels: readonly string[],
+  legendWidth: number,
+): { rows: DonutLegendRow[]; height: number } => {
+  let y = 0;
+  const rows = labels.map((label) => {
+    const lines = wrapLegendLabel(label, legendWidth);
+    const row = { y, lines };
+
+    y += lines.length * DONUT_LEGEND_LINE + LEGEND_ROW_GAP;
+
+    return row;
+  });
+
+  return { rows, height: Math.max(0, y - LEGEND_ROW_GAP) };
+};
+
+const shiftRows = (
+  rows: readonly DonutLegendRow[],
+  offset: number,
+): DonutLegendRow[] => rows.map((row) => ({ ...row, y: row.y + offset }));
+
+// Rosca e legenda formam um bloco centralizado no card (`justify-center` do
+// Figma): a sobra de largura vira margem igual dos dois lados.
+const centeredLeft = (width: number, legendWidth: number): number =>
+  Math.max(0, (width - DONUT_SIDE_SIZE - DONUT_SIDE_GAP - legendWidth) / 2);
+
+const sideLayout = (
+  width: number,
+  labels: readonly string[],
+): DonutSideLayout => {
+  const legendWidth = Math.min(
+    DONUT_SIDE_LEGEND_WIDTH,
+    width - DONUT_SIDE_SIZE - DONUT_SIDE_GAP,
+  );
+  const legend = stackLegendRows(labels, legendWidth);
+  const contentHeight = Math.max(DONUT_SIDE_SIZE, legend.height);
+  const top = LEGEND_PAD_Y;
+  const left = centeredLeft(width, legendWidth);
+
+  return {
+    width,
+    height: contentHeight + LEGEND_PAD_Y * 2,
+    stacked: false,
+    donut: ringBox(
+      left,
+      top + (contentHeight - DONUT_SIDE_SIZE) / 2,
+      DONUT_SIDE_SIZE,
+    ),
+    legend: {
+      x: left + DONUT_SIDE_SIZE + DONUT_SIDE_GAP,
+      width: legendWidth,
+      rows: shiftRows(legend.rows, top + (contentHeight - legend.height) / 2),
+    },
+  };
+};
+
+const stackedLayout = (
+  width: number,
+  labels: readonly string[],
+): DonutSideLayout => {
+  const size = Math.min(DONUT_STACKED_SIZE, width);
+  const legend = stackLegendRows(labels, width);
+  const legendTop = size + STACKED_GAP;
+
+  return {
+    width,
+    height: legendTop + legend.height,
+    stacked: true,
+    donut: ringBox((width - size) / 2, 0, size),
+    legend: { x: 0, width, rows: shiftRows(legend.rows, legendTop) },
+  };
+};
+
+/**
+ * Geometria do layout "lateral" da rosca para a largura medida: lado a lado
+ * quando cabe (`width >= DONUT_SIDE_MIN_WIDTH`), senão empilhado. O `scale` e o
+ * `inset` levam o anel da geometria 280 de `buildDonutArcs` ao box inteiro. Cada linha
+ * da legenda já vem quebrada em até 2 linhas para não cortar o nome.
+ *
+ * @example buildDonutSideLayout({ width: 596, labels: ["Escolas"] }).legend.x // 273
+ */
+export const buildDonutSideLayout = ({
+  width,
+  labels,
+}: {
+  width: number;
+  labels: readonly string[];
+}): DonutSideLayout =>
+  width >= DONUT_SIDE_MIN_WIDTH
+    ? sideLayout(width, labels)
+    : stackedLayout(width, labels);
