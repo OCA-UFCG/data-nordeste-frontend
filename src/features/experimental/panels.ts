@@ -20,6 +20,7 @@ export const EXPERIMENTAL_PANELS = [
     link: "/data-panel/estabelecimentos",
     href: "/demo/estabelecimentos-de-saude",
   },
+  { link: "/data-panel/mortalidade", href: "/demo/mortalidade-infantil" },
 ];
 
 export type ExperimentalPanel = { href: string; post: IPublication };
