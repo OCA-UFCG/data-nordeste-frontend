@@ -18,6 +18,7 @@ import { usePanelMapAridez } from "@/components/PanelMap/usePanelMapAridez";
 import { usePanelMapControls } from "@/components/PanelMap/usePanelMapControls";
 import { usePanelMapEngine } from "@/components/PanelMap/usePanelMapEngine";
 import { usePanelMapLayers } from "@/components/PanelMap/usePanelMapLayers";
+import { usePanelMapStateLabels } from "@/components/PanelMap/usePanelMapStateLabels";
 import { usePanelValuesGeodata } from "@/components/PanelMap/usePanelValuesGeodata";
 import {
   aridezModeFor,
@@ -110,6 +111,10 @@ export type PanelMapProps = {
   // sequestra a rolagem da página. A tela cheia deixa desligado.
   cooperative?: boolean;
 
+  // "flat" é o mapa chapado do Figma (Novos painéis): sem ladrilhos, vizinhos
+  // cinza, contorno branco, siglas, sem controles no card. Padrão: "basemap".
+  variant?: "basemap" | "flat";
+
   // Classes do quadro do mapa (a legenda fica abaixo dele): é dele a altura,
   // então defina uma, ex.: `h-[480px]`. Sem ela, `min-h-80`.
   className?: string;
@@ -118,8 +123,8 @@ export type PanelMapProps = {
 
 // WARNING: o CSS do MapLibre põe `.maplibregl-cooperative-gesture-screen` (o
 // aviso "Use Ctrl + roda do mouse") com z-index 99999. `isolate` cria um
-// contexto de empilhamento no quadro, então esse aviso fica dentro do card e
-// não passa por cima do cabeçalho fixo do site.
+// contexto de empilhamento no quadro, então esse aviso e as siglas ficam
+// dentro do card e não passam por cima do cabeçalho fixo do site.
 const FRAME = "relative isolate w-full overflow-hidden";
 const DEFAULT_FRAME_HEIGHT = "min-h-80";
 
@@ -186,13 +191,20 @@ function usePanelMapStage(
   geodata: ReadyGeodata,
   level: FeatureLevel,
 ) {
+  const cooperative = props.cooperative ?? false;
+  const flat = props.variant === "flat";
   const { containerRef, engine, failed } = usePanelMapEngine({
     municipal: level === "municipio",
-    cooperative: props.cooperative ?? false,
+    cooperative,
     basemap: props.basemap,
+    flat,
+
+    // WHY controles só fora do card chapado: o card fica limpo, a tela cheia tem zoom.
+    controls: !(flat && cooperative),
     createEngine: props.createEngine,
     onEngine: props.onEngine,
   });
+  usePanelMapStateLabels(engine, flat, props.area);
   const controls = usePanelMapControls(
     engine,
     props.onBasemapChange,
@@ -251,10 +263,13 @@ const PanelMapStage = ({
             e anula o `absolute inset-0`; sem `h-full w-full` o contêiner fica com
             altura 0 e o canvas some. */}
         <div ref={containerRef} className="absolute inset-0 h-full w-full" />
-        <BasemapSwitch
-          value={controls.basemap}
-          onChange={controls.setBasemap}
-        />
+        {/* WHY sem o switch no chapado: não há ladrilhos para trocar. */}
+        {props.variant !== "flat" && (
+          <BasemapSwitch
+            value={controls.basemap}
+            onChange={controls.setBasemap}
+          />
+        )}
         <PanelMapTooltip tooltip={tooltip} />
       </div>
       <PanelMapLegend
@@ -266,6 +281,7 @@ const PanelMapStage = ({
         classCounts={props.classCounts}
         classOf={props.classOf}
         engine={engine}
+        showCounts={props.variant !== "flat"}
       />
     </div>
   );

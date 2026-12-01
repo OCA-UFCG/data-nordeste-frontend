@@ -16,9 +16,11 @@ import type { BasemapKind, PanelMapEngine } from "@/lib/panelMapEngine";
  * os dois mapas: a tela cheia abre no basemap do card, e a troca feita nela
  * fica no card ao fechar.
  *
+ * `flat` (chapado, sem ladrilhos): a imagem não leva o crédito do basemap.
+ *
  * @example const card = usePanelMapCard(PIB_CARD_SOURCE); <PanelMap {...mapProps} {...card.mapBinding} />; <PanelMap {...mapProps} {...card.fullscreenBinding} />
  */
-export function usePanelMapCard(cardSource: string) {
+export function usePanelMapCard(cardSource: string, flat = false) {
   const [engine, setEngine] = useState<PanelMapEngine | null>(null);
   const [basemap, setBasemap] = useState<BasemapKind>(DEFAULT_BASEMAP);
   const [geodata, setGeodata] = useState<ReadyGeodata | null>(null);
@@ -34,7 +36,7 @@ export function usePanelMapCard(cardSource: string) {
   return {
     engine,
     geodata,
-    imageSource: panelMapImageSource(cardSource, basemap),
+    imageSource: panelMapImageSource(cardSource, basemap, flat),
     mapBinding: {
       basemap,
       cooperative: true,

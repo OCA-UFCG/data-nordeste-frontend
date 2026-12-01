@@ -23,6 +23,10 @@ export type PanelMapEngineMount = {
 
   // Basemap com que o motor nasce (sem piscar o Padrão); sem ele, o Padrão.
   basemap?: BasemapKind;
+
+  // Estilo chapado e controles do motor: lidos na montagem, como o resto.
+  flat?: boolean;
+  controls?: boolean;
   createEngine?: typeof createPanelMapEngine;
   onEngine?: (engine: PanelMapEngine | null) => void;
 };
@@ -40,11 +44,14 @@ function mountEngine(
   mountRef: MutableRefObject<PanelMapEngineMount>,
   setState: Dispatch<SetStateAction<EngineState>>,
 ): () => void {
-  const { municipal, cooperative, basemap, createEngine } = mountRef.current;
+  const { municipal, cooperative, basemap, flat, controls, createEngine } =
+    mountRef.current;
   const teardown = (createEngine ?? createPanelMapEngine)(container, {
     basemap: basemap ?? DEFAULT_BASEMAP,
     municipal,
     cooperative,
+    flat,
+    controls,
     onReady: (ready) => {
       setState({ engine: ready, failed: false });
       mountRef.current.onEngine?.(ready);

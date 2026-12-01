@@ -6,6 +6,7 @@ import type {
   Bounds,
   FitSources,
 } from "@/features/panelMap/mapLayers";
+import type { StateLabel } from "@/features/panelMap/stateLabels";
 import type { ChartImageSource } from "@/lib/chartImage";
 import type {
   AridezOverlay,
@@ -42,6 +43,7 @@ export class PanelMapEngineFake implements PanelMapEngine {
   readonly setStateMunicipalLines = vi.fn<(filter: SelectionFilter) => void>();
   readonly setClassHighlight = vi.fn<(filter: SelectionFilter) => void>();
   readonly setAridez = vi.fn<(overlay: AridezOverlay | null) => void>();
+  readonly setStateLabels = vi.fn<(labels: readonly StateLabel[]) => void>();
   readonly fitTo = vi.fn<(bbox: Bounds) => void>();
   readonly setHoverLevel = vi.fn<(level: PanelMapHoverLevel) => void>();
   readonly destroy = vi.fn<() => void>();
