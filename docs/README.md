@@ -1202,12 +1202,19 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   idade", "1 ano de idade", "Multifaixa etária"); Caatinga in `caat_24`.
   `IMUNIZACAO_ROWS` (`imunizacaoRows.ts`) renames the columns. Checked on
   gamma on 01/12/2026.
-- Years 2024–2025 only. 2026 is the current year and incoherent in the source
-  (partial doses, coverages above the closed years; INC-5 of the chatbot's
-  database notes). 2023 has no Influenza (the whole "Multifaixa etária"
-  group) and no Hepatitis B ≤ 1/≤ 2 days, so its totals are not comparable
-  (9.5 mi doses against 16.6 mi in 2025). 2024 and 2025 have 19 vaccines
-  each; only the oral polio booster (2024) becomes the VIP booster (2025).
+- Years 2023–2025, the same as the Power BI. 2026 stays out: it is the current
+  year and incoherent in the source (partial doses, coverages above the
+  closed years; INC-5 of the chatbot's database notes). 2023 has no Influenza
+  (the whole "Multifaixa etária" group) and no Hepatitis B ≤ 1/≤ 2 days, so
+  its totals are not comparable (9.5 mi doses against 16.6 mi in 2025); the
+  panel shows `ImunizacaoAnoAviso` (a `ProtoInlineNotice` above the cards)
+  for the years listed in `vacinasAusentesNoAno`. 2024 and 2025 have 19
+  vaccines each; only the oral polio booster (2024) becomes the VIP booster
+  (2025).
+- Compared with the Power BI on 01/12/2026 (its own query responses against
+  `loadImunizacaoPanel`): 3 years × 4 areas, every state, sample
+  municipalities and the whole map matched value for value. The Power BI
+  shows 2023 with the same missing vaccines.
 - Doses and target population in the big numbers and columns are sums over
   every vaccine (as in the Power BI); the ⓘ texts say they are not people.
   Coverage is always aggregate: summed doses ÷ summed target, never the mean
