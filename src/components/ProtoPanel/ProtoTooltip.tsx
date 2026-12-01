@@ -9,6 +9,18 @@ export type TooltipAt = { x: number; y: number };
 
 export type TooltipRow = { color: string; label: string; value: string };
 
+/**
+ * Onde abrir o tooltip de um elemento focado pelo teclado (sem ponteiro): o
+ * centro dele na tela.
+ *
+ * @example onFocus={(event) => setHover({ point, ...tooltipAtElement(event.currentTarget) })}
+ */
+export const tooltipAtElement = (element: Element): TooltipAt => {
+  const box = element.getBoundingClientRect();
+
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+};
+
 // 14 px ao lado do ponteiro; vira para o outro lado perto da borda da tela.
 const placeTooltip = (
   at: TooltipAt,

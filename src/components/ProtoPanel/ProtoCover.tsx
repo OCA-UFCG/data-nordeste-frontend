@@ -55,11 +55,15 @@ const Breadcrumbs = ({ title }: { title: string }) => (
  * Capa do painel (`.cover` do protótipo, em "Cinza Dados 50"): voltar, trilha,
  * data de atualização, macrotema, título e texto de abertura. É usada pela
  * página (servidor), então recebe o `tone` e o `icon` em vez de ler o contexto.
+ * `heading`: o h1 quando ele é mais longo que o nome da trilha (`h1` e `crumb`
+ * do protótipo, ex.: "População em situação de rua no CadÚnico"); sem ele, o
+ * h1 repete o `title`.
  *
  * @example <ProtoCover tone="idh" icon="idh" title={IDH_TITLE} lead={IDH_LEAD} macroTheme="Desenvolvimento Social" updatedAt="2025-05-14" />
  */
 export const ProtoCover = ({
   title,
+  heading = title,
   lead,
   macroTheme,
   updatedAt,
@@ -67,6 +71,7 @@ export const ProtoCover = ({
   tone,
 }: {
   title: string;
+  heading?: string;
   lead: string;
   macroTheme: string;
   updatedAt?: string;
@@ -99,7 +104,7 @@ export const ProtoCover = ({
         Painel de {macroTheme}
       </div>
       <h1 className="mt-4 text-[40px] leading-[48px] font-bold tracking-[-0.01em] max-[700px]:mt-3 max-[700px]:text-2xl max-[700px]:leading-8">
-        {title}
+        {heading}
       </h1>
       {/* INTENTIONAL: sem max-w. O texto vai até a borda direita do selo
           "Atualizado em" (fim do WRAP); o limite de 1136 px do protótipo
