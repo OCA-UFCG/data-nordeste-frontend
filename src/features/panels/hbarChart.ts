@@ -1,6 +1,12 @@
 import { buildZeroAxis } from "@/features/panels/zeroAxis";
 
-export type HBarRow = { label: string; value: number; color: string };
+// `shortLabel`: o nome no gráfico estreito (celular), quando o inteiro não cabe.
+export type HBarRow = {
+  label: string;
+  shortLabel?: string;
+  value: number;
+  color: string;
+};
 
 export type HBarChartInput = {
   width: number;
@@ -11,6 +17,10 @@ export type HBarChartInput = {
 
   // Largura da coluna dos nomes, à esquerda das barras.
   labelWidth: number;
+
+  // Espaço à direita da barra mais longa para o valor (e a nota dele, se
+  // houver). Sem ele, `VALUE_ROOM`.
+  valueRoom?: number;
 };
 
 export type HBarGeometry = HBarRow & {
@@ -51,7 +61,10 @@ const hbarScale = (input: HBarChartInput): HBarScale => {
   );
   const axis = buildZeroAxis(highest);
   const barX = input.labelWidth + LABEL_GAP;
-  const track = Math.max(1, input.width - barX - VALUE_ROOM);
+  const track = Math.max(
+    1,
+    input.width - barX - (input.valueRoom ?? VALUE_ROOM),
+  );
 
   return {
     barX,
