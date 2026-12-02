@@ -25,6 +25,13 @@ type FieldsProps = {
   data: TerritorialSelection;
   years: readonly number[];
   onChange: (filters: TerritorialFilters) => void;
+
+  // `showArea={false}`: sem o campo Área (o IDHM fica na área padrão do painel).
+  showArea?: boolean;
+
+  // Estado e Município obrigatórios: não desmarcam nem têm "Limpar seleção".
+  // Trocar o Estado ainda zera o Município; quem escolhe o novo é o servidor.
+  requiredPlaces?: boolean;
 };
 
 // Com a marca na barra (`.fb .fb-in>.fl` do protótipo do perfil): os campos
@@ -58,6 +65,8 @@ const TerritorialFilterFields = ({
   data,
   years,
   onChange,
+  showArea = true,
+  requiredPlaces = false,
   wide,
   branded,
   fillRow,
@@ -121,25 +130,28 @@ const TerritorialFilterFields = ({
        * aceitam uma opção só; trocar o Estado zera o Município, que pode não
        * ser do estado novo.
        */}
-      <MultiSelectCombobox
-        id={`${id}-area`}
-        label="Área de interesse"
-        plural="áreas"
-        single
-        required
-        values={[filters.area]}
-        options={[...TERRITORIAL_AREAS]}
-        onChange={([area]) =>
-          onChange({ ...filters, area: area as TerritorialArea })
-        }
-        {...placeLook}
-      />
+      {showArea ? (
+        <MultiSelectCombobox
+          id={`${id}-area`}
+          label="Área de interesse"
+          plural="áreas"
+          single
+          required
+          values={[filters.area]}
+          options={[...TERRITORIAL_AREAS]}
+          onChange={([area]) =>
+            onChange({ ...filters, area: area as TerritorialArea })
+          }
+          {...placeLook}
+        />
+      ) : null}
       <PlaceFilter
         id={`${id}-uf`}
         label="Estado"
         plural="estados"
         multiple
         single
+        required={requiredPlaces}
         values={filters.uf}
         options={data.ufs.map((uf) => ({ value: uf.sigla, label: uf.nome }))}
         onChange={(uf) => onChange({ ...filters, uf, mun: undefined })}
@@ -151,6 +163,7 @@ const TerritorialFilterFields = ({
         plural="municípios"
         multiple
         single
+        required={requiredPlaces}
         values={filters.mun}
         options={data.municipios.map((mun) => ({
           value: mun.cdMun,
@@ -174,6 +187,8 @@ export const ProtoTerritorialFilters = ({
   data,
   years,
   onChange,
+  showArea,
+  requiredPlaces,
   onClear,
   isDefault,
   top,
@@ -214,6 +229,8 @@ export const ProtoTerritorialFilters = ({
         data={data}
         years={years}
         onChange={onChange}
+        showArea={showArea}
+        requiredPlaces={requiredPlaces}
         wide={wide}
         branded={brandInBar}
         fillRow={fillRow}

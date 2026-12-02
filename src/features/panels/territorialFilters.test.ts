@@ -29,6 +29,15 @@ describe("parseTerritorialFilters", () => {
     expect(parse({})).toEqual(DEFAULTS);
   });
 
+  it("defaults to the panel's own area when the range names one", () => {
+    const range = { ...RANGE, area: "sudene" as const };
+
+    expect(parseTerritorialFilters({}, range).area).toBe("sudene");
+    expect(buildTerritorialSearch({ ano: 2023, area: "sudene" }, range)).toBe(
+      "",
+    );
+  });
+
   it("accepts valid year, area, state and municipality", () => {
     expect(
       parse({

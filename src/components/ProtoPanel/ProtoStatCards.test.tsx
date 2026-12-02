@@ -126,6 +126,45 @@ describe("ProtoStatCards info", () => {
   });
 });
 
+describe("ProtoStatCards unit and trio", () => {
+  beforeEach(stubPanelBrowserApis);
+
+  const renderTrio = (value: string | null) =>
+    render(
+      <ProtoStatCards
+        label="Indicadores do IDHM"
+        cells={[{ icon: "idh", label: "IDHM", value, unit: "/1,00" }]}
+        state="ok"
+        onRetry={() => {}}
+        variant="trio"
+      />,
+    );
+
+  it("writes the unit after the value", () => {
+    const { getByText } = renderTrio("0,772");
+
+    expect(getByText("/1,00").tagName).toBe("SMALL");
+    expect(getByText("/1,00").parentElement).toHaveTextContent("0,772/1,00");
+  });
+
+  it("drops the unit when there is no value", () => {
+    const { queryByText, getByText } = renderTrio(null);
+
+    expect(queryByText("/1,00")).toBeNull();
+    expect(getByText("sem dado neste ano")).toBeTruthy();
+  });
+
+  it("lays the trio out in three columns from the tablet up", () => {
+    const { getByRole } = renderTrio("0,772");
+
+    expect(
+      getByRole("region", { name: "Indicadores do IDHM" }).querySelector(
+        ".min-\\[701px\\]\\:grid-cols-3",
+      ),
+    ).not.toBeNull();
+  });
+});
+
 const BIG_CELLS = [
   {
     icon: "users",

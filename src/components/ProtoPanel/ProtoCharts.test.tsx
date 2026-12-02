@@ -88,6 +88,35 @@ describe("ProtoColumnChart", () => {
     expect(screen.getByText("6.1 mi")).toBeInTheDocument();
   });
 
+  it("paints each column in its group color and names the class in the tooltip", () => {
+    const { container } = render(
+      <ProtoColumnChart
+        label="Evolução do IDHM"
+        groups={[
+          {
+            label: "1991",
+            values: [0.42],
+            color: "#BF1621",
+            hint: "Muito baixo",
+          },
+          { label: "2010", values: [0.77], color: "#00BD47", hint: "Alto" },
+        ]}
+        series={[SERIES[0]]}
+        valueLabel="IDHM"
+        formatValue={(value) => String(value)}
+        formatTick={format}
+        height={220}
+      />,
+    );
+
+    expect(columns(container)[0]).toHaveAttribute("fill", "#BF1621");
+    expect(columns(container)[1]).toHaveAttribute("fill", "#00BD47");
+
+    fireEvent.pointerEnter(columns(container)[1], { clientX: 10, clientY: 10 });
+
+    expect(screen.getByText("2010 · Alto")).toBeInTheDocument();
+  });
+
   it("writes the value over every column of a group", () => {
     renderColumns(true);
 

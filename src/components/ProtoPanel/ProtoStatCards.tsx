@@ -46,6 +46,9 @@ export type ProtoStatCell = {
   caption?: string;
   pill?: ProtoStatPill | null;
 
+  // Unidade menor e cinza depois do valor ("0,77 /1,00", `.v small` do IDHM).
+  unit?: string;
+
   // Texto do ⓘ ao lado do ⋮: o que o indicador mede (revisão do IDH, 25/11).
   info?: ReactNode;
 };
@@ -59,8 +62,9 @@ export type ProtoStatCellStyle = "prototipo" | "bigNumber";
 // (`.pib .bns`), do tamanho do `hero`, lado a lado e em carrossel só até 700 px.
 // `quad`: os quatro números dos estabelecimentos de saúde (`.sa-bns`), do
 // tamanho do `hero`: quatro colunas, duas no tablet, carrossel só até 700 px.
-// `trio`: os três números da mortalidade infantil (`.mi-bns`), do tamanho do
-// `hero`: três colunas, carrossel só até 700 px.
+// `trio`: três colunas do tamanho do `hero` do tablet em diante, carrossel só
+// até 700 px. Os três números da mortalidade infantil (`.mi-bns`) e os seis do
+// IDHM (`.id-bns`, em duas linhas).
 export type ProtoStatVariant = "row" | "hero" | "pair" | "trio" | "quad";
 
 // `hero` nos cards: o tamanho grande, que o `pair` também usa.
@@ -167,6 +171,11 @@ const CellValue = ({ cell, hero }: { cell: ProtoStatCell; hero: boolean }) => (
       className={`${hero ? HERO_VALUE_CLASS : VALUE_CLASS} ${cell.value ? "" : "text-[#b7b3b5]"}`}
     >
       {cell.value ?? "—"}
+      {cell.value && cell.unit ? (
+        <small className="ml-1 text-[0.55em] font-semibold text-grey-800">
+          {cell.unit}
+        </small>
+      ) : null}
     </div>
     {cell.value === null ? (
       <div className="mt-0.5 text-[11.5px] leading-[14px] text-grey-800">

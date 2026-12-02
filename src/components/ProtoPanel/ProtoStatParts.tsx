@@ -14,8 +14,16 @@ import { buildStatImage } from "@/features/panels/statImage";
 
 // "Baixar imagem" do indicador: o card é HTML, então o número é redesenhado
 // em SVG a partir da célula. Só no card carregado; com erro não há o que baixar.
+// A unidade ("/1,00" do IDHM) vai junto do valor, como na tela.
 export const statCardImage = (cell: ProtoStatCell): ProtoCardImage => ({
-  getSource: () => svgMarkupSource(buildStatImage(cell)),
+  getSource: () =>
+    svgMarkupSource(
+      buildStatImage({
+        ...cell,
+        value:
+          cell.value && cell.unit ? `${cell.value} ${cell.unit}` : cell.value,
+      }),
+    ),
 });
 
 // Verde para alta, vermelho para queda e cinza sem variação, como no protótipo.

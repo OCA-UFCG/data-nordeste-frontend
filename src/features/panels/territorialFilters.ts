@@ -15,10 +15,13 @@ export type TerritorialFilters = {
 };
 
 // `available` lista anos não contíguos (ex.: censos), do mais recente ao mais antigo.
+// `area`: a área padrão do painel; sem ela, o Nordeste. O IDHM usa a área da
+// Sudene inteira e esconde o filtro de Área.
 export type YearRange = {
   first: number;
   last: number;
   available?: readonly number[];
+  area?: TerritorialArea;
 };
 
 // Ano dos filtros quando a consulta de anos falhou; a interface não o mostra.
@@ -51,7 +54,7 @@ export const listYears = ({ first, last, available }: YearRange): number[] =>
 
 export const defaultTerritorialFilters = (
   range: YearRange,
-): TerritorialFilters => ({ ano: range.last, area: "nordeste" });
+): TerritorialFilters => ({ ano: range.last, area: range.area ?? "nordeste" });
 
 export const firstValue = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
