@@ -45,13 +45,19 @@ export type ProtoHBarChartProps = {
 
   // Texto mais leve depois do valor (ex.: "(Meta: 95%)" na imunização); com
   // ele, passe `valueRoom` para a nota caber à direita da barra mais longa.
+  // Um número vale só no gráfico largo (a nota some no estreito). Com
+  // `{ wide, narrow }`, o espaço é do próprio valor e vale nos dois (valores
+  // longos como "$990,83 Mi", na exportação).
   note?: (row: HBarRow) => string | null;
-  valueRoom?: number;
+  valueRoom?: number | HBarValueRoom;
 
   // Nome longo em até duas linhas, quebrando entre palavras ("Cedro de São
   // João" / "(SE)"), em vez de cortado com "…". Para nomes de município, que
   // no celular perdem a UF no corte.
   wrapLabels?: boolean;
+
+  // Escala do comprimento das barras (`HBarChartInput.scale`); padrão linear.
+  scale?: "linear" | "log";
   svgRef?: Ref<SVGSVGElement>;
 };
 
@@ -217,8 +223,19 @@ const ReferenceLine = ({
   </>
 );
 
+export type HBarValueRoom = { wide: number; narrow: number };
+
 // INTENTIONAL: no gráfico estreito (celular) a nota sai da linha e fica só no
 // balão; com ela, as barras não teriam espaço ao lado dos nomes.
+const valueRoomFor = (
+  room: ProtoHBarChartProps["valueRoom"],
+  narrow: boolean,
+): number | undefined => {
+  if (typeof room === "object") return narrow ? room.narrow : room.wide;
+
+  return narrow ? undefined : room;
+};
+
 const useHBarLayout = (props: ProtoHBarChartProps) => {
   const { ref, width } = useElementWidth();
   const narrow = width < HBAR_NARROW_WIDTH;
@@ -230,7 +247,8 @@ const useHBarLayout = (props: ProtoHBarChartProps) => {
         labelWidth,
         rows: props.rows,
         reference: props.reference?.value,
-        valueRoom: narrow ? undefined : props.valueRoom,
+        valueRoom: valueRoomFor(props.valueRoom, narrow),
+        scale: props.scale,
       })
     : null;
 

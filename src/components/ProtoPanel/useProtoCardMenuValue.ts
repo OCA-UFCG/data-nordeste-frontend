@@ -25,6 +25,11 @@ export type ProtoCardMenuPanel = {
 
   // `false`: o painel não tem o filtro de Área e os chips não a citam (IDHM).
   showArea?: boolean;
+
+  // Painel com filtros além dos territoriais (mês e seção da exportação): a
+  // busca do link já montada e os chips desses filtros, depois dos de lugar.
+  search?: string;
+  extraChips?: readonly string[];
 };
 
 /**
@@ -41,13 +46,19 @@ export const useProtoCardMenuValue = (
   panel: ProtoCardMenuPanel,
 ): ProtoCardMenuContextValue => {
   const { range, icon, tone, imageSource, macroTheme, updatedAt } = panel;
+  const { search, extraChips } = panel;
   const showArea = panel.showArea ?? true;
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const chips = [
+      ...describeTerritorialShareChips(data, showArea),
+      ...(extraChips ?? []),
+    ];
+
+    return {
       share: {
-        path: `${pathname}${buildTerritorialSearch(data.filters, range)}`,
-        chips: describeTerritorialShareChips(data, showArea),
+        path: `${pathname}${search ?? buildTerritorialSearch(data.filters, range)}`,
+        chips,
       },
       catalogHref,
       imageSource,
@@ -57,20 +68,21 @@ export const useProtoCardMenuValue = (
         tone,
         updatedAt,
         place: posterPlace(data),
-        chips: describeTerritorialShareChips(data, showArea),
+        chips,
       }),
-    }),
-    [
-      data,
-      pathname,
-      catalogHref,
-      range,
-      icon,
-      tone,
-      imageSource,
-      macroTheme,
-      updatedAt,
-      showArea,
-    ],
-  );
+    };
+  }, [
+    data,
+    pathname,
+    catalogHref,
+    range,
+    icon,
+    tone,
+    imageSource,
+    macroTheme,
+    updatedAt,
+    showArea,
+    search,
+    extraChips,
+  ]);
 };

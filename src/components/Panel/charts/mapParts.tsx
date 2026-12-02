@@ -23,7 +23,12 @@ export const MAP_RENDERER = "canvas";
 // Pelo ponteiro, não pela largura: no desktop o mapa fica numa coluna estreita.
 const MOUSE_MEDIA_QUERY = "(hover: hover) and (pointer: fine)";
 
-const useMousePointer = () => {
+/**
+ * O ponteiro é um mouse (arrastar move o mapa) ou toque (o dedo rola a página).
+ *
+ * @example const canPan = useMousePointer();
+ */
+export const useMousePointer = () => {
   const [hasMouse, setHasMouse] = useState(false);
 
   useEffect(() => {
@@ -39,7 +44,12 @@ const useMousePointer = () => {
   return hasMouse;
 };
 
-const useMesh = (meshUrl: string) => {
+/**
+ * Baixa uma malha GeoJSON de `public/maps` (municípios, estados, países).
+ *
+ * @example const { status, features } = useMesh("/maps/mundo-110m.json");
+ */
+export const useMesh = (meshUrl: string) => {
   const [status, setStatus] = useState<MeshStatus>("loading");
   const [features, setFeatures] = useState<MapFeature[]>([]);
 

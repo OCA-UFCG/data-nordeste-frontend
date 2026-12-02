@@ -21,6 +21,12 @@ export type HBarChartInput = {
   // Espaço à direita da barra mais longa para o valor (e a nota dele, se
   // houver). Sem ele, `VALUE_ROOM`.
   valueRoom?: number;
+
+  // `log`: comprimento pelo logaritmo do valor, a partir de 1 (ou da potência
+  // de 10 abaixo do menor valor, se ele for menor que 1). Para rankings em
+  // que o primeiro é dezenas de vezes o segundo (o ouro no valor médio da
+  // exportação): na escala linear, as outras barras sumiriam.
+  scale?: "linear" | "log";
 };
 
 export type HBarGeometry = HBarRow & {
@@ -54,12 +60,33 @@ type HBarScale = {
   xOf: (value: number) => number;
 };
 
+// Fração do trilho de cada valor: linear a partir de zero (`buildZeroAxis`)
+// ou logarítmica entre o piso e o maior valor.
+const trackFraction = (
+  input: HBarChartInput,
+  highest: number,
+): ((value: number) => number) => {
+  if (input.scale !== "log") {
+    const axis = buildZeroAxis(highest);
+
+    return (value) => value / axis.max;
+  }
+  const positives = input.rows.map((row) => row.value).filter((v) => v > 0);
+  const floor = Math.min(
+    1,
+    10 ** Math.floor(Math.log10(Math.min(...positives, 1))),
+  );
+  const span = Math.log10(Math.max(highest, floor * 10) / floor);
+
+  return (value) => (value <= floor ? 0 : Math.log10(value / floor) / span);
+};
+
 const hbarScale = (input: HBarChartInput): HBarScale => {
   const highest = Math.max(
     input.reference ?? 0,
     ...input.rows.map((row) => row.value),
   );
-  const axis = buildZeroAxis(highest);
+  const fraction = trackFraction(input, highest);
   const barX = input.labelWidth + LABEL_GAP;
   const track = Math.max(
     1,
@@ -69,7 +96,7 @@ const hbarScale = (input: HBarChartInput): HBarScale => {
   return {
     barX,
     labelX: input.labelWidth,
-    xOf: (value) => barX + (track * value) / axis.max,
+    xOf: (value) => barX + track * fraction(value),
   };
 };
 

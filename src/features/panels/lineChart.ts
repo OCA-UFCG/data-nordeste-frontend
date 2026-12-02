@@ -44,6 +44,10 @@ export type LineChartGeometry = {
   // Uma curva por série visível que tenha ao menos dois anos seguidos.
   paths: { series: number; d: string }[];
 
+  // A mesma curva fechada até a base, para pintar a área sob ela (só o
+  // gráfico com `area` a desenha).
+  areas: { series: number; d: string }[];
+
   // Um marcador por valor não nulo das séries visíveis.
   points: LinePoint[];
 };
@@ -90,22 +94,46 @@ const seriesPath = (points: readonly LinePoint[]): string =>
     .map(smoothLinePath)
     .join("");
 
+/**
+ * Área sob a curva: cada trecho de anos seguidos fechado até a base.
+ *
+ * @example seriesArea([{ x: 0, y: 10 }, { x: 10, y: 0 }], 20) // "M0.0 10.0C5.0 10.0 5.0 0.0 10.0 0.0L10.0 20.0L0.0 20.0Z"
+ */
+export const seriesArea = (
+  points: readonly Pick<LinePoint, "x" | "y" | "category">[],
+  base: number,
+): string =>
+  lineRuns(points)
+    .filter((run) => run.length > 1)
+    .map((run) => {
+      const first = run[0];
+      const last = run[run.length - 1];
+
+      return `${smoothLinePath(run)}L${last.x.toFixed(1)} ${base.toFixed(1)}L${first.x.toFixed(1)} ${base.toFixed(1)}Z`;
+    })
+    .join("");
+
 const buildLines = (
   input: LineChartInput,
   series: number[],
   axis: CategoryAxis,
-): Pick<LineChartGeometry, "paths" | "points"> => {
+): Pick<LineChartGeometry, "paths" | "areas" | "points"> => {
   const bySeries = series.map((index) =>
     seriesPoints(input.series[index], index, axis),
   );
-  const paths = bySeries
-    .map((points, position) => ({
-      series: series[position],
-      d: seriesPath(points),
-    }))
-    .filter((path) => path.d);
+  const shapes = (draw: (points: LinePoint[]) => string) =>
+    bySeries
+      .map((points, position) => ({
+        series: series[position],
+        d: draw(points),
+      }))
+      .filter((shape) => shape.d);
 
-  return { paths, points: bySeries.flat() };
+  return {
+    paths: shapes(seriesPath),
+    areas: shapes((points) => seriesArea(points, axis.base)),
+    points: bySeries.flat(),
+  };
 };
 
 /**

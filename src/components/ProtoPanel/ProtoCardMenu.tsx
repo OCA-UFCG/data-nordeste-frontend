@@ -5,7 +5,11 @@ import { CardMenu } from "@/components/ProtoPanel/menu/CardMenu";
 import type { CardShare } from "@/components/ProtoPanel/menu/CardShareScreen";
 import type { MapPosterData } from "@/features/panels/mapPosterData";
 import type { MapPosterBase } from "@/features/panels/mapPosterBuild";
-import { type ChartImageSource, svgImageSource } from "@/lib/chartImage";
+import {
+  type ChartImageSource,
+  canvasImageSource,
+  svgImageSource,
+} from "@/lib/chartImage";
 
 // O que é igual em todos os cards do painel: o link com os filtros, o catálogo
 // do macrotema e a fonte que vai na imagem baixada. A fonte é do painel (IDH,
@@ -44,6 +48,26 @@ export const useSvgChart = () => {
   return {
     ref,
     getSource: () => (ref.current ? svgImageSource(ref.current) : null),
+  };
+};
+
+/**
+ * Ref para a caixa de um gráfico desenhado em canvas (o mapa-múndi do
+ * ECharts) e a fonte de imagem do "Baixar imagem" a partir do primeiro
+ * `<canvas>` dentro dela. A legenda em HTML não entra na imagem.
+ *
+ * @example const chart = useCanvasChart(); <div ref={chart.ref}><EChart … /></div> <ProtoCardMenu title={t} chart={chart} />
+ */
+export const useCanvasChart = () => {
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  return {
+    ref,
+    getSource: () => {
+      const canvas = ref.current?.querySelector("canvas");
+
+      return canvas ? canvasImageSource(canvas) : null;
+    },
   };
 };
 

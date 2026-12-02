@@ -137,3 +137,47 @@ describe("wrapHBarLabel", () => {
     ]);
   });
 });
+
+describe("buildHBarGeometry com escala log", () => {
+  // O valor médio da exportação: o ouro vale ~40 vezes o segundo produto.
+  const VALOR_MEDIO = [
+    { label: "Ouro", value: 117_551, color: "#F5791A" },
+    { label: "Pedras", value: 3_228, color: "#F5791A" },
+    { label: "Lagostas", value: 31, color: "#F5791A" },
+  ];
+  const widths = (scale: "linear" | "log") =>
+    buildHBarGeometry({
+      width: 500,
+      labelWidth: 120,
+      rows: VALOR_MEDIO,
+      scale,
+    }).rows.map((row) => row.barWidth);
+
+  it("mantém visíveis as barras que a linear achataria", () => {
+    const [ouro, , lagostas] = widths("log");
+
+    expect(lagostas / ouro).toBeGreaterThan(0.25);
+    expect(widths("linear")[2] / widths("linear")[0]).toBeLessThan(0.01);
+  });
+
+  it("mantém a ordem dos comprimentos", () => {
+    const [ouro, pedras, lagostas] = widths("log");
+
+    expect(ouro).toBeGreaterThan(pedras);
+    expect(pedras).toBeGreaterThan(lagostas);
+  });
+
+  it("começa no piso abaixo de 1 quando há valores menores", () => {
+    const [, menor] = buildHBarGeometry({
+      width: 500,
+      labelWidth: 120,
+      rows: [
+        { label: "A", value: 10, color: "#000" },
+        { label: "B", value: 0.5, color: "#000" },
+      ],
+      scale: "log",
+    }).rows;
+
+    expect(menor.barWidth).toBeGreaterThan(0);
+  });
+});

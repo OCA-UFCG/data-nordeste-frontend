@@ -51,6 +51,14 @@ export type ProtoLineChartProps = {
 
   // Teto mínimo do eixo (`LineChartInput.minMax`).
   minMax?: number;
+
+  // Pinta a área sob cada curva na cor da série, mais clara (a série mensal
+  // da exportação).
+  area?: boolean;
+
+  // Número escrito acima de cada marcador (vai na imagem baixada); sem ele,
+  // o valor só aparece no tooltip.
+  formatPointLabel?: (value: number) => string;
   height: number;
   svgRef?: Ref<SVGSVGElement>;
 };
@@ -103,6 +111,57 @@ const LineMarker = ({ point, color, name, onHover }: MarkerProps) => (
 const markerName = (props: ProtoLineChartProps, point: LinePoint): string =>
   `${props.series[point.series].label} · ${props.categories[point.category]}: ${props.formatValue(point.value)}`;
 
+// Opacidade da área sob a curva: o laranja da linha vira o pêssego do Figma.
+const AREA_OPACITY = 0.4;
+
+// Literal: a imagem baixada não enxerga as variáveis CSS do painel.
+const POINT_LABEL_INK = "#1b1a1c";
+
+const PointLabels = ({
+  points,
+  format,
+}: {
+  points: readonly LinePoint[];
+  format: (value: number) => string;
+}) =>
+  points.map((point) => (
+    <text
+      key={`label-${point.series}-${point.category}`}
+      x={point.x}
+      y={point.y - 9}
+      textAnchor="middle"
+      fontSize={11}
+      fontWeight={600}
+      fill={POINT_LABEL_INK}
+      stroke="#ffffff"
+      strokeWidth={3}
+      strokeLinejoin="round"
+      paintOrder="stroke"
+      pointerEvents="none"
+    >
+      {format(point.value)}
+    </text>
+  ));
+
+const LineAreas = ({
+  geometry,
+  props,
+}: {
+  geometry: LineChartGeometry;
+  props: ProtoLineChartProps;
+}) =>
+  props.area
+    ? geometry.areas.map((area) => (
+        <path
+          key={`area-${area.series}`}
+          d={area.d}
+          fill={props.series[area.series].color}
+          fillOpacity={AREA_OPACITY}
+          stroke="none"
+        />
+      ))
+    : null;
+
 const LinePlot = ({
   geometry,
   props,
@@ -117,6 +176,7 @@ const LinePlot = ({
       geometry={{ ...geometry, labels: geometry.categories }}
       formatTick={props.formatTick}
     />
+    <LineAreas geometry={geometry} props={props} />
     {geometry.paths.map((path) => (
       <path
         key={path.series}
@@ -136,6 +196,9 @@ const LinePlot = ({
         onHover={onHover}
       />
     ))}
+    {props.formatPointLabel ? (
+      <PointLabels points={geometry.points} format={props.formatPointLabel} />
+    ) : null}
   </>
 );
 
