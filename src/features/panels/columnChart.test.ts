@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildColumnGeometry,
+  columnLabelFits,
   resolveColumnLook,
 } from "@/features/panels/columnChart";
 
@@ -141,5 +142,16 @@ describe("resolveColumnLook", () => {
       valueFontSize: 9,
       hideValueAxis: true,
     });
+  });
+});
+
+describe("columnLabelFits", () => {
+  it("fits a short label over a wide enough column", () => {
+    expect(columnLabelFits("27 mil", 42)).toBe(true);
+  });
+
+  it("refuses a label wider than the column and its gap", () => {
+    expect(columnLabelFits("27 mil", 20)).toBe(false);
+    expect(columnLabelFits("57.836", 30)).toBe(false);
   });
 });

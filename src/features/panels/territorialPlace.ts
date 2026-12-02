@@ -31,6 +31,20 @@ export const describeTerritorialPlace = (
     .filter((part): part is string => part !== null)
     .join(" · ");
 
+/**
+ * A mesma seleção sem os municípios, para o card cujo dado ignora o filtro de
+ * Município (o top 5 do estado ou da área): o subtítulo não deve nomear um
+ * município que o card não mostra.
+ *
+ * @example describeTerritorialPlace(dropSelectedMunicipios(selection)) // "Nordeste · Ceará"
+ */
+export const dropSelectedMunicipios = <Selection extends TerritorialSelection>(
+  selection: Selection,
+): Selection => ({
+  ...selection,
+  filters: { ...selection.filters, mun: undefined },
+});
+
 const listOrAll = (names: string[]): string =>
   names.length ? names.join(", ") : "Todos";
 

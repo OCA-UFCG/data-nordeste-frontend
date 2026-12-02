@@ -30,7 +30,7 @@ const SERIES = [
 const formatLabel = (value: number) => formatNumberCompact(value, 0);
 
 /**
- * Card "Evolução do número de estabelecimentos de saúde": uma coluna por ano
+ * Card "Dinâmica temporal do número de estabelecimentos de saúde": uma coluna por ano
  * do CNES, qualquer que seja o Ano do filtro.
  *
  * @example <SaudeEvolucaoCard data={panel} place="Nordeste" state="ok" onRetry={retry} />

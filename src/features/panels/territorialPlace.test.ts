@@ -3,6 +3,7 @@ import {
   describeDefaultPlaceLabel,
   describeTerritorialPlace,
   describeTerritorialShareChips,
+  dropSelectedMunicipios,
   isDefaultTerritorialFilters,
 } from "@/features/panels/territorialPlace";
 import { DEMOGRAFIA_YEAR_RANGE } from "@/features/panels/demografia/demografiaPanel";
@@ -53,6 +54,21 @@ describe("describeTerritorialPlace", () => {
     expect(describeTerritorialPlace({ ...OPTIONS, filters })).toBe(
       "Nordeste · 3 estados · 3 municípios (PB, PE, RN)",
     );
+  });
+});
+
+describe("dropSelectedMunicipios", () => {
+  it("keeps area and states and forgets the municipalities", () => {
+    const filters = {
+      ano: 2026,
+      area: "nordeste" as const,
+      uf: ["PE"],
+      mun: ["2611606"],
+    };
+    const selection = dropSelectedMunicipios({ ...OPTIONS, filters });
+
+    expect(describeTerritorialPlace(selection)).toBe("Nordeste · Pernambuco");
+    expect(selection.municipios).toEqual(OPTIONS.municipios);
   });
 });
 

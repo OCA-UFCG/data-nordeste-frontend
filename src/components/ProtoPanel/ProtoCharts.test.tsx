@@ -2,8 +2,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubChartWidth } from "@/components/ProtoPanel/protoBrowserFakes";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
+import { ProtoDonutChart } from "@/components/ProtoPanel/ProtoDonutChart";
 import { ProtoGauge } from "@/components/ProtoPanel/ProtoGauge";
 import { ProtoHBarChart } from "@/components/ProtoPanel/ProtoHBarChart";
+import { ProtoLineChart } from "@/components/ProtoPanel/ProtoLineChart";
 
 beforeEach(() => stubChartWidth(640));
 
@@ -84,6 +86,133 @@ describe("ProtoColumnChart", () => {
 
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText("6.1 mi")).toBeInTheDocument();
+  });
+
+  it("writes the value over every column of a group", () => {
+    renderColumns(true);
+
+    expect(screen.getByText("27.7%")).toBeInTheDocument();
+    expect(screen.getByText("38.3%")).toBeInTheDocument();
+  });
+
+  it("drops the grouped value labels that do not fit the column", () => {
+    render(
+      <ProtoColumnChart
+        label="Famílias e pessoas"
+        groups={["2022", "2023", "2024", "2025", "2026"].map((label) => ({
+          label,
+          values: [26928, 28642],
+        }))}
+        series={SERIES}
+        valueLabel="Em situação de rua"
+        formatValue={(value) => `${value} pessoas em situação de rua`}
+        formatTick={format}
+        showValues
+        height={220}
+      />,
+    );
+
+    expect(screen.queryByText("28642 pessoas em situação de rua")).toBeNull();
+  });
+});
+
+const PERFIL = [
+  {
+    key: "criancas",
+    label: "Crianças",
+    color: "#F5791A",
+    values: [1561, null, null, 500, null],
+  },
+  {
+    key: "pcd",
+    label: "PCDs",
+    color: "#E5333F",
+    values: [515, 782, 1367, 1879, 1821],
+  },
+];
+
+describe("ProtoLineChart", () => {
+  const renderLines = () =>
+    render(
+      <ProtoLineChart
+        label="Crianças e PCDs"
+        categories={["2022", "2023", "2024", "2025", "2026"]}
+        series={PERFIL}
+        valueLabel="Em situação de rua"
+        formatValue={(value) => `${value} pessoas`}
+        formatTick={String}
+        height={220}
+      />,
+    );
+
+  it("draws a curve only for the series with consecutive years", () => {
+    const { container } = renderLines();
+
+    expect(container.querySelectorAll("svg path")).toHaveLength(1);
+    expect(screen.getAllByRole("img")).toHaveLength(7);
+    expect(screen.getByText("2026")).toBeInTheDocument();
+  });
+
+  it("opens the tooltip when a marker gets the keyboard focus", () => {
+    renderLines();
+
+    fireEvent.focus(
+      screen.getByRole("img", { name: "Crianças · 2025: 500 pessoas" }),
+    );
+
+    expect(screen.getByText("Crianças · 2025")).toBeInTheDocument();
+    expect(screen.getByRole("tooltip")).toHaveTextContent("500 pessoas");
+  });
+
+  it("hides a series from the legend", () => {
+    renderLines();
+
+    fireEvent.click(screen.getByRole("button", { name: "PCDs" }));
+
+    expect(screen.getAllByRole("img")).toHaveLength(2);
+  });
+});
+
+describe("ProtoDonutChart", () => {
+  const renderDonut = () =>
+    render(
+      <ProtoDonutChart
+        variant="list"
+        label="Famílias por faixa de renda"
+        slices={[
+          {
+            key: "acima",
+            label: "Acima de meio salário",
+            value: 4865,
+            color: "#E482A9",
+          },
+          { key: "baixa", label: "Baixa renda", value: 2135, color: "#AA2C51" },
+          { key: "pobreza", label: "Pobreza", value: 49266, color: "#76253C" },
+        ]}
+        valueLabel="Famílias"
+        formatValue={String}
+        formatShare={(share) => `${share.toFixed(2)}%`}
+      />,
+    );
+
+  it("draws one arc per slice and lists the amounts", () => {
+    const { container } = renderDonut();
+
+    expect(container.querySelectorAll("svg path")).toHaveLength(3);
+    expect(screen.getByText("49266 (87.56%)")).toBeInTheDocument();
+    expect(screen.getByText("Baixa renda")).toBeInTheDocument();
+  });
+
+  it("shows the slice in the tooltip on hover", () => {
+    renderDonut();
+
+    fireEvent.pointerEnter(
+      screen.getByRole("img", { name: "Pobreza: 49266 (87.56%)" }),
+      { clientX: 10, clientY: 10 },
+    );
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Pobreza");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("49266 (87.56%)");
   });
 });
 

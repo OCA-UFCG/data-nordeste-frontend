@@ -20,6 +20,7 @@ import {
 import {
   capitalizeScale,
   formatNumber,
+  formatPercent,
   formatNumberCompact,
 } from "@/features/panels/format";
 import type { LixoContagem } from "@/features/panels/lixo/lixoPanel";
@@ -30,6 +31,7 @@ const TITLE = LIXO_CARD_TITLES.destinos;
 
 const destinoSlices = ({ destinos }: LixoContagem): ProtoDonutSlice[] =>
   LIXO_DESTINOS.map(({ key, label }) => ({
+    key,
     label,
     value: destinos[key],
     color: LIXO_DESTINO_COLORS[key].color,
@@ -37,6 +39,9 @@ const destinoSlices = ({ destinos }: LixoContagem): ProtoDonutSlice[] =>
   }));
 
 const formatDomicilios = (value: number) => formatNumber(value);
+
+// Duas casas no tooltip; a legenda em tabela escreve o % com uma.
+const formatShare = (share: number) => formatPercent(share, 2);
 
 // "18,8 Mi" no furo (o Figma escreve "19 Mi"; a casa decimal distingue
 // recortes próximos). Abaixo de mil, o número inteiro.
@@ -67,12 +72,14 @@ export const LixoDestinosCard = ({ data, place, ...status }: LixoCardProps) => {
       }
     >
       <ProtoDonutChart
+        variant="center"
         label={TITLE}
         slices={destinoSlices(data.totais)}
         centerValue={formatCentro(data.totais.total)}
         centerCaption="domicílios"
         valueLabel={LIXO_VALUE_LABEL}
         formatValue={formatDomicilios}
+        formatShare={formatShare}
         legend="table"
         svgRef={chart.ref}
       />

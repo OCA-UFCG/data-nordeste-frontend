@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildDonutArcs,
+  buildDonutGeometry,
   buildDonutSideLayout,
   buildDonutTableLayout,
   DONUT_CENTER,
@@ -10,45 +10,83 @@ import {
   DONUT_STACKED_SIZE,
   DONUT_STROKE,
   DONUT_TABLE_WIDTH,
+  donutArcPath,
   wrapLegendLabel,
 } from "@/features/panels/donutChart";
 
-// Nordeste em 2022 (gamma, 01/12/2026), como no protótipo.
-const TERRITORIO = [
-  { label: "Em território", value: 89_395, color: "#AA2C51" },
-  { label: "Fora do território", value: 805_709, color: "#EFB2CC" },
-];
+// Faixas de renda das famílias do Nordeste em 2026.
+const RENDA = [4865, 2135, 49266];
 
-describe("buildDonutArcs", () => {
-  it("splits the circle by each slice's share of the total", () => {
-    const [em, fora] = buildDonutArcs(TERRITORIO);
+describe("donutArcPath", () => {
+  it("draws a clockwise arc from the top", () => {
+    expect(donutArcPath(0, Math.PI / 2)).toBe(
+      "M140.00 40.00A100 100 0 0 1 240.00 140.00",
+    );
+  });
 
-    expect(em.share).toBeCloseTo(0.0999, 4);
-    expect(em.share + fora.share).toBeCloseTo(1, 10);
+  it("uses the large arc flag past half a turn", () => {
+    expect(donutArcPath(0, Math.PI * 1.5)).toContain("A100 100 0 1 1");
+  });
+
+  it("splits a full turn in two half arcs", () => {
+    expect(donutArcPath(0, Math.PI * 2)).toBe(
+      "M140.00 40.00A100 100 0 0 1 140.00 240.00A100 100 0 0 1 140.00 40.00",
+    );
+  });
+});
+
+describe("buildDonutGeometry", () => {
+  it("shares the total among the slices, in order", () => {
+    const geometry = buildDonutGeometry(RENDA);
+
+    expect(geometry.total).toBe(56266);
+    expect(geometry.arcs.map((arc) => arc.share.toFixed(2))).toEqual([
+      "8.65",
+      "3.79",
+      "87.56",
+    ]);
   });
 
   it("starts each slice where the previous one ended", () => {
-    const [em, fora] = buildDonutArcs(TERRITORIO);
-    const emLength = Number(em.dashArray.split(" ")[0]);
+    const [first, second] = buildDonutGeometry([1, 1, 2]).arcs;
 
-    expect(em.dashOffset).toBe("0.00");
-    expect(Number(fora.dashOffset)).toBeCloseTo(-emLength, 1);
+    expect(first.d).toBe("M140.00 40.00A100 100 0 0 1 240.00 140.00");
+    expect(second.d).toBe("M240.00 140.00A100 100 0 0 1 140.00 240.00");
   });
 
-  it("places a half-circle slice's label at the right edge", () => {
-    const [first] = buildDonutArcs([
-      { label: "A", value: 1, color: "#000" },
-      { label: "B", value: 1, color: "#fff" },
-    ]);
+  it("keeps a zero slice in the list without an arc", () => {
+    const geometry = buildDonutGeometry([0, 10]);
+
+    expect(geometry.arcs[0]).toMatchObject({ share: 0, d: null });
+    expect(geometry.arcs[1].share).toBe(100);
+    expect(geometry.arcs[1].d).toContain("140.00 240.00");
+  });
+
+  it("keeps every slice at 0% without an arc when the total is zero", () => {
+    const geometry = buildDonutGeometry([0, 0]);
+
+    expect(geometry.total).toBe(0);
+    expect(geometry.arcs).toHaveLength(2);
+    geometry.arcs.forEach((arc) => {
+      expect(arc).toMatchObject({ share: 0, d: null });
+    });
+  });
+});
+
+describe("buildDonutGeometry labels", () => {
+  // Nordeste em 2022 (gamma, 01/12/2026): em e fora do território quilombola.
+  it("splits the quilombola territory like the prototype", () => {
+    const [em, fora] = buildDonutGeometry([89_395, 805_709]).arcs;
+
+    expect(em.share).toBeCloseTo(9.99, 2);
+    expect(em.share + fora.share).toBeCloseTo(100, 10);
+  });
+
+  it("places a half-turn slice's label at the right edge of the ring", () => {
+    const [first] = buildDonutGeometry([1, 1]).arcs;
 
     expect(first.labelX).toBe(DONUT_CENTER + DONUT_RADIUS);
     expect(first.labelY).toBe(DONUT_CENTER + 4);
-  });
-
-  it("gives every slice no share when the total is zero", () => {
-    const arcs = buildDonutArcs([{ label: "A", value: 0, color: "#000" }]);
-
-    expect(arcs[0].share).toBe(0);
   });
 });
 
