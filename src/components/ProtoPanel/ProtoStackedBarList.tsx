@@ -5,6 +5,7 @@ import {
   ProtoTooltip,
   type TooltipAt,
 } from "@/components/ProtoPanel/ProtoTooltip";
+import { useProgressiveRows } from "@/components/ProtoPanel/useProgressiveRows";
 import { formatPercent } from "@/features/panels/format";
 import { stackedShares } from "@/features/panels/stackedShares";
 
@@ -125,7 +126,8 @@ const segmentAt = (event: PointerEvent<HTMLElement>): SegmentHover | null => {
 
 // PERF: a área da Sudene tem ~2.000 municípios; o memo evita refazer a lista
 // quando só o estado do card muda (esmaecido → normal) ou a dica se move. Um
-// só ouvinte na lista (delegação), não um por trecho.
+// só ouvinte na lista (delegação), não um por trecho. As linhas entram aos
+// poucos, conforme a rolagem (useProgressiveRows).
 const BarList = memo(function BarList({
   series,
   rows,
@@ -134,15 +136,22 @@ const BarList = memo(function BarList({
 }: Pick<ProtoStackedBarListProps, "series" | "rows" | "label"> & {
   onHover: (hover: SegmentHover | null) => void;
 }) {
+  const { listRef, visibleRows, onScroll } = useProgressiveRows<
+    StackedBarRow,
+    HTMLUListElement
+  >(rows);
+
   return (
     <ul
+      ref={listRef}
+      onScroll={onScroll}
       onPointerMove={(event) => onHover(segmentAt(event))}
       onPointerLeave={() => onHover(null)}
       tabIndex={0}
       aria-label={label}
       className="flex max-h-[430px] flex-col gap-2 overflow-y-auto pr-1.5 max-[700px]:max-h-[380px]"
     >
-      {rows.map((row) => (
+      {visibleRows.map((row) => (
         <BarRow key={row.id} series={series} row={row} />
       ))}
     </ul>
