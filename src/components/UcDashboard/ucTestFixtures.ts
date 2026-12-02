@@ -40,4 +40,5 @@ export const ucTestPanel = (
   filters: { uc: ALDEIA_BEBERIBE.cdCnuc },
   opcoes: UC_OPCOES,
   unidade: { ...ALDEIA_BEBERIBE, ...overrides },
+  contorno: null,
 });

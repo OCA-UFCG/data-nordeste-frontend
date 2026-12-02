@@ -113,6 +113,7 @@ describe("UcUnidadeDashboard", () => {
         filters: { uc: "261928" },
         opcoes: UC_OPCOES,
         unidade: null,
+        contorno: null,
       }),
     );
 
@@ -142,7 +143,14 @@ describe("UcUnidadeDashboard", () => {
   });
 
   it("shows a notice when there is no unit at all", () => {
-    render(dashboard({ filters: { uc: "" }, opcoes: [], unidade: null }));
+    render(
+      dashboard({
+        filters: { uc: "" },
+        opcoes: [],
+        unidade: null,
+        contorno: null,
+      }),
+    );
 
     expect(
       screen.getByText("Nenhuma Unidade de Conservação encontrada."),

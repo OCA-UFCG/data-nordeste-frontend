@@ -1,9 +1,8 @@
 import { readFile } from "node:fs/promises";
-import { resolveGeodataFile } from "@/features/geodata/geodataFile";
-
-// Lê um JSON do GEODATA_DIR no servidor. Injetado nos módulos de
-// `src/features`, que não tocam no disco.
-export type GeodataJsonReader = (segments: string[]) => Promise<unknown | null>;
+import {
+  type GeodataJsonReader,
+  resolveGeodataFile,
+} from "@/features/geodata/geodataFile";
 
 const isMissingFile = (error: unknown): boolean =>
   (error as NodeJS.ErrnoException)?.code === "ENOENT";

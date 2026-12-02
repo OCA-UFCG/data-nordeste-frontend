@@ -1,8 +1,14 @@
+import type { GeodataJsonReader } from "@/features/geodata/geodataFile";
 import {
   type NumericCell,
   type SqlQuery,
   toNullableNumber,
 } from "@/features/panels/territorialSql";
+import {
+  buildUcContorno,
+  type UcContorno,
+  ucContornoSegments,
+} from "@/features/panels/ucs/ucContorno";
 
 // Edição do Cadastro Nacional de Unidades de Conservação carregada em
 // `meio_ucs.vw_ucs` (gamma, 02/12/2026). Vai nas legendas ("· 2025").
@@ -37,6 +43,10 @@ export type UcUnidadePanelData = {
   filters: UcFilters;
   opcoes: UcOpcao[];
   unidade: UcUnidade | null;
+
+  // Silhueta do card "Delimitação territorial"; null sem o arquivo da UC
+  // (fora do gamma e do beta) ou se a leitura falhar.
+  contorno: UcContorno | null;
 };
 
 // IMPORTANT: a view tem uma linha por município × UC, e área e população são
@@ -90,6 +100,7 @@ export const emptyUcUnidadePanel = (uc: string | null): UcUnidadePanelData => ({
   filters: { uc: uc ?? "" },
   opcoes: [],
   unidade: null,
+  contorno: null,
 });
 
 const toUnidade = (row: UnidadeRow): UcUnidade => ({
@@ -127,21 +138,49 @@ const loadUnidade = async (
   return row ? toUnidade(row) : null;
 };
 
+// INTENTIONAL: o contorno é enfeite do card, não pode derrubar a aba. Uma
+// falha de leitura vira null (o card mostra "sem dado") e um log.
+const loadContorno = async (
+  readGeodata: GeodataJsonReader | undefined,
+  uc: string,
+): Promise<UcContorno | null> => {
+  if (!readGeodata) return null;
+  try {
+    return buildUcContorno(await readGeodata(ucContornoSegments(uc)));
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "uc_contorno_unavailable",
+        uc,
+        message: error instanceof Error ? error.message : String(error),
+      }),
+    );
+
+    return null;
+  }
+};
+
 /**
- * Carrega a aba "Visão por Unidade de Conservação": as UCs do filtro e a
- * escolhida. Sem `uc`, ou com um código que não está nas opções, vale a UC
- * padrão.
+ * Carrega a aba "Visão por Unidade de Conservação": as UCs do filtro, a
+ * escolhida e, com `readGeodata`, o contorno dela. Sem `uc`, ou com um código
+ * que não está nas opções, vale a UC padrão; só esse código chega ao leitor.
  *
- * @example await loadUcUnidadePanel(queryDataDb, parseUcParam(searchParams.uc))
+ * @example await loadUcUnidadePanel(queryDataDb, parseUcParam(searchParams.uc), readGeodataJson)
  */
 export const loadUcUnidadePanel = async (
   query: SqlQuery,
   uc: string | null,
+  readGeodata?: GeodataJsonReader,
 ): Promise<UcUnidadePanelData> => {
   const opcoes = await loadOpcoes(query);
   const known = opcoes.some((opcao) => opcao.cdCnuc === uc);
   const chosen = known && uc ? uc : ucPadrao(opcoes);
-  const unidade = chosen ? await loadUnidade(query, chosen) : null;
+  const [unidade, contorno] = chosen
+    ? await Promise.all([
+        loadUnidade(query, chosen),
+        loadContorno(readGeodata, chosen),
+      ])
+    : [null, null];
 
-  return { filters: { uc: chosen }, opcoes, unidade };
+  return { filters: { uc: chosen }, opcoes, unidade, contorno };
 };

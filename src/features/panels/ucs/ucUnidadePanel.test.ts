@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   emptyUcUnidadePanel,
   loadUcUnidadePanel,
@@ -135,12 +135,100 @@ describe("loadUcUnidadePanel", () => {
   });
 });
 
+// Quadrado de 1° no equador: a silhueta vira o viewBox "0 0 1000 1000".
+const SQUARE_GEOJSON = {
+  type: "FeatureCollection",
+  features: [
+    {
+      type: "Feature",
+      properties: { code: "261928" },
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [0, 1],
+            [1, 1],
+            [1, 0],
+            [0, 0],
+            [0, 1],
+          ],
+        ],
+      },
+    },
+  ],
+};
+
+// Leitor do GEODATA_DIR controlado pelo teste: guarda os caminhos pedidos e
+// devolve o GeoJSON dado, ou lança o erro dado.
+class GeodataReaderFake {
+  readonly requested: string[][] = [];
+
+  constructor(private readonly result: unknown) {}
+
+  readonly read = async (segments: string[]) => {
+    this.requested.push(segments);
+    if (this.result instanceof Error) throw this.result;
+
+    return this.result;
+  };
+}
+
+describe("loadUcUnidadePanel outline", () => {
+  it("loads the outline of the chosen unit", async () => {
+    const reader = new GeodataReaderFake(SQUARE_GEOJSON);
+    const panel = await loadUcUnidadePanel(
+      new UcDatabaseFake().query,
+      "261928",
+      reader.read,
+    );
+
+    expect(reader.requested).toEqual([["vector", "ucs", "261928.geojson"]]);
+    expect(panel.contorno?.viewBox).toBe("0 0 1000 1000");
+  });
+
+  it("has no outline without a reader", async () => {
+    const panel = await loadUcUnidadePanel(
+      new UcDatabaseFake().query,
+      "261928",
+    );
+
+    expect(panel.contorno).toBeNull();
+  });
+
+  it("keeps the tab when the outline fails", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const reader = new GeodataReaderFake(new Error("disk"));
+    const panel = await loadUcUnidadePanel(
+      new UcDatabaseFake().query,
+      "261928",
+      reader.read,
+    );
+
+    expect(panel.unidade?.nome).toBe(ALDEIA_ROW.nm_uc);
+    expect(panel.contorno).toBeNull();
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining(
+        '"event":"uc_contorno_unavailable","uc":"261928"',
+      ),
+    );
+  });
+
+  it("never reads an outline for an unknown code", async () => {
+    const reader = new GeodataReaderFake(null);
+
+    await loadUcUnidadePanel(new UcDatabaseFake().query, "999", reader.read);
+
+    expect(reader.requested).toEqual([["vector", "ucs", "261928.geojson"]]);
+  });
+});
+
 describe("emptyUcUnidadePanel", () => {
   it("builds an empty panel for the error state", () => {
     expect(emptyUcUnidadePanel("261928")).toEqual({
       filters: { uc: "261928" },
       opcoes: [],
       unidade: null,
+      contorno: null,
     });
     expect(emptyUcUnidadePanel(null).filters.uc).toBe("");
   });
