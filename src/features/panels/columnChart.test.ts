@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildColumnGeometry,
   columnLabelFits,
+  resolveColumnLook,
 } from "@/features/panels/columnChart";
 
 const SERIE = [
@@ -101,6 +102,46 @@ describe("buildColumnGeometry", () => {
 
     expect(wide.groups[1].label).toBe("60 anos ou mais");
     expect(narrow.groups[1].label).toBe("60+");
+  });
+});
+
+describe("buildColumnGeometry with a panel look", () => {
+  const TAXAS = [
+    { label: "2010", values: [15.57] },
+    { label: "2025", values: [13.11] },
+  ];
+
+  it("starts the plot at the left edge without the value axis", () => {
+    const geometry = buildColumnGeometry({
+      width: 600,
+      height: 240,
+      groups: TAXAS,
+      hideValueAxis: true,
+    });
+
+    expect(geometry.plot.x1).toBe(0);
+  });
+});
+
+describe("resolveColumnLook", () => {
+  const LOOK = {
+    valueFontSize: 12,
+    hideValueAxis: true,
+    narrow: { valueFontSize: 9 },
+  };
+
+  it("keeps the wide look from the narrow breakpoint up", () => {
+    expect(resolveColumnLook(LOOK, 560)).toEqual({
+      valueFontSize: 12,
+      hideValueAxis: true,
+    });
+  });
+
+  it("lays the narrow options over the wide ones on a phone", () => {
+    expect(resolveColumnLook(LOOK, 329)).toEqual({
+      valueFontSize: 9,
+      hideValueAxis: true,
+    });
   });
 });
 

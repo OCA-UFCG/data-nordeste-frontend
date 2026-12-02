@@ -27,6 +27,43 @@ export type ColumnChartInput = {
   // Teto mínimo do eixo (ex.: 50 para taxas em %), para o eixo não encolher
   // num recorte com valores baixos. Sem ele, o eixo segue o maior valor.
   minMax?: number;
+} & ColumnGeometryLook;
+
+// Opções de legibilidade de um gráfico com muitas colunas (a série de 7 anos e
+// os 11 estados da mortalidade infantil). Sem elas, o desenho de sempre: os
+// outros painéis não mudam.
+// INTENTIONAL: só entram aqui opções que evitam rótulos sobrepostos no
+// celular. Medidas que só copiam o Figma (largura fixa da coluna, valor dentro
+// da coluna, marcas fixas do eixo) ficaram de fora: entre o Figma e o padrão
+// dos painéis, vale o padrão (revisão da #464).
+// `hideValueAxis`: sem eixo de valores à esquerda, o desenho começa na borda e
+// cada coluna ganha o espaço do eixo. Só faz sentido com o valor na coluna.
+export type ColumnGeometryLook = { hideValueAxis?: boolean };
+
+// Opções de desenho completas: as da geometria e os tamanhos de fonte.
+// `narrow` troca algumas delas quando o gráfico fica estreito
+// (`COLUMN_NARROW_WIDTH`), para os rótulos não se tocarem a 390 px.
+export type ColumnLookBase = ColumnGeometryLook & {
+  valueFontSize?: number;
+  groupFontSize?: number;
+};
+
+export type ColumnChartLook = ColumnLookBase & { narrow?: ColumnLookBase };
+
+/**
+ * As opções de desenho para a largura atual: abaixo de `COLUMN_NARROW_WIDTH`,
+ * as de `narrow` por cima das de sempre.
+ *
+ * @example resolveColumnLook({ valueFontSize: 12, narrow: { valueFontSize: 9 } }, 329).valueFontSize // 9
+ */
+export const resolveColumnLook = (
+  look: ColumnChartLook,
+  width: number,
+): ColumnLookBase => {
+  const { narrow, ...base } = look;
+  if (!narrow || width >= COLUMN_NARROW_WIDTH) return base;
+
+  return { ...base, ...narrow };
 };
 
 export type ColumnRect = {
@@ -143,6 +180,7 @@ export const buildColumnGeometry = (
     height: input.height,
     count: input.groups.length,
     highest: highestValue(input, series),
+    hideValueAxis: input.hideValueAxis,
   });
   const narrow = input.width < COLUMN_NARROW_WIDTH;
 

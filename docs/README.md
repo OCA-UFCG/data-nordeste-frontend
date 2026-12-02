@@ -618,8 +618,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (header button after "Relatório"). Today: PIB, IDH, Perfil demográfico,
   Aridez, Analfabetismo, Alfabetização quilombola and indígena,
   Estabelecimentos de saúde, População em situação de rua, População
-  quilombola, Imunização and Destino do lixo; FNE and the `-powerbi` variants
-  stay out of the catalog.
+  quilombola, Imunização, Cisternas and Destino do lixo; FNE and the
+  `-powerbi` variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
   cannot read that runtime variable; it shows when `NEXT_PUBLIC_APP_ENV` is
@@ -1288,6 +1288,59 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - No "Fonte dos dados" line above the catalog button (team decision of
   30/11/2026 for the new panels).
 
+## Cisternas Panel Demo (`/demo/cisternas`)
+
+- Reference: Figma "Data Nordeste 2.0" → page "Novos painéis" → section
+  "Cisternas" (desktop and mobile frames). Same row layout as Saúde (A: four
+  big numbers, B: evolution, C: map beside the uses donut and the stacked
+  municipal bars, `ProtoStackedHBarChart`). Tone `hidrica`, icon `water`,
+  macrotheme "Segurança Hídrica" (`CISTERNAS_MACROTHEME`, used when Contentful
+  does not answer). Texts come from the Contentful "panels" entry `cisternas`
+  (`loadDemoPanelContent`); without it the page keeps the defaults and only
+  the related section disappears.
+- Data: `hidr_cisternas.view_cisternas_todos_anos` (checked in gamma on
+  01/12/2026). One row per municipality and year: 2.074 SUDENE municipalities,
+  years 2010 and 2020–2026. Area flags (`ne`, `semi_21`, `caat_24`, `aas_21`)
+  and `sigla_uf` are in the view itself, so the panel does no join
+  (`CISTERNAS_VIEW`).
+- Schema `hidr_cisternas` (gamma, 01/12/2026): besides `view_cisternas_todos_anos`
+  it has one view per year (`view_cisternas_2010` … `_2025`, no 2026),
+  `view_cisternas_todos_anos_old`, `auditoria_cisternas_totais` and the load
+  tables (`carga_*`, `raw_*`). Only `view_cisternas_todos_anos` has every year
+  and the area flags. The demo is published only on gamma.
+- Values are a cumulative stock up to the selected year, not a yearly flow.
+  `tot_cisternas = i_agua_total + ii_agua + escolares`, so the three uses add
+  up to the total.
+- Nordeste 2026 reference totals: 1.278.849 cisternas in total, 1.108.343 for
+  `i_agua_total`, 162.612 for `ii_agua` and 7.894 for `escolares`.
+- Map: ignores Estado and Município, like PIB, so the legend does not change
+  with each filter. It uses the opt-in `variant="flat"` of `PanelMap`
+  (Figma "Novos painéis"): no basemap tiles, ocean `#d3f2fa`, neighbouring
+  states grey from `estados.geojson`, white state and area outlines, opaque
+  municipality fill, state abbreviations as DOM markers
+  (`features/panelMap/stateLabels.ts`; they are not in the downloaded image),
+  no controls in the card (zoom only in fullscreen) and legend chips without
+  counts. Every other panel keeps the basemap style. Ranking, evolution and uses follow the full filter.
+- "Veja análise" text comes from the navigable prototype (`ciText()`), built by
+  `features/panels/cisternas/cisternasAnalise.ts` from the filters: "Panorama"
+  (largest use share of the total) and "Evolução" (first year, 2020 when it
+  is in the series, and the selected year). Null without cisterna in the
+  territory.
+- Source: SESAN. No "Fonte dos dados" line above the catalog button (team
+  decision, like Imunização); the source goes in the downloaded image
+  (`CISTERNAS_CARD_SOURCE`).
+- Zero is a real value, not missing data: the view has one row per
+  municipality and year, and SESAN reports 0 explicitly (Fortaleza: rows
+  "validado" with 0 from 2023 to 2026). The programme serves only rural
+  families and schools, so capitals stay at 0. The empty notice says
+  "nenhuma cisterna entregue", not "não há dados".
+- Partial year: the load is monthly. `mesReferencia` is
+  `MAX(ref_total_fonte)` of the selected year, read from
+  `final_tecnologias_sociais_de_acesso_a_agua` (the view does not expose it).
+  On 01/12/2026, 2010–2025 end in December and 2026 in April; a notice above
+  the cards says the year goes "até abril". The Power BI shows 2026 in the
+  cards but drops it from the evolution chart.
+
 ## Household Waste Panel Demo (`/demo/destino-do-lixo`)
 
 - Replaces the Power BI `lixo` panel ("Domicílios por destino do lixo",
@@ -1329,3 +1382,54 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - The "Saiba mais" is the Contentful description, copied into
   `lixoTexts.ts` with two missing spaces ("informações,as", "anose") and a
   comma before the verb ("descartados, influencia") fixed.
+
+## Infant Mortality Panel Demo (`/demo/mortalidade-infantil`)
+
+- Reference: Figma "Mortalidade infantil · desktop" and "· mobile" (team copy
+  of "Data Nordeste 2.0"; the MCP needs a file the account's plan owns) and
+  section `#mortalidade` of the prototype HTML. Tone `saude`, icon `health`.
+  Contentful "panels" entry `mortalidade` (`/data-panel/mortalidade`).
+- Data: `sau_mortalidade.vw_mortalidade` (DATASUS), checked in gamma on
+  30/11/2026: one row per municipality and year (2010, 2020–2025), with
+  `nascidos` and `obitos_infantis`; 2.074 municipalities (11 UFs, Sudene area).
+  - **The view has a "Brasil" row** (`cd_mun = 0`, null area flags) in every
+    year; `MORTALIDADE_VIEW` drops it explicitly (INC-1 in
+    `chatbot/docs/inconsistencias-do-banco.md`).
+  - The Sudene flag here is **`ass_21`**, not `aas_21` as in the other views.
+    `nm_mun` has no UF; the view appends it ("Parari (PB)").
+  - A municipality with no record comes with `nascidos = 0`: no rate (null),
+    shown as "sem dado" on the map.
+- Rate = `obitos × 1000 / nascidos` from the **summed counts** of the
+  selection (`taxaMortalidadeInfantil`), never the mean of municipal rates.
+  Nordeste 2025: 679.235 births, 8.907 deaths, 13,11, as in the Figma. The
+  map's state hover gets `stateValues` from summed counts
+  (`mortalidadeTaxaPorEstado`): without it, the shared map would add up the
+  municipal rates.
+- Cards: three big numbers (`ProtoStatCards` variant `trio`), the yearly rate
+  series (ignores Ano), the map, deaths by state and the 5 municipalities with
+  the highest rate. The rankings ignore the Município filter; the map ignores
+  Estado and Município, as in PIB. Rate ties sort by name (Parari before São
+  Félix do Piauí, both 111,11 in 2025), so the order does not depend on
+  Postgres.
+- Map classes (`MORTALIDADE_MAP_CLASSES`) are **provisional**: the Figma and
+  the prototype only label Baixo/Médio/Alto. Until the data team decides,
+  ≤ 10, 10–20 and > 20 deaths per 1.000 births. Small municipalities (fewer
+  than 20 births) reach 111 per 1.000, so any fixed limit keeps them "Alto".
+- Charts keep the standard `ProtoPanel` drawing (review of #464: where the
+  Figma and the panel standard differ, the standard wins). The only extras
+  are legibility options for many columns on a phone: `look` on
+  `ProtoColumnChart` (`hideValueAxis`, value/group font sizes, and
+  `look.narrow` below `COLUMN_NARROW_WIDTH`, 560 px) and `wrapLabels` on
+  `ProtoHBarChart` (municipality names in two lines instead of cut before
+  the UF). Values: `mortalidadeChartLooks.ts`. Without them, the charts draw
+  as before. The map card is the shared `ProtoValuesMapCard` with
+  `PROTO_MAP_FILL_CLASS`, as in the Lixo panel.
+- "Veja mais" (`buildMortalidadeAnalise`): panorama of the selection with the
+  first year of the series, the state with most deaths and every municipality
+  tied at the top rate.
+- Deliberate deviations from the Figma, all in shared components: the opening
+  text comes from Contentful (longer than the Figma's); the floating button
+  reads "Veja análise"; the map keeps the OSM basemap, municipal borders and
+  counts in the legend; cards keep 20 px side padding (Figma 16 px); the
+  big-number icon box is 28 px (Figma 40 px). Two-line names break a bit
+  earlier than the Figma (character-width estimate, as `fitHBarLabel`).

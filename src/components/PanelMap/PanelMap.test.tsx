@@ -143,6 +143,12 @@ describe("PanelMap legenda", () => {
     expect(screen.queryByText("Mapa do PIB por município")).toBeNull();
   });
 
+  it("isola o quadro do mapa para o z-index do MapLibre não passar do cabeçalho", async () => {
+    await renderPanelMap();
+
+    expect(screen.getByRole("region")).toHaveClass("isolate");
+  });
+
   it("a altura vai para o quadro do mapa, não para a legenda", async () => {
     await renderPanelMap({ className: "h-[480px]" });
 

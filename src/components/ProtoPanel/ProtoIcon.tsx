@@ -8,6 +8,10 @@ import type { ReactNode } from "react";
 // vêm do painel de aridez; `text` é o ícone do "Veja mais". `pen` e `penoff`
 // (alfabetizados e não alfabetizados, Figma da alfabetização) usam o traço da
 // lucide (pencil e pencil-off): o HTML do protótipo não traz esses desenhos.
+// `water` (gota do macrotema Segurança Hídrica) e os quatro `ci*` do painel de
+// Cisternas (casa, copo, trator e escola) vêm do protótipo navegável (`IC.drop`,
+// `IC.cihouse`, `IC.ciglass`, `IC.citractor` e `IC.cischool`), em traço como os
+// demais: a gota antes era o desenho preenchido do Figma e saiu do painel.
 const PATHS_24: Record<string, ReactNode> = {
   pen: (
     <>
@@ -21,6 +25,36 @@ const PATHS_24: Record<string, ReactNode> = {
       <path d="m12.829 7.172 4.359-4.346a1 1 0 1 1 3.986 3.986l-4.353 4.353" />
       <path d="m15 5 4 4" />
       <path d="m2 2 20 20" />
+    </>
+  ),
+
+  // Gota de água do macrotema Segurança Hídrica (`IC.drop` do protótipo).
+  water: <path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z" />,
+
+  // Ícones do painel de Cisternas (`IC.cihouse`, `IC.ciglass`, `IC.citractor`
+  // e `IC.cischool` do protótipo): casa, copo d'água, trator e escola.
+  cihouse: (
+    <>
+      <path d="M3 11l9-8 9 8M5 9.5V21h14V9.5" />
+      <path d="M12 10.5s3 3.2 3 5.2a3 3 0 0 1-6 0c0-2 3-5.2 3-5.2z" />
+    </>
+  ),
+  ciglass: (
+    <>
+      <path d="M5 4h14l-2 17H7zM6 9h12" />
+      <path d="M12 12s2 2.1 2 3.5a2 2 0 0 1-4 0c0-1.4 2-3.5 2-3.5z" />
+    </>
+  ),
+  citractor: (
+    <>
+      <circle cx="7" cy="16" r="4" />
+      <circle cx="18.5" cy="17.5" r="2.5" />
+      <path d="M5 12V5h7l2 6h6v5M11 16h5M10 5l1 6h3" />
+    </>
+  ),
+  cischool: (
+    <>
+      <path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6" />
     </>
   ),
   idh: (

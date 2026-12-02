@@ -121,3 +121,52 @@ describe("estado recortado pela área de interesse", () => {
     expect(ids()).not.toContain("veil-selected-states");
   });
 });
+
+describe("estilo chapado (flat)", () => {
+  const flatLayers = () => panelMapStyle("padrao", true, true).layers;
+  const basemapIds = ["basemap-padrao", "basemap-satelite"];
+
+  it("não tem fontes nem camadas de basemap: nenhum ladrilho é pedido", () => {
+    const style = panelMapStyle("padrao", true, true);
+
+    expect(Object.keys(style.sources)).not.toEqual(
+      expect.arrayContaining(basemapIds),
+    );
+    expect(flatLayers().map((layer) => layer.id)).not.toEqual(
+      expect.arrayContaining(basemapIds),
+    );
+  });
+
+  it("começa pelo oceano e põe os vizinhos cinza logo acima", () => {
+    const [ocean, states] = flatLayers();
+
+    expect(ocean).toEqual({
+      id: "flat-ocean",
+      type: "background",
+      paint: { "background-color": "#d3f2fa" },
+    });
+    expect(states).toMatchObject({
+      id: "flat-states",
+      type: "fill",
+      source: PANEL_MAP_SOURCE.states,
+      paint: { "fill-color": "#dcdbdc" },
+    });
+  });
+
+  it("mantém todas as camadas de sobreposição, com o preenchimento logo acima dos vizinhos", () => {
+    const ids = flatLayers().map((layer) => layer.id);
+    const overlayIds = panelMapStyle("padrao", true)
+      .layers.map((layer) => layer.id)
+      .filter((id) => !basemapIds.includes(id));
+
+    expect(ids.slice(2)).toEqual(overlayIds);
+    expect(ids[2]).toBe(PANEL_MAP_LAYER.indicatorFill);
+  });
+
+  it("o padrão (sem flat) mantém os dois basemaps e nenhuma camada flat-*", () => {
+    const ids = panelMapStyle("padrao", true).layers.map((layer) => layer.id);
+
+    expect(ids).toEqual(expect.arrayContaining(basemapIds));
+    expect(ids.filter((id) => id.startsWith("flat-"))).toEqual([]);
+  });
+});

@@ -26,6 +26,20 @@ describe("buildCategoryAxis", () => {
     expect(axis.x(0)).toBeCloseTo(axis.plot.x1 + axis.slot / 2);
     expect(axis.x(4)).toBeCloseTo(axis.plot.x2 - axis.slot / 2);
   });
+
+  it("gives the value axis margin to the slots when the axis is hidden", () => {
+    const bare = buildCategoryAxis({
+      width: 600,
+      height: 240,
+      count: 5,
+      highest: 1513,
+      hideValueAxis: true,
+    });
+
+    expect(bare.plot.x1).toBe(0);
+    expect(bare.slot).toBeGreaterThan(axis.slot);
+    expect(bare.x(0)).toBeCloseTo(bare.slot / 2);
+  });
 });
 
 describe("visibleSeriesIndexes", () => {

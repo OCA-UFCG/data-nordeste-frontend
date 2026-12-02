@@ -125,3 +125,51 @@ describe("ProtoStatCards info", () => {
     expect(queryByRole("button", { name: "Sobre este gráfico" })).toBeNull();
   });
 });
+
+const BIG_CELLS = [
+  {
+    icon: "users",
+    label: "População residente",
+    value: "1.278",
+    caption: "Ano 2024",
+  },
+] as const;
+
+const renderCellStyle = (cellStyle?: "prototipo" | "bigNumber") =>
+  render(
+    <ProtoCardMenuContext.Provider value={MENU}>
+      <ProtoStatCards
+        label="Números"
+        cells={[...BIG_CELLS]}
+        state="ok"
+        onRetry={() => {}}
+        variant="quad"
+        cellStyle={cellStyle}
+      />
+    </ProtoCardMenuContext.Provider>,
+  );
+
+describe("ProtoStatCards cell style", () => {
+  beforeEach(stubPanelBrowserApis);
+
+  it("keeps the prototype value pushed to the card bottom by default", () => {
+    const { getByText } = renderCellStyle();
+
+    expect(getByText("1.278").className).toContain("mt-auto");
+    expect(getByText("Ano 2024").className).toContain("text-[11.5px]");
+  });
+
+  it("renders the Big Number chip, title and semibold caption", () => {
+    const { getByText, container } = renderCellStyle("bigNumber");
+
+    expect(container.querySelector(".size-10")).not.toBeNull();
+    expect(getByText("População residente").className).toContain("text-[14px]");
+    expect(getByText("Ano 2024").className).toContain("font-semibold");
+  });
+
+  it("aligns the Big Number value to the top, without mt-auto", () => {
+    const { getByText } = renderCellStyle("bigNumber");
+
+    expect(getByText("1.278").className).not.toContain("mt-auto");
+  });
+});

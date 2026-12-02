@@ -29,7 +29,9 @@ export const EXPERIMENTAL_PANELS = [
     href: "/demo/populacao-quilombola",
   },
   { link: "/data-panel/imunizacao", href: "/demo/imunizacao" },
+  { link: "/data-panel/cisternas", href: "/demo/cisternas" },
   { link: "/data-panel/lixo", href: "/demo/destino-do-lixo" },
+  { link: "/data-panel/mortalidade", href: "/demo/mortalidade-infantil" },
 ];
 
 export type ExperimentalPanel = { href: string; post: IPublication };

@@ -118,6 +118,7 @@ export const buildHBarGeometry = (input: HBarChartInput): HBarChartGeometry => {
 
 // Largura média de um caractere a 12 px na fonte dos gráficos (Inter).
 const LABEL_CHAR_WIDTH = 6.4;
+const LABEL_FONT_SIZE = 12;
 
 /**
  * O nome da barra cortado com "…" para caber em `maxWidth` px: texto em SVG
@@ -126,10 +127,58 @@ const LABEL_CHAR_WIDTH = 6.4;
  *
  * @example fitHBarLabel("Central de Gestão em Saúde", 120) // "Central de Gestão …"
  */
-export const fitHBarLabel = (label: string, maxWidth: number): string => {
-  const maxChars = Math.floor(maxWidth / LABEL_CHAR_WIDTH);
+export const fitHBarLabel = (
+  label: string,
+  maxWidth: number,
+  fontSize = LABEL_FONT_SIZE,
+): string => {
+  const charWidth = (LABEL_CHAR_WIDTH * fontSize) / LABEL_FONT_SIZE;
+  const maxChars = Math.floor(maxWidth / charWidth);
 
   if (label.length <= maxChars) return label;
 
   return `${label.slice(0, Math.max(1, maxChars - 1)).trimEnd()}…`;
+};
+
+const maxCharsFor = (maxWidth: number, fontSize: number) =>
+  Math.floor(maxWidth / ((LABEL_CHAR_WIDTH * fontSize) / LABEL_FONT_SIZE));
+
+// Palavras inteiras na 1ª linha enquanto cabem; o resto vai para a 2ª.
+const splitAtWord = (words: string[], maxChars: number) => {
+  let first = words[0];
+  let index = 1;
+
+  while (
+    index < words.length &&
+    `${first} ${words[index]}`.length <= maxChars
+  ) {
+    first = `${first} ${words[index]}`;
+    index += 1;
+  }
+
+  return [first, words.slice(index).join(" ")];
+};
+
+/**
+ * O nome da barra em até duas linhas que caibam em `maxWidth` px, quebrando
+ * entre palavras ("Cedro de São João" / "(SE)"). O que não couber na 2ª linha
+ * ganha "…"; uma palavra sozinha maior que a linha cai no corte de
+ * `fitHBarLabel`. Mesma estimativa de largura dele.
+ *
+ * @example wrapHBarLabel("Cedro de São João (SE)", 112, 11) // ["Cedro de São João", "(SE)"]
+ */
+export const wrapHBarLabel = (
+  label: string,
+  maxWidth: number,
+  fontSize = LABEL_FONT_SIZE,
+): string[] => {
+  const maxChars = maxCharsFor(maxWidth, fontSize);
+  if (label.length <= maxChars) return [label];
+
+  const [first, rest] = splitAtWord(label.split(" "), maxChars);
+  if (!rest || first.length > maxChars) {
+    return [fitHBarLabel(label, maxWidth, fontSize)];
+  }
+
+  return [first, fitHBarLabel(rest, maxWidth, fontSize)];
 };

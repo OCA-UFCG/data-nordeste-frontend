@@ -5,6 +5,7 @@ import {
   type ProtoCardState,
   ProtoSkeleton,
 } from "@/components/ProtoPanel/ProtoCard";
+import { BigNumberCell } from "@/components/ProtoPanel/ProtoBigNumberCell";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import {
   ProtoCardMenu,
@@ -20,13 +21,16 @@ import {
   staleClass,
 } from "@/components/ProtoPanel/protoStyles";
 import {
+  Pill,
+  RetryMessage,
+  statCardImage,
+} from "@/components/ProtoPanel/ProtoStatParts";
+import {
   Carousel,
   CarouselContent,
   CarouselItem,
   useCarousel,
 } from "@/components/ui/carousel";
-import { buildStatImage } from "@/features/panels/statImage";
-import { svgMarkupSource } from "@/lib/chartImage";
 import { cn } from "@/lib/utils";
 
 // Variação do mesmo número: a seta verde ou vermelha ao lado da variação.
@@ -46,12 +50,18 @@ export type ProtoStatCell = {
   info?: ReactNode;
 };
 
+// Visual do cartão: `prototipo` é o dos painéis antigos; `bigNumber` é o "Big
+// Number" do Figma (Novos painéis), com o chip de 40 px e o título de 14 px.
+export type ProtoStatCellStyle = "prototipo" | "bigNumber";
+
 // `row`: a faixa de cinco indicadores do IDH. `hero`: o número de destaque do
 // perfil demográfico, em card único e maior. `pair`: os dois números do PIB
 // (`.pib .bns`), do tamanho do `hero`, lado a lado e em carrossel só até 700 px.
 // `quad`: os quatro números dos estabelecimentos de saúde (`.sa-bns`), do
 // tamanho do `hero`: quatro colunas, duas no tablet, carrossel só até 700 px.
-export type ProtoStatVariant = "row" | "hero" | "pair" | "quad";
+// `trio`: os três números da mortalidade infantil (`.mi-bns`), do tamanho do
+// `hero`: três colunas, carrossel só até 700 px.
+export type ProtoStatVariant = "row" | "hero" | "pair" | "trio" | "quad";
 
 // `hero` nos cards: o tamanho grande, que o `pair` também usa.
 const CELL_BASE = `flex h-full min-w-0 flex-col rounded-[8px] border border-grey-300 bg-white p-4 ${CARD_SHADOW}`;
@@ -63,12 +73,6 @@ const cellClass = (hero: boolean) => (hero ? HERO_CELL_CLASS : ROW_CELL_CLASS);
 // Cor do ícone do card: o IDH usa o tom do painel; o perfil passa a sua.
 const DEFAULT_ICON_CLASS =
   "bg-(--proto-accent-soft) text-(--proto-accent-strong)";
-
-// "Baixar imagem" do indicador: o card é HTML, então o número é redesenhado
-// em SVG a partir da célula. Só no card carregado; com erro não há o que baixar.
-const statCardImage = (cell: ProtoStatCell): ProtoCardImage => ({
-  getSource: () => svgMarkupSource(buildStatImage(cell)),
-});
 
 const CellTop = ({
   icon,
@@ -108,29 +112,6 @@ const VALUE_CLASS =
 
 const HERO_VALUE_CLASS =
   "mt-auto pt-2.5 text-[30px] leading-9 font-bold tracking-[-0.01em] whitespace-nowrap tabular-nums";
-
-// Verde para alta, vermelho para queda e cinza sem variação, como no protótipo.
-const PILL_CLASS = {
-  up: "bg-[#e3f7ea] text-[#085f2d]",
-  down: "bg-[#ffe1e3] text-[#8f0f18]",
-  flat: "bg-grey-200 text-grey-1000",
-} as const;
-
-const Pill = ({ pill }: { pill: ProtoStatPill }) => (
-  <span
-    className={`mt-2 inline-flex items-center gap-1 self-start rounded-full px-[9px] py-0.5 text-[11.5px] leading-4 font-bold ${PILL_CLASS[pill.direction]}`}
-  >
-    {pill.direction === "flat" ? null : (
-      <ProtoIcon
-        name="up"
-        size={12}
-        stroke={2.6}
-        className={pill.direction === "down" ? "rotate-90" : ""}
-      />
-    )}
-    {pill.text}
-  </span>
-);
 
 // Valor, legenda e variação nas alturas do card pronto, que tem os três.
 const PillValueLoading = () => (
@@ -173,16 +154,10 @@ const CellError = ({
       iconClassName={iconClassName}
       info={cell.info}
     />
-    <div className="mt-auto pt-2.5 text-sm leading-5 font-medium">
-      Não foi possível carregar.{" "}
-      <button
-        type="button"
-        onClick={onRetry}
-        className="py-1.5 text-sm font-semibold text-green-900 underline underline-offset-3"
-      >
-        Tentar de novo
-      </button>
-    </div>
+    <RetryMessage
+      onRetry={onRetry}
+      className="mt-auto pt-2.5 text-sm leading-5 font-medium"
+    />
   </div>
 );
 
@@ -272,6 +247,16 @@ const CAROUSEL_LAYOUT = {
     },
     track:
       "-ml-3 min-[701px]:ml-0 min-[701px]:grid min-[701px]:grid-cols-2 min-[701px]:gap-6",
+    item: "basis-full pl-3 min-[701px]:basis-auto min-[701px]:pl-0",
+    controls: "min-[701px]:hidden",
+  },
+  trio: {
+    opts: {
+      align: "start",
+      breakpoints: { "(min-width: 701px)": { active: false } },
+    },
+    track:
+      "-ml-3 min-[701px]:ml-0 min-[701px]:grid min-[701px]:grid-cols-3 min-[701px]:gap-6",
     item: "basis-full pl-3 min-[701px]:basis-auto min-[701px]:pl-0",
     controls: "min-[701px]:hidden",
   },
@@ -382,6 +367,7 @@ export const ProtoStatCards = ({
   variant = "row",
   iconClassName = DEFAULT_ICON_CLASS,
   withPill = false,
+  cellStyle = "prototipo",
 }: {
   label: string;
   cells: ProtoStatCell[];
@@ -390,19 +376,31 @@ export const ProtoStatCards = ({
   variant?: ProtoStatVariant;
   iconClassName?: string;
 
+  // `bigNumber` só nos painéis novos; os antigos ficam com o padrão.
+  cellStyle?: ProtoStatCellStyle;
+
   // Os cards prontos têm a variação (`pill`): o esqueleto reserva a altura dela.
   withPill?: boolean;
 }) => {
-  const renderCell = (cell: ProtoStatCell) => (
-    <Cell
-      cell={cell}
-      state={state}
-      onRetry={onRetry}
-      hero={variant !== "row"}
-      pill={withPill}
-      iconClassName={iconClassName}
-    />
-  );
+  const renderCell = (cell: ProtoStatCell) =>
+    cellStyle === "bigNumber" ? (
+      <BigNumberCell
+        cell={cell}
+        state={state}
+        onRetry={onRetry}
+        pill={withPill}
+        iconClassName={iconClassName}
+      />
+    ) : (
+      <Cell
+        cell={cell}
+        state={state}
+        onRetry={onRetry}
+        hero={variant !== "row"}
+        pill={withPill}
+        iconClassName={iconClassName}
+      />
+    );
 
   if (variant === "hero") {
     return (

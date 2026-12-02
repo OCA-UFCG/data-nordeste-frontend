@@ -20,6 +20,7 @@ import {
   type BasemapKind,
 } from "@/lib/panelMap/basemaps";
 import {
+  FLAT_STATE_OUTLINE,
   PANEL_MAP_LAYER,
   PANEL_MAP_SOURCE,
   VEIL_MATCHES_NOTHING,
@@ -105,6 +106,34 @@ export function paintIndicator(map: MaplibreMap, paint: IndicatorPaint): void {
     ["get", "area"],
     paint.area,
   ]);
+}
+
+/**
+ * Ajustes do modo chapado, depois do paintIndicator: o preenchimento é opaco
+ * (sem o 0.85 que deixa o basemap aparecer) e o contorno estadual é branco.
+ *
+ * @example applyFlatPaint(map) // após paintIndicator(map, paint)
+ */
+export function applyFlatPaint(map: MaplibreMap): void {
+  map.setPaintProperty(PANEL_MAP_LAYER.indicatorFill, "fill-opacity", 1);
+  map.setPaintProperty(
+    PANEL_MAP_LAYER.stateOutline,
+    "line-color",
+    FLAT_STATE_OUTLINE.color,
+  );
+  map.setPaintProperty(
+    PANEL_MAP_LAYER.stateOutline,
+    "line-width",
+    FLAT_STATE_OUTLINE.width,
+  );
+
+  // O perímetro da área também é branco no Figma; o cinza-escuro do padrão
+  // (`AREA_OUTLINE`) só faz sentido sobre o basemap.
+  map.setPaintProperty(
+    PANEL_MAP_LAYER.areaOutline,
+    "line-color",
+    FLAT_STATE_OUTLINE.color,
+  );
 }
 
 // Filtro nulo = camada escondida (o véu e a seleção somem sem recorte).

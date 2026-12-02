@@ -9,6 +9,10 @@ export type CategoryAxisInput = {
 
   // Maior valor desenhado; o eixo y vai de zero até um passo redondo acima dele.
   highest: number;
+
+  // Sem os valores do eixo y à esquerda (o valor vai escrito em cada coluna):
+  // o desenho começa na borda e cada vão ganha a margem do eixo.
+  hideValueAxis?: boolean;
 };
 
 export type CategoryAxis = {
@@ -63,7 +67,8 @@ export const CATEGORY_PAD = { left: 44, right: 8, top: 22, bottom: 28 };
  */
 export const buildCategoryAxis = (input: CategoryAxisInput): CategoryAxis => {
   const axis = buildZeroAxis(input.highest);
-  const plotWidth = input.width - CATEGORY_PAD.left - CATEGORY_PAD.right;
+  const left = input.hideValueAxis ? 0 : CATEGORY_PAD.left;
+  const plotWidth = input.width - left - CATEGORY_PAD.right;
   const plotHeight = input.height - CATEGORY_PAD.top - CATEGORY_PAD.bottom;
   const slot = plotWidth / Math.max(1, input.count);
   const y = (value: number) =>
@@ -71,10 +76,10 @@ export const buildCategoryAxis = (input: CategoryAxisInput): CategoryAxis => {
 
   return {
     base: y(0),
-    plot: { x1: CATEGORY_PAD.left, x2: input.width - CATEGORY_PAD.right },
+    plot: { x1: left, x2: input.width - CATEGORY_PAD.right },
     ticks: axis.ticks.map((value) => ({ y: y(value), value })),
     slot,
-    x: (index) => CATEGORY_PAD.left + slot * (index + 0.5),
+    x: (index) => left + slot * (index + 0.5),
     y,
   };
 };
