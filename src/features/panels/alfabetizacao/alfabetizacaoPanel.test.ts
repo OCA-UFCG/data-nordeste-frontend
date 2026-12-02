@@ -47,6 +47,8 @@ class AlfabetizacaoDatabaseFake {
           geral_pop: "42949009",
           geral_alf: "36859333",
           geral_nalf: "6089676",
+          mulheres_alf: "281923",
+          homens_alf: "259390",
         },
       ];
     }
@@ -151,6 +153,10 @@ describe("loadAlfabetizacaoPanel", () => {
       naoAlfabetizados: 149_146,
     });
     expect(panel.geral.alfabetizados).toBe(36_859_333);
+    expect(panel.alfabetizadosPorSexo).toEqual({
+      mulheres: 281_923,
+      homens: 259_390,
+    });
     expect(panel.faixas[0]).toEqual({
       faixa: "65 anos ou mais",
       homens: 42.3,

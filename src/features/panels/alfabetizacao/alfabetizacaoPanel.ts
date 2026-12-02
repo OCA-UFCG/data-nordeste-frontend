@@ -45,6 +45,9 @@ export type AlfabetizacaoContagem = {
   naoAlfabetizados: number;
 };
 
+// Alfabetizados de 15 anos ou mais da população do painel, por sexo.
+export type AlfabetizadosPorSexo = { mulheres: number; homens: number };
+
 export type TaxaEstado = { sigla: string; nome: string; taxa: number };
 
 export type TaxaFaixa = {
@@ -71,6 +74,7 @@ export type AlfabetizacaoCenso = {
 export type AlfabetizacaoPanelData = TerritorialSelection & {
   grupo: AlfabetizacaoContagem;
   geral: AlfabetizacaoContagem;
+  alfabetizadosPorSexo: AlfabetizadosPorSexo;
   estados: TaxaEstado[];
   faixas: TaxaFaixa[];
   mapa: TaxaMunicipio[];
@@ -95,7 +99,9 @@ type TotaisRow = Record<
   | "grupo_nalf"
   | "geral_pop"
   | "geral_alf"
-  | "geral_nalf",
+  | "geral_nalf"
+  | "mulheres_alf"
+  | "homens_alf",
   NumericCell
 >;
 
@@ -121,7 +127,8 @@ const loadTotais = async (
   const [row] = await query<TotaisRow>(
     `SELECT SUM(grupo_pop) AS grupo_pop, SUM(grupo_alf) AS grupo_alf,
        SUM(grupo_nalf) AS grupo_nalf, SUM(geral_pop) AS geral_pop,
-       SUM(geral_alf) AS geral_alf, SUM(geral_nalf) AS geral_nalf
+       SUM(geral_alf) AS geral_alf, SUM(geral_nalf) AS geral_nalf,
+       SUM(mulheres_alf) AS mulheres_alf, SUM(homens_alf) AS homens_alf
      FROM ${rows} WHERE idade = 'Total' AND ${where.sql}`,
     where.params,
   );
@@ -129,6 +136,10 @@ const loadTotais = async (
   return {
     grupo: contagem(row?.grupo_pop, row?.grupo_alf, row?.grupo_nalf),
     geral: contagem(row?.geral_pop, row?.geral_alf, row?.geral_nalf),
+    alfabetizadosPorSexo: {
+      mulheres: toNumber(row?.mulheres_alf),
+      homens: toNumber(row?.homens_alf),
+    },
   };
 };
 
@@ -324,6 +335,7 @@ export const emptyAlfabetizacaoPanel = (
   municipios: [],
   grupo: SEM_CONTAGEM,
   geral: SEM_CONTAGEM,
+  alfabetizadosPorSexo: { mulheres: 0, homens: 0 },
   estados: [],
   faixas: [],
   mapa: [],
