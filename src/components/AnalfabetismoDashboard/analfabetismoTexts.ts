@@ -16,7 +16,7 @@ export const ANALFABETISMO_CARD_TITLES = {
   map: "Taxa de analfabetismo",
   corIdade: "Taxa de analfabetismo por cor ou raça",
   meta: "Progresso da meta de alfabetização",
-  serie: "Série temporal do número de pessoas não alfabetizadas",
+  serie: "Dinâmica temporal do número de pessoas não alfabetizadas",
 } as const;
 
 export const ANALFABETISMO_CARD_INFO = {
