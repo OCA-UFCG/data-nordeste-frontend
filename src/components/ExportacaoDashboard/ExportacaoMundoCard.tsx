@@ -7,12 +7,12 @@ import {
   EXPORTACAO_INFO,
   EXPORTACAO_VALUE_LABELS,
 } from "@/components/ExportacaoDashboard/exportacaoTexts";
-import { EChart } from "@/components/EChart/EChart";
+import { WorldMapCanvas } from "@/components/ExportacaoDashboard/WorldMapCanvas";
+import { WorldMapLegacyChart } from "@/components/ExportacaoDashboard/WorldMapLegacyChart";
 import {
   MapLegend,
   MeshFallback,
   useMesh,
-  useMousePointer,
 } from "@/components/Panel/charts/mapParts";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
@@ -25,13 +25,15 @@ import { ProtoMapFullscreen } from "@/components/ProtoPanel/ProtoMapFullscreen";
 import { formatDolares } from "@/features/panels/exportacao/exportacaoFormat";
 import { EXPORTACAO_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
 import {
-  buildWorldMapOption,
   WORLD_MESH_URL,
   worldMapItems,
-} from "@/features/panels/exportacao/worldMapOption";
-import { registerChartMapFeatures } from "@/lib/echarts";
-
-const MAP_NAME = "exportacao-mundo";
+  worldMapPaint,
+  worldMapTooltip,
+} from "@/features/panels/exportacao/worldMapItems";
+import type {
+  WorldFeature,
+  WorldMode,
+} from "@/features/panels/exportacao/worldProjection";
 
 // Altura do mapa no Figma (~520 px no desktop); no celular, o mundo é largo e
 // baixo, então a caixa segue a proporção dele.
@@ -44,15 +46,48 @@ const LEGEND = EXPORTACAO_MAP_CLASSES.map((item) => ({
   color: item.color,
 }));
 
-// Registra a malha no render: o efeito do EChart (filho) roda antes de um
-// efeito aqui, como no `useRegionMap` dos mapas municipais.
-const useWorldMesh = () => {
-  const { status, features } = useMesh(WORLD_MESH_URL);
+// LEGACY: "antigo" é o mapa do ECharts, mantido só para a equipe comparar
+// com os do d3-geo (ver worldMapEchartsOption.ts).
+type WorldMapChoice = WorldMode | "antigo";
 
-  if (status === "ready") registerChartMapFeatures(MAP_NAME, features);
+const WORLD_MODES: { mode: WorldMapChoice; label: string }[] = [
+  { mode: "mapa", label: "Mapa" },
+  { mode: "globo", label: "Globo" },
+  { mode: "antigo", label: "Antigo mapa" },
+];
 
-  return status;
-};
+export const WORLD_MAP_HINT =
+  "Arraste para girar o mundo, use a roda do mouse ou dois dedos para aproximar e dê dois cliques para voltar ao início";
+
+const LEGACY_MAP_HINT =
+  "Arraste para mover o mapa e use a roda do mouse ou dois dedos para aproximar";
+
+// Plano (Equal Earth), globo ou o mapa antigo, sobre o canto do mapa.
+const WorldModeSwitch = ({
+  mode,
+  onChange,
+}: {
+  mode: WorldMapChoice;
+  onChange: (mode: WorldMapChoice) => void;
+}) => (
+  <div
+    role="group"
+    aria-label="Forma do mapa"
+    className="absolute top-2 left-2 z-10 flex rounded-[8px] border border-grey-200 bg-grey-100 p-0.5 text-xs"
+  >
+    {WORLD_MODES.map((item) => (
+      <button
+        key={item.mode}
+        type="button"
+        aria-pressed={mode === item.mode}
+        onClick={() => onChange(item.mode)}
+        className="rounded-[6px] px-2.5 py-1 text-grey-700 aria-pressed:bg-white aria-pressed:font-bold aria-pressed:text-grey-900 aria-pressed:shadow-sm"
+      >
+        {item.label}
+      </button>
+    ))}
+  </div>
+);
 
 /**
  * Card "Destino das exportações" (aba Geral): o mapa-múndi com cada país na
@@ -70,31 +105,52 @@ export const ExportacaoMundoCard = ({
 }: ExportacaoCardProps) => {
   const title = EXPORTACAO_CARD_TITLES.mundo;
   const subtitle = `Países · ${place} · ${periodo}`;
-  const status = useWorldMesh();
-  const canPan = useMousePointer();
+
+  // O useMesh tipa a malha para os mapas de municípios; a mundial é GeoJSON
+  // de países (polígonos com o ISO em `name`), o que o d3-geo pede.
+  const { status, features } = useMesh(WORLD_MESH_URL);
   const { ref: mapRef, getSource } = useCanvasChart();
   const [fullscreen, setFullscreen] = useState(false);
-  const option = useMemo(
-    () =>
-      buildWorldMapOption({
-        mapName: MAP_NAME,
-        items: worldMapItems(data.geral.paises),
-        classes: EXPORTACAO_MAP_CLASSES,
-        formatValue: (value) => formatDolares(value),
-        valueLabel: EXPORTACAO_VALUE_LABELS.fob,
-        canPan,
-      }),
-    [data.geral.paises, canPan],
+  const [mode, setMode] = useState<WorldMapChoice>("mapa");
+  const items = useMemo(
+    () => worldMapItems(data.geral.paises),
+    [data.geral.paises],
   );
+  const paint = useMemo(
+    () => worldMapPaint(items, EXPORTACAO_MAP_CLASSES),
+    [items],
+  );
+  const tooltipOf = (iso: string) =>
+    worldMapTooltip(
+      paint.itemOf(iso),
+      (value) => formatDolares(value),
+      EXPORTACAO_VALUE_LABELS.fob,
+    );
   const renderMap = (className: string) =>
     status === "ready" ? (
-      <EChart
-        option={option}
-        label={`Mapa-múndi: ${title}`}
-        className={className}
-        renderer="canvas"
-        morph={false}
-      />
+      <div className={`relative ${className}`}>
+        {mode === "antigo" ? (
+          <WorldMapLegacyChart
+            features={features}
+            items={items}
+            formatValue={formatDolares}
+            valueLabel={EXPORTACAO_VALUE_LABELS.fob}
+            label={`Mapa-múndi: ${title}`}
+            className="h-full w-full"
+          />
+        ) : (
+          <WorldMapCanvas
+            key={mode}
+            mode={mode}
+            features={features as unknown as readonly WorldFeature[]}
+            paint={paint}
+            tooltipOf={tooltipOf}
+            label={`Mapa-múndi: ${title}`}
+            className="h-full w-full"
+          />
+        )}
+        <WorldModeSwitch mode={mode} onChange={setMode} />
+      </div>
     ) : (
       <MeshFallback status={status} />
     );
@@ -114,6 +170,7 @@ export const ExportacaoMundoCard = ({
           title={title}
           subtitle={subtitle}
           legend={<MapLegend buckets={LEGEND} />}
+          hint={mode === "antigo" ? LEGACY_MAP_HINT : WORLD_MAP_HINT}
           renderStage={renderMap}
         />
       }

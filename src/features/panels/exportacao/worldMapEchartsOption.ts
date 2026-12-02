@@ -6,49 +6,15 @@ import {
   TOOLTIP_BASE,
   tooltipHtml,
 } from "@/features/panels/chartBase";
-import type { ExportacaoPais } from "@/features/panels/exportacao/exportacaoPanel";
+import {
+  WORLD_NO_DATA_COLOR,
+  type WorldMapItem,
+} from "@/features/panels/exportacao/worldMapItems";
 import type { ChartOption } from "@/lib/echarts";
 
-// Malha mundial (Natural Earth 110m, via world-atlas), `properties.name` = ISO
-// numérico com três dígitos ("076"). Sem a Antártida. Países pequenos demais
-// para essa escala (Singapura, Malta, Bahrein…) não têm forma: aparecem só no
-// ranking de destinos. IMPORTANT: os polígonos da Rússia e de Fiji cruzam o
-// antimeridiano; no arquivo, as longitudes negativas deles já levam +360°
-// (passam de 180°). Sem isso, o desenho plano do ECharts risca o mapa de lado
-// a lado. Ao regenerar a malha, refaça esse ajuste.
-export const WORLD_MESH_URL = "/maps/mundo-110m.json";
-
-// Cinza dos países sem exportação no recorte (o "Mapa-múndi" do Figma).
-const NO_DATA_AREA = "#d9d9d9";
-
-export type WorldMapItem = {
-  iso: string;
-  nomes: string[];
-  fob: number;
-};
-
-/**
- * Um item por país da malha: a SECEX tem nomes que caem no mesmo código ISO
- * (ex.: territórios), e o mapa soma os dois. País sem código fica de fora.
- *
- * @example worldMapItems([{ nome: "China", iso: "156", fob: 10 }]) // [{ iso: "156", nomes: ["China"], fob: 10 }]
- */
-export const worldMapItems = (
-  paises: readonly ExportacaoPais[],
-): WorldMapItem[] => {
-  const porIso = new Map<string, WorldMapItem>();
-
-  for (const { nome, iso, fob } of paises) {
-    if (!iso) continue;
-    const item = porIso.get(iso) ?? { iso, nomes: [], fob: 0 };
-
-    item.nomes.push(nome);
-    item.fob += fob;
-    porIso.set(iso, item);
-  }
-
-  return [...porIso.values()];
-};
+// LEGACY: o primeiro mapa-múndi do painel (ECharts, plano lon/lat). Fica como
+// "Antigo mapa" ao lado de "Mapa" e "Globo" (d3-geo) só para a equipe
+// comparar; quando escolherem, apague este arquivo e a opção no card.
 
 export type WorldMapConfig = {
   mapName: string;
@@ -67,7 +33,7 @@ export type WorldMapConfig = {
 type WorldMapDatum = { name: string; value?: number; nomes?: string[] };
 
 const areaColor = (classes: readonly QgisClass[], value: number) =>
-  classForValue([...classes], value)?.color ?? NO_DATA_AREA;
+  classForValue([...classes], value)?.color ?? WORLD_NO_DATA_COLOR;
 
 // País sem exportação no recorte: sem tooltip (a malha só tem o código ISO,
 // não o nome para mostrar).
@@ -106,14 +72,14 @@ export const buildWorldMapOption = (config: WorldMapConfig): ChartOption => ({
       top: 0,
       bottom: 0,
       itemStyle: {
-        areaColor: NO_DATA_AREA,
+        areaColor: WORLD_NO_DATA_COLOR,
         borderColor: "#ffffff",
         borderWidth: 0.4,
       },
       emphasis: {
         label: { show: false },
         itemStyle: {
-          areaColor: NO_DATA_AREA,
+          areaColor: WORLD_NO_DATA_COLOR,
           borderColor: TEXT_COLOR,
           borderWidth: 1,
         },

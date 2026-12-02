@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatDolares } from "@/features/panels/exportacao/exportacaoFormat";
 import { EXPORTACAO_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
-import {
-  buildWorldMapOption,
-  worldMapItems,
-} from "@/features/panels/exportacao/worldMapOption";
+import { buildWorldMapOption } from "@/features/panels/exportacao/worldMapEchartsOption";
 
 type MapSeries = {
   roam: boolean | string;
@@ -12,20 +9,6 @@ type MapSeries = {
 };
 
 type TooltipFormatter = (params: { data?: { name: string } }) => string;
-
-describe("worldMapItems", () => {
-  it("soma os nomes da SECEX que caem no mesmo código e tira os sem código", () => {
-    expect(
-      worldMapItems([
-        { nome: "Estados Unidos", iso: "840", fob: 10 },
-        { nome: "Porto Rico", iso: "840", fob: 5 },
-        { nome: "Provisão de navios", iso: null, fob: 3 },
-      ]),
-    ).toEqual([
-      { iso: "840", nomes: ["Estados Unidos", "Porto Rico"], fob: 15 },
-    ]);
-  });
-});
 
 describe("buildWorldMapOption", () => {
   const build = (canPan: boolean) =>

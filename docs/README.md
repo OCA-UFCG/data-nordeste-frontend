@@ -1562,10 +1562,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   matview by `co_ano, co_mes` (or `CLUSTER` it on `idx_mv_comex_ano_mes`
   after each refresh).
 - Cards. Geral: two big numbers (FOB "considerando o domicílio fiscal da
-  empresa" and kg), the world map (ECharts on canvas over
-  `public/maps/mundo-110m.json`, Natural Earth 110m via world-atlas, ISC; no
-  Antarctica; Russia and Fiji shifted past 180° so the planar drawing does not
-  streak; microstates such as Singapore have no shape), the selected month in
+  empresa" and kg), the world map (`public/maps/mundo-110m.json`, Natural
+  Earth 110m via world-atlas, ISC; no Antarctica; microstates such as
+  Singapore have no shape; see the world map note below), the selected month in
   each year (labels in the scale of the largest column plus a note), states
   (ignores Município) and top 6 sections by FOB and by kg. Produto: big
   numbers with the section, the months of the year (line with area), average
@@ -1574,6 +1573,18 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (`ProtoValuesMapCard`, whole Sudene area, follows Ano, Mês and Seção), market
   share of each state per year (`ProtoStackedHBarChart` with `normalize`;
   scrolls sideways on phones, as in the Figma) and top 10 destinations.
+- World map: three forms in a switch over the map, kept side by side so the
+  team can compare. "Mapa" and "Globo" are canvas drawings with `d3-geo`
+  (`WorldMapCanvas`, `worldProjection.ts`): Equal Earth (equal-area; at zoom 1
+  the whole world fits, so a drag only turns it sideways, and when zoomed the
+  vertical drag stops at the land edge) and an orthographic globe (drag turns
+  it both ways with the mouse; on touch only sideways, the vertical belongs to
+  the page). "Antigo mapa" is the first ECharts version (`LEGACY:`
+  `worldMapEchartsOption.ts`, `WorldMapLegacyChart`); delete it and its switch
+  entry once the team picks. d3 crashes on rings with fewer than 4 points: the
+  mesh had one in North Korea ("408"), removed, and a test guards the file.
+  Russia and Fiji are shifted past 180° only for the ECharts flat drawing; d3
+  works on the sphere and accepts both.
 - Shared pieces: `ProtoHBarChart` `scale="log"` and a `valueRoom` object
   `{ wide, narrow }` (a plain number still applies only on wide charts);
   `ProtoStackedHBarChart` `normalize` and `segmentLabel`; `ProtoLineChart`
