@@ -179,6 +179,15 @@ const PATHS_24: Record<string, ReactNode> = {
     </>
   ),
 
+  // Centros POP do painel de população em situação de rua (`IC.ruhouse` do
+  // protótipo): a casa dos estabelecimentos com um coração no lugar da cruz.
+  houseHeart: (
+    <>
+      <path d="M3 11l9-8 9 8v10H3z" />
+      <path d="M12 18s-3.5-2-3.5-4.2a1.9 1.9 0 0 1 3.5-1 1.9 1.9 0 0 1 3.5 1C15.5 16 12 18 12 18z" />
+    </>
+  ),
+
   area: (
     <>
       <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />

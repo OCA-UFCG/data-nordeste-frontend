@@ -18,10 +18,10 @@ const SAUDE_BIG_NUMBERS: readonly {
   label: string;
   icon: ProtoStatCell["icon"];
 }[] = [
-  { key: "total", label: "Nº de estabelecimentos de saúde", icon: "clinic" },
-  { key: "hospitais", label: "Nº de hospitais", icon: "shieldCross" },
-  { key: "ubs", label: "Nº de Unidades Básicas de Saúde", icon: "pulse" },
-  { key: "postos", label: "Nº de postos de saúde", icon: "medKit" },
+  { key: "total", label: "Estabelecimentos de saúde", icon: "clinic" },
+  { key: "hospitais", label: "Hospitais", icon: "shieldCross" },
+  { key: "ubs", label: "Unidades Básicas de Saúde", icon: "pulse" },
+  { key: "postos", label: "Postos de saúde", icon: "medKit" },
 ];
 
 /**

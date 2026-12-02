@@ -6,18 +6,21 @@ import { stubChartWidth } from "@/components/ProtoPanel/protoBrowserFakes";
 // Valores do Figma do card de cisternas: 86,7%, 12,7% e 0,6%.
 const USO_SLICES = [
   {
+    key: "humano",
     label: "Abastecimento humano",
     value: 1_108_343,
     color: "#35B2DB",
     textColor: "#1B1A1C",
   },
   {
+    key: "animais",
     label: "Irrigação e dessedentação de animais",
     value: 162_612,
     color: "#1A6184",
     textColor: "#FFFFFF",
   },
   {
+    key: "escolas",
     label: "Atividades escolares",
     value: 7_894,
     color: "#F99C07",
@@ -28,17 +31,19 @@ const USO_SLICES = [
 const renderLateral = () =>
   render(
     <ProtoDonutChart
+      variant="center"
       label="Cisternas por uso"
       slices={USO_SLICES}
       centerValue="1,3 mi"
       centerCaption="cisternas"
       valueLabel="Cisternas"
       formatValue={(value) => value.toLocaleString("pt-BR")}
-      layout="lateral"
+      formatShare={(share) => `${share.toFixed(2)}%`}
+      legend="side"
     />,
   );
 
-describe("ProtoDonutChart layout lateral", () => {
+describe("ProtoDonutChart legend side", () => {
   beforeEach(() => stubChartWidth(596));
   afterEach(() => vi.unstubAllGlobals());
 

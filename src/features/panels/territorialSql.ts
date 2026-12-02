@@ -10,6 +10,15 @@ export type WhereScope = { byYear: boolean; byMunicipality: boolean };
 
 export const toNumber = (value: NumericCell): number => Number(value ?? 0);
 
+/**
+ * Como `toNumber`, mas preserva o null: um SUM só de NULLs volta NULL, e o
+ * card precisa distinguir "sem dado" (null) de zero de verdade.
+ *
+ * @example toNullableNumber(null) // null
+ */
+export const toNullableNumber = (value: NumericCell): number | null =>
+  value === null ? null : Number(value);
+
 // DO NOT CHANGE: vira nome de coluna no SQL; nunca use o valor vindo da URL.
 const AREA_COLUMN: Record<TerritorialArea, string> = {
   nordeste: "nordeste",

@@ -65,3 +65,19 @@ export const ProtoSeriesLegend = <Key extends string>({
     })}
   </div>
 );
+
+/**
+ * Estado da legenda de um gráfico de várias séries: as escondidas, o
+ * `toggle` dos botões e, por índice, quais séries seguem visíveis (o que a
+ * geometria dos gráficos recebe em `visible`).
+ *
+ * @example const legend = useSeriesVisibility(props.series); buildLineGeometry({ ..., visible: legend.visible });
+ */
+export const useSeriesVisibility = <Key extends string>(
+  series: readonly ProtoLegendSeries<Key>[],
+) => {
+  const { hidden, toggle } = useHiddenSeries<Key>();
+  const visible = series.map((item) => !hidden.has(item.key));
+
+  return { hidden, toggle, visible };
+};

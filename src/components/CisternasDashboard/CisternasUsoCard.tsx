@@ -21,7 +21,11 @@ import {
   ProtoDonutChart,
   type ProtoDonutSlice,
 } from "@/components/ProtoPanel/ProtoDonutChart";
-import { formatNumberCompact, formatPessoas } from "@/features/panels/format";
+import {
+  formatNumberCompact,
+  formatPercent,
+  formatPessoas,
+} from "@/features/panels/format";
 import type { CisternasPanelData } from "@/features/panels/cisternas/cisternasPanel";
 import { withYear } from "@/features/panels/territorialFilters";
 
@@ -31,11 +35,14 @@ const TITLE = CISTERNAS_CARD_TITLES.uso;
 // o `tot_cisternas`, então as fatias somam o número do furo.
 const usoSlices = (data: CisternasPanelData): ProtoDonutSlice[] =>
   CISTERNAS_USO_SERIES.map((serie: CisternasUsoSerie) => ({
+    key: serie.key,
     label: CISTERNAS_USO_LABELS[serie.key],
     value: data.resumo?.[serie.key] ?? 0,
     color: serie.color,
     textColor: serie.textColor,
   }));
+
+const formatShare = (share: number) => formatPercent(share, 2);
 
 /**
  * Card "Cisternas entregues por categoria de uso": rosca com a divisão entre
@@ -66,13 +73,15 @@ export const CisternasUsoCard = ({
       }
     >
       <ProtoDonutChart
+        variant="center"
         label={TITLE}
         slices={usoSlices(data)}
         centerValue={formatNumberCompact(total, 2)}
         centerCaption="cisternas"
         valueLabel={CISTERNAS_VALUE_LABEL}
         formatValue={formatPessoas}
-        layout="lateral"
+        formatShare={formatShare}
+        legend="side"
         svgRef={chart.ref}
       />
     </ProtoCard>

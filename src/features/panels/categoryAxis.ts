@@ -1,0 +1,80 @@
+import { buildZeroAxis } from "@/features/panels/zeroAxis";
+
+export type CategoryAxisInput = {
+  width: number;
+  height: number;
+
+  // Quantas categorias (anos, faixas) dividem o eixo x em vãos iguais.
+  count: number;
+
+  // Maior valor desenhado; o eixo y vai de zero até um passo redondo acima dele.
+  highest: number;
+};
+
+export type CategoryAxis = {
+  base: number;
+  plot: { x1: number; x2: number };
+  ticks: { y: number; value: number }[];
+
+  // Largura do vão de cada categoria.
+  slot: number;
+
+  // Centro do vão da categoria, onde vão o rótulo, o grupo de colunas e o ponto.
+  x: (index: number) => number;
+  y: (value: number) => number;
+};
+
+/**
+ * Índices das séries que a legenda deixou visíveis (`visible`, por índice);
+ * sem `visible`, todas. A geometria desenha e mede o eixo só com elas.
+ *
+ * @example visibleSeriesIndexes(3, [true, false]) // [0, 2]
+ */
+export const visibleSeriesIndexes = (
+  count: number,
+  visible?: readonly boolean[],
+): number[] =>
+  Array.from({ length: count }, (_, index) => index).filter(
+    (index) => visible?.[index] ?? true,
+  );
+
+/**
+ * O maior valor desenhado, para o `highest` do eixo: null conta como zero e
+ * `minMax` é o teto mínimo (o eixo não encolhe num recorte com valores
+ * baixos).
+ *
+ * @example highestPlottedValue([12, null, 3], 50) // 50
+ */
+export const highestPlottedValue = (
+  values: readonly (number | null)[],
+  minMax = 0,
+): number => Math.max(minMax, ...values.map((value) => value ?? 0));
+
+// Margens do desenho: o eixo à esquerda, o rótulo do valor acima do dado e o
+// da categoria abaixo da base.
+export const CATEGORY_PAD = { left: 44, right: 8, top: 22, bottom: 28 };
+
+/**
+ * Moldura comum aos gráficos por categoria dos painéis (colunas e linhas):
+ * vãos iguais no x e eixo y a partir de zero com ticks redondos
+ * (`buildZeroAxis`), para os dois tipos alinharem quando ficam lado a lado.
+ *
+ * @example buildCategoryAxis({ width: 600, height: 240, count: 5, highest: 1513 }).ticks.at(-1)?.value // 1600
+ */
+export const buildCategoryAxis = (input: CategoryAxisInput): CategoryAxis => {
+  const axis = buildZeroAxis(input.highest);
+  const plotWidth = input.width - CATEGORY_PAD.left - CATEGORY_PAD.right;
+  const plotHeight = input.height - CATEGORY_PAD.top - CATEGORY_PAD.bottom;
+  const slot = plotWidth / Math.max(1, input.count);
+  const y = (value: number) =>
+    CATEGORY_PAD.top + plotHeight * (1 - value / axis.max);
+
+  return {
+    base: y(0),
+    plot: { x1: CATEGORY_PAD.left, x2: input.width - CATEGORY_PAD.right },
+    ticks: axis.ticks.map((value) => ({ y: y(value), value })),
+    slot,
+    x: (index) => CATEGORY_PAD.left + slot * (index + 0.5),
+    y,
+  };
+};

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildColumnGeometry } from "@/features/panels/columnChart";
+import {
+  buildColumnGeometry,
+  columnLabelFits,
+} from "@/features/panels/columnChart";
 
 const SERIE = [
   { label: "2000", values: [7.9] },
@@ -98,5 +101,16 @@ describe("buildColumnGeometry", () => {
 
     expect(wide.groups[1].label).toBe("60 anos ou mais");
     expect(narrow.groups[1].label).toBe("60+");
+  });
+});
+
+describe("columnLabelFits", () => {
+  it("fits a short label over a wide enough column", () => {
+    expect(columnLabelFits("27 mil", 42)).toBe(true);
+  });
+
+  it("refuses a label wider than the column and its gap", () => {
+    expect(columnLabelFits("27 mil", 20)).toBe(false);
+    expect(columnLabelFits("57.836", 30)).toBe(false);
   });
 });
