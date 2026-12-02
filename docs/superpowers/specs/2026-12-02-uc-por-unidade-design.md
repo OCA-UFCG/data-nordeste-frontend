@@ -280,3 +280,91 @@ sinalizado no PR, como no esgotamento (PR #471).
 - O nome exato dos arquivos dentro dos dois diretórios.
 - Como a rota local de teste monta a aba.
 - O texto exato dos avisos, no tom dos outros painéis.
+
+
+## Adendo (02/12/2026): o contorno da UC no card "Delimitação territorial"
+
+**Aprovado por:** Ezequias (02/12; abordagem A, GDAL via Docker). **Tamanho:** mudança média
+(pipeline de mapas + carga no servidor + card).
+
+### Por quê
+
+O time de dados publicou o shapefile das UCs na pasta "Mapas_painéis" do
+Drive (`unidades_conservacao/shapefile/ucs_2025.*`). O card deixa de ser
+"sem dado" e mostra a silhueta da UC escolhida, como no Figma.
+
+### O que o arquivo tem (conferido em 02/12)
+
+- 844 polígonos, campos `cd_cnuc` ("0000.26.1928"), `uc_id` e `nome_unic`.
+- **Chave:** tirar os pontos e os zeros à esquerda de `cd_cnuc` dá o código do
+  banco ("0000.26.1928" → "261928"). As 833 UCs do banco casam. 8 polígonos
+  não estão no banco (ficam no arquivo, sem uso). 3 UCs vêm em dois registros
+  (Cavernas de Martins, Sete Salões, Sagarana) e viram uma geometria só.
+- **Sem `.prj`** (nem no Drive). As coordenadas estão em graus (lon −47,9 a
+  −29,3; lat −20,2 a 1,0): SIRGAS 2000, como o resto do pipeline. O build
+  declara `EPSG:4674` na leitura (`-s_srs`) com um `WARNING:`, e o pedido de
+  um `.prj` vai ao time de dados.
+- A menor UC tem 0,11 ha (~33 m de lado): a simplificação dos mapas
+  municipais (0,002°, ~200 m) a apagaria.
+
+### Abordagem escolhida: silhueta em SVG (Ezequias, 02/12)
+
+Considerei também o `PanelMap` (MapLibre, variante "flat"), com zoom e tela
+cheia de verdade. Ficou de fora: o Figma é uma silhueta chapada, sem mapa de
+fundo, e o `PanelMap` é feito para camadas de municípios. Adaptá-lo seria
+mexer numa peça compartilhada grande para mostrar um polígono só.
+
+### Como
+
+1. **Pipeline (`scripts/geodata`).** As 5 entradas da pasta entram no
+   `drive_manifest.json`. O `build` ganha `build_ucs_vectors`, que lê o
+   shapefile sem simplificar, com 6 casas decimais e `-s_srs EPSG:4674`.
+   Agrupa por código em Python (as partes viram um `MultiPolygon`, sem
+   SpatiaLite) e grava **um arquivo por UC**: `vector/ucs/<cd_cnuc>.geojson`.
+   O servidor lê só o arquivo da UC escolhida, não um GeoJSON de vários MB.
+   Código repetido no shapefile vira uma linha em `data-issues.json`.
+   Testes em `scripts/geodata/tests`, no padrão dos atuais.
+2. **Servidor.** `src/lib/geodataReader.ts` lê um arquivo do `GEODATA_DIR` com
+   o `resolveGeodataFile`, que já protege o caminho. Sem a variável ou sem o
+   arquivo, devolve null. `src/features/panels/ucs/ucContorno.ts` é puro e faz
+   o resto:
+   - projeta lon/lat (equirretangular com o cosseno da latitude média, que é
+     o bastante para a escala de uma UC);
+   - encaixa num `viewBox` com a proporção do contorno;
+   - simplifica em relação ao tamanho da própria UC (Douglas-Peucker);
+   - devolve `{ viewBox, d }`.
+
+   `loadUcUnidadePanel(query, uc, readGeodata = readGeodataFile)` ganha um
+   terceiro parâmetro com padrão, então a chamada da página não muda, e
+   `UcUnidadePanelData` ganha `contorno: UcContorno | null`. Uma falha ao ler
+   o contorno não derruba a aba: o card volta ao "sem dado" e o log registra
+   `uc_contorno_unavailable`.
+3. **Card.**
+   - Com contorno: o SVG ocupa o miolo inteiro (560 / 340 px), com fundo
+     cinza, a forma no verde do Figma (cores tiradas do asset do nó
+     `19425:201616`), 16 px de margem e a legenda "● Área da unidade".
+   - Os botões voltam: tela cheia (`ProtoMapFullscreen` com a mesma silhueta
+     maior), ⓘ e ⋮ com "Baixar imagem" (`useSvgChart`).
+   - Sem contorno: o aviso atual.
+
+### Fora do escopo
+
+- Zoom, arrastar e mapa de fundo.
+- Os 8 polígonos sem UC no banco.
+- Publicar os arquivos nas VMs. O `rsync` para o `/opt/datane/geodata` do
+  gamma e do beta é um passo manual, que fica com o desenvolvedor depois do
+  merge.
+
+### Pré-requisitos
+
+- GDAL (`ogr2ogr`) na máquina que roda o `build`. Não está instalado nesta.
+
+### Riscos
+
+- A projeção simples distorce um pouco as UCs muito alongadas no sentido
+  norte-sul. Aceitável para uma silhueta.
+- O arquivo mais pesado (a APA com mais vértices) só é medido depois do
+  build. Se passar de ~1 MB, o caminho entregue ao navegador continua pequeno
+  (o servidor simplifica), mas a leitura e a projeção pesam a cada troca de
+  UC. Nesse caso, o resultado passa a usar o `unstable_cache` que o
+  `queryDataDb` já usa.
