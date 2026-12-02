@@ -157,6 +157,18 @@ describe("MortalidadeDashboard", () => {
     expect(screen.getByText("0,4 mil")).toBeInTheDocument();
   });
 
+  // A série do DATASUS tem 2010 e 2020 a 2025: "2010 a 2025" no subtítulo
+  // diria que há dado de 2011 a 2019.
+  it("names only the years the series has in the subtitle", () => {
+    renderPanel();
+
+    expect(
+      screen.getByText(
+        "Nordeste · 2010 e 2025 · óbitos por 1.000 nascidos vivos",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("breaks a long municipality name in two lines on a phone", () => {
     stubChartWidth(329);
     const cedro = {
