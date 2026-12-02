@@ -18,6 +18,7 @@ import {
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
 import { formatNumber } from "@/features/panels/format";
 import { formatTaxaMortalidade } from "@/features/panels/mortalidade/mortalidadeFormat";
+import { describeYearSpans } from "@/features/panels/yearSpans";
 
 const TITLE = MORTALIDADE_CARD_TITLES.serie;
 
@@ -47,8 +48,11 @@ export const MortalidadeSerieCard = ({
   ...status
 }: MortalidadeCardProps) => {
   const chart = useSvgChart();
-  const anos = data.serie.map((point) => point.ano);
-  const periodo = anos.length ? ` · ${anos[0]} a ${anos[anos.length - 1]}` : "";
+
+  // Com lacuna (2010 e 2020 a 2025), o subtítulo diz os trechos, não o
+  // intervalo inteiro, como na série das cisternas.
+  const anos = describeYearSpans(data.serie.map((point) => point.ano));
+  const periodo = anos ? ` · ${anos}` : "";
 
   return (
     <ProtoCard
