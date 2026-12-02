@@ -1,17 +1,29 @@
 "use client";
 
+import { useState } from "react";
 import {
   ProtoCard,
   ProtoCardNotice,
   ProtoSkeleton,
 } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
+import {
+  ProtoCardMenu,
+  useSvgChart,
+} from "@/components/ProtoPanel/ProtoCardMenu";
+import { ProtoFullscreenButton } from "@/components/ProtoPanel/ProtoMapControls";
+import { ProtoMapFullscreen } from "@/components/ProtoPanel/ProtoMapFullscreen";
+import {
+  UcContornoLegenda,
+  UcSilhuetaFrame,
+} from "@/components/UcDashboard/UcSilhueta";
 import type { UcCardProps } from "@/components/UcDashboard/ucCardProps";
 import {
   UC_CARD_INFO,
   UC_CARD_TITLES,
   UC_NOTICES,
 } from "@/components/UcDashboard/ucUnidadeTexts";
+import type { UcContorno } from "@/features/panels/ucs/ucContorno";
 import { ucLegenda } from "@/features/panels/ucs/ucNome";
 import { UC_CNUC_EDICAO } from "@/features/panels/ucs/ucUnidadePanel";
 
@@ -22,26 +34,100 @@ const TITLE = UC_CARD_TITLES.mapa;
 // quando o contorno chegar.
 const MAP_HEIGHT = "h-[560px] max-[700px]:h-[340px]";
 
-/**
- * Linha B da aba. WARNING: não há polígono de UC no banco nem em
- * "Mapas_painéis" (02/12/2026, pedido ao time de dados), então o card fica
- * em "sem dado": sem tela cheia, sem baixar imagem e sem legenda.
- *
- * @example <UcMapaCard unidade={aldeia} state="ok" onRetry={retry} />
- */
-export const UcMapaCard = ({ unidade, state, onRetry }: UcCardProps) => (
-  <ProtoCard
-    title={TITLE}
-    subtitle={unidade.nome}
-    mobileSubtitle={ucLegenda(unidade, `CNUC ${UC_CNUC_EDICAO}`)}
-    actions={<ProtoCardInfo title={TITLE} text={UC_CARD_INFO.mapa} />}
-    state={state}
-    kind="map"
-    onRetry={onRetry}
-    skeleton={<ProtoSkeleton className={`${MAP_HEIGHT} w-full`} />}
-  >
+type UcMapaCardProps = UcCardProps & { contorno: UcContorno | null };
+
+const MapaBody = ({
+  unidade,
+  contorno,
+  chart,
+}: Pick<UcMapaCardProps, "unidade" | "contorno"> & {
+  chart: ReturnType<typeof useSvgChart>;
+}) =>
+  contorno ? (
+    <>
+      <UcSilhuetaFrame
+        contorno={contorno}
+        nome={unidade.nome}
+        svgRef={chart.ref}
+        frameClassName={MAP_HEIGHT}
+      />
+      <div className="mt-2">
+        <UcContornoLegenda />
+      </div>
+    </>
+  ) : (
     <div className={`grid place-items-center ${MAP_HEIGHT}`}>
       <ProtoCardNotice tone="warn">{UC_NOTICES.mapa}</ProtoCardNotice>
     </div>
-  </ProtoCard>
+  );
+
+const MapaActions = ({
+  contorno,
+  state,
+  chart,
+  onFullscreen,
+}: Pick<UcMapaCardProps, "contorno" | "state"> & {
+  chart: ReturnType<typeof useSvgChart>;
+  onFullscreen: () => void;
+}) => (
+  <>
+    {contorno ? (
+      <ProtoFullscreenButton disabled={state !== "ok"} onClick={onFullscreen} />
+    ) : null}
+    <ProtoCardInfo title={TITLE} text={UC_CARD_INFO.mapa} />
+    {contorno ? <ProtoCardMenu title={TITLE} chart={chart} /> : null}
+  </>
 );
+
+/**
+ * Linha B da aba: a silhueta da UC (`vector/ucs/<cd_cnuc>.geojson`), com tela
+ * cheia e "Baixar imagem". Sem o arquivo (fora do gamma e do beta, ou antes
+ * do build), o aviso de "sem dado", sem tela cheia nem imagem.
+ *
+ * @example <UcMapaCard unidade={aldeia} contorno={data.contorno} state="ok" onRetry={retry} />
+ */
+export const UcMapaCard = (props: UcMapaCardProps) => {
+  const { unidade, contorno, state, onRetry } = props;
+  const chart = useSvgChart();
+  const [fullscreen, setFullscreen] = useState(false);
+
+  return (
+    <ProtoCard
+      title={TITLE}
+      subtitle={unidade.nome}
+      mobileSubtitle={ucLegenda(unidade, `CNUC ${UC_CNUC_EDICAO}`)}
+      actions={
+        <MapaActions
+          contorno={contorno}
+          state={state}
+          chart={chart}
+          onFullscreen={() => setFullscreen(true)}
+        />
+      }
+      state={state}
+      kind="map"
+      onRetry={onRetry}
+      skeleton={<ProtoSkeleton className={`${MAP_HEIGHT} w-full`} />}
+      overlay={
+        contorno ? (
+          <ProtoMapFullscreen
+            open={fullscreen}
+            onOpenChange={setFullscreen}
+            title={TITLE}
+            subtitle={unidade.nome}
+            legend={<UcContornoLegenda />}
+            renderStage={(frame) => (
+              <UcSilhuetaFrame
+                contorno={contorno}
+                nome={unidade.nome}
+                frameClassName={frame}
+              />
+            )}
+          />
+        ) : null
+      }
+    >
+      <MapaBody unidade={unidade} contorno={contorno} chart={chart} />
+    </ProtoCard>
+  );
+};

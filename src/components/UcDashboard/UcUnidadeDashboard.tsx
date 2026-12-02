@@ -23,6 +23,7 @@ import {
   useUcUnidadePanel,
 } from "@/components/UcDashboard/useUcUnidadePanel";
 import type { PanelCardState } from "@/features/panels/panelCardState";
+import type { UcContorno } from "@/features/panels/ucs/ucContorno";
 import type {
   UcUnidade,
   UcUnidadePanelData,
@@ -42,10 +43,12 @@ const hasNoUnit = (
 
 const UcGrids = ({
   unidade,
+  contorno,
   states,
   onRetry,
 }: {
   unidade: UcUnidade;
+  contorno: UcContorno | null;
   states: Record<UcCard, PanelCardState>;
   onRetry: () => void;
 }) => (
@@ -55,7 +58,12 @@ const UcGrids = ({
       state={states.bigNumbers}
       onRetry={onRetry}
     />
-    <UcMapaCard unidade={unidade} state={states.mapa} onRetry={onRetry} />
+    <UcMapaCard
+      unidade={unidade}
+      contorno={contorno}
+      state={states.mapa}
+      onRetry={onRetry}
+    />
     <div className={PAIR_GRID}>
       <UcInstrumentosCard
         unidade={unidade}
@@ -137,6 +145,7 @@ export const UcUnidadeDashboard = ({
           ) : (
             <UcGrids
               unidade={data.unidade ?? UNIDADE_VAZIA}
+              contorno={data.contorno}
               states={panel.states}
               onRetry={panel.retry}
             />

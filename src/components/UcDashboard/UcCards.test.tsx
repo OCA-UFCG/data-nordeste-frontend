@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
@@ -19,6 +19,21 @@ const MENU = {
   catalogHref: null,
   imageSource: "CNUC",
 };
+
+// Quadrado achatado (2:1), como `buildUcContorno` o devolveria.
+const CONTORNO = { viewBox: "0 0 1000 500", d: "M0 0L1000 0L1000 500L0 500Z" };
+
+const MapaSemContorno = (props: {
+  unidade: UcUnidade;
+  state: PanelCardState;
+  onRetry: () => void;
+}) => <UcMapaCard {...props} contorno={null} />;
+
+const MapaComContorno = (props: {
+  unidade: UcUnidade;
+  state: PanelCardState;
+  onRetry: () => void;
+}) => <UcMapaCard {...props} contorno={CONTORNO} />;
 
 type CardComponent = (props: {
   unidade: UcUnidade;
@@ -61,7 +76,7 @@ describe("UcUnidade cards", () => {
   });
 
   it("keeps the map card on the no-data notice", () => {
-    renderCard(UcMapaCard);
+    renderCard(MapaSemContorno);
 
     expect(
       screen.getByRole("heading", {
@@ -78,6 +93,51 @@ describe("UcUnidade cards", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /tela cheia/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /Mais opções/ })).toBeNull();
+  });
+
+  it("draws the unit outline", () => {
+    renderCard(MapaComContorno);
+    const outline = screen.getByRole("img", {
+      name: "Contorno de Área de Proteção Ambiental Aldeia-Beberibe",
+    });
+
+    expect(outline).toHaveAttribute("viewBox", "0 0 1000 500");
+    expect(outline.querySelector("path")).toHaveAttribute("d", CONTORNO.d);
+    expect(outline.querySelector("path")).toHaveAttribute("fill", "#596E1D");
+    expect(screen.getByText("Área da unidade")).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "O contorno das Unidades de Conservação ainda não está disponível.",
+      ),
+    ).toBeNull();
+  });
+
+  it("opens the outline in fullscreen", () => {
+    renderCard(MapaComContorno);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Abrir mapa em tela cheia" }),
+    );
+
+    expect(
+      within(screen.getByRole("dialog")).getByRole("img", {
+        name: "Contorno de Área de Proteção Ambiental Aldeia-Beberibe",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("offers the outline image", () => {
+    renderCard(MapaComContorno);
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Mais opções: Delimitação territorial da Unidade de Conservação",
+      }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Baixar imagem" }),
+    ).toBeInTheDocument();
   });
 
   it("lists the management instruments in the Figma order", () => {
@@ -135,7 +195,7 @@ describe("UcUnidade cards", () => {
 
   it.each([
     ["big numbers", UcBigNumbers],
-    ["map", UcMapaCard],
+    ["map", MapaSemContorno],
     ["instruments", UcInstrumentosCard],
     ["population", UcPopulacaoCard],
   ] as const)("shows the retry button on the %s error", (_, Card) => {
