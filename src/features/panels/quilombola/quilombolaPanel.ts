@@ -24,8 +24,10 @@ export const QUILOMBOLA_YEAR_RANGE: YearRange = {
   available: [2022],
 };
 
+// `populacaoGeral`: toda a população do recorte, quilombola ou não.
 export type QuilombolaResumo = {
   populacao: number;
+  populacaoGeral: number;
   mulheres: number;
   homens: number;
   emTerritorio: number;
@@ -109,6 +111,7 @@ const loadResumo = async (query: SqlQuery, filters: TerritorialFilters) => {
   const where = whereFor(filters);
   const [row] = await query<ResumoRow>(
     `SELECT SUM(populacao_total_quilombola) AS populacao,
+       SUM(populacao_total_geral) AS "populacaoGeral",
        SUM(total_mulheres_quilombolas) AS mulheres,
        SUM(total_homens_quilombolas) AS homens,
        SUM(em_territorio_quilombola) AS "emTerritorio",
@@ -122,6 +125,7 @@ const loadResumo = async (query: SqlQuery, filters: TerritorialFilters) => {
 
 const toResumo = (row: ResumoRow): QuilombolaResumo => ({
   populacao: toNumber(row.populacao),
+  populacaoGeral: toNumber(row.populacaoGeral),
   mulheres: toNumber(row.mulheres),
   homens: toNumber(row.homens),
   emTerritorio: toNumber(row.emTerritorio),

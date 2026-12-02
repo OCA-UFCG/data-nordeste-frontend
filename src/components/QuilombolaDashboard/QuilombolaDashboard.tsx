@@ -20,10 +20,12 @@ import {
   WRAP,
 } from "@/components/ProtoPanel/protoStyles";
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
+import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { useProtoCardMenuValue } from "@/components/ProtoPanel/useProtoCardMenuValue";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
 import { useTerritorialPanel } from "@/components/ProtoPanel/useTerritorialPanel";
+import { buildQuilombolaAnalise } from "@/features/panels/quilombola/quilombolaAnalise";
 import {
   resolveQuilombolaCardStates,
   type QuilombolaCardStates,
@@ -33,6 +35,7 @@ import {
   type QuilombolaPanelData,
 } from "@/features/panels/quilombola/quilombolaPanel";
 import { listYears } from "@/features/panels/territorialFilters";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import {
   describeTerritorialPlace,
   isDefaultTerritorialFilters,
@@ -53,12 +56,13 @@ const LOADING_STATES: QuilombolaCardStates = {
 
 /**
  * Painel da população quilombola no formato do protótipo: barra de filtros,
- * grade de cards e a fonte com o catálogo. `failed`: a consulta falhou e os
+ * "Veja análise", grade de cards e a fonte com o catálogo. `failed`: a consulta falhou e os
  * cards mostram o erro com "Tentar de novo". Sem pessoa quilombola no
  * território, mostra o aviso e o mapa. `loading`: a página ainda carrega
  * (`loading.tsx`) e todos os cards mostram o esqueleto.
  *
- * INTENTIONAL: sem "Veja mais"; o protótipo não tem texto para este painel.
+ * O texto do "Veja análise" veio do time de dados em 02/12/2026 (o protótipo
+ * não tinha).
  *
  * @example <QuilombolaDashboard data={panel} catalogHref="/catalog?category=demografia" macroTheme="Demografia" updatedAt="12/2026" />
  */
@@ -100,6 +104,11 @@ export const QuilombolaDashboard = ({
     onFiltersChange: panel.request,
   };
   const showEmpty = !failed && !loading && !data.resumo;
+  const analysis = buildQuilombolaAnalise({
+    data,
+    place: describeSelectedTerritory(data),
+    placeFull: layout.place,
+  });
 
   return (
     <ProtoToneContext.Provider value="perfil">
@@ -123,6 +132,11 @@ export const QuilombolaDashboard = ({
         style={protoToneStyle("perfil")}
         className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
       >
+        {showEmpty ? null : (
+          <div className="mb-6 max-[700px]:mb-4">
+            <ProtoVejaMais analysis={analysis} state={panel.states.bigNumber} />
+          </div>
+        )}
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {showEmpty ? (
             <QuilombolaEmptyLayout {...layout} onReset={panel.reset} />

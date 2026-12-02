@@ -1249,6 +1249,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (taken out of Perfil, which now wraps them), `ProtoDonutChart` (one component for every panel donut: variant
   `center` here and in Lixo, `list` in Rua; geometry in `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the
   `valores` indicator; Saúde and Analfabetismo still have their own copy).
+- **"Veja análise" (02/12/2026):** the prototype had none; the data team sent
+  a template written for one municipality (`quilombolaAnalise.ts`). With one
+  municipality it reads "de Alcântara (MA) … da população total do
+  município"; any other recorte reads "do recorte selecionado (Nordeste) …
+  do recorte", to avoid guessing the article of each area and state. The
+  share comes from the counts (2 decimals), and the location sentence is
+  dropped when the source zeroes both "em" and "fora do território". Every
+  wording change from the data team's templates is logged for them outside
+  the repo (`~/oca/vejaanalise_mudancas.md`), to become a PDF.
 
 ## Municipal HDI Panel Demo (`/demo/idhm`)
 

@@ -9,6 +9,7 @@ type RecordedQuery = { sql: string; params: unknown[] };
 // Nordeste em 2022 no gamma (01/12/2026), os mesmos números do protótipo.
 const RESUMO_NORDESTE = {
   populacao: "906337",
+  populacaoGeral: "54658515",
   mulheres: "454553",
   homens: "451784",
   emTerritorio: "89395",
@@ -79,6 +80,7 @@ describe("loadQuilombolaPanel", () => {
 
     expect(panel.resumo).toEqual({
       populacao: 906337,
+      populacaoGeral: 54658515,
       mulheres: 454553,
       homens: 451784,
       emTerritorio: 89395,
