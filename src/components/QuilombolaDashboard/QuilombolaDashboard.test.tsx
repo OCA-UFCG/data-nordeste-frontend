@@ -55,6 +55,7 @@ const PANEL: QuilombolaPanelData = {
   municipios: [{ cdMun: "2100204", nome: "Alcântara (MA)" }],
   resumo: {
     populacao: 906337,
+    populacaoGeral: 54658515,
     mulheres: 454553,
     homens: 451784,
     emTerritorio: 89395,
@@ -147,8 +148,22 @@ describe("QuilombolaDashboard", () => {
     expect(screen.getByText("Em território (9,99%)")).toBeInTheDocument();
   });
 
+  it("opens the Veja análise with the text from the database numbers", () => {
+    renderPanel();
+
+    act(() => screen.getByRole("button", { name: /Veja análise/ }).click());
+
+    const dialog = screen.getByRole("dialog", { name: "Veja análise" });
+
+    expect(dialog.textContent).toContain(
+      "a população quilombola do recorte selecionado (Nordeste) foi de 906.337",
+    );
+  });
+
   it("shows the no-data notice and only the map without quilombola people", () => {
     renderPanel({ ...PANEL, resumo: null });
+
+    expect(screen.queryByRole("button", { name: /Veja análise/ })).toBeNull();
 
     expect(screen.getByText(/não há dados para/)).toBeTruthy();
     expect(screen.getByTestId("panel-map")).toBeTruthy();
