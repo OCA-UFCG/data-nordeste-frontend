@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ucLegenda,
   ucNomeCurto,
   ucOpcoesRotuladas,
   ucRotuloCurto,
@@ -51,6 +52,37 @@ describe("ucNomeCurto", () => {
       "Várzea do Lageado e Serra do Raio",
     ],
 
+    // "Municipal Natural" (a ordem do banco) e o "Rppn" repetido no nome.
+    ["Parque Municipal Natural da Boa Esperança", "Parque", "Boa Esperança"],
+    [
+      "Reserva Particular do Patrimônio Natural Rppn Quizanga",
+      "Reserva Particular do Patrimônio Natural",
+      "Quizanga",
+    ],
+    [
+      "Reserva Particular do Patrimônio Natural Rppn-Pedra D'Ántas",
+      "Reserva Particular do Patrimônio Natural",
+      "Pedra D'Ántas",
+    ],
+    [
+      "Reserva Particular do Patrimônio Natural Rppn do Benendito",
+      "Reserva Particular do Patrimônio Natural",
+      "Benendito",
+    ],
+
+    // O adjetivo é parte do tipo ("Parque Nacional Marinho"): fica o nome
+    // inteiro, e não "Marinho dos Abrolhos" nem "Botânico do Ceará".
+    [
+      "Parque Nacional Marinho dos Abrolhos",
+      "Parque",
+      "Parque Nacional Marinho dos Abrolhos",
+    ],
+    [
+      "Parque Estadual Botânico do Ceará",
+      "Parque",
+      "Parque Estadual Botânico do Ceará",
+    ],
+
     // O corte cairia numa conjunção ("e Histórico…"): fica o nome inteiro.
     [
       "Parque Nacional e Histórico do Monte Pascoal",
@@ -93,6 +125,15 @@ describe("ucRotuloCurto", () => {
     ).toBe("APA Aldeia-Beberibe");
   });
 
+  it("does not repeat the category when the name has no short form", () => {
+    expect(
+      ucRotuloCurto({
+        nome: "Refúgio Estadual de Vida Silvestre Rio Pandeiros",
+        categoria: "Refúgio de Vida Silvestre",
+      }),
+    ).toBe("Refúgio Estadual de Vida Silvestre Rio Pandeiros");
+  });
+
   it("keeps the full name without an abbreviation", () => {
     expect(
       ucRotuloCurto({
@@ -100,6 +141,22 @@ describe("ucRotuloCurto", () => {
         categoria: "Parque",
       }),
     ).toBe("Parque Estadual Alto do Cariri");
+  });
+});
+
+describe("ucLegenda", () => {
+  it("joins the short name and the source", () => {
+    expect(
+      ucLegenda(
+        { nome: "Área de Proteção Ambiental Aldeia-Beberibe", categoria: APA },
+        "CNUC 2025",
+      ),
+    ).toBe("Aldeia-Beberibe · CNUC 2025");
+  });
+
+  // Carregando ou com erro não há UC: nada de " · CNUC 2025" solto.
+  it("has no caption without a unit name", () => {
+    expect(ucLegenda({ nome: "", categoria: "" }, "CNUC 2025")).toBeUndefined();
   });
 });
 

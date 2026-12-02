@@ -8,6 +8,9 @@ import {
 // `meio_ucs.vw_ucs` (gamma, 02/12/2026). Vai nas legendas ("· 2025").
 export const UC_CNUC_EDICAO = 2025;
 
+// Censo Demográfico da população residente nas UCs (IBGE).
+export const UC_CENSO_ANO = 2022;
+
 export type UcOpcao = { cdCnuc: string; nome: string };
 
 export type UcUnidade = {

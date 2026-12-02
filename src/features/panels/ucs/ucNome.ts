@@ -14,7 +14,16 @@ const VARIANTES: Record<string, readonly string[]> = {
 
 // Parque e Floresta trazem a esfera no nome ("Parque Estadual Alto do Cariri").
 const COM_ESFERA = new Set(["Parque", "Floresta"]);
-const ESFERAS = ["Natural Municipal", "Nacional", "Estadual", "Municipal"];
+
+// "Municipal Natural" é a ordem que o banco usa ("Parque Municipal Natural da
+// Boa Esperança"); "Natural Municipal", a do SNUC.
+const ESFERAS = [
+  "Natural Municipal",
+  "Municipal Natural",
+  "Nacional",
+  "Estadual",
+  "Municipal",
+];
 
 // INTENTIONAL: Parque e Floresta ficam sem sigla. "PE" (Parque Estadual) se
 // confundiria com Pernambuco; o rótulo curto usa o nome inteiro.
@@ -41,6 +50,15 @@ const ESFERA_INICIAL = /^(?:Federal|Estadual|Municipal|Nacional)\s+/i;
 // Pascoal" daria "e Histórico…"), e aí fica o nome inteiro.
 const INICIO_DE_NOME = /^[\p{Lu}\p{N}]/u;
 
+// Adjetivos que são parte do tipo da UC ("Parque Nacional Marinho", "Parque
+// Estadual Botânico"): "Marinho dos Abrolhos" e "Botânico do Ceará" não são
+// nomes, e "Ceará" sozinho enganaria. Aí também fica o nome inteiro.
+const ADJETIVO_DO_TIPO =
+  /^(?:Marinho|Botânico|Zoobotânico|Natural|Ecológico)\s/u;
+
+const nomeValido = (curto: string): boolean =>
+  INICIO_DE_NOME.test(curto) && !ADJETIVO_DO_TIPO.test(curto);
+
 const semAcento = (text: string): string =>
   text
     .normalize("NFD")
@@ -58,15 +76,26 @@ const prefixos = (categoria: string): string[] => {
   );
 };
 
+// A sigla repetida no nome, colada ou não ("Rppn Quizanga", "Rppn-Pedra
+// D'Ántas"). As siglas só têm letras, então cabem direto na expressão.
+const siglaInicial = (categoria: string): RegExp | null => {
+  const sigla = ucSigla(categoria);
+
+  return sigla ? new RegExp(`^${sigla}[\\s-]+`, "i") : null;
+};
+
 // Corta por palavras, não por caracteres: o nome pode vir com acentos
 // decompostos, e o tamanho sem acento não bateria com o original.
-const depoisDe = (nome: string, prefixo: string): string =>
-  nome
+const depoisDe = (nome: string, prefixo: string, categoria: string): string => {
+  const resto = nome
     .split(" ")
     .slice(prefixo.split(" ").length)
     .join(" ")
-    .replace(ESFERA_INICIAL, "")
-    .replace(CONECTOR, "");
+    .replace(ESFERA_INICIAL, "");
+  const sigla = siglaInicial(categoria);
+
+  return (sigla ? resto.replace(sigla, "") : resto).replace(CONECTOR, "");
+};
 
 /**
  * O nome da UC sem a categoria do começo, para legendas e o celular. Sem
@@ -79,9 +108,9 @@ export const ucNomeCurto = (nome: string, categoria: string): string => {
   const prefixo = prefixos(categoria).find((candidato) =>
     alvo.startsWith(`${semAcento(candidato)} `),
   );
-  const curto = prefixo ? depoisDe(nome, prefixo) : "";
+  const curto = prefixo ? depoisDe(nome, prefixo, categoria) : "";
 
-  return INICIO_DE_NOME.test(curto) ? curto : nome;
+  return nomeValido(curto) ? curto : nome;
 };
 
 /**
@@ -103,9 +132,24 @@ export const ucRotuloCurto = ({
   categoria,
 }: Pick<UcUnidade, "nome" | "categoria">): string => {
   const sigla = ucSigla(categoria);
+  const curto = ucNomeCurto(nome, categoria);
 
-  return sigla ? `${sigla} ${ucNomeCurto(nome, categoria)}` : nome;
+  // Sem forma curta, o nome inteiro já diz a categoria: "REVIS Refúgio…"
+  // repetiria.
+  return sigla && curto !== nome ? `${sigla} ${curto}` : nome;
 };
+
+/**
+ * Legenda dos cards e dos big numbers: nome curto e fonte. Sem UC (carregando
+ * ou com erro), nenhuma, para não sobrar " · CNUC 2025" solto.
+ *
+ * @example ucLegenda(aldeia, "CNUC 2025") // "Aldeia-Beberibe · CNUC 2025"
+ */
+export const ucLegenda = (
+  { nome, categoria }: Pick<UcUnidade, "nome" | "categoria">,
+  fonte: string,
+): string | undefined =>
+  nome ? `${ucNomeCurto(nome, categoria)} · ${fonte}` : undefined;
 
 /**
  * Opções do combobox. Nomes repetidos (RPPN "Fazenda Boa Vista" tem três

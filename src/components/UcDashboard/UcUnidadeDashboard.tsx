@@ -32,9 +32,13 @@ import type {
 // celular (o mesmo grid do IDHM).
 const PAIR_GRID = `grid grid-cols-2 items-stretch max-[700px]:grid-cols-1 ${PROTO_GAP}`;
 
-// Sem UC nenhuma (a view vazia), os cards não têm o que mostrar.
-const isEmptyTab = (data: UcUnidadePanelData, failed: boolean) =>
-  !failed && data.opcoes.length === 0;
+// Carregou sem erro e sem UC (a view vazia, ou um código da lista em cache
+// que a carga nova não tem): os cards não têm o que mostrar, e uma UC vazia
+// apareceria como "0,0" e campos em branco.
+const hasNoUnit = (
+  data: UcUnidadePanelData,
+  { failed, loading }: { failed: boolean; loading: boolean },
+) => !failed && !loading && !data.unidade;
 
 const UcGrids = ({
   unidade,
@@ -68,7 +72,8 @@ const UcGrids = ({
 );
 
 // Na carga que falhou (ou no esqueleto) não há UC: os cards usam uma vazia
-// só para o cabeçalho, e o estado (erro ou carregando) toma o corpo.
+// só para o cabeçalho, e o estado (erro ou carregando) toma o corpo. Fora
+// desses dois estados ela nunca chega aos cards (`hasNoUnit`).
 const UNIDADE_VAZIA: UcUnidade = {
   cdCnuc: "",
   nome: "",
@@ -127,7 +132,7 @@ export const UcUnidadeDashboard = ({
         className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
       >
         <ProtoCardMenuContext.Provider value={cardMenu}>
-          {isEmptyTab(data, failed) && !loading ? (
+          {hasNoUnit(data, { failed, loading }) ? (
             <ProtoCardNotice tone="warn">{UC_NOTICES.nenhuma}</ProtoCardNotice>
           ) : (
             <UcGrids

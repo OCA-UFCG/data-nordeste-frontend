@@ -19,8 +19,11 @@ import {
   ucPopulacaoFaltante,
   ucPopulacaoRows,
 } from "@/features/panels/ucs/ucFormat";
-import { ucNomeCurto } from "@/features/panels/ucs/ucNome";
-import type { UcUnidade } from "@/features/panels/ucs/ucUnidadePanel";
+import { ucLegenda } from "@/features/panels/ucs/ucNome";
+import {
+  UC_CENSO_ANO,
+  type UcUnidade,
+} from "@/features/panels/ucs/ucUnidadePanel";
 
 const TITLE = UC_CARD_TITLES.populacao;
 
@@ -64,7 +67,7 @@ export const UcPopulacaoCard = ({ unidade, state, onRetry }: UcCardProps) => {
     <ProtoCard
       title={TITLE}
       subtitle={unidade.nome}
-      mobileSubtitle={`${ucNomeCurto(unidade.nome, unidade.categoria)} · Censo 2022`}
+      mobileSubtitle={ucLegenda(unidade, `Censo ${UC_CENSO_ANO}`)}
       actions={
         <>
           <ProtoCardInfo title={TITLE} text={UC_CARD_INFO.populacao} />

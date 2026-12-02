@@ -5,7 +5,11 @@ import {
   stubPanelBrowserApis,
 } from "@/components/ProtoPanel/protoBrowserFakes";
 import { UcUnidadeDashboard } from "@/components/UcDashboard/UcUnidadeDashboard";
-import { ucTestPanel } from "@/components/UcDashboard/ucTestFixtures";
+import {
+  UC_OPCOES,
+  ucTestPanel,
+} from "@/components/UcDashboard/ucTestFixtures";
+import { emptyUcUnidadePanel } from "@/features/panels/ucs/ucUnidadePanel";
 import type {
   UcFilters,
   UcUnidadePanelData,
@@ -100,6 +104,41 @@ describe("UcUnidadeDashboard", () => {
     expect(
       screen.getAllByRole("button", { name: "Tentar de novo" }).length,
     ).toBeGreaterThanOrEqual(3);
+  });
+
+  // O cache do banco (24 h) pode listar um código que a carga nova não tem.
+  it("does not show zeros as data when the unit row is missing", () => {
+    render(
+      dashboard({
+        filters: { uc: "261928" },
+        opcoes: UC_OPCOES,
+        unidade: null,
+      }),
+    );
+
+    expect(
+      screen.getByText("Nenhuma Unidade de Conservação encontrada."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("0,0")).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it.each([
+    ["loading", { loading: true }],
+    ["failed", { failed: true }],
+  ] as const)("leaves no orphan captions while %s", (_, status) => {
+    render(
+      <UcUnidadeDashboard
+        data={emptyUcUnidadePanel(null)}
+        catalogHref="/catalog"
+        {...status}
+      />,
+    );
+
+    expect(document.body.textContent).not.toMatch(/ · (CNUC|Censo)/);
+    expect(
+      screen.getByRole("button", { name: /Filtros selecionados/ }),
+    ).toHaveTextContent("Unidades de ConservaçãoUnidade de Conservação");
   });
 
   it("shows a notice when there is no unit at all", () => {

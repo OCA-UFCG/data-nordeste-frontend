@@ -8,7 +8,7 @@ import {
   UC_CARD_INFO,
   UC_CARD_TITLES,
 } from "@/components/UcDashboard/ucUnidadeTexts";
-import { ucNomeCurto } from "@/features/panels/ucs/ucNome";
+import { ucLegenda } from "@/features/panels/ucs/ucNome";
 import {
   UC_CNUC_EDICAO,
   type UcUnidade,
@@ -85,7 +85,7 @@ export const UcInstrumentosCard = ({
   <ProtoCard
     title={TITLE}
     subtitle={unidade.nome}
-    mobileSubtitle={`${ucNomeCurto(unidade.nome, unidade.categoria)} · CNUC ${UC_CNUC_EDICAO}`}
+    mobileSubtitle={ucLegenda(unidade, `CNUC ${UC_CNUC_EDICAO}`)}
     actions={
       <>
         <ProtoCardInfo title={TITLE} text={UC_CARD_INFO.instrumentos} />

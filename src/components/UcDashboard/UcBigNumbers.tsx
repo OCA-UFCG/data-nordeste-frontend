@@ -12,7 +12,7 @@ import {
   type UcBigNumberKey,
 } from "@/components/UcDashboard/ucUnidadeTexts";
 import { formatUcArea, formatUcBiomas } from "@/features/panels/ucs/ucFormat";
-import { ucNomeCurto } from "@/features/panels/ucs/ucNome";
+import { ucLegenda } from "@/features/panels/ucs/ucNome";
 import {
   UC_CNUC_EDICAO,
   type UcUnidade,
@@ -25,7 +25,7 @@ import {
  * @example ucBigNumberCells(aldeia)[0].value // "31,7 Mil"
  */
 export const ucBigNumberCells = (uc: UcUnidade): ProtoStatCell[] => {
-  const caption = `${ucNomeCurto(uc.nome, uc.categoria)} · ${UC_CNUC_EDICAO}`;
+  const caption = ucLegenda(uc, String(UC_CNUC_EDICAO));
   const cell = (
     key: UcBigNumberKey,
     value: string,

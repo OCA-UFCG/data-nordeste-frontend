@@ -77,7 +77,9 @@ export const UcUnidadeFilterBar = (props: UcUnidadeFilterBarProps) => {
       summaryTitle={curto}
       brand={{ icon: UC_ICON, title: UC_TITLE }}
       brandInBar
-      phoneSummary={{ title: curto, caption: UC_FILTER_LABEL }}
+      phoneSummary={
+        data.unidade ? { title: curto, caption: UC_FILTER_LABEL } : undefined
+      }
       disabled={props.disabled}
       renderFields={(wide) => (
         <>

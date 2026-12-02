@@ -12,7 +12,7 @@ import {
   UC_CARD_TITLES,
   UC_NOTICES,
 } from "@/components/UcDashboard/ucUnidadeTexts";
-import { ucNomeCurto } from "@/features/panels/ucs/ucNome";
+import { ucLegenda } from "@/features/panels/ucs/ucNome";
 import { UC_CNUC_EDICAO } from "@/features/panels/ucs/ucUnidadePanel";
 
 const TITLE = UC_CARD_TITLES.mapa;
@@ -33,7 +33,7 @@ export const UcMapaCard = ({ unidade, state, onRetry }: UcCardProps) => (
   <ProtoCard
     title={TITLE}
     subtitle={unidade.nome}
-    mobileSubtitle={`${ucNomeCurto(unidade.nome, unidade.categoria)} · CNUC ${UC_CNUC_EDICAO}`}
+    mobileSubtitle={ucLegenda(unidade, `CNUC ${UC_CNUC_EDICAO}`)}
     actions={<ProtoCardInfo title={TITLE} text={UC_CARD_INFO.mapa} />}
     state={state}
     kind="map"
