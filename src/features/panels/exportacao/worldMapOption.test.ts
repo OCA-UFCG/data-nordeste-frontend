@@ -11,6 +11,8 @@ type MapSeries = {
   data: { name: string; value: number; itemStyle: { areaColor: string } }[];
 };
 
+type TooltipFormatter = (params: { data?: { name: string } }) => string;
+
 describe("worldMapItems", () => {
   it("soma os nomes da SECEX que caem no mesmo código e tira os sem código", () => {
     expect(
@@ -49,5 +51,22 @@ describe("buildWorldMapOption", () => {
   it("no toque só aproxima, para o dedo rolar a página", () => {
     expect(build(true)[0].roam).toBe(true);
     expect(build(false)[0].roam).toBe("scale");
+  });
+
+  // Regressão: o ECharts completa os países da malha sem dado com só
+  // `{ name }`, e o hover num país cinza quebrava o tooltip.
+  it("no país sem exportação, o tooltip fica vazio em vez de quebrar", () => {
+    const option = buildWorldMapOption({
+      mapName: "mundo",
+      items: [],
+      classes: EXPORTACAO_MAP_CLASSES,
+      formatValue: formatDolares,
+      valueLabel: "Valor FOB",
+      canPan: true,
+    });
+    const formatter = (option.tooltip as { formatter: TooltipFormatter })
+      .formatter;
+
+    expect(formatter({ data: { name: "032" } })).toBe("");
   });
 });

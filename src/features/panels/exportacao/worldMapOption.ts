@@ -61,15 +61,20 @@ export type WorldMapConfig = {
   canPan: boolean;
 };
 
-type WorldMapDatum = { name: string; value: number; nomes: string[] };
+// IMPORTANT: o ECharts completa a série com os países da malha que não estão
+// em `data`, cada um só com `{ name }` (o código ISO). `nomes` e `value` só
+// existem nos países com exportação; o hover num país cinza chega sem eles.
+type WorldMapDatum = { name: string; value?: number; nomes?: string[] };
 
 const areaColor = (classes: readonly QgisClass[], value: number) =>
   classForValue([...classes], value)?.color ?? NO_DATA_AREA;
 
+// País sem exportação no recorte: sem tooltip (a malha só tem o código ISO,
+// não o nome para mostrar).
 const worldTooltip =
   (config: WorldMapConfig) =>
   ({ data }: { data?: WorldMapDatum }) =>
-    data
+    data?.nomes && data.value !== undefined
       ? tooltipHtml(
           data.nomes.join(" / "),
           `${config.valueLabel}: ${config.formatValue(data.value)}`,
