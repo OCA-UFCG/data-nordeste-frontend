@@ -56,7 +56,7 @@ export const ProtoValuesMapCard = ({
   state,
   onRetry,
 }: ProtoValuesMapCardProps) => {
-  const card = usePanelMapCard(source);
+  const card = usePanelMapCard(source, mapProps.variant === "flat");
   const [fullscreen, setFullscreen] = useState(false);
   const poster = { name: posterName, subtitle: title, source };
 

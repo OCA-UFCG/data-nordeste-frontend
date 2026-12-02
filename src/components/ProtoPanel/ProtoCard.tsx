@@ -74,6 +74,14 @@ const NoticeButton = ({
   </button>
 );
 
+type NoticeTone = "warn" | "error";
+
+// Cores do ícone de aviso, as mesmas no card vazio e na faixa acima dos cards.
+const NOTICE_BADGE: Record<NoticeTone, string> = {
+  warn: "border-[#ebcb78] bg-[#fff7e0] text-[#8a6200]",
+  error: "border-[#efb8bd] bg-[#ffe1e3] text-[#bf1621]",
+};
+
 /**
  * Estado de aviso ou de erro de um card (`.empty` do protótipo): ícone, texto
  * e, quando dados, o botão `action` e o `secondaryAction` (ghost, ao lado).
@@ -86,7 +94,7 @@ export const ProtoCardNotice = ({
   secondaryAction,
   children,
 }: {
-  tone: "warn" | "error";
+  tone: NoticeTone;
   action?: NoticeAction;
   secondaryAction?: NoticeAction;
   children: ReactNode;
@@ -96,7 +104,7 @@ export const ProtoCardNotice = ({
     className="flex min-h-[200px] flex-col items-center justify-center gap-3.5 px-4 py-7 text-center"
   >
     <span
-      className={`grid size-11 place-items-center rounded-full border ${tone === "error" ? "border-[#efb8bd] bg-[#ffe1e3] text-[#bf1621]" : "border-[#ebcb78] bg-[#fff7e0] text-[#8a6200]"}`}
+      className={`grid size-11 place-items-center rounded-full border ${NOTICE_BADGE[tone]}`}
     >
       <ProtoIcon name="warn" size={24} />
     </span>
@@ -109,6 +117,27 @@ export const ProtoCardNotice = ({
         ) : null}
       </div>
     ) : null}
+  </div>
+);
+
+/**
+ * Aviso em faixa acima dos cards, para quando os dados aparecem mas pedem
+ * cuidado na leitura (ex.: um ano com vacinas faltando). Diferente do
+ * `ProtoCardNotice`, não toma o lugar de nenhum card.
+ *
+ * @example <ProtoInlineNotice>Em 2023 os dados não trazem a Influenza.</ProtoInlineNotice>
+ */
+export const ProtoInlineNotice = ({ children }: { children: ReactNode }) => (
+  <div
+    role="note"
+    className="flex items-start gap-3 rounded-[8px] border border-[#ebcb78] bg-[#fffbef] px-4 py-3 max-[700px]:px-3"
+  >
+    <span
+      className={`grid size-8 shrink-0 place-items-center rounded-full border ${NOTICE_BADGE.warn}`}
+    >
+      <ProtoIcon name="warn" size={18} />
+    </span>
+    <p className="self-center text-[14px] leading-[21px]">{children}</p>
   </div>
 );
 

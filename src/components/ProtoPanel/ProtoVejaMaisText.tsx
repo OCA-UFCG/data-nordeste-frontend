@@ -41,22 +41,26 @@ const AnalysisList = ({ items }: { items: string[] }) => (
  * Corpo do "Veja análise": esqueleto, erro, aviso de sem texto ou os blocos com
  * o rodapé. `flash` faz o texto novo brilhar (`anlFlash` do protótipo).
  *
+ * `emptyText` troca o aviso de sem texto (o painel que ainda não tem análise).
+ *
  * @example <AnalysisText state="ok" analysis={analise} flash={false} />
  */
 export const AnalysisText = ({
   state,
   analysis,
   flash,
+  emptyText = NO_TEXT,
 }: {
   state: PanelCardState;
   analysis: PanelAnalysis | null;
   flash: boolean;
+  emptyText?: string;
 }) => {
   if (state === "loading") return <AnalysisSkeleton />;
   if (state === "error" || !analysis) {
     return (
       <p className="text-base leading-6 text-grey-800">
-        {state === "error" ? ERROR_TEXT : NO_TEXT}
+        {state === "error" ? ERROR_TEXT : emptyText}
       </p>
     );
   }

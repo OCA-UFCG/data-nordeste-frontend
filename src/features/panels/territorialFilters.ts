@@ -35,6 +35,16 @@ export const NO_YEAR = 0;
 export const withYear = (text: string, ano: number, separator = " · ") =>
   ano === NO_YEAR ? text : `${text}${separator}${ano}`;
 
+/**
+ * Põe o período depois do texto: o primeiro e o último dos anos que a série
+ * realmente tem (lidos do banco, não da faixa do filtro). Sem ano, fica só o
+ * texto.
+ *
+ * @example withPeriod("Nordeste", [2022, 2023, 2026]) // "Nordeste · 2022 a 2026"
+ */
+export const withPeriod = (text: string, anos: readonly number[]): string =>
+  anos.length ? `${text} · ${anos[0]} a ${anos[anos.length - 1]}` : text;
+
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 export const listYears = ({ first, last, available }: YearRange): number[] =>

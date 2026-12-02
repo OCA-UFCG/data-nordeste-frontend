@@ -4,13 +4,29 @@ import type { YearRange } from "@/features/panels/territorialFilters";
 // (coberturas do ano parcial acima das dos anos fechados: Penta no Nordeste
 // 103,97% em 2026 contra 88,39% em 2025; INC-5 do inventário do banco). O
 // painel Power BI e a base do catálogo também param em 2025.
-// INTENTIONAL: 2023 também fica fora. Nele o banco não tem a Influenza (todo o
-// público "Multifaixa etária") nem a Hepatite B ≤ 1 e ≤ 2 dias: o total do
-// Nordeste cai para 9,5 mi de doses contra 16,6 mi em 2025 por ter menos
-// vacinas na conta, e a coluna Multifaixa fica vazia (conferido no gamma em
-// 01/12/2026). 2024 e 2025 têm 19 vacinas cada: só troca o reforço da pólio
-// oral (2024) pelo da VIP (2025), como no calendário do Ministério.
-export const IMUNIZACAO_YEARS: YearRange = { first: 2024, last: 2025 };
+// 2023 entra incompleto, como no painel Power BI que este substitui (que lê os
+// mesmos dados; conferido valor a valor em 01/12/2026): o painel avisa quais
+// vacinas faltam (`vacinasAusentesNoAno`). 2024 e 2025 têm 19 vacinas cada:
+// só troca o reforço da pólio oral (2024) pelo da VIP (2025), como no
+// calendário do Ministério.
+export const IMUNIZACAO_YEARS: YearRange = { first: 2023, last: 2025 };
+
+// IMPORTANT: em 2023 o banco não tem a Influenza (todo o público "Multifaixa
+// etária") nem a Hepatite B ≤ 1 e ≤ 2 dias: o total do Nordeste cai para 9,5
+// mi de doses contra 16,6 mi em 2025 por ter menos vacinas na conta, não por
+// vacinar menos (conferido no gamma em 01/12/2026). Os nomes são os do banco.
+const VACINAS_AUSENTES: Readonly<Record<number, readonly string[]>> = {
+  2023: ["Influenza", "Hepatite B (<= 1 dia)", "Hepatite B (<= 2 dias)"],
+};
+
+/**
+ * Vacinas do calendário que o banco não traz no ano; ano completo, lista vazia.
+ * O painel avisa que os totais desse ano não se comparam com os outros.
+ *
+ * @example vacinasAusentesNoAno(2023) // ["Influenza", "Hepatite B (<= 1 dia)", "Hepatite B (<= 2 dias)"]
+ */
+export const vacinasAusentesNoAno = (ano: number): readonly string[] =>
+  VACINAS_AUSENTES[ano] ?? [];
 
 /**
  * Subconsulta com as linhas de `sau_imunizacao.vw_imunizacao_anual` no formato

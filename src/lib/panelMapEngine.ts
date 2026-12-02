@@ -7,6 +7,7 @@ import type {
   Bounds,
   FitSources,
 } from "@/features/panelMap/mapLayers";
+import type { StateLabel } from "@/features/panelMap/stateLabels";
 import { type ChartImageSource, canvasImageSource } from "@/lib/chartImage";
 import type { BasemapKind } from "@/lib/panelMap/basemaps";
 import { type AridezOverlay, showAridez } from "@/lib/panelMap/panelMapAridez";
@@ -22,6 +23,7 @@ import {
 } from "@/lib/panelMap/panelMapInteraction";
 import {
   applyClassHighlight,
+  applyFlatPaint,
   applySelection,
   applyStateMunicipalLines,
   applyVeil,
@@ -32,6 +34,7 @@ import {
   showBasemap,
   type VeilFilters,
 } from "@/lib/panelMap/panelMapPaint";
+import { stateLabelMarkers } from "@/lib/panelMap/panelMapStateLabels";
 import {
   addPanelMapControls,
   panelMapOptions,
@@ -71,6 +74,9 @@ export interface PanelMapEngine {
   // área ficam cinza sólido (CLASS_MUTED_COLOR). Null desliga.
   setClassHighlight(filter: FilterSpecification | null): void;
   setAridez(overlay: AridezOverlay | null): void;
+
+  // Siglas dos estados (só no chapado): troca as anteriores; [] apaga todas.
+  setStateLabels(labels: readonly StateLabel[]): void;
   fitTo(bbox: Bounds): void;
   onMoveEnd(callback: (move: PanelMapMoveEnd) => void): void;
   onHover(callback: (hover: PanelMapHover | null) => void): void;
@@ -95,6 +101,14 @@ export type PanelMapEngineOptions = {
   // cheia, não. O moveend do gesto liberado continua trazendo `originalEvent`
   // (o handler manager do MapLibre o repassa), então segue virando filtro.
   cooperative: boolean;
+
+  // WHY opt-in: os painéis atuais seguem com basemap e opacidade 0.85; só o
+  // Cisternas pede o estilo chapado do Figma ("Novos painéis"). Default false.
+  flat?: boolean;
+
+  // +/−/bússola e escala no mapa. Default true; false não adiciona nenhum
+  // controle (o card chapado do Cisternas, por exemplo, fica limpo).
+  controls?: boolean;
   onReady: (engine: PanelMapEngine) => void;
 
   // O import do MapLibre ou o `new Map` falhou (ex.: navegador sem WebGL); o
@@ -109,7 +123,9 @@ function createMap(
 ): MaplibreMap {
   const map = new maplibre.Map(panelMapOptions(container, options));
 
-  addPanelMapControls(map, maplibre);
+  // WHY o `?? true` e não o default do destructuring: `controls` chega pelo
+  // objeto das opções, que os painéis atuais não enviam.
+  if (options.controls ?? true) addPanelMapControls(map, maplibre);
 
   return map;
 }
@@ -127,12 +143,27 @@ type PanelMapPaintControls = Pick<
   | "setAridez"
 >;
 
-function paintControls(map: MaplibreMap): PanelMapPaintControls {
+// WHY no-op no chapado: as camadas de basemap não existem no estilo, e o
+// MapLibre lança erro ao trocar a visibilidade de uma camada desconhecida.
+function basemapSwitch(map: MaplibreMap, flat: boolean) {
+  return (kind: BasemapKind) => {
+    if (!flat) showBasemap(map, kind);
+  };
+}
+
+function indicatorPainter(map: MaplibreMap, flat: boolean) {
+  return (paint: IndicatorPaint) => {
+    paintIndicator(map, paint);
+    if (flat) applyFlatPaint(map);
+  };
+}
+
+function paintControls(map: MaplibreMap, flat: boolean): PanelMapPaintControls {
   return {
-    setBasemap: (kind) => showBasemap(map, kind),
+    setBasemap: basemapSwitch(map, flat),
     setSources: (sources) => setSourceData(map, sources),
     setAreaStates: (states) => setAreaStatesData(map, states),
-    setIndicatorPaint: (paint) => paintIndicator(map, paint),
+    setIndicatorPaint: indicatorPainter(map, flat),
     setVeil: (veil) => applyVeil(map, veil),
     setSelection: (filter) => applySelection(map, filter),
     setStateMunicipalLines: (filter) => applyStateMunicipalLines(map, filter),
@@ -142,22 +173,28 @@ function paintControls(map: MaplibreMap): PanelMapPaintControls {
 }
 
 function engineFor(
+  maplibre: MaplibreModule,
   map: MaplibreMap,
-  municipal: boolean,
+  options: PanelMapEngineOptions,
   destroy: () => void,
 ): PanelMapEngine {
-  const moves = trackMoves(map, municipal);
+  const moves = trackMoves(map, options.municipal);
   const hover = trackHover(map);
+  const labels = stateLabelMarkers(maplibre, map);
 
   return {
-    ...paintControls(map),
+    ...paintControls(map, options.flat ?? false),
+    setStateLabels: labels.set,
     fitTo: moves.fitTo,
     onMoveEnd: moves.onMoveEnd,
     onHover: hover.onHover,
     setHoverLevel: hover.setHoverLevel,
     onMapClick: trackMapClicks(map).onMapClick,
     toImageSource: () => canvasImageSource(map.getCanvas()),
-    destroy,
+    destroy: () => {
+      labels.clear();
+      destroy();
+    },
   };
 }
 
@@ -196,7 +233,7 @@ function mountMap(
   // seguinte, então o evento nunca dispara antes deste `once`.
   map.once("style.load", () => {
     if (!mount.destroyed) {
-      options.onReady(engineFor(map, options.municipal, destroy));
+      options.onReady(engineFor(maplibre, map, options, destroy));
     }
   });
 }

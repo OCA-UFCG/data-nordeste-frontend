@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildTerritorialWhere } from "@/features/panels/territorialSql";
+import {
+  buildTerritorialWhere,
+  toNullableNumber,
+} from "@/features/panels/territorialSql";
 
 const BASE = { ano: 2021, area: "semiarido" } as const;
 const ALL = { byYear: true, byMunicipality: true };
@@ -33,5 +36,13 @@ describe("buildTerritorialWhere", () => {
         { byYear: false, byMunicipality: false },
       ),
     ).toEqual({ sql: "semiarido = 'Sim'", params: [] });
+  });
+});
+
+describe("toNullableNumber", () => {
+  it("keeps a missing value apart from zero", () => {
+    expect(toNullableNumber(null)).toBeNull();
+    expect(toNullableNumber("0")).toBe(0);
+    expect(toNullableNumber("57836")).toBe(57836);
   });
 });

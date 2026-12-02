@@ -8,6 +8,10 @@ import type { ReactNode } from "react";
 // vêm do painel de aridez; `text` é o ícone do "Veja mais". `pen` e `penoff`
 // (alfabetizados e não alfabetizados, Figma da alfabetização) usam o traço da
 // lucide (pencil e pencil-off): o HTML do protótipo não traz esses desenhos.
+// `water` (gota do macrotema Segurança Hídrica) e os quatro `ci*` do painel de
+// Cisternas (casa, copo, trator e escola) vêm do protótipo navegável (`IC.drop`,
+// `IC.cihouse`, `IC.ciglass`, `IC.citractor` e `IC.cischool`), em traço como os
+// demais: a gota antes era o desenho preenchido do Figma e saiu do painel.
 const PATHS_24: Record<string, ReactNode> = {
   pen: (
     <>
@@ -21,6 +25,36 @@ const PATHS_24: Record<string, ReactNode> = {
       <path d="m12.829 7.172 4.359-4.346a1 1 0 1 1 3.986 3.986l-4.353 4.353" />
       <path d="m15 5 4 4" />
       <path d="m2 2 20 20" />
+    </>
+  ),
+
+  // Gota de água do macrotema Segurança Hídrica (`IC.drop` do protótipo).
+  water: <path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z" />,
+
+  // Ícones do painel de Cisternas (`IC.cihouse`, `IC.ciglass`, `IC.citractor`
+  // e `IC.cischool` do protótipo): casa, copo d'água, trator e escola.
+  cihouse: (
+    <>
+      <path d="M3 11l9-8 9 8M5 9.5V21h14V9.5" />
+      <path d="M12 10.5s3 3.2 3 5.2a3 3 0 0 1-6 0c0-2 3-5.2 3-5.2z" />
+    </>
+  ),
+  ciglass: (
+    <>
+      <path d="M5 4h14l-2 17H7zM6 9h12" />
+      <path d="M12 12s2 2.1 2 3.5a2 2 0 0 1-4 0c0-1.4 2-3.5 2-3.5z" />
+    </>
+  ),
+  citractor: (
+    <>
+      <circle cx="7" cy="16" r="4" />
+      <circle cx="18.5" cy="17.5" r="2.5" />
+      <path d="M5 12V5h7l2 6h6v5M11 16h5M10 5l1 6h3" />
+    </>
+  ),
+  cischool: (
+    <>
+      <path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6" />
     </>
   ),
   idh: (
@@ -81,6 +115,12 @@ const PATHS_24: Record<string, ReactNode> = {
       <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.5 2 8 0 5.5-4.8 10-10 10z" />
       <path d="M2 21c0-3 1.9-5.4 5-6 3-.5 6-2 7-5" />
     </>
+  ),
+
+  // Chave inglesa dos painéis de Infraestrutura e Saneamento (o "Tools
+  // wrench" do Figma do destino do lixo), no traço da lucide (wrench).
+  wrench: (
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
   ),
 
   // Cruz de hospital dos painéis de Saúde: o "Local hospital" do Figma da
@@ -162,6 +202,15 @@ const PATHS_24: Record<string, ReactNode> = {
     <>
       <path d="M3 3v18h18" />
       <path d="M6 17V9l4 4 4-6 3 4 3-3v9z" />
+    </>
+  ),
+
+  // Centros POP do painel de população em situação de rua (`IC.ruhouse` do
+  // protótipo): a casa dos estabelecimentos com um coração no lugar da cruz.
+  houseHeart: (
+    <>
+      <path d="M3 11l9-8 9 8v10H3z" />
+      <path d="M12 18s-3.5-2-3.5-4.2a1.9 1.9 0 0 1 3.5-1 1.9 1.9 0 0 1 3.5 1C15.5 16 12 18 12 18z" />
     </>
   ),
 

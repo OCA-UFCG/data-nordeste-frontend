@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildHBarGeometry, fitHBarLabel } from "@/features/panels/hbarChart";
+import {
+  buildHBarGeometry,
+  fitHBarLabel,
+  wrapHBarLabel,
+} from "@/features/panels/hbarChart";
 
 const ROWS = [
   { label: "Mais de 500 mil", value: 5.6, color: "#FFD65A" },
@@ -87,5 +91,49 @@ describe("fitHBarLabel", () => {
 
     expect(fitted.endsWith("…")).toBe(true);
     expect(fitted.length).toBeLessThanOrEqual(Math.floor(160 / 6.4));
+  });
+});
+
+describe("fitHBarLabel with a smaller font", () => {
+  it("fits more characters at 11 px than at 12 px", () => {
+    const label = "Cedro de São João (SE)";
+
+    expect(fitHBarLabel(label, 112, 11).length).toBeGreaterThan(
+      fitHBarLabel(label, 112).length,
+    );
+  });
+});
+
+describe("wrapHBarLabel", () => {
+  it("breaks a long name between words, like the Figma mobile", () => {
+    expect(wrapHBarLabel("Cedro de São João (SE)", 112, 11)).toEqual([
+      "Cedro de São João",
+      "(SE)",
+    ]);
+    expect(wrapHBarLabel("Lafaiete Coutinho (BA)", 112, 11)).toEqual([
+      "Lafaiete Coutinho",
+      "(BA)",
+    ]);
+  });
+
+  it("keeps a short name on one line", () => {
+    expect(wrapHBarLabel("Parari (PB)", 112, 11)).toEqual(["Parari (PB)"]);
+  });
+
+  it("cuts what does not fit in the second line", () => {
+    const lines = wrapHBarLabel(
+      "Central de Notificação, Captação e Distribuição de Órgãos",
+      112,
+      11,
+    );
+
+    expect(lines).toHaveLength(2);
+    expect(lines[1].endsWith("…")).toBe(true);
+  });
+
+  it("falls back to the one-line cut for a single word wider than the line", () => {
+    expect(wrapHBarLabel("Abcdefghijklmnopqrstuvwxyz", 60, 12)).toEqual([
+      fitHBarLabel("Abcdefghijklmnopqrstuvwxyz", 60, 12),
+    ]);
   });
 });

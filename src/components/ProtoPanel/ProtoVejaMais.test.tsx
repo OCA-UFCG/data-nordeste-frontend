@@ -161,4 +161,66 @@ describe("ProtoVejaMais", () => {
       screen.getAllByRole("listitem").map((item) => item.textContent),
     ).toEqual(["A.", "B."]);
   });
+
+  it("mostra a mensagem do painel quando ainda não há análise", () => {
+    render(
+      <ProtoVejaMais
+        analysis={null}
+        state="ok"
+        emptyText="A análise deste painel ainda está em preparação."
+      />,
+    );
+    fireEvent.click(toggle());
+
+    expect(
+      screen.getByText("A análise deste painel ainda está em preparação."),
+    ).toBeInTheDocument();
+  });
+
+  it("mantém a mensagem padrão sem emptyText", () => {
+    render(<ProtoVejaMais analysis={null} state="ok" />);
+    fireEvent.click(toggle());
+
+    expect(
+      screen.getByText(
+        "Não há texto disponível para a combinação de filtros selecionada.",
+      ),
+    ).toBeInTheDocument();
+  });
+});
+
+// Desenhos do ícone: o "text" do padrão e a gota do Cisternas (`water`).
+const TEXT_ICON_PATH = "M4 6h16M4 10h16M4 14h10M4 18h7";
+const WATER_ICON_PATH =
+  "M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z";
+
+describe("ProtoVejaMais icon", () => {
+  beforeEach(stubPanelBrowserApis);
+
+  it("usa o ícone de texto quando nenhum é passado", () => {
+    const { container } = render(
+      <ProtoVejaMais analysis={analysis("Semiárido.")} state="ok" />,
+    );
+
+    expect(
+      container.querySelector(`path[d="${TEXT_ICON_PATH}"]`),
+    ).not.toBeNull();
+    expect(container.querySelector(`path[d="${WATER_ICON_PATH}"]`)).toBeNull();
+  });
+
+  it("usa o ícone passado no lugar do texto", () => {
+    const { container } = render(
+      <ProtoVejaMais
+        analysis={analysis("Semiárido.")}
+        state="ok"
+        icon="water"
+      />,
+    );
+
+    expect(
+      container.querySelector(`path[d="${WATER_ICON_PATH}"]`),
+    ).not.toBeNull();
+    expect(container.querySelector(`path[d="${TEXT_ICON_PATH}"]`)).toBeNull();
+    expect(toggle().textContent).toContain("Veja análise");
+  });
 });

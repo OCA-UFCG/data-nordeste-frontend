@@ -10,6 +10,7 @@ import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildHBarGeometry,
   fitHBarLabel,
+  wrapHBarLabel,
   type HBarGeometry,
   type HBarRow,
 } from "@/features/panels/hbarChart";
@@ -21,7 +22,7 @@ const MUTED = "#595557";
 
 // Coluna dos nomes: o protótipo encurta os rótulos no celular.
 const LABEL_WIDTH = { wide: 132, narrow: 104 } as const;
-const NARROW_WIDTH = 520;
+export const HBAR_NARROW_WIDTH = 520;
 
 export type HBarLabelWidth = { wide: number; narrow: number };
 
@@ -46,7 +47,60 @@ export type ProtoHBarChartProps = {
   // ele, passe `valueRoom` para a nota caber à direita da barra mais longa.
   note?: (row: HBarRow) => string | null;
   valueRoom?: number;
+
+  // Nome longo em até duas linhas, quebrando entre palavras ("Cedro de São
+  // João" / "(SE)"), em vez de cortado com "…". Para nomes de município, que
+  // no celular perdem a UF no corte.
+  wrapLabels?: boolean;
   svgRef?: Ref<SVGSVGElement>;
+};
+
+// Entrelinha do nome em duas linhas (fonte de 12 px).
+const LABEL_LINE_HEIGHT = 14;
+
+// O nome (o `shortLabel` no gráfico estreito, se houver) em uma linha cortada
+// com "…" ou, com `wrap`, em até duas linhas centradas na barra.
+// INTENTIONAL: numa linha só, o mesmo `<text>` de antes (sem `<tspan>`), para
+// o SVG dos outros painéis não mudar.
+const RowLabel = ({
+  row,
+  labelWidth,
+  narrow,
+  wrap,
+}: {
+  row: HBarGeometry;
+  labelWidth: number;
+  narrow: boolean;
+  wrap: boolean;
+}) => {
+  const label = narrow ? row.shortLabel ?? row.label : row.label;
+  const lines = wrap
+    ? wrapHBarLabel(label, labelWidth)
+    : [fitHBarLabel(label, labelWidth)];
+  const y = row.centerY + 4 - ((lines.length - 1) * LABEL_LINE_HEIGHT) / 2;
+  const textProps = {
+    x: row.labelX,
+    y,
+    textAnchor: "end",
+    fontSize: 12,
+    fill: INK,
+  } as const;
+
+  if (lines.length === 1) return <text {...textProps}>{lines[0]}</text>;
+
+  return (
+    <text {...textProps}>
+      {lines.map((line, index) => (
+        <tspan
+          key={line}
+          x={row.labelX}
+          dy={index === 0 ? 0 : LABEL_LINE_HEIGHT}
+        >
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
 };
 
 type HBarHover = { row: HBarGeometry } & TooltipAt;
@@ -66,6 +120,7 @@ const HBarRows = ({
   formatValue,
   note,
   narrow,
+  wrap,
   onHover,
 }: {
   rows: HBarGeometry[];
@@ -73,6 +128,7 @@ const HBarRows = ({
   formatValue: (value: number) => string;
   note?: (row: HBarRow) => string | null;
   narrow: boolean;
+  wrap: boolean;
   onHover: (hover: HBarHover | null) => void;
 }) => (
   <>
@@ -87,18 +143,12 @@ const HBarRows = ({
         }
         onPointerLeave={() => onHover(null)}
       >
-        <text
-          x={row.labelX}
-          y={row.centerY + 4}
-          textAnchor="end"
-          fontSize={12}
-          fill={INK}
-        >
-          {fitHBarLabel(
-            narrow ? row.shortLabel ?? row.label : row.label,
-            labelWidth,
-          )}
-        </text>
+        <RowLabel
+          row={row}
+          labelWidth={labelWidth}
+          narrow={narrow}
+          wrap={wrap}
+        />
         <rect
           x={row.barX}
           y={row.y}
@@ -171,7 +221,7 @@ const ReferenceLine = ({
 // balão; com ela, as barras não teriam espaço ao lado dos nomes.
 const useHBarLayout = (props: ProtoHBarChartProps) => {
   const { ref, width } = useElementWidth();
-  const narrow = width < NARROW_WIDTH;
+  const narrow = width < HBAR_NARROW_WIDTH;
   const labels = props.labelWidth ?? LABEL_WIDTH;
   const labelWidth = narrow ? labels.narrow : labels.wide;
   const geometry = width
@@ -233,6 +283,7 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
             formatValue={props.formatValue}
             note={narrow ? undefined : props.note}
             narrow={narrow}
+            wrap={props.wrapLabels ?? false}
             onHover={setHover}
           />
         </svg>

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CLASS_MUTED_COLOR, veilFilters } from "@/features/panelMap/mapLayers";
 import {
   applyClassHighlight,
+  applyFlatPaint,
   applyVeil,
   setAreaStatesData,
 } from "@/lib/panelMap/panelMapPaint";
@@ -146,5 +147,41 @@ describe("estado escolhido recortado pela área", () => {
     expect(
       map.sources.get(PANEL_MAP_SOURCE.areaStatesOutside)?.setData,
     ).toHaveBeenCalledWith(outside);
+  });
+});
+
+describe("applyFlatPaint", () => {
+  it("pinta de branco o perímetro da área de interesse", () => {
+    const map = new MaplibrePaintFake();
+
+    applyFlatPaint(map.asMap());
+
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      PANEL_MAP_LAYER.areaOutline,
+      "line-color",
+      "#ffffff",
+    );
+  });
+
+  it("deixa o preenchimento opaco e o contorno estadual branco de 1.5px", () => {
+    const map = new MaplibrePaintFake();
+
+    applyFlatPaint(map.asMap());
+
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      PANEL_MAP_LAYER.indicatorFill,
+      "fill-opacity",
+      1,
+    );
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      PANEL_MAP_LAYER.stateOutline,
+      "line-color",
+      "#ffffff",
+    );
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      PANEL_MAP_LAYER.stateOutline,
+      "line-width",
+      1.5,
+    );
   });
 });

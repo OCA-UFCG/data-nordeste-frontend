@@ -32,7 +32,7 @@ const tipoRows = ({ tipos }: SaudePanelData) =>
   }));
 
 /**
- * Card "Estabelecimentos por tipo": uma barra por tipo de unidade do CNES, do
+ * Card "Distribuição por tipo de estabelecimento de saúde": uma barra por tipo de unidade do CNES, do
  * maior para o menor, com rolagem (`.sa-scroll` do protótipo). Na tela larga,
  * a lista ocupa a altura do mapa ao lado; a imagem baixada leva todos os tipos.
  *

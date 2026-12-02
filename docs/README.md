@@ -616,9 +616,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 - **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
   (header button after "Relatório"). Today: PIB, IDH, IDHM, Perfil demográfico,
-  Aridez, Analfabetismo, Estabelecimentos de saúde and População quilombola;
-  FNE and the `-powerbi`
-  variants stay out of the catalog.
+  Aridez, Analfabetismo, Alfabetização quilombola and indígena,
+  Estabelecimentos de saúde, População em situação de rua, População
+  quilombola, Imunização, Cisternas and Destino do lixo; FNE and the
+  `-powerbi` variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
   cannot read that runtime variable; it shows when `NEXT_PUBLIC_APP_ENV` is
@@ -630,6 +631,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `src/features/experimental/panels.ts`. The card links to `/demo/<route>` in
   the same tab. A demo whose post is missing is left out; a Contentful failure
   shows the page with no cards and logs `experimental_panels_contentful_failed`.
+  `EXPERIMENTAL_PANELS_QUERY` asks for up to 50 posts; it used to ask for 10,
+  and the 11th panel (Destino do lixo) silently had no card. A test in
+  `panels.test.ts` keeps the limit above the number of panels.
 - **Header width:** with the extra item, the desktop menu at 1440 px ends about
   60 px past the content's right edge (still inside the viewport).
 
@@ -1160,6 +1164,54 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   reset), `useProtoCardMenuValue` (share link and poster context) and
   `ProtoPanelFooter` (source and catalog button), all in `ProtoPanel/`.
 
+## Homeless Population Panel Demo (`/demo/populacao-em-situacao-de-rua`)
+
+- Reference: section `#rua` of the same prototype HTML (`renderRua`, `RU_*`).
+  Tone `perfil` (the Demografia pink; no new tone), icons `users` (title and
+  people) and `houseHeart` (Centros POP, the prototype's `IC.ruhouse`).
+  Contentful "panels" entry `populacaorua` (`/data-panel/populacaorua`). The
+  cover h1 is the prototype's "População em situação de rua no CadÚnico"
+  (`ProtoCover` `heading`); breadcrumb and filter bar use the short title.
+- Data: `dem_rua.dados_brutos_pop_rua` (6-digit `cd_mun`) joined to
+  `dem_rua.auxiliar` (7-digit `cd_mun`, `nm_mun` without UF, area flags `ne`,
+  `semi_21`, `caat_24`, `ass_21`). **Not `dem_rua.vw_pop`:** it wraps every
+  metric in `COALESCE(..., 0)`, turning "no data" into zero. The panel keeps
+  the NULLs (`RUA_VIEW` in `features/panels/rua/ruaPanel.ts`), so a SUM of
+  only NULLs stays NULL and the UI shows a gap or "sem dado".
+- Years 2022–2026. 2022–2025 are the December snapshot of the CadÚnico;
+  **2026 is March/2026 (partial year)**. The year filter labels stay plain
+  years; every card's ⓘ text says 2026 is March.
+- Coverage gaps (by design, not bugs): Centros POP start in 07/2023 (2022 is
+  NULL → big number "—" / "sem dado neste ano"); crianças e adolescentes only
+  exist for 2022 and 2025 (gaps in the line chart, isolated points are just a
+  marker); PCD and idosos come from BPC records and cover 300–553
+  municipalities, so their sums are partial.
+- Cards and the filters they depend on (`features/panels/rua/ruaCardState.ts`):
+  two big numbers, `pair` variant (pessoas "57,84 mil", Centros POP) — all
+  filters; Famílias e pessoas (`ProtoColumnChart`, two series with value
+  labels), Crianças/PCDs/idosos (`ProtoLineChart`) and Bolsa Família
+  (single-series columns, full width) — Área/Estado/Município, every year;
+  map — Área/Ano (all municipalities of the area, like Saúde); income bands
+  (`ProtoDonutChart` variant `list`; bands count families and add up to total families) — all
+  filters; Top 5 (semantic table, total of the recorte in `tfoot`) —
+  Área/Estado/Ano, it ignores Município, so its subtitle drops the
+  municipality (`dropSelectedMunicipios`). Zero is data: the CadÚnico records
+  0 for a municipality with nobody registered (981 of 1,794 in 2026, e.g.
+  Passira-PE), and the cards show 0. Only a recorte with no rows at all
+  (`resumo === null`, null sum, like PIB) shows the no-data notice and the map
+  alone. Saúde/Analfabetismo treat `<= 0` as empty, which is harmless there
+  because a zero practically never happens; here it would hide most
+  municipalities.
+- Map: `indicator="valores"` with `RUA_MAP_CLASSES` (the prototype's `RU_CL`):
+  `0` is a real class (most municipalities), then 1–10, 11–50, 51–100,
+  101–500 and an open "Mais de 500". Counts add up, so no `stateValues`.
+- Deviations from the prototype: column legends sit above the chart (shared
+  `ProtoSeriesLegend`), not below; on phones the Famílias e pessoas labels keep
+  "mil" and hide when the column is too narrow, instead of the prototype's
+  "em milhares" subtitle; Centros POP without data shows the shared "—" /
+  "sem dado neste ano" of `ProtoStatCards`; the map box has a fixed height
+  (560 px) rather than stretching to the stacked cards. No "Veja mais".
+
 ## Quilombola Population Panel Demo (`/demo/populacao-quilombola`)
 
 - Reference: section `quilombola` (default panel) of the same prototype HTML.
@@ -1185,8 +1237,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Shares do not add up, so the map gets `stateValues` (sum of quilombola /
   sum of population per UF).
 - New shared pieces in `ProtoPanel/`: `ProtoPyramidCard` and `ProtoSexoCard`
-  (taken out of Perfil, which now wraps them), `ProtoDonutChart` (geometry in
-  `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the
+  (taken out of Perfil, which now wraps them), `ProtoDonutChart` (one component for every panel donut: variant
+  `center` here and in Lixo, `list` in Rua; geometry in `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the
   `valores` indicator; Saúde and Analfabetismo still have their own copy).
 
 ## Municipal HDI Panel Demo (`/demo/idhm`)
@@ -1238,12 +1290,19 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   idade", "1 ano de idade", "Multifaixa etária"); Caatinga in `caat_24`.
   `IMUNIZACAO_ROWS` (`imunizacaoRows.ts`) renames the columns. Checked on
   gamma on 01/12/2026.
-- Years 2024–2025 only. 2026 is the current year and incoherent in the source
-  (partial doses, coverages above the closed years; INC-5 of the chatbot's
-  database notes). 2023 has no Influenza (the whole "Multifaixa etária"
-  group) and no Hepatitis B ≤ 1/≤ 2 days, so its totals are not comparable
-  (9.5 mi doses against 16.6 mi in 2025). 2024 and 2025 have 19 vaccines
-  each; only the oral polio booster (2024) becomes the VIP booster (2025).
+- Years 2023–2025, the same as the Power BI. 2026 stays out: it is the current
+  year and incoherent in the source (partial doses, coverages above the
+  closed years; INC-5 of the chatbot's database notes). 2023 has no Influenza
+  (the whole "Multifaixa etária" group) and no Hepatitis B ≤ 1/≤ 2 days, so
+  its totals are not comparable (9.5 mi doses against 16.6 mi in 2025); the
+  panel shows `ImunizacaoAnoAviso` (a `ProtoInlineNotice` above the cards)
+  for the years listed in `vacinasAusentesNoAno`. 2024 and 2025 have 19
+  vaccines each; only the oral polio booster (2024) becomes the VIP booster
+  (2025).
+- Compared with the Power BI on 01/12/2026 (its own query responses against
+  `loadImunizacaoPanel`): 3 years × 4 areas, every state, sample
+  municipalities and the whole map matched value for value. The Power BI
+  shows 2023 with the same missing vaccines.
 - Doses and target population in the big numbers and columns are sums over
   every vaccine (as in the Power BI); the ⓘ texts say they are not people.
   Coverage is always aggregate: summed doses ÷ summed target, never the mean
@@ -1264,3 +1323,189 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   110%"). Vaccine names are shown as the database spells them ("1° Dose").
 - No "Fonte dos dados" line above the catalog button (team decision of
   30/11/2026 for the new panels).
+
+## Cisternas Panel Demo (`/demo/cisternas`)
+
+- Reference: Figma "Data Nordeste 2.0" → page "Novos painéis" → section
+  "Cisternas" (desktop and mobile frames). Same row layout as Saúde (A: four
+  big numbers, B: evolution, C: map beside the uses donut and the stacked
+  municipal bars, `ProtoStackedHBarChart`). Tone `hidrica`, icon `water`,
+  macrotheme "Segurança Hídrica" (`CISTERNAS_MACROTHEME`, used when Contentful
+  does not answer). Texts come from the Contentful "panels" entry `cisternas`
+  (`loadDemoPanelContent`); without it the page keeps the defaults and only
+  the related section disappears.
+- Data: `hidr_cisternas.view_cisternas_todos_anos` (checked in gamma on
+  01/12/2026). One row per municipality and year: 2.074 SUDENE municipalities,
+  years 2010 and 2020–2026. Area flags (`ne`, `semi_21`, `caat_24`, `aas_21`)
+  and `sigla_uf` are in the view itself, so the panel does no join
+  (`CISTERNAS_VIEW`).
+- Schema `hidr_cisternas` (gamma, 01/12/2026): besides `view_cisternas_todos_anos`
+  it has one view per year (`view_cisternas_2010` … `_2025`, no 2026),
+  `view_cisternas_todos_anos_old`, `auditoria_cisternas_totais` and the load
+  tables (`carga_*`, `raw_*`). Only `view_cisternas_todos_anos` has every year
+  and the area flags. The demo is published only on gamma.
+- Values are a cumulative stock up to the selected year, not a yearly flow.
+  `tot_cisternas = i_agua_total + ii_agua + escolares`, so the three uses add
+  up to the total.
+- Nordeste 2026 reference totals: 1.278.849 cisternas in total, 1.108.343 for
+  `i_agua_total`, 162.612 for `ii_agua` and 7.894 for `escolares`.
+- Map: ignores Estado and Município, like PIB, so the legend does not change
+  with each filter. It uses the opt-in `variant="flat"` of `PanelMap`
+  (Figma "Novos painéis"): no basemap tiles, ocean `#d3f2fa`, neighbouring
+  states grey from `estados.geojson`, white state and area outlines, opaque
+  municipality fill, state abbreviations as DOM markers
+  (`features/panelMap/stateLabels.ts`; they are not in the downloaded image),
+  no controls in the card (zoom only in fullscreen) and legend chips without
+  counts. Every other panel keeps the basemap style. Ranking, evolution and uses follow the full filter.
+- "Veja análise" text comes from the navigable prototype (`ciText()`), built by
+  `features/panels/cisternas/cisternasAnalise.ts` from the filters: "Panorama"
+  (largest use share of the total) and "Evolução" (first year, 2020 when it
+  is in the series, and the selected year). Null without cisterna in the
+  territory.
+- Source: SESAN. No "Fonte dos dados" line above the catalog button (team
+  decision, like Imunização); the source goes in the downloaded image
+  (`CISTERNAS_CARD_SOURCE`).
+- Zero is a real value, not missing data: the view has one row per
+  municipality and year, and SESAN reports 0 explicitly (Fortaleza: rows
+  "validado" with 0 from 2023 to 2026). The programme serves only rural
+  families and schools, so capitals stay at 0. The empty notice says
+  "nenhuma cisterna entregue", not "não há dados".
+- Partial year: the load is monthly. `mesReferencia` is
+  `MAX(ref_total_fonte)` of the selected year, read from
+  `final_tecnologias_sociais_de_acesso_a_agua` (the view does not expose it).
+  On 01/12/2026, 2010–2025 end in December and 2026 in April; a notice above
+  the cards says the year goes "até abril". The Power BI shows 2026 in the
+  cards but drops it from the evolution chart.
+
+## Household Waste Panel Demo (`/demo/destino-do-lixo`)
+
+- Replaces the Power BI `lixo` panel ("Domicílios por destino do lixo",
+  Contentful entry `lixo`, post `/data-panel/lixo`, "Painel de
+  Infraestrutura e Saneamento"). Code: `features/panels/lixo/` (data, "Veja
+  análise", card states, map classes) and `components/LixoDashboard/` (copy in
+  `lixoTexts.ts`, colours in `lixoTheme.ts`). New tone `infra` (Figma navy:
+  `#0625AC` icon box, `#001A72` icon on the `#E5EEFF` chip) and icon `wrench`.
+- Data: `infra_destino_lixo.destinacao_lixo_geral_view`, one row per
+  municipality and census (2010 and 2022, 2.074 municipalities of the Sudene
+  area in each). `cd_mun` is bigint; Caatinga in `caat_25`; `nm_mun` has no
+  UF. `total` equals the sum of the six destinations in every row (checked on
+  gamma on 01/12/2026). `LIXO_DESTINOS` (`lixoRows.ts`) lists them in the Figma
+  order with their view column.
+- Two indicators, as in the Power BI: the first big number is only
+  "coletado no domicílio por serviço de limpeza" ÷ total (74,6% for the
+  Nordeste in 2022); the series, the map and the "Veja análise" use "com
+  coleta" = coletado + caçamba (83,3%; `domiciliosComColeta`). The ⓘ texts say
+  which is which.
+- Cards: two big numbers (coletado, jogado em terreno baldio), the census
+  series (`ProtoColumnChart`, axis fixed at 100%, ignores the Ano filter), the
+  destinations donut, the map (`ProtoValuesMapCard`, `LIXO_MAP_CLASSES`: exact
+  0%, then 0–25, 25–50, 50–75, over 75%, labels closed at tenths) and every
+  municipality of the selection as 100% bars, largest number of households
+  first (the Power BI orders by households with collection and stops at 1.000
+  rows).
+- New shared pieces: `ProtoDonutChart` (variant `center`) got `legend="table"` (label and % right
+  aligned, beside the donut from 520 px of chart width and below it on
+  phones, no % on the arcs; geometry in `buildDonutTableLayout` and
+  `wrapLegendLabel`); `ProtoStackedBarList` (generic 100% bars with axis,
+  legend and delegated tooltip; `features/panels/stackedShares.ts`). The
+  Aridez municipal list still has its own copy, and on phones its rows
+  overlap (the `li` shrinks to 26 px in the scrolling flex column); the new
+  list fixes it with `shrink-0`.
+- Compared with the Power BI on 01/12/2026 (its own query responses against
+  `loadLixoPanel`): 2 censuses × 4 areas, the 11 states, 8 municipalities in
+  both years, the municipal list and the whole map (Nordeste and Sudene):
+  94.348 values, no difference.
+- The "Saiba mais" is the Contentful description, copied into
+  `lixoTexts.ts` with two missing spaces ("informações,as", "anose") and a
+  comma before the verb ("descartados, influencia") fixed.
+
+## Infant Mortality Panel Demo (`/demo/mortalidade-infantil`)
+
+- Reference: Figma "Mortalidade infantil · desktop" and "· mobile" (team copy
+  of "Data Nordeste 2.0"; the MCP needs a file the account's plan owns) and
+  section `#mortalidade` of the prototype HTML. Tone `saude`, icon `health`.
+  Contentful "panels" entry `mortalidade` (`/data-panel/mortalidade`).
+- Data: `sau_mortalidade.vw_mortalidade` (DATASUS), checked in gamma on
+  30/11/2026: one row per municipality and year (2010, 2020–2025), with
+  `nascidos` and `obitos_infantis`; 2.074 municipalities (11 UFs, Sudene area).
+  - **The view has a "Brasil" row** (`cd_mun = 0`, null area flags) in every
+    year; `MORTALIDADE_VIEW` drops it explicitly (INC-1 in
+    `chatbot/docs/inconsistencias-do-banco.md`).
+  - The Sudene flag here is **`ass_21`**, not `aas_21` as in the other views.
+    `nm_mun` has no UF; the view appends it ("Parari (PB)").
+  - A municipality with no record comes with `nascidos = 0`: no rate (null),
+    shown as "sem dado" on the map.
+- Rate = `obitos × 1000 / nascidos` from the **summed counts** of the
+  selection (`taxaMortalidadeInfantil`), never the mean of municipal rates.
+  Nordeste 2025: 679.235 births, 8.907 deaths, 13,11, as in the Figma. The
+  map's state hover gets `stateValues` from summed counts
+  (`mortalidadeTaxaPorEstado`): without it, the shared map would add up the
+  municipal rates.
+- Cards: three big numbers (`ProtoStatCards` variant `trio`), the yearly rate
+  series (ignores Ano), the map, deaths by state and the 5 municipalities with
+  the highest rate. The rankings ignore the Município filter; the map ignores
+  Estado and Município, as in PIB. Rate ties sort by name (Parari before São
+  Félix do Piauí, both 111,11 in 2025), so the order does not depend on
+  Postgres.
+- Map classes (`MORTALIDADE_MAP_CLASSES`) are **provisional**: the Figma and
+  the prototype only label Baixo/Médio/Alto. Until the data team decides,
+  ≤ 10, 10–20 and > 20 deaths per 1.000 births. Small municipalities (fewer
+  than 20 births) reach 111 per 1.000, so any fixed limit keeps them "Alto".
+- Charts keep the standard `ProtoPanel` drawing (review of #464: where the
+  Figma and the panel standard differ, the standard wins). The only extras
+  are legibility options for many columns on a phone: `look` on
+  `ProtoColumnChart` (`hideValueAxis`, value/group font sizes, and
+  `look.narrow` below `COLUMN_NARROW_WIDTH`, 560 px) and `wrapLabels` on
+  `ProtoHBarChart` (municipality names in two lines instead of cut before
+  the UF). Values: `mortalidadeChartLooks.ts`. Without them, the charts draw
+  as before. The map card is the shared `ProtoValuesMapCard` with
+  `PROTO_MAP_FILL_CLASS`, as in the Lixo panel.
+- "Veja mais" (`buildMortalidadeAnalise`): panorama of the selection with the
+  first year of the series, the state with most deaths and every municipality
+  tied at the top rate.
+- Deliberate deviations from the Figma, all in shared components: the opening
+  text comes from Contentful (longer than the Figma's); the floating button
+  reads "Veja análise"; the map keeps the OSM basemap, municipal borders and
+  counts in the legend; cards keep 20 px side padding (Figma 16 px); the
+  big-number icon box is 28 px (Figma 40 px). Two-line names break a bit
+  earlier than the Figma (character-width estimate, as `fitHBarLabel`).
+
+## Sewage Panel Demo (`/demo/esgotamento-sanitario`)
+
+- Replaces the Power BI `saneamento` panel ("Domicílios por tipo de
+  esgotamento sanitário", Contentful entry `saneamento`, sewage only).
+  Figma: "Data Nordeste 2.0 (Copy)", page "Novos painéis" (desktop
+  `19412:161277`, mobile `19412:161403`). Design and decisions:
+  `docs/superpowers/specs/2026-12-01-painel-esgotamento-design.md`. Code:
+  `features/panels/esgotamento/` and `components/EsgotamentoDashboard/`. It
+  reuses the waste panel's tone `infra`, icon `wrench` and donut
+  `legend="table"`.
+- Data: `infra_esgotamento_sanitario.esgotamento_sanitario_geral`, one row per
+  municipality and census (2000, 2010, 2022; 1.794 Nordeste municipalities in
+  2022). The seven category columns add up to `total` in every row. Area flags
+  are `ne`, `semi_21`, `caat_24` (not `caat_25` as in the waste view), `aas_21`;
+  `nm_mun` has no UF, so `ESGOTAMENTO_VIEW` builds "Nome (UF)". Percentages
+  are always the sum of the category over the sum of `total` (`sharePct`),
+  never an average of municipal shares. Nordeste 2022: 18.794.816
+  households, 40,2% sewer network, 1,5% without bathroom; the Figma's "1,8%"
+  for "Rio, lago…" is really 1,7%.
+- **2000:** the base has zero in fossa rudimentar, vala and rio/lago and puts
+  38,9% in "Outra forma". Whether that is the 2000 census or the ingestion is
+  unconfirmed (outside this repo). The year stays in the filter (decision of
+  01/12/2026); the donut drops zero categories (`esgotamentoSlices`) and the
+  card shows a note below it in 2000 (outside the downloaded image).
+- Cards: two big numbers (`pair`); the census series (`ProtoColumnChart`,
+  axis floor 50%, ignores Ano); the donut (center "18,8 Mi" with one decimal,
+  as in the waste panel); the map (`ProtoValuesMapCard`, `stateValues` per
+  UF, classes exact 0% / 0–25 / 25–50 / 50–75 / over 75%, ignores Estado and
+  Município); the 13 municipalities with most households without bathroom
+  (follows Área, Estado and Ano, ignores Município; subtitle via
+  `dropSelectedMunicipios`).
+- "Veja análise" is on with no text yet (decision of 01/12/2026):
+  `ProtoVejaMais` got an optional `emptyText` ("A análise deste painel ainda
+  está em preparação."); other panels keep the default message.
+- The "Fonte dos dados" line stays above the catalog button, as in this
+  panel's Figma (developer decision of 01/12/2026). INTENTIONAL: this differs
+  from the team decision of 30/11/2026 followed by the literacy, immunization
+  and infant mortality panels; revisit if that decision is meant for every
+  new panel.

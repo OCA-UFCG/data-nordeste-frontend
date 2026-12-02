@@ -22,10 +22,18 @@ export const EXPERIMENTAL_PANELS = [
     href: "/demo/estabelecimentos-de-saude",
   },
   {
+    link: "/data-panel/populacaorua",
+    href: "/demo/populacao-em-situacao-de-rua",
+  },
+  {
     link: "/data-panel/demografia_quilombola",
     href: "/demo/populacao-quilombola",
   },
   { link: "/data-panel/imunizacao", href: "/demo/imunizacao" },
+  { link: "/data-panel/cisternas", href: "/demo/cisternas" },
+  { link: "/data-panel/lixo", href: "/demo/destino-do-lixo" },
+  { link: "/data-panel/mortalidade", href: "/demo/mortalidade-infantil" },
+  { link: "/data-panel/saneamento", href: "/demo/esgotamento-sanitario" },
 ];
 
 export type ExperimentalPanel = { href: string; post: IPublication };

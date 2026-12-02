@@ -6,6 +6,7 @@ import {
   parseMunicipalityCodes,
   parseTerritorialFilters,
   serializeMunicipalityCodes,
+  withPeriod,
 } from "@/features/panels/territorialFilters";
 
 const RANGE = { first: 2010, last: 2023 };
@@ -159,5 +160,17 @@ describe("parseMunicipalityCodes", () => {
     expect(parseMunicipalityCodes(serializeMunicipalityCodes(codes))).toEqual(
       codes,
     );
+  });
+});
+
+describe("withPeriod", () => {
+  it("appends the first and last year the series has", () => {
+    expect(withPeriod("Nordeste", [2022, 2023, 2026])).toBe(
+      "Nordeste · 2022 a 2026",
+    );
+  });
+
+  it("keeps only the text when the series has no year", () => {
+    expect(withPeriod("Nordeste", [])).toBe("Nordeste");
   });
 });

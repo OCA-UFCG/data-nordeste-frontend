@@ -2,8 +2,12 @@
 
 import { type Ref, useState } from "react";
 import {
+  PROTO_CHART_INK,
+  ProtoChartAxis,
+} from "@/components/ProtoPanel/ProtoChartAxis";
+import {
   ProtoSeriesLegend,
-  useHiddenSeries,
+  useSeriesVisibility,
   type ProtoLegendSeries,
 } from "@/components/ProtoPanel/ProtoSeriesLegend";
 import {
@@ -14,16 +18,18 @@ import { PROTO_CHART_FONT } from "@/components/ProtoPanel/protoStyles";
 import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildColumnGeometry,
+  columnLabelFits,
+  GROUPED_COLUMN_LABEL,
+  resolveColumnLook,
   type ColumnChartGeometry,
+  type ColumnChartLook,
   type ColumnGroup,
+  type ColumnLookBase,
   type ColumnRect,
 } from "@/features/panels/columnChart";
 
-// Literais: a imagem baixada não enxerga as variáveis CSS do painel.
-const GRID = "#e6e3e4";
-const BASELINE = "#bdbabc";
-const INK = "#292829";
-const MUTED = "#595557";
+// Rótulo do valor da série única: maior, a coluna tem o vão só para si.
+const SINGLE_COLUMN_LABEL = { size: 13, weight: 600 } as const;
 
 export type ProtoColumnChartProps = {
   groups: readonly ColumnGroup[];
@@ -40,60 +46,56 @@ export type ProtoColumnChartProps = {
   formatValue: (value: number) => string;
   formatTick: (value: number) => string;
 
-  // Série única: o valor escrito acima de cada coluna, como no protótipo,
-  // com `formatLabel` (ex.: "6,1 mi"); sem ele, `formatValue`.
+  // O valor escrito acima de cada coluna, como no protótipo, com
+  // `formatLabel` (ex.: "6,1 mi"); sem ele, `formatValue`. Com várias séries,
+  // o rótulo é menor e some da coluna estreita demais para ele (fica no
+  // tooltip).
   showValues?: boolean;
   formatLabel?: (value: number) => string;
+
+  // Linhas de grade em cada marca do eixo; `false` deixa só a linha de zero
+  // (o protótipo do Cisternas), mantendo os rótulos do eixo.
+  showGrid?: boolean;
   minMax?: number;
   height: number;
   svgRef?: Ref<SVGSVGElement>;
+  look?: ColumnChartLook;
 };
+
+// `look`: opções de legibilidade de um gráfico com muitas colunas, com
+// `narrow` para o celular. Sem `look`, o desenho de sempre: os outros painéis
+// não mudam.
+const NO_LOOK: ColumnChartLook = {};
 
 type ColumnHover = { column: ColumnRect } & TooltipAt;
 
-const ColumnAxis = ({
-  geometry,
-  formatTick,
+const ColumnValue = ({
+  column,
+  text,
+  grouped,
+  fontSize,
 }: {
-  geometry: ColumnChartGeometry;
-  formatTick: (value: number) => string;
-}) => (
-  <>
-    {geometry.ticks.map((tick) => (
-      <g key={tick.value}>
-        <line
-          x1={geometry.plot.x1}
-          x2={geometry.plot.x2}
-          y1={tick.y}
-          y2={tick.y}
-          stroke={tick.value === 0 ? BASELINE : GRID}
-          strokeWidth={tick.value === 0 ? 1.5 : 1}
-        />
-        <text
-          x={geometry.plot.x1 - 8}
-          y={tick.y + 4}
-          textAnchor="end"
-          fontSize={11}
-          fill={MUTED}
-        >
-          {formatTick(tick.value)}
-        </text>
-      </g>
-    ))}
-    {geometry.groups.map((group) => (
-      <text
-        key={group.label}
-        x={group.x}
-        y={geometry.base + 18}
-        textAnchor="middle"
-        fontSize={12}
-        fill={INK}
-      >
-        {group.label}
-      </text>
-    ))}
-  </>
-);
+  column: ColumnRect;
+  text: string;
+  grouped: boolean;
+  fontSize?: number;
+}) => {
+  if (grouped && !columnLabelFits(text, column.width)) return null;
+  const font = grouped ? GROUPED_COLUMN_LABEL : SINGLE_COLUMN_LABEL;
+
+  return (
+    <text
+      x={column.x + column.width / 2}
+      y={column.y - (grouped ? 5 : 7)}
+      textAnchor="middle"
+      fontSize={fontSize ?? font.size}
+      fontWeight={font.weight}
+      fill={PROTO_CHART_INK}
+    >
+      {text}
+    </text>
+  );
+};
 
 // A cor da coluna: a do grupo, quando ele tem uma; senão, a da série.
 const columnColor = (
@@ -119,15 +121,21 @@ const tooltipTitle = (
 const Columns = ({
   geometry,
   colorOf,
+  grouped,
   showValues,
   formatValue,
   onHover,
+  look,
 }: {
   geometry: ColumnChartGeometry;
   colorOf: (column: ColumnRect) => string;
+
+  // Mais de uma série: o rótulo menor, que some da coluna estreita.
+  grouped: boolean;
   showValues: boolean;
   formatValue: (value: number) => string;
   onHover: (hover: ColumnHover | null) => void;
+  look: ColumnLookBase;
 }) => (
   <>
     {geometry.columns.map((column) => (
@@ -147,28 +155,17 @@ const Columns = ({
           onPointerLeave={() => onHover(null)}
         />
         {showValues ? (
-          <text
-            x={column.x + column.width / 2}
-            y={column.y - 7}
-            textAnchor="middle"
-            fontSize={13}
-            fontWeight={600}
-            fill={INK}
-          >
-            {formatValue(column.value)}
-          </text>
+          <ColumnValue
+            column={column}
+            text={formatValue(column.value)}
+            grouped={grouped}
+            fontSize={look.valueFontSize}
+          />
         ) : null}
       </g>
     ))}
   </>
 );
-
-const useColumnLegend = (series: ProtoColumnChartProps["series"]) => {
-  const { hidden, toggle } = useHiddenSeries<string>();
-  const visible = series.map((item) => !hidden.has(item.key));
-
-  return { hidden, toggle, visible };
-};
 
 /**
  * Gráfico de colunas em SVG dos painéis, de série única (os censos) ou
@@ -184,7 +181,8 @@ export const ProtoColumnChart = ({
 }: ProtoColumnChartProps) => {
   const { ref, width } = useElementWidth();
   const [hover, setHover] = useState<ColumnHover | null>(null);
-  const legend = useColumnLegend(props.series);
+  const legend = useSeriesVisibility(props.series);
+  const look = resolveColumnLook(props.look ?? NO_LOOK, width);
   const geometry = width
     ? buildColumnGeometry({
         width,
@@ -192,6 +190,7 @@ export const ProtoColumnChart = ({
         groups: props.groups,
         visible: legend.visible,
         minMax: props.minMax,
+        hideValueAxis: look.hideValueAxis,
       })
     : null;
   const hovered = hover ? props.series[hover.column.series] : null;
@@ -216,15 +215,23 @@ export const ProtoColumnChart = ({
             fontFamily={PROTO_CHART_FONT}
             className="block w-full overflow-visible [font-variant-numeric:tabular-nums]"
           >
-            <ColumnAxis geometry={geometry} formatTick={props.formatTick} />
+            <ProtoChartAxis
+              geometry={{ ...geometry, labels: geometry.groups }}
+              formatTick={props.formatTick}
+              showGrid={props.showGrid ?? true}
+              hideTickLabels={look.hideValueAxis}
+              labelFontSize={look.groupFontSize}
+            />
             <Columns
               geometry={geometry}
               colorOf={(column) =>
                 columnColor(column, props.groups, props.series)
               }
+              grouped={props.series.length > 1}
               showValues={props.showValues ?? false}
               formatValue={props.formatLabel ?? props.formatValue}
               onHover={setHover}
+              look={look}
             />
           </svg>
         ) : null}
