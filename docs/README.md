@@ -1708,7 +1708,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `data = await loadUcUnidadePanel(queryDataDb, parseUcParam(searchParams.uc))`
   and, on failure, `emptyUcUnidadePanel(uc)` with `failed`, like the IDHM
   page. Picking another unit only replaces `uc` in the URL and keeps every
-  other parameter (the tab's, for instance).
+  other parameter (the tab's, for instance). The tab reads `useSearchParams`,
+  so the page must stay dynamic (it awaits `searchParams`) or wrap the tab in
+  `<Suspense>`.
 - Data: `meio_ucs.vw_ucs` on gamma (checked 02/12/2026): 2.770 rows, one per
   municipality × unit; 833 units (`cd_cnuc`), all in the Sudene area.
   IMPORTANT: area and population belong to the unit and repeat on each of its
@@ -1722,9 +1724,12 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   combobox.
 - Short name ("Aldeia-Beberibe") and mobile label ("APA Aldeia-Beberibe") come
   from `features/panels/ucs/ucNome.ts`: drop the category (with the spellings
-  found in the view), the sphere and a leading "de/da/do"; Parque and
-  Floresta get no abbreviation ("PE" would read as Pernambuco). Checked over
-  the 833 names: 7 keep the full name.
+  found in the view), the sphere, a repeated "Rppn" and a leading "de/da/do";
+  Parque and Floresta get no abbreviation ("PE" would read as Pernambuco).
+  A name whose cut would start with a lowercase word or a type adjective
+  ("Marinho dos Abrolhos", "Botânico do Ceará") keeps the full name, and then
+  the label skips the abbreviation too. Checked over the 833 names: 11 keep
+  the full name, none repeats the category.
 - Map card: always "sem dado". There is no unit geometry in the database nor
   in the "Mapas_painéis" Drive folder; the data team was asked for the CNUC
   polygons (02/12/2026). The card keeps the 560/340 px height so the layout
