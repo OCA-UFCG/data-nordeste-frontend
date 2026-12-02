@@ -18,6 +18,7 @@ import re
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,6 +34,7 @@ from sql import (
     semiarido_select,
     state_indicator_select,
     states_select,
+    ucs_select,
     year_columns,
 )
 
@@ -67,9 +69,20 @@ MUNICIPIOS_SHP = SEMIARIDO_SOURCE_SHP
 # da mesma malha, para coincidir com as feições municipais desenhadas.
 AREA_STATES_SHP = SEMIARIDO_SOURCE_SHP
 # O Semiárido não tem polígono no Drive; listá-lo faz a lacuna aparecer no relatório.
+# Contorno das Unidades de Conservação: um GeoJSON por UC (`vector/ucs/`).
+UCS_SHP = "unidades_conservacao/shapefile/ucs_2025.shp"
+# WARNING: o shapefile das UCs veio sem `.prj` (Drive, 02/12/2026). As coordenadas
+# estão em graus no SIRGAS 2000 (lon -47,9 a -29,3; lat -20,2 a 1,0), como as outras
+# malhas; sem o `-s_srs` o ogr2ogr não reprojeta. Tirar quando o `.prj` chegar.
+UCS_SOURCE_SRS = "EPSG:4674"
+# INTENTIONAL: sem `-simplify`. A menor UC tem 0,11 ha (~33 m), e a tolerância das
+# malhas municipais (0,002°, ~200 m) a apagaria. Quem simplifica é o servidor, em
+# relação ao tamanho de cada UC (`src/features/panels/ucs/ucContorno.ts`).
+UCS_COORD_PRECISION = 6
 EXPECTED_SHAPEFILES = [
     *(spec["shp"] for spec in INDICATORS.values()),
     STATES_SHP,
+    UCS_SHP,
     *AREA_POLYGONS.values(),
     SEMIARIDO_SOURCE_SHP,
     "shapefile_geral/semiarido/semiarido.shp",
@@ -196,6 +209,62 @@ def build_municipios_vector(raw: Path, out: Path) -> None:
     shp = raw / MUNICIPIOS_SHP
     features = ogr_features(shp, municipios_select(layer_name(shp)))
     write_feature_collection(out / "vector" / "municipios.geojson", features)
+
+
+def uc_code(cd_cnuc: str) -> str:
+    """Código do banco (`meio_ucs.vw_ucs.cd_cnuc`) a partir do do shapefile.
+
+    Exemplo: uc_code("0000.26.1928") -> "261928".
+    """
+    return cd_cnuc.replace(".", "").lstrip("0")
+
+
+def ucs_ogr_command(shp: Path, sql: str) -> list[str]:
+    """ogr2ogr das UCs: SIRGAS declarado, sem simplificar, 6 casas (~0,1 m)."""
+    return [
+        "ogr2ogr", "-f", "GeoJSON", "/vsistdout/", str(shp),
+        "-dialect", "sqlite", "-sql", sql,
+        "-s_srs", UCS_SOURCE_SRS, "-t_srs", "EPSG:4326",
+        "-lco", f"COORDINATE_PRECISION={UCS_COORD_PRECISION}",
+    ]
+
+
+def _polygons_of(geometry: dict) -> list:
+    if geometry["type"] == "Polygon":
+        return [geometry["coordinates"]]
+    if geometry["type"] == "MultiPolygon":
+        return list(geometry["coordinates"])
+    return []
+
+
+def group_uc_features(features: list[dict]) -> tuple[dict[str, dict], list[str]]:
+    """Junta as partes de cada UC num `MultiPolygon`, pela chave do banco.
+
+    O shapefile repete UCs em mais de um registro (3 em 02/12/2026): as partes são
+    unidas e os códigos repetidos voltam para o relatório. Registro sem geometria
+    é ignorado. Exemplo: dois registros "0000.24.4598" -> {"244598": MultiPolygon}.
+    """
+    parts: dict[str, list] = {}
+    counts: Counter = Counter()
+    for feature in features:
+        if not feature.get("geometry"):
+            continue
+        code = uc_code(str(feature["properties"]["cd_cnuc"]))
+        counts[code] += 1
+        parts.setdefault(code, []).extend(_polygons_of(polygon_parts(feature["geometry"])))
+    geometries = {code: {"type": "MultiPolygon", "coordinates": polygons} for code, polygons in parts.items()}
+    return geometries, sorted(code for code, n in counts.items() if n > 1)
+
+
+def build_ucs_vectors(raw: Path, out: Path) -> list[dict]:
+    """Um GeoJSON por UC em `<out>/vector/ucs/<código>.geojson`; devolve as issues."""
+    shp = raw / UCS_SHP
+    output = run(ucs_ogr_command(shp, ucs_select(layer_name(shp))))
+    geometries, repeated = group_uc_features(json.loads(output)["features"])
+    for code, geometry in geometries.items():
+        feature = {"type": "Feature", "properties": {"code": code}, "geometry": geometry}
+        write_feature_collection(out / "vector" / "ucs" / f"{code}.geojson", [feature])
+    return checks.repeated_uc_issues(UCS_SHP, repeated)
 
 
 def has_polygon(feature: dict) -> bool:
@@ -511,6 +580,7 @@ def build(raw: Path, out: Path, now: datetime | None = None) -> list[dict]:
     build_municipios_vector(raw, out)
     build_area_states_vectors(raw, out)
     build_areas_vector(raw, out)
+    issues += build_ucs_vectors(raw, out)
     palette, bounds, aridez_issues = build_aridez(raw, out)
     generated_at = (now or datetime.now(timezone.utc)).isoformat(timespec="seconds")
     write_json(out / "styles.json", build_styles(raw, palette))
