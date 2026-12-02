@@ -21,6 +21,7 @@ export const QuilombolaSexoCard = ({
   <ProtoSexoCard
     sexo={data.resumo ?? NO_SEXO}
     subtitle={withYear(place, data.filters.ano)}
+    info={QUILOMBOLA_CARD_INFO.sexo}
     {...status}
   />
 );

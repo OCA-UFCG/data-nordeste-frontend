@@ -19,14 +19,17 @@ export const QUILOMBOLA_CARD_TITLES = {
 
 export const QUILOMBOLA_CARD_INFO = {
   bigNumber:
-    "Pessoas que se autodeclaram quilombolas no recorte selecionado, segundo o Censo 2022.",
+    'A população quilombola é um grupo étnico-racial de caráter autodeclaratório, ou seja, depende da resposta dos entrevistados às perguntas "Você se considera quilombola?" e "Qual o nome da sua comunidade?", inseridas nos questionários do Censo Demográfico do Instituto Brasileiro de Geografia e Estatística (IBGE).',
+  municipios:
+    "Alguns municípios foram criados a partir do desmembramento de outros, o que explica a ausência de dados individualizados para esses municípios em censos demográficos anteriores à sua criação. Essas alterações territoriais devem ser consideradas na análise e na comparação dos dados populacionais ao longo do tempo.",
   map: "Participação das pessoas quilombolas na população total de cada município, em cinco classes. Clique em um estado para usá-lo como filtro do painel.",
+  sexo: "Quantidade da população quilombola por sexo (mulher e homem), de acordo com a região selecionada.",
   piramide:
-    "Pessoas quilombolas por faixa etária de 10 anos, separadas por sexo. Passe o mouse ou toque em uma faixa para ver os valores.",
+    "População quilombola por faixa etária de 10 anos, separada por sexo. Passe o mouse ou toque em uma faixa para ver os valores.",
   percentual:
-    "Municípios em que as pessoas quilombolas têm a maior participação na população total.",
+    "Retrata o percentual da população quilombola em relação à população total de cada município, conforme a autodeclaração registrada no Censo Demográfico.",
   territorio:
-    "Pessoas quilombolas que vivem dentro e fora de territórios quilombolas oficialmente delimitados.",
+    "Percentual da população quilombola que reside em territórios quilombolas oficialmente delimitados e fora deles. Para o mapeamento, o Censo Demográfico adotou os limites dos territórios oficiais e identificou agrupamentos de domicílios ocupados por quilombolas, com base na autodefinição.",
 } as const;
 
 // Subtítulo do ranking de percentual, fixo no protótipo.

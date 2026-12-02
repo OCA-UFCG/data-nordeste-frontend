@@ -11,8 +11,20 @@ export const PERFIL_CARD_SOURCE = "Fonte: IBGE · Data Nordeste";
 // Nota do ⓘ dos cards que comparam municípios entre censos (porte, dinâmica
 // populacional e população por município), com a redação da revisão de
 // conteúdo dos painéis. Uma cópia só: os três cards mudam juntos.
+// População por município saiu daqui: o texto-base dos ⓘ (painéis 2.0) deu a
+// ele uma redação própria, que já traz a nota do desmembramento.
 export const PERFIL_DESMEMBRAMENTO_NOTE =
   "Alguns municípios foram criados a partir do desmembramento de outros, o que explica a ausência de dados individualizados para esses municípios em censos demográficos anteriores à sua criação. Essas alterações territoriais devem ser consideradas na análise e na comparação dos dados populacionais ao longo do tempo.";
+
+// Textos do ⓘ, do texto-base dos ⓘ dos painéis 2.0 (revisão de conteúdo).
+export const PERFIL_POPULACAO_INFO =
+  "Total de pessoas que têm residência habitual no território selecionado, no ano de referência.";
+
+export const PERFIL_MUNICIPIOS_INFO =
+  "Número de habitantes de cada município no território e no ano selecionados. Ordenado do mais para o menos populoso. Alguns municípios foram criados pelo desmembramento de outros. O que explica a ausência de dados para esses municípios em censos demográficos anteriores à sua criação. A comparação entre censos pode refletir tanto mudanças na população quanto alterações no território de cada município.";
+
+export const PERFIL_SEXO_INFO =
+  "Número de mulheres e homens na população residente do território e no ano selecionados. Alguns municípios foram criados pelo desmembramento de outros e, por isso, não têm dados populacionais individualizados nos censos anteriores à sua criação.";
 
 export const PERFIL_SAIBA_MAIS_TITLE = "Saiba mais";
 

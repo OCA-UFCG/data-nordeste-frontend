@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { PanelMap, type PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { PanelMapCardActions } from "@/components/PanelMap/PanelMapCardActions";
 import { panelMapPosterInput } from "@/components/PanelMap/panelMapPoster";
@@ -23,7 +23,10 @@ export const PROTO_MAP_FILL_CLASS =
 export type ProtoValuesMapCardProps = {
   title: string;
   subtitle: string;
-  info: string;
+
+  // Texto simples vira um parágrafo; JSX (parágrafos e listas de faixas) passa
+  // como está.
+  info: ReactNode;
 
   // Fonte da imagem baixada ("Fonte: IBGE, Censo 2022 · Data Nordeste").
   source: string;
@@ -88,7 +91,7 @@ export const ProtoValuesMapCard = ({
       actions={
         <PanelMapCardActions
           title={title}
-          info={<p>{info}</p>}
+          info={typeof info === "string" ? <p>{info}</p> : info}
           imageSource={card.imageSource}
           engine={card.engine}
           poster={panelMapPosterInput(mapProps, card.geodata, poster)}

@@ -2,7 +2,6 @@
 
 import type { CisternasCardProps } from "@/components/CisternasDashboard/cisternasCardProps";
 import {
-  CISTERNAS_CARD_INFO,
   CISTERNAS_CARD_TITLES,
   CISTERNAS_USO_LABELS,
   CISTERNAS_VALUE_LABEL,
@@ -11,6 +10,7 @@ import {
   CISTERNAS_USO_SERIES,
   type CisternasUsoSerie,
 } from "@/components/CisternasDashboard/cisternasTheme";
+import { CISTERNAS_USO_INFO } from "@/components/CisternasDashboard/CisternasUsoInfo";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import {
@@ -67,7 +67,7 @@ export const CisternasUsoCard = ({
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={CISTERNAS_CARD_INFO.uso} />
+          <ProtoCardInfo title={TITLE} text={CISTERNAS_USO_INFO} />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

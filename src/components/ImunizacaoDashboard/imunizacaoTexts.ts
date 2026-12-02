@@ -40,16 +40,18 @@ export const IMUNIZACAO_MAP_NOTE =
 // Textos dos ⓘ. IMPORTANT: doses e público-alvo somam todas as vacinas; uma
 // criança toma várias doses e entra no público-alvo de várias vacinas, então
 // os números não são pessoas.
+// INTENTIONAL: textos da revisão copiados como vieram (PDF "Texto base (i)
+// painéis 2.0", 02/12/2026).
 export const IMUNIZACAO_INFO = {
   doses:
-    "Soma das doses aplicadas de todas as vacinas no ano, por município de residência. Doses não são pessoas: a mesma pessoa toma várias.",
+    "Total de doses de todas as vacinas aplicadas no ano selecionado, contabilizadas pelo município de residência de quem as recebeu. Uma mesma pessoa pode receber várias doses e, assim, contribuir mais de uma vez para o total.",
   populacao:
-    "Soma do público-alvo de todas as vacinas: a população que cada vacina deveria alcançar no ano. A mesma criança entra no público-alvo de várias vacinas.",
+    "Soma do número de pessoas que cada vacina deveria alcançar no território e no ano selecionados. Uma mesma pessoa, por exemplo, pode fazer parte do público-alvo de várias vacinas e contribuir mais de uma vez para o total.",
   publicos:
-    "Doses aplicadas e meta (população-alvo) de cada grupo de idade do calendário vacinal, somando as vacinas do grupo.",
-  mapa: "Doses aplicadas ÷ público-alvo, somando todas as vacinas, por município de residência.",
+    "Comparação entre o total de doses aplicadas e a população-alvo prevista, somados para as vacinas de cada grupo do calendário vacinal. A categoria Multifaixa etária reúne vacinas indicadas para mais de uma faixa de idade. Uma mesma pessoa pode receber várias doses e integrar o público-alvo de mais de uma vacina.",
+  mapa: "A cobertura vacinal é a taxa calculada dividindo o total de doses aplicadas pela soma dos públicos-alvo de todas as vacinas incluídas no painel. Cada dose é contabilizada no município onde a pessoa vacinada mora, mesmo quando foi aplicada em outro município. Como a população-alvo é estimada, a taxa pode ultrapassar 100% quando o número de doses aplicadas supera essa estimativa.",
   vacinas:
-    "Cobertura de cada vacina (doses aplicadas ÷ público-alvo) e a meta do Ministério da Saúde. A linha tracejada marca 100%.",
+    "Taxa de cobertura de cada vacina, calculada dividindo o número de doses aplicadas pelo público-alvo correspondente. O painel mostra a meta do Ministério da Saúde para cada vacina, quando disponível. A linha tracejada marca 100%, referência em que o número de doses aplicadas iguala o tamanho do público-alvo.",
 } as const;
 
 export const IMUNIZACAO_SAIBA_MAIS_TITLE = "Saiba mais sobre imunização";

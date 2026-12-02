@@ -26,33 +26,32 @@ export const RUA_BIG_NUMBER_LABELS = {
 
 // IMPORTANT: 2026 é a foto de março do CadÚnico, não a de dezembro (ver
 // RUA_YEAR_RANGE). Todo card pode mostrar 2026, então todo texto avisa.
+// Os textos da revisão (PDF "Texto base (i) painéis 2.0", 02/12/2026) já
+// trazem o aviso do jeito deles ou omitem; só os cards sem texto revisado
+// (mapa e ranking) ganham a frase abaixo.
 const PARTIAL_2026 =
   "Os números de 2022 a 2025 são de dezembro; os de 2026, de março (ano ainda em andamento).";
 
 const withPartialYear = (text: string) => `${text} ${PARTIAL_2026}`;
 
+// INTENTIONAL: textos da revisão copiados como vieram (PDF "Texto base (i)
+// painéis 2.0").
 export const RUA_CARD_INFO = {
-  pessoas: withPartialYear(
-    "Pessoas em situação de rua inscritas no Cadastro Único.",
-  ),
-  centrosPop: withPartialYear(
-    "Centros de Referência Especializados para População em Situação de Rua (Centros POP). O dado começa em julho de 2023: 2022 fica sem dado.",
-  ),
-  familiasPessoas: withPartialYear(
-    "Famílias e pessoas em situação de rua inscritas no Cadastro Único, em cada ano.",
-  ),
-  perfil: withPartialYear(
-    "Crianças, pessoas com deficiência e idosos em situação de rua inscritos no Cadastro Único, em cada ano. Crianças e adolescentes só têm dado em 2022 e 2025. PCDs e idosos vêm dos registros do BPC, que não cobrem todos os municípios.",
-  ),
-  bolsaFamilia: withPartialYear(
-    "Famílias em situação de rua que recebem o Bolsa Família, em cada ano.",
-  ),
+  pessoas:
+    "Número de pessoas em situação de rua inscritas no Cadastro Único para Programas Sociais do Governo Federal (CadÚnico) no território e no período selecionados. O indicador abrange pessoas que utilizam espaços públicos ou áreas degradadas para moradia e sustento, bem como aquelas que recorrem a unidades de acolhimento temporário.",
+  centrosPop:
+    "Número de unidades públicas de assistência social que atendem pessoas em situação de rua no território e no ano selecionados. Essas unidades oferecem apoio, acesso a serviços de higiene e alimentação e encaminhamentos para outros serviços da rede de atendimento.",
+  familiasPessoas:
+    "Número de famílias e de pessoas em situação de rua registradas no CadÚnico, de 2022 a março de 2026. A contagem de famílias considera cada unidade familiar uma vez, enquanto a de pessoas considera seus integrantes individualmente. Uma família pode ser formada por pessoas que vivem juntas e compartilham renda ou despesas, ou por uma única pessoa. Os dados de 2026 vão até março.",
+  perfil:
+    "Número de pessoas em situação de rua registradas em cada um desses grupos, de 2022 a março de 2026. Para crianças, os dados disponíveis são de apenas em 2022 e 2025.",
+  bolsaFamilia:
+    "Número de famílias em situação de rua inscritas no CadÚnico que recebiam o Bolsa Família no território selecionado. A contagem inclui famílias unipessoais, formadas por uma única pessoa. Os dados de 2026 vão até março.",
   map: withPartialYear(
     "Número de pessoas em situação de rua inscritas no Cadastro Único em cada município.",
   ),
-  renda: withPartialYear(
-    "Famílias em situação de rua por faixa de renda declarada no Cadastro Único.",
-  ),
+  renda:
+    "Número e percentual de famílias em situação de rua inscritas no CadÚnico em cada faixa de renda mensal por pessoa. A faixa de pobreza inclui famílias com renda por pessoa até o limite de entrada do Bolsa Família. A faixa de baixa renda vai de valores acima desse limite até meio salário mínimo. A terceira faixa reúne as famílias com renda por pessoa superior a meio salário mínimo.",
   ranking: withPartialYear(
     "Os cinco municípios com mais pessoas em situação de rua. Com um município escolhido, o ranking continua sendo o do estado ou da área.",
   ),

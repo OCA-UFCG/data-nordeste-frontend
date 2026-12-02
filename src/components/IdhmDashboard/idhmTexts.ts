@@ -20,23 +20,9 @@ export const IDHM_CARD_TITLES = {
   map: "IDHM",
 } as const;
 
+// Os demais ⓘ (números e série, com listas) ficam em `idhmInfo.tsx`.
 export const IDHM_CARD_INFO = {
-  serie:
-    "IDHM do município nos Censos de 1991, 2000 e 2010. A cor da coluna indica a faixa de desenvolvimento.",
-  map: "Faixa de IDHM de cada município: muito baixo, baixo, médio, alto ou muito alto. Clique em um município para usá-lo como filtro do painel.",
-} as const;
-
-// O ⓘ de cada número (`BN_INFO` do protótipo).
-export const IDHM_BIG_NUMBER_INFO = {
-  idhm: "Índice de Desenvolvimento Humano Municipal. Vai de 0 a 1 e reúne longevidade, educação e renda.",
-  educacao:
-    "Dimensão Educação do IDHM: escolaridade da população adulta e fluxo escolar dos jovens.",
-  longevidade:
-    "Dimensão Longevidade do IDHM, calculada pela esperança de vida ao nascer.",
-  renda: "Dimensão Renda do IDHM, calculada pela renda municipal per capita.",
-  gini: "Mede a desigualdade na distribuição de renda. Vai de 0 a 1: quanto mais perto de 1, maior a desigualdade.",
-  rendaPerCapita:
-    "Soma da renda dos moradores dividida pelo número de moradores, em reais de cada Censo.",
+  map: "Cada município é representado pela cor correspondente ao seu nível de classificação, relacionado ao Índice de Desenvolvimento Humano Municipal. Clique em um município para filtrar os dados do painel.",
 } as const;
 
 // Rótulo do número no tooltip do gráfico e do mapa.

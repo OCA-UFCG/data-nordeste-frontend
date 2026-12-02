@@ -2,9 +2,9 @@
 
 import type { EsgotamentoCardProps } from "@/components/EsgotamentoDashboard/esgotamentoCardProps";
 import {
-  ESGOTAMENTO_CARD_INFO,
   ESGOTAMENTO_CARD_TITLES,
   ESGOTAMENTO_NOTA_2000,
+  ESGOTAMENTO_TIPOS_INFO_PARAGRAPHS,
   ESGOTAMENTO_VALUE_LABEL,
 } from "@/components/EsgotamentoDashboard/esgotamentoTexts";
 import { ESGOTAMENTO_CATEGORIA_COLORS } from "@/components/EsgotamentoDashboard/esgotamentoTheme";
@@ -31,6 +31,10 @@ import {
 import { withYear } from "@/features/panels/territorialFilters";
 
 const TITLE = ESGOTAMENTO_CARD_TITLES.tipos;
+
+const TIPOS_INFO = ESGOTAMENTO_TIPOS_INFO_PARAGRAPHS.map((paragraph) => (
+  <p key={paragraph}>{paragraph}</p>
+));
 
 // Duas casas no balão; a legenda em tabela escreve o % com uma.
 const formatShare = (share: number) => formatPercent(share, 2);
@@ -98,7 +102,7 @@ export const EsgotamentoTiposCard = ({
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={ESGOTAMENTO_CARD_INFO.tipos} />
+          <ProtoCardInfo title={TITLE} text={TIPOS_INFO} />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

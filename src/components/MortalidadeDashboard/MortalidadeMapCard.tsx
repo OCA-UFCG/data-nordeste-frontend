@@ -58,6 +58,25 @@ const useMortalidadeMapProps = (
   };
 };
 
+// Faixas da legenda do mapa, as mesmas de MORTALIDADE_MAP_CLASSES.
+const MAP_INFO = (
+  <>
+    <p>{MORTALIDADE_CARD_INFO.map}</p>
+    <p className="mt-2">Classificação (óbitos por 1.000 nascidos vivos):</p>
+    <ul className="mt-1 list-disc pl-5">
+      <li>
+        <b>Baixo:</b> menos de 20;
+      </li>
+      <li>
+        <b>Médio:</b> 20 a 49;
+      </li>
+      <li>
+        <b>Alto:</b> 50 ou mais.
+      </li>
+    </ul>
+  </>
+);
+
 /**
  * Card "Taxa de mortalidade infantil por município": cada município na cor da
  * faixa da sua taxa. Aproximar ou clicar no mapa troca Estado e Município no
@@ -82,7 +101,7 @@ export const MortalidadeMapCard = ({
     <ProtoValuesMapCard
       title={TITLE}
       subtitle={`Municípios · ${areaLabel(selection.area)} · ${selection.ano}`}
-      info={MORTALIDADE_CARD_INFO.map}
+      info={MAP_INFO}
       source={MORTALIDADE_CARD_SOURCE}
       posterName="taxa de mortalidade infantil"
       mapProps={mapProps}
