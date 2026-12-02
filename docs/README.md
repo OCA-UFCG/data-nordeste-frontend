@@ -618,7 +618,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (header button after "Relatório"). Today: PIB, IDH, IDHM, Perfil demográfico,
   Aridez, Analfabetismo, Alfabetização quilombola and indígena,
   Estabelecimentos de saúde, População em situação de rua, População
-  quilombola, Imunização, Cisternas and Destino do lixo; FNE and the
+  quilombola, Imunização, Cisternas, Destino do lixo, Mortalidade infantil,
+  Esgotamento sanitário and Exportação; FNE and the
   `-powerbi` variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
@@ -1527,3 +1528,75 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   from the team decision of 30/11/2026 followed by the literacy, immunization
   and infant mortality panels; revisit if that decision is meant for every
   new panel.
+
+## Export Panel Demo (`/demo/exportacao`)
+
+- Replaces the Power BI `exportacao` panel (Contentful entry `exportacao`,
+  "Painel de Economia e Renda"). Figma CSS dump outside the repo
+  (`~/datanordeste/figma/exportacao.css`). Code: `features/panels/exportacao/`
+  and `components/ExportacaoDashboard/`. Tone `pib`, icon `usd`.
+- Three tabs above the filter bar (Geral, Produto, Mercado; the Power BI's
+  three pages), like the IDH: `ProtoViewBar` is the IDH tab bar made generic.
+  Switching tabs only uses `replaceState`; one load brings all three tabs.
+  Filters: Ano, **Mês** (single choice, default the latest month with data,
+  as in the Power BI), Área, Estado, Município and, on Produto and Mercado
+  only, **Seção** (SH section, Roman code in the URL: `?secao=V`). The Geral
+  tab ignores the section, as in the Power BI. `ProtoTerritorialFilters` got
+  `extraFields` (`leading`, `afterYear`) and `summaryTitle`.
+- Data: `relatorios_auto.mv_comex_municipal_mensal` (1,7 M rows, 482 MB,
+  the matview the Automatic-Reporting service uses), joined to
+  `eco_comercio_exterior` (`areadeinteresse`, `municipios`, `estados`,
+  `paises` for the ISO code of the world map, `sh4` for the section list).
+  Filter by month through the expression index `idx_mv_comex_ano_mes`; the
+  SQL text must match the index (`DO NOT CHANGE` in `exportacaoRows.ts`).
+  Years: 2010 and 2020 onward (2011–2019 do not exist at the source, as in
+  the Power BI). Months come from the database (`loadExportacaoPeriodos`).
+- **Slow cold reads (02/12/2026):** each month's rows are spread over the
+  whole matview (blocks 0 to 58.745; it is not ordered by date) and gamma's
+  disk does ~7 ms per random read. One month reads ~600 blocks cold (a few
+  seconds); the "same month in every year" queries (annual series, market
+  share) read ~5.000 and took 23 s, past the 15 s `statement_timeout`. Those
+  two queries are wrapped by `semDerrubarOPainel`: on failure only their
+  cards show "Tentar de novo" (`withMissingExportacaoCards`) and the log has
+  `exportacao_card_query_failed`. The real fix is outside this repo: order the
+  matview by `co_ano, co_mes` (or `CLUSTER` it on `idx_mv_comex_ano_mes`
+  after each refresh).
+- Cards. Geral: two big numbers (FOB "considerando o domicílio fiscal da
+  empresa" and kg), the world map (`public/maps/mundo-110m.json`, Natural
+  Earth 110m via world-atlas, ISC; no Antarctica; microstates such as
+  Singapore have no shape; see the world map note below), the selected month in
+  each year (labels in the scale of the largest column plus a note), states
+  (ignores Município) and top 6 sections by FOB and by kg. Produto: big
+  numbers with the section, the months of the year (line with area), average
+  value US$/kg per SH4 product (sum of FOB ÷ sum of kg, log scale: gold is
+  ~40× the second), top 9 products by FOB and kg. Mercado: municipal map
+  (`ProtoValuesMapCard`, whole Sudene area, follows Ano, Mês and Seção), market
+  share of each state per year (`ProtoStackedHBarChart` with `normalize`;
+  scrolls sideways on phones, as in the Figma) and top 10 destinations.
+- World map: three forms in a switch over the map, kept side by side so the
+  team can compare. "Mapa" and "Globo" are canvas drawings with `d3-geo`
+  (`WorldMapCanvas`, `worldProjection.ts`): Equal Earth (equal-area; at zoom 1
+  the whole world fits, so a drag only turns it sideways, and when zoomed the
+  vertical drag stops at the land edge) and an orthographic globe (drag turns
+  it both ways with the mouse; on touch only sideways, the vertical belongs to
+  the page). "Antigo mapa" is the first ECharts version (`LEGACY:`
+  `worldMapEchartsOption.ts`, `WorldMapLegacyChart`); delete it and its switch
+  entry once the team picks. d3 crashes on rings with fewer than 4 points: the
+  mesh had one in North Korea ("408"), removed, and a test guards the file.
+  Russia and Fiji are shifted past 180° only for the ECharts flat drawing; d3
+  works on the sphere and accepts both.
+- Shared pieces: `ProtoHBarChart` `scale="log"` and a `valueRoom` object
+  `{ wide, narrow }` (a plain number still applies only on wide charts);
+  `ProtoStackedHBarChart` `normalize` and `segmentLabel`; `ProtoLineChart`
+  `area` and `formatPointLabel`; `useCanvasChart` next to `useSvgChart`;
+  `MultiSelectCombobox` `emptyLabel` ("Todas" for Seção);
+  `useProtoCardMenuValue` `search`/`extraChips` for the Mês and Seção chips.
+- Deliberate differences from the Figma: the Mercado map is titled "Origem
+  das exportações…" (it shows exporting municipalities; the Figma says
+  "Destino"); no "Fonte dos dados" line above the catalog button (team rule);
+  "Veja análise" added, as in the other native panels.
+- Compared with the Power BI on 02/12/2026: totals, average value and market
+  share match for 2010–2025. 2026 differs: the database stops at August and
+  its August is an older SECEX revision (FOB Nordeste 3.010.264.161 vs
+  2.938.269.285 in the Power BI, which has data up to October). That is the
+  data load, not the panel.

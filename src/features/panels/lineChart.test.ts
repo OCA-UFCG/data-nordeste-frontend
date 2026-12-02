@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildLineGeometry, lineRuns } from "@/features/panels/lineChart";
+import {
+  buildLineGeometry,
+  lineRuns,
+  seriesArea,
+} from "@/features/panels/lineChart";
 
 const ANOS = ["2022", "2023", "2024", "2025", "2026"];
 
@@ -98,5 +102,31 @@ describe("buildLineGeometry", () => {
     expect(second.x - first.x).toBeCloseTo((600 - 44 - 8) / 5);
     expect(zero.y).toBeLessThan(geometry.base);
     expect(zero.y).toBeGreaterThan(geometry.ticks.at(-1)!.y);
+  });
+});
+
+describe("seriesArea", () => {
+  it("fecha cada trecho de anos seguidos até a base", () => {
+    expect(
+      seriesArea(
+        [
+          { x: 0, y: 10, category: 0 },
+          { x: 10, y: 0, category: 1 },
+        ],
+        20,
+      ),
+    ).toBe("M0.0 10.0C5.0 10.0 5.0 0.0 10.0 0.0L10.0 20.0L0.0 20.0Z");
+  });
+
+  it("não pinta área sob ponto isolado", () => {
+    expect(seriesArea([{ x: 0, y: 10, category: 0 }], 20)).toBe("");
+  });
+
+  it("a geometria traz uma área por curva", () => {
+    const geometry = build();
+
+    expect(geometry.areas.map((area) => area.series)).toEqual(
+      geometry.paths.map((path) => path.series),
+    );
   });
 });

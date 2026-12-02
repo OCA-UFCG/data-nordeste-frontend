@@ -41,8 +41,19 @@ export type ProtoStackedHBarChartProps = {
 
   // Largura da coluna dos nomes; padrão: 128 e 104 px no celular.
   labelWidth?: HBarLabelWidth;
+
+  // Cada linha no trilho inteiro, eixo de 0 a 100% (`StackedHBarChartInput`);
+  // o tooltip não soma as séries (o total de partes não quer dizer nada).
+  normalize?: boolean;
+
+  // Texto dentro de cada trecho que cabe (o "62,25%" da fatia de mercado),
+  // na cor `ink` da série; sem ele, os trechos vão sem texto.
+  segmentLabel?: (value: number) => string;
   svgRef?: Ref<SVGSVGElement>;
 };
+
+// Menor trecho com texto: cabe "62,25%" a 10 px com folga.
+const MIN_LABELED_WIDTH = 38;
 
 // `index` aponta a linha em `props.rows`: o total do tooltip vem dela, não da
 // geometria, que só tem as séries visíveis.
@@ -79,7 +90,7 @@ const fullRowTotal = (
 const stackedTooltipRows = (
   row: StackedHBarGeometry,
   series: readonly StackedHBarSeries[],
-  total: number,
+  total: number | null,
   formatValue: (value: number) => string,
 ): TooltipRow[] => [
   ...series.map((item) => ({
@@ -87,16 +98,52 @@ const stackedTooltipRows = (
     label: item.label,
     value: formatValue(seriesValue(row, item.key)),
   })),
-  { color: "transparent", label: "Total", value: formatValue(total) },
+  ...(total === null
+    ? []
+    : [{ color: "transparent", label: "Total", value: formatValue(total) }]),
 ];
+
+const SegmentLabels = ({
+  row,
+  series,
+  format,
+}: {
+  row: StackedHBarGeometry;
+  series: readonly StackedHBarSeries[];
+  format?: (value: number) => string;
+}) =>
+  format
+    ? row.segments
+        .filter((segment) => segment.width >= MIN_LABELED_WIDTH)
+        .map((segment) => (
+          <text
+            key={`label-${segment.key}`}
+            x={segment.x + segment.width / 2}
+            y={row.centerY + 3.5}
+            textAnchor="middle"
+            fontSize={10}
+            fontWeight={600}
+            pointerEvents="none"
+            fill={
+              series.find((item) => item.key === segment.key)?.ink ?? "#ffffff"
+            }
+          >
+            {format(segment.value)}
+          </text>
+        ))
+    : null;
 
 const StackedRows = ({
   rows,
+  series,
   labelWidth,
+  segmentLabel,
   onHover,
 }: {
   rows: StackedHBarGeometry[];
+  series: readonly StackedHBarSeries[];
   labelWidth: number;
+  segmentLabel?: (value: number) => string;
   onHover: (hover: StackedHover | null) => void;
 }) => (
   <>
@@ -130,6 +177,7 @@ const StackedRows = ({
             fill={segment.color}
           />
         ))}
+        <SegmentLabels row={row} series={series} format={segmentLabel} />
       </g>
     ))}
   </>
@@ -189,6 +237,7 @@ export const ProtoStackedHBarChart = ({
         labelWidth,
         rows: props.rows,
         series: visible,
+        normalize: props.normalize,
       })
     : null;
 
@@ -207,10 +256,16 @@ export const ProtoStackedHBarChart = ({
           >
             <StackedRows
               rows={geometry.rows}
+              series={visible}
               labelWidth={labelWidth}
+              segmentLabel={props.segmentLabel}
               onHover={setHover}
             />
-            <StackedAxis axis={geometry.axis} formatTick={props.formatTick} />
+            {/* Normalizada, o eixo de 0 a 100% mediria a fração da barra, não
+                o valor escrito nos trechos: fica de fora. */}
+            {props.normalize ? null : (
+              <StackedAxis axis={geometry.axis} formatTick={props.formatTick} />
+            )}
           </svg>
         ) : null}
         {hover ? (
@@ -220,7 +275,9 @@ export const ProtoStackedHBarChart = ({
             rows={stackedTooltipRows(
               hover.row,
               visible,
-              fullRowTotal(props.rows[hover.index], props.series),
+              props.normalize
+                ? null
+                : fullRowTotal(props.rows[hover.index], props.series),
               props.formatValue,
             )}
           />

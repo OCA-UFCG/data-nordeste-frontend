@@ -305,6 +305,33 @@ describe("ProtoHBarChart", () => {
   });
 });
 
+describe("ProtoHBarChart no celular", () => {
+  const larguraDaBarra = (
+    valueRoom: number | { wide: number; narrow: number },
+  ) => {
+    const { container } = render(
+      <ProtoHBarChart
+        label="Destinos"
+        rows={[{ label: "China", value: 990.83e6, color: "#BF1621" }]}
+        valueLabel="Valor FOB"
+        formatValue={format}
+        valueRoom={valueRoom}
+      />,
+    );
+
+    return Number(container.querySelector("svg rect")?.getAttribute("width"));
+  };
+
+  beforeEach(() => stubChartWidth(360));
+
+  // Regressão (02/12/2026): "$990,83 Mi" saía cortado na borda do card.
+  it("guarda o espaço do valor com { wide, narrow }", () => {
+    expect(larguraDaBarra({ wide: 84, narrow: 72 })).toBeLessThan(
+      larguraDaBarra(84),
+    );
+  });
+});
+
 describe("ProtoGauge", () => {
   it("reads the value for screen readers and paints the share", () => {
     const { container } = render(

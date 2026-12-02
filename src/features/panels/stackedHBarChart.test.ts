@@ -74,3 +74,37 @@ describe("buildStackedHBarGeometry", () => {
     expect(geometry.height).toBeLessThan(40);
   });
 });
+
+describe("buildStackedHBarGeometry normalizado", () => {
+  const normalized = () =>
+    buildStackedHBarGeometry({
+      width: 600,
+      labelWidth: 120,
+      series: SERIES,
+      rows: ROWS,
+      normalize: true,
+    });
+
+  it("faz cada linha ocupar o trilho inteiro", () => {
+    const [juazeiro, sobral] = normalized().rows;
+    const fim = (row: typeof juazeiro) => {
+      const last = row.segments[row.segments.length - 1];
+
+      return last.x + last.width;
+    };
+
+    expect(fim(juazeiro)).toBeCloseTo(fim(sobral));
+    expect(normalized().axis.ticks.at(-1)?.value).toBe(100);
+  });
+
+  it("guarda o valor original no segmento, para o rótulo e o tooltip", () => {
+    const [juazeiro] = normalized().rows;
+
+    expect(juazeiro.segments.map((segment) => segment.value)).toEqual([
+      1200, 800,
+    ]);
+    expect(juazeiro.segments[0].width / juazeiro.segments[1].width).toBeCloseTo(
+      1200 / 800,
+    );
+  });
+});

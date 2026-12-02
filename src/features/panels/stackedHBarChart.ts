@@ -1,6 +1,13 @@
 import { buildZeroAxis } from "@/features/panels/zeroAxis";
 
-export type StackedHBarSeries = { key: string; label: string; color: string };
+// `ink`: cor do rótulo escrito dentro do trecho (`segmentLabel` do gráfico);
+// sem ela, branco.
+export type StackedHBarSeries = {
+  key: string;
+  label: string;
+  color: string;
+  ink?: string;
+};
 
 // Valores por série, indexados por `StackedHBarSeries.key`.
 export type StackedHBarRow = { label: string; values: Record<string, number> };
@@ -12,6 +19,10 @@ export type StackedHBarChartInput = {
 
   // Largura da coluna dos nomes, à esquerda das barras.
   labelWidth: number;
+
+  // Cada linha ocupa o trilho inteiro (a soma dela vira 100%) e o eixo vai
+  // de 0 a 100: compara a composição das linhas, não o tamanho delas.
+  normalize?: boolean;
 };
 
 export type StackedHBarSegment = {
@@ -63,6 +74,7 @@ type StackedScale = {
   axisEnd: number;
   axis: { max: number; ticks: number[] };
   xOf: (value: number) => number;
+  normalize: boolean;
 };
 
 // Valor ausente, negativo ou não numérico conta como zero: some do empilhado.
@@ -81,10 +93,13 @@ const sumParts = (parts: Part[]): number =>
   parts.reduce((sum, part) => sum + part.value, 0);
 
 const stackedScale = (input: StackedHBarChartInput): StackedScale => {
-  const highest = Math.max(
-    0,
-    ...input.rows.map((row) => sumParts(positiveParts(row, input.series))),
-  );
+  const normalize = input.normalize ?? false;
+  const highest = normalize
+    ? 100
+    : Math.max(
+        0,
+        ...input.rows.map((row) => sumParts(positiveParts(row, input.series))),
+      );
   const axis = buildZeroAxis(highest);
   const barX = input.labelWidth + LABEL_GAP;
   const track = Math.max(1, input.width - barX - RIGHT_ROOM);
@@ -94,7 +109,17 @@ const stackedScale = (input: StackedHBarChartInput): StackedScale => {
     axisEnd: barX + track,
     axis,
     xOf: (value) => barX + (track * value) / axis.max,
+    normalize,
   };
+};
+
+// Normalizada, cada parte vira a sua fração da linha (0 a 100).
+const scaledParts = (parts: Part[], normalize: boolean): Part[] => {
+  const total = sumParts(parts);
+
+  if (!normalize || total <= 0) return parts;
+
+  return parts.map((part) => ({ ...part, value: (100 * part.value) / total }));
 };
 
 // O x de cada segmento é o fim do anterior, então não sobra fresta entre eles.
@@ -106,8 +131,13 @@ const stackSegments = (
   let offset = 0;
   let x = scale.barX;
 
-  for (const part of parts) {
-    const width = scale.xOf(offset + part.value) - scale.xOf(offset);
+  // O `value` do segmento é sempre o original (o rótulo e o tooltip o
+  // mostram); só a largura sai da parte normalizada.
+  const widths = scaledParts(parts, scale.normalize);
+
+  parts.forEach((part, index) => {
+    const share = widths[index].value;
+    const width = scale.xOf(offset + share) - scale.xOf(offset);
 
     segments.push({
       key: part.series.key,
@@ -116,9 +146,9 @@ const stackSegments = (
       width,
       value: part.value,
     });
-    offset += part.value;
+    offset += share;
     x += width;
-  }
+  });
 
   return segments;
 };

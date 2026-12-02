@@ -1,7 +1,10 @@
 "use client";
 
-import { type Ref, useId } from "react";
-import { MultiSelectCombobox } from "@/components/Panel/filters/MultiSelectCombobox";
+import { type ReactNode, type Ref, useId } from "react";
+import {
+  type ComboboxLook,
+  MultiSelectCombobox,
+} from "@/components/Panel/filters/MultiSelectCombobox";
 import { PlaceFilter } from "@/components/Panel/filters/TerritorialFilterBar";
 import {
   ProtoFilterBar,
@@ -20,11 +23,20 @@ import {
 } from "@/features/panels/territorialOptions";
 import { cn } from "@/lib/utils";
 
+// Campos de um painel além dos territoriais (a Seção e o Mês da exportação).
+// Cada um recebe o visual do campo vizinho: `leading` vem antes do Ano, com o
+// dos lugares; `afterYear`, logo depois dele, com o do Ano.
+export type ProtoExtraFields = {
+  leading?: (look: ComboboxLook) => ReactNode;
+  afterYear?: (look: ComboboxLook) => ReactNode;
+};
+
 // `years`: os anos do painel, do mais recente ao mais antigo (`listYears`).
 type FieldsProps = {
   data: TerritorialSelection;
   years: readonly number[];
   onChange: (filters: TerritorialFilters) => void;
+  extraFields?: ProtoExtraFields;
 
   // `showArea={false}`: sem o campo Área (o IDHM fica na área padrão do painel).
   showArea?: boolean;
@@ -71,6 +83,7 @@ const TerritorialFilterFields = ({
   branded,
   fillRow,
   yearRef,
+  extraFields,
 }: FieldsProps & {
   wide: boolean;
   branded: boolean;
@@ -103,6 +116,7 @@ const TerritorialFilterFields = ({
 
   return (
     <>
+      {extraFields?.leading?.(placeLook)}
       {showYear ? (
         <MultiSelectCombobox
           id={`${id}-ano`}
@@ -120,6 +134,7 @@ const TerritorialFilterFields = ({
           {...yearLook}
         />
       ) : null}
+      {extraFields?.afterYear?.(yearLook)}
 
       {/*
        * INTENTIONAL: trocar a área mantém Estado e Município escolhidos,
@@ -199,6 +214,8 @@ export const ProtoTerritorialFilters = ({
   fillRow,
   yearRef,
   disabled,
+  extraFields,
+  summaryTitle,
   ...sheet
 }: FieldsProps &
   Pick<ProtoFilterBarProps, "brand" | "fillRow" | "disabled"> &
@@ -216,9 +233,13 @@ export const ProtoTerritorialFilters = ({
 
     // O botão do Ano do desktop (a folha do celular tem o seu).
     yearRef?: Ref<HTMLButtonElement>;
+
+    // Resumo do celular quando o recorte tem mais que lugar e ano (o mês da
+    // exportação); sem ele, "Nordeste · 2022".
+    summaryTitle?: string;
   }) => (
   <ProtoFilterBar
-    summaryTitle={describeTerritorialSelection(data, true)}
+    summaryTitle={summaryTitle ?? describeTerritorialSelection(data, true)}
     brand={brand}
     brandInBar={brandInBar && "compact"}
     fillRow={fillRow}
@@ -235,6 +256,7 @@ export const ProtoTerritorialFilters = ({
         branded={brandInBar}
         fillRow={fillRow}
         yearRef={yearRef}
+        extraFields={extraFields}
       />
     )}
     isDefault={isDefault}

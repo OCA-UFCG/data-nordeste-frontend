@@ -29,8 +29,9 @@ const summarize = (
   values: string[],
   options: SelectOption[],
   plural: string,
+  emptyLabel = "Todos",
 ) => {
-  if (values.length === 0) return "Todos";
+  if (values.length === 0) return emptyLabel;
   if (values.length > 1) return `${values.length} ${plural}`;
 
   return options.find((option) => option.value === values[0])?.label ?? "";
@@ -330,6 +331,10 @@ type MultiSelectComboboxProps = ComboboxLook & {
 
   // O botão que abre a lista (o PIB foca e faz piscar o Ano por ele).
   triggerRef?: Ref<HTMLButtonElement>;
+
+  // Texto do botão sem escolha; o padrão é "Todos" (feminino: a Seção da
+  // exportação diz "Todas").
+  emptyLabel?: string;
 };
 
 // Abrir ou fechar zera a busca; fechar aplica na hora o que estava pendente.
@@ -410,7 +415,12 @@ export const MultiSelectCombobox = (props: MultiSelectComboboxProps) => {
   const selection = useComboboxSelection(props.values, props.onChange, props);
   const popover = usePopoverState(selection.flush);
   const labelId = `${props.id}-label`;
-  const summary = summarize(selection.selected, props.options, props.plural);
+  const summary = summarize(
+    selection.selected,
+    props.options,
+    props.plural,
+    props.emptyLabel,
+  );
 
   return (
     <div className={props.fieldClassName ?? "flex min-w-0 flex-col gap-1"}>
