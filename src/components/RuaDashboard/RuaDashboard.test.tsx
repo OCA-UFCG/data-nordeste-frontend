@@ -271,6 +271,18 @@ describe("RuaDashboard", () => {
     expect(screen.queryByTestId("panel-map")).toBeNull();
   });
 
+  it("opens the Veja análise with the CadÚnico numbers of the year", () => {
+    renderPanel();
+
+    act(() => screen.getByRole("button", { name: /Veja análise/ }).click());
+
+    expect(
+      screen.getByRole("dialog", { name: "Veja análise" }).textContent,
+    ).toContain(
+      "o recorte selecionado (Nordeste) registrou no Cadastro Único um número de pessoas em situação de rua de 57.836",
+    );
+  });
+
   it("shows the no-data notice and only the map without people", () => {
     renderPanel({ ...PANEL, resumo: null });
 
