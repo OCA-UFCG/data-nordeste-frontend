@@ -1433,3 +1433,43 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   counts in the legend; cards keep 20 px side padding (Figma 16 px); the
   big-number icon box is 28 px (Figma 40 px). Two-line names break a bit
   earlier than the Figma (character-width estimate, as `fitHBarLabel`).
+
+## Sewage Panel Demo (`/demo/esgotamento-sanitario`)
+
+- Replaces the Power BI `saneamento` panel ("Domicílios por tipo de
+  esgotamento sanitário", Contentful entry `saneamento`, sewage only).
+  Figma: "Data Nordeste 2.0 (Copy)", page "Novos painéis" (desktop
+  `19412:161277`, mobile `19412:161403`). Design and decisions:
+  `docs/superpowers/specs/2026-12-01-painel-esgotamento-design.md`. Code:
+  `features/panels/esgotamento/` and `components/EsgotamentoDashboard/`. It
+  reuses the waste panel's tone `infra`, icon `wrench` and donut
+  `legend="table"`.
+- Data: `infra_esgotamento_sanitario.esgotamento_sanitario_geral`, one row per
+  municipality and census (2000, 2010, 2022; 1.794 Nordeste municipalities in
+  2022). The seven category columns add up to `total` in every row. Area flags
+  are `ne`, `semi_21`, `caat_24` (not `caat_25` as in the waste view), `aas_21`;
+  `nm_mun` has no UF, so `ESGOTAMENTO_VIEW` builds "Nome (UF)". Percentages
+  are always the sum of the category over the sum of `total` (`sharePct`),
+  never an average of municipal shares. Nordeste 2022: 18.794.816
+  households, 40,2% sewer network, 1,5% without bathroom; the Figma's "1,8%"
+  for "Rio, lago…" is really 1,7%.
+- **2000:** the base has zero in fossa rudimentar, vala and rio/lago and puts
+  38,9% in "Outra forma". Whether that is the 2000 census or the ingestion is
+  unconfirmed (outside this repo). The year stays in the filter (decision of
+  01/12/2026); the donut drops zero categories (`esgotamentoSlices`) and the
+  card shows a note below it in 2000 (outside the downloaded image).
+- Cards: two big numbers (`pair`); the census series (`ProtoColumnChart`,
+  axis floor 50%, ignores Ano); the donut (center "18,8 Mi" with one decimal,
+  as in the waste panel); the map (`ProtoValuesMapCard`, `stateValues` per
+  UF, classes exact 0% / 0–25 / 25–50 / 50–75 / over 75%, ignores Estado and
+  Município); the 13 municipalities with most households without bathroom
+  (follows Área, Estado and Ano, ignores Município; subtitle via
+  `dropSelectedMunicipios`).
+- "Veja análise" is on with no text yet (decision of 01/12/2026):
+  `ProtoVejaMais` got an optional `emptyText` ("A análise deste painel ainda
+  está em preparação."); other panels keep the default message.
+- The "Fonte dos dados" line stays above the catalog button, as in this
+  panel's Figma (developer decision of 01/12/2026). INTENTIONAL: this differs
+  from the team decision of 30/11/2026 followed by the literacy, immunization
+  and infant mortality panels; revisit if that decision is meant for every
+  new panel.
