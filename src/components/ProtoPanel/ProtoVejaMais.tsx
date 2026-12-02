@@ -163,16 +163,22 @@ const AnalysisCard = ({
  * protótipo também tinha; o cartão não é modal para a pessoa trocar os
  * filtros e ver o texto mudar com ele aberto.
  *
+ * `emptyText`: o aviso quando ainda não há análise (padrão: "Não há texto
+ * disponível para a combinação de filtros selecionada.").
+ *
  * @example <ProtoVejaMais analysis={buildAridezAnalise(input)} state="ok" />
+ * @example <ProtoVejaMais analysis={null} state="ok" emptyText="A análise deste painel ainda está em preparação." />
  */
 export const ProtoVejaMais = ({
   analysis,
   state,
   icon = "text",
+  emptyText,
 }: {
   analysis: PanelAnalysis | null;
   state: PanelCardState;
   icon?: ProtoIconName;
+  emptyText?: string;
 }) => {
   const cardId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -197,7 +203,12 @@ export const ProtoVejaMais = ({
 
   useCloseOnEscape(mode === "card", close);
   const text = (
-    <AnalysisText state={state} analysis={analysis} flash={news.flash} />
+    <AnalysisText
+      state={state}
+      analysis={analysis}
+      flash={news.flash}
+      emptyText={emptyText}
+    />
   );
 
   return (

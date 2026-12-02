@@ -161,6 +161,32 @@ describe("ProtoVejaMais", () => {
       screen.getAllByRole("listitem").map((item) => item.textContent),
     ).toEqual(["A.", "B."]);
   });
+
+  it("mostra a mensagem do painel quando ainda não há análise", () => {
+    render(
+      <ProtoVejaMais
+        analysis={null}
+        state="ok"
+        emptyText="A análise deste painel ainda está em preparação."
+      />,
+    );
+    fireEvent.click(toggle());
+
+    expect(
+      screen.getByText("A análise deste painel ainda está em preparação."),
+    ).toBeInTheDocument();
+  });
+
+  it("mantém a mensagem padrão sem emptyText", () => {
+    render(<ProtoVejaMais analysis={null} state="ok" />);
+    fireEvent.click(toggle());
+
+    expect(
+      screen.getByText(
+        "Não há texto disponível para a combinação de filtros selecionada.",
+      ),
+    ).toBeInTheDocument();
+  });
 });
 
 // Desenhos do ícone: o "text" do padrão e a gota do Cisternas (`water`).

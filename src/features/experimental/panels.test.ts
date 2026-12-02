@@ -14,6 +14,7 @@ describe("pickExperimentalPanels", () => {
       post("/data-panel/mortalidade"),
       post("/data-panel/estabelecimentos"),
       post("/data-panel/imunizacao"),
+      post("/data-panel/saneamento"),
       post("/data-panel/analfabetismo"),
       post("/data-panel/aridez"),
       post("/data-panel/pib"),
@@ -32,6 +33,7 @@ describe("pickExperimentalPanels", () => {
       "/demo/imunizacao",
       "/demo/cisternas",
       "/demo/mortalidade-infantil",
+      "/demo/esgotamento-sanitario",
     ]);
   });
 });
