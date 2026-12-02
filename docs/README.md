@@ -1129,6 +1129,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - The columns (comparison and series), the state bars and the age pyramid are
   still the panel's own markup, not `ProtoColumnChart`/`ProtoHBarChart`;
   moving them is a separate step.
+- **"Veja análise" (02/12/2026):** the quilombola panel uses the data team's
+  template (`alfabetizacaoQuilombolaAnalise.ts`): quilombolas aged 15+,
+  literate and illiterate (counts and shares), literate by sex
+  (`alfabetizadosPorSexo`, summed in `loadTotais`) and the general population
+  rate. Shares have two decimals, like the view's `porcentagem_*` columns, and
+  come from the counts. Beyond one municipality it reads "o recorte
+  selecionado (Nordeste) … do recorte". The indigenous panel keeps the
+  prototype text (`alfabetizacaoAnalise.ts`) until its template arrives.
+  Changes from the template are logged in `~/oca/vejaanalise_mudancas.md`.
 
 ## Health Facilities Panel Demo (`/demo/estabelecimentos-de-saude`)
 

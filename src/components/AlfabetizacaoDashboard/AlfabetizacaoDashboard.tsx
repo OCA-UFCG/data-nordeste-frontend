@@ -41,6 +41,7 @@ import {
   type AlfabetizacaoGrupoId,
 } from "@/features/panels/alfabetizacao/alfabetizacaoGrupos";
 import type { AlfabetizacaoPanelData } from "@/features/panels/alfabetizacao/alfabetizacaoPanel";
+import { buildAlfabetizacaoQuilombolaAnalise } from "@/features/panels/alfabetizacao/alfabetizacaoQuilombolaAnalise";
 import { posterPlace } from "@/features/panels/mapPosterBuild";
 import {
   buildTerritorialSearch,
@@ -49,6 +50,7 @@ import {
   type TerritorialFilters,
   type YearRange,
 } from "@/features/panels/territorialFilters";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import {
   describeDefaultPlaceLabel,
   describeTerritorialPlace,
@@ -86,6 +88,24 @@ const useCardMenuValue = (
     }),
     [data, pathname, grupo, texts, catalogHref, macroTheme, updatedAt],
   );
+
+// O quilombola usa o modelo do time de dados (02/12/2026); o indígena segue
+// com o texto do protótipo até chegar o modelo dele.
+const buildAnalise = (
+  data: AlfabetizacaoPanelData,
+  grupo: AlfabetizacaoGrupo,
+  place: string,
+) =>
+  grupo.id === "quilombola"
+    ? buildAlfabetizacaoQuilombolaAnalise({
+        data,
+        place: describeSelectedTerritory(data),
+        placeFull: place,
+      })
+    : buildAlfabetizacaoAnalise(
+        { ...data, ano: data.filters.ano, pessoas: grupo.pessoas },
+        place,
+      );
 
 // A população do painel: a consulta (anos) e os textos.
 type PanelIdentity = { grupo: AlfabetizacaoGrupo; texts: AlfabetizacaoTexts };
@@ -187,14 +207,7 @@ export const AlfabetizacaoDashboard = ({
       >
         <div className="mb-6 max-[700px]:mb-4">
           <ProtoVejaMais
-            analysis={
-              showEmpty
-                ? null
-                : buildAlfabetizacaoAnalise(
-                    { ...data, ano: data.filters.ano, pessoas: grupo.pessoas },
-                    grids.place,
-                  )
-            }
+            analysis={showEmpty ? null : buildAnalise(data, grupo, grids.place)}
             state={grids.states.comparativo}
           />
         </div>

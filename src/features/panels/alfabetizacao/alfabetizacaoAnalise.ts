@@ -127,7 +127,9 @@ type AnaliseInput = Pick<
 
 /**
  * Texto do "Veja mais" da alfabetização, com os números do banco. Sem a
- * população do painel no recorte não há texto (null).
+ * população do painel no recorte não há texto (null). Desde 02/12/2026 só o
+ * painel indígena o usa: o quilombola tem o modelo do time de dados
+ * (`buildAlfabetizacaoQuilombolaAnalise`).
  *
  * @example buildAlfabetizacaoAnalise({ ...panel, ano: 2022, pessoas: "pessoas quilombolas" }, "Nordeste")?.blocks[0].title // "Panorama"
  */
