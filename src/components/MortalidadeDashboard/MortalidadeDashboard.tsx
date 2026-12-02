@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   MortalidadeEmptyLayout,
   MortalidadeGrids,
@@ -8,13 +9,12 @@ import { MORTALIDADE_CARD_SOURCE } from "@/components/MortalidadeDashboard/morta
 import {
   MORTALIDADE_ICON,
   MORTALIDADE_MACROTHEME,
-  MORTALIDADE_SOURCE,
   MORTALIDADE_TITLE,
 } from "@/components/MortalidadeDashboard/mortalidadeTheme";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
-import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import type { PosterPanelInfo } from "@/components/ProtoPanel/posterBase";
 import {
+  BUTTON,
   PROTO_TEXT,
   protoToneStyle,
   WRAP,
@@ -40,6 +40,7 @@ import {
   describeTerritorialPlace,
   isDefaultTerritorialFilters,
 } from "@/features/panels/territorialPlace";
+import { cn } from "@/lib/utils";
 
 const YEARS = listYears(MORTALIDADE_YEAR_RANGE);
 
@@ -137,10 +138,12 @@ export const MortalidadeDashboard = ({
             <MortalidadeGrids {...layout} />
           )}
         </ProtoCardMenuContext.Provider>
-        <ProtoPanelFooter
-          source={MORTALIDADE_SOURCE}
-          catalogHref={catalogHref}
-        />
+        <Link
+          href={catalogHref ?? "/catalog"}
+          className={cn(BUTTON, "mt-4 flex w-full")}
+        >
+          Acessar o catálogo de dados
+        </Link>
       </div>
     </ProtoToneContext.Provider>
   );

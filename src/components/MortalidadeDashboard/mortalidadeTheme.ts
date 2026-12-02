@@ -4,9 +4,6 @@ import type { ProtoIconName } from "@/components/ProtoPanel/ProtoIcon";
 export const MORTALIDADE_TITLE = "Mortalidade infantil";
 export const MORTALIDADE_ICON: ProtoIconName = "health";
 
-export const MORTALIDADE_SOURCE =
-  "Fonte dos dados: Departamento de Informática do SUS (DATASUS).";
-
 // Selo da capa quando o Contentful não responde ("Painel de Saúde").
 export const MORTALIDADE_MACROTHEME = "Saúde";
 
