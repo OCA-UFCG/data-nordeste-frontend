@@ -39,6 +39,18 @@ describe("ucNomeCurto", () => {
     ],
     ["Mata do Junco", "Refúgio de Vida Silvestre", "Mata do Junco"],
 
+    // A esfera depois da categoria também sai.
+    [
+      "Reserva de Desenvolvimento Sustentável Estadual Ponta do Tubarão",
+      "Reserva de Desenvolvimento Sustentável",
+      "Ponta do Tubarão",
+    ],
+    [
+      "Monumento Natural Estadual Várzea do Lageado e Serra do Raio",
+      "Monumento Natural",
+      "Várzea do Lageado e Serra do Raio",
+    ],
+
     // O corte cairia numa conjunção ("e Histórico…"): fica o nome inteiro.
     [
       "Parque Nacional e Histórico do Monte Pascoal",

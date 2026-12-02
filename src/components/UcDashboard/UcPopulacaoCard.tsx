@@ -15,6 +15,7 @@ import {
 } from "@/components/UcDashboard/ucUnidadeTexts";
 import { formatPessoas } from "@/features/panels/format";
 import {
+  UC_POPULACAO_TAMANHO,
   ucPopulacaoFaltante,
   ucPopulacaoRows,
 } from "@/features/panels/ucs/ucFormat";
@@ -39,6 +40,7 @@ const PopulacaoChart = ({
         rows={ucPopulacaoRows(unidade)}
         valueLabel="Pessoas"
         formatValue={formatPessoas}
+        size={UC_POPULACAO_TAMANHO}
         svgRef={chart.ref}
       />
       {faltante ? (

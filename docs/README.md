@@ -1694,3 +1694,54 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   sum only after grouping by `cd_cnuc`.
 - Both tabs drop the "Fonte dos dados" line, following the team decision of
   30/11/2026.
+
+## Conservation Units Panel Demo: by-unit tab (`UcUnidadeDashboard`)
+
+- Reference: Figma "Data Nordeste 2.0 (Copy)" (`HKTmHR74U7k1oNSOoDveLy`) →
+  page "Novos painéis" → section "Unidades de Conservação" (`19424:197129`).
+  The panel has two tabs: "Visão geral" (a teammate's work) and "Visão por
+  Unidade de Conservação" (desktop `19425:201578`, mobile `19425:201701`).
+  Design and plan: `docs/superpowers/specs/2026-12-02-uc-por-unidade-design.md`.
+- **The tab is self-contained**, waiting for the panel page (route
+  `/demo/unidades-de-conservacao`, cover, tabs). The page renders
+  `UcUnidadeDashboard` with `{ data, failed, loading, catalogHref }`, where
+  `data = await loadUcUnidadePanel(queryDataDb, parseUcParam(searchParams.uc))`
+  and, on failure, `emptyUcUnidadePanel(uc)` with `failed`, like the IDHM
+  page. Picking another unit only replaces `uc` in the URL and keeps every
+  other parameter (the tab's, for instance).
+- Data: `meio_ucs.vw_ucs` on gamma (checked 02/12/2026): 2.770 rows, one per
+  municipality × unit; 833 units (`cd_cnuc`), all in the Sudene area.
+  IMPORTANT: area and population belong to the unit and repeat on each of its
+  municipalities, so the queries use `DISTINCT ON (cd_cnuc)` and never sum.
+  APA Aldeia-Beberibe (`261928`, the Figma example) matches the design:
+  31.661,75 ha, 2010, Uso Sustentável, Estadual, Mata Atlântica, 58.818 / 108
+  / 5 inhabitants.
+- Default unit: the first in pt-BR alphabetical order (the first combobox
+  option); `?uc=` that is not digits or not a known code falls back to it.
+  Repeated names (three "RPPN Fazenda Boa Vista") get " (CNUC <code>)" in the
+  combobox.
+- Short name ("Aldeia-Beberibe") and mobile label ("APA Aldeia-Beberibe") come
+  from `features/panels/ucs/ucNome.ts`: drop the category (with the spellings
+  found in the view), the sphere and a leading "de/da/do"; Parque and
+  Floresta get no abbreviation ("PE" would read as Pernambuco). Checked over
+  the 833 names: 7 keep the full name.
+- Map card: always "sem dado". There is no unit geometry in the database nor
+  in the "Mapas_painéis" Drive folder; the data team was asked for the CNUC
+  polygons (02/12/2026). The card keeps the 560/340 px height so the layout
+  does not jump when the map arrives.
+- Management instruments show the view's values as they are, including
+  `ppgiri` with the type repeated ("Projeto Projeto GEF Mar…", 103 units).
+  That is a load bug reported to the data team; the frontend does not clean
+  it (developer decision of 02/12/2026).
+- Population: zero is a value (297 units have 0 inhabitants); a null
+  indigenous or quilombola count drops that bar and a sentence says which is
+  missing (70 units); a null total (254 units) replaces the chart with a
+  notice. The bars use the Figma's thick rows (`HBarSize` 92/76).
+- No "Fonte dos dados" line (team decision of 30/11/2026), although the Figma
+  shows it; the source goes in the downloaded images (`UC_CARD_SOURCE`). The
+  ⓘ texts were written from the SNUC law (9.985/2000) and await the team's
+  review: the "Texto base (i) painéis 2.0" does not cover this tab.
+- Shared pieces this tab added, all opt-in: `ProtoIcon` `ecoLeaf` (the
+  Figma's filled leaf), `ProtoStatCell.wrapValue` (text values wrap),
+  `ProtoFilterBar.phoneSummary` (the unit in bold on the phone) and
+  `ProtoHBarChart`/`buildHBarGeometry` `size`.

@@ -3,11 +3,14 @@ import {
   formatNumber,
   formatNumberCompact,
 } from "@/features/panels/format";
-import type { HBarRow } from "@/features/panels/hbarChart";
+import type { HBarRow, HBarSize } from "@/features/panels/hbarChart";
 import type { UcUnidade } from "@/features/panels/ucs/ucUnidadePanel";
 
 // Verde-escuro das barras de população no Figma (`19425:201619`).
 export const UC_POPULACAO_COR = "#1f290a";
+
+// Barras grossas do Figma: três linhas de 92 px com barras de 76.
+export const UC_POPULACAO_TAMANHO: HBarSize = { row: 92, bar: 76 };
 
 /**
  * Área da UC no big number: compacta a partir de mil hectares ("31,7 Mil");

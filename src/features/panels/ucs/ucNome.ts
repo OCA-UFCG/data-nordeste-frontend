@@ -32,6 +32,10 @@ const SIGLAS: Record<string, string> = {
 
 const CONECTOR = /^(?:de|da|do|das|dos)\s+/i;
 
+// A esfera também aparece depois da categoria ("Reserva de Desenvolvimento
+// Sustentável Estadual Ponta do Tubarão", "Monumento Natural Estadual…").
+const ESFERA_INICIAL = /^(?:Federal|Estadual|Municipal|Nacional)\s+/i;
+
 // O nome curto começa com maiúscula ou número ("Una", "Kc"). Começar em
 // minúscula é sinal de corte errado ("Parque Nacional e Histórico do Monte
 // Pascoal" daria "e Histórico…"), e aí fica o nome inteiro.
@@ -61,6 +65,7 @@ const depoisDe = (nome: string, prefixo: string): string =>
     .split(" ")
     .slice(prefixo.split(" ").length)
     .join(" ")
+    .replace(ESFERA_INICIAL, "")
     .replace(CONECTOR, "");
 
 /**

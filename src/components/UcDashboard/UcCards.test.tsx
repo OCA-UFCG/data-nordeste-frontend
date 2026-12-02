@@ -103,6 +103,12 @@ describe("UcUnidade cards", () => {
     expect(screen.getByText("5")).toBeInTheDocument();
   });
 
+  it("uses the thick bars of the Figma", () => {
+    const { container } = renderCard(UcPopulacaoCard);
+
+    expect(container.querySelector("svg rect")).toHaveAttribute("height", "76");
+  });
+
   it("explains missing indigenous and quilombola counts", () => {
     renderCard(UcPopulacaoCard, {
       ...ALDEIA_BEBERIBE,
