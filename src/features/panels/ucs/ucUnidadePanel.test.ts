@@ -32,6 +32,9 @@ const OPTION_ROWS = [
   { cd_cnuc: "261928", nm_uc: "Área de Proteção Ambiental Aldeia-Beberibe" },
 ];
 
+// GEODATA_DIR sem o arquivo da UC: o contorno vem null.
+const NO_GEODATA = async () => null;
+
 class UcDatabaseFake {
   readonly calls: RecordedQuery[] = [];
 
@@ -59,7 +62,11 @@ class UcDatabaseFake {
 
 describe("loadUcUnidadePanel", () => {
   it("sorts the options in pt-BR", async () => {
-    const panel = await loadUcUnidadePanel(new UcDatabaseFake().query, null);
+    const panel = await loadUcUnidadePanel(
+      new UcDatabaseFake().query,
+      null,
+      NO_GEODATA,
+    );
 
     expect(panel.opcoes.map((option) => option.nome)).toEqual([
       "Área de Proteção Ambiental Aldeia-Beberibe",
@@ -70,7 +77,11 @@ describe("loadUcUnidadePanel", () => {
 
   it("loads the requested unit with numbers parsed", async () => {
     const database = new UcDatabaseFake();
-    const panel = await loadUcUnidadePanel(database.query, "261928");
+    const panel = await loadUcUnidadePanel(
+      database.query,
+      "261928",
+      NO_GEODATA,
+    );
 
     expect(panel.unidade).toEqual({
       cdCnuc: "261928",
@@ -99,7 +110,7 @@ describe("loadUcUnidadePanel", () => {
     "falls back to the first option for %j",
     async (uc) => {
       const database = new UcDatabaseFake();
-      const panel = await loadUcUnidadePanel(database.query, uc);
+      const panel = await loadUcUnidadePanel(database.query, uc, NO_GEODATA);
 
       expect(panel.filters.uc).toBe("261928");
       expect(database.callFor("WHERE cd_cnuc = $1").params).toEqual(["261928"]);
@@ -116,6 +127,7 @@ describe("loadUcUnidadePanel", () => {
     const panel = await loadUcUnidadePanel(
       new UcDatabaseFake(OPTION_ROWS, unit).query,
       "261928",
+      NO_GEODATA,
     );
 
     expect(panel.unidade).toMatchObject({
@@ -127,7 +139,11 @@ describe("loadUcUnidadePanel", () => {
 
   it("skips the unit query without options", async () => {
     const database = new UcDatabaseFake([]);
-    const panel = await loadUcUnidadePanel(database.query, "261928");
+    const panel = await loadUcUnidadePanel(
+      database.query,
+      "261928",
+      NO_GEODATA,
+    );
 
     expect(panel.unidade).toBeNull();
     expect(panel.filters.uc).toBe("");
@@ -186,13 +202,23 @@ describe("loadUcUnidadePanel outline", () => {
     expect(panel.contorno?.viewBox).toBe("0 0 1000 1000");
   });
 
-  it("has no outline without a reader", async () => {
+  it("has no outline when the unit file is missing", async () => {
     const panel = await loadUcUnidadePanel(
       new UcDatabaseFake().query,
       "261928",
+      NO_GEODATA,
     );
 
     expect(panel.contorno).toBeNull();
+  });
+
+  // Sem o leitor, toda UC mostraria "sem dado" sem aviso nenhum, igual a um
+  // GEODATA_DIR vazio. O parâmetro obrigatório faz o esquecimento não compilar.
+  it("requires the outline reader", async () => {
+    // @ts-expect-error a página precisa passar `readGeodataJson`.
+    const load = () => loadUcUnidadePanel(new UcDatabaseFake().query, "261928");
+
+    expect(typeof load).toBe("function");
   });
 
   it("keeps the tab when the outline fails", async () => {

@@ -104,6 +104,12 @@ describe("UcUnidade cards", () => {
     expect(outline).toHaveAttribute("viewBox", "0 0 1000 500");
     expect(outline.querySelector("path")).toHaveAttribute("d", CONTORNO.d);
     expect(outline.querySelector("path")).toHaveAttribute("fill", "#596E1D");
+
+    // Buracos vazados: com `nonzero` o anel interno seria pintado.
+    expect(outline.querySelector("path")).toHaveAttribute(
+      "fill-rule",
+      "evenodd",
+    );
     expect(screen.getByText("Área da unidade")).toBeInTheDocument();
     expect(
       screen.queryByText(
