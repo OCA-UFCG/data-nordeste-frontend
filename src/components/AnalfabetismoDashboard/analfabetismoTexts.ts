@@ -19,14 +19,19 @@ export const ANALFABETISMO_CARD_TITLES = {
   serie: "Dinâmica temporal do número de pessoas não alfabetizadas",
 } as const;
 
+// Textos dos ⓘ, do documento "Texto base (i) painéis 2.0" (equipe, 12/2026).
+// O mapa não tem texto no documento e mantém a redação do protótipo.
 export const ANALFABETISMO_CARD_INFO = {
-  meta: "Percentual de pessoas de 15 anos ou mais alfabetizadas. A meta é chegar a 100%.",
+  bigNumber:
+    "Número de pessoas nessa faixa etária que não sabem ler e escrever um bilhete simples, no território e no ano selecionados.",
+  meta: "Taxa de alfabetização das pessoas de 15 anos ou mais no território selecionado. Os 100% representam a erradicação do analfabetismo absoluto, objetivo da Meta 9 do Plano Nacional de Educação, aprovado em 2014.",
   map: "Taxa de analfabetismo de cada município em comparação com a média nacional do ano.",
   serie:
-    "Número de pessoas de 15 anos ou mais não alfabetizadas nos Censos de 2000, 2010 e 2022.",
+    "Número de pessoas de 15 anos ou mais que não sabiam ler e escrever um bilhete simples no território selecionado, segundo os Censos Demográficos de 2000, 2010 e 2022.",
   porte:
-    "Taxa de analfabetismo conforme o número de habitantes do município. A linha marca a média nacional.",
-  corIdade: "Taxa de analfabetismo por grupo de idade e por cor ou raça.",
+    "Percentual de pessoas de 15 anos ou mais que não sabem ler e escrever um bilhete simples, em cada grupo de municípios conforme o número de habitantes. A linha pontilhada indica a taxa nacional de analfabetismo, do ano selecionado.",
+  corIdade:
+    "Taxa de analfabetismo da população de 15 anos ou mais, calculada para cada faixa etária e grupo de cor ou raça. O indicador considera as pessoas que não sabem ler e escrever um bilhete simples.",
 } as const;
 
 // Rótulo do número no tooltip dos gráficos e do mapa.

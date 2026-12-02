@@ -61,7 +61,12 @@ export const QuilombolaMunicipiosCard = ({
       subtitle={withYear(place, data.filters.ano)}
       kind="rank"
       bodyClassName="flex flex-col justify-center"
-      actions={<ProtoCardMenu title={title} chart={chart} />}
+      actions={
+        <>
+          <ProtoCardInfo title={title} text={QUILOMBOLA_CARD_INFO.municipios} />
+          <ProtoCardMenu title={title} chart={chart} />
+        </>
+      }
     >
       <ProtoHBarChart
         label={title}

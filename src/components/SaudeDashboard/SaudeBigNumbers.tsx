@@ -5,6 +5,7 @@ import {
   ProtoStatCards,
   type ProtoStatCell,
 } from "@/components/ProtoPanel/ProtoStatCards";
+import { SAUDE_BIG_NUMBER_INFO } from "@/components/SaudeDashboard/saudeTexts";
 import { formatPessoas } from "@/features/panels/format";
 import type {
   SaudePanelData,
@@ -38,6 +39,7 @@ export const saudeBigNumbers = (data: SaudePanelData): ProtoStatCell[] => {
     icon,
     label,
     caption,
+    info: SAUDE_BIG_NUMBER_INFO[key],
     value: data.resumo ? formatPessoas(data.resumo[key]) : null,
   }));
 };

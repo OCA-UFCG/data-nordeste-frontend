@@ -1,6 +1,9 @@
 "use client";
 
-import { ANALFABETISMO_CARD_TITLES } from "@/components/AnalfabetismoDashboard/analfabetismoTexts";
+import {
+  ANALFABETISMO_CARD_INFO,
+  ANALFABETISMO_CARD_TITLES,
+} from "@/components/AnalfabetismoDashboard/analfabetismoTexts";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
 import {
   ProtoStatCards,
@@ -21,6 +24,7 @@ export const analfabetismoBigNumber = (
 ): ProtoStatCell => ({
   icon: "pages",
   label: ANALFABETISMO_CARD_TITLES.bigNumber,
+  info: ANALFABETISMO_CARD_INFO.bigNumber,
   caption: describeTerritorialSelection(data, true),
   value: data.resumo ? formatPessoas(data.resumo.naoAlfabetizadas) : null,
 });

@@ -1,9 +1,7 @@
 "use client";
 
-import {
-  IDHM_BIG_NUMBER_INFO,
-  IDHM_CARD_TITLES,
-} from "@/components/IdhmDashboard/idhmTexts";
+import { IDHM_BIG_NUMBER_INFO } from "@/components/IdhmDashboard/idhmInfo";
+import { IDHM_CARD_TITLES } from "@/components/IdhmDashboard/idhmTexts";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
 import {
   ProtoStatCards,

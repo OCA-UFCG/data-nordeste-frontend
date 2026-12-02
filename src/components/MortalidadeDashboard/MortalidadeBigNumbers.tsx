@@ -16,12 +16,14 @@ import type {
 } from "@/features/panels/mortalidade/mortalidadePanel";
 import { describeTerritorialSelection } from "@/features/panels/territorialOptions";
 
-// Texto do ⓘ de cada número (o Figma tem o botão em todos).
+// Texto do ⓘ de cada número (o Figma tem o botão em todos), do texto-base dos
+// ⓘ dos painéis 2.0.
 const BIG_NUMBER_INFO = {
-  nascidos: "Número de crianças nascidas vivas no recorte e ano escolhidos.",
+  nascidos:
+    "Crianças que, após a separação do corpo da mãe, respiram ou apresentam sinal de vida, independentemente da duração da gravidez.",
   obitos:
-    "Número de óbitos de crianças com menos de 1 ano no recorte e ano escolhidos.",
-  taxa: "Óbitos de crianças com menos de 1 ano para cada mil nascidos vivos no recorte e ano escolhidos.",
+    "Quantidade de óbitos de crianças nascidas vivas, do nascimento até 1 ano de idade incompleto (364 dias).",
+  taxa: "Número de nascidos vivos que morrem antes de completar 1 ano de vida, para cada 1.000 nascidos vivos. Indica a qualidade da saúde pública, principalmente do pré-natal, do parto e dos cuidados no primeiro ano de vida.",
 } as const;
 
 const formatResumoValue = (

@@ -42,21 +42,23 @@ export const LIXO_COLETA_LABEL = "Domicílios com coleta";
 export const LIXO_MAP_LABEL =
   "Mapa do percentual de domicílios com coleta de lixo por município";
 
-// Textos dos ⓘ. IMPORTANT: "com coleta" soma coletado no domicílio e caçamba
-// de serviço de limpeza (como a série e o mapa do Power BI); o primeiro big
-// number é só o coletado no domicílio.
+// Textos dos ⓘ: documento "Texto base (i) painéis 2.0" da equipe (02/12/2026);
+// o da rosca, com a lista de destinos, fica em `lixoDestinosInfo.tsx`.
+// IMPORTANT: "com coleta" soma coletado no domicílio e caçamba de serviço de
+// limpeza (como a série e o mapa do Power BI); o primeiro big number é só o
+// coletado no domicílio.
+// WARNING: o texto de "jogado" veio assim no documento, mas descreve a
+// caçamba, não o terreno baldio; confirmar com a equipe.
 export const LIXO_INFO = {
   coletado:
-    "Domicílios com lixo coletado no próprio domicílio por serviço de limpeza, em relação ao total de domicílios particulares permanentes do recorte.",
+    "Indica o percentual de lixo coletado por serviço de limpeza de empresa pública ou particular diretamente na casa, prédio, na calçada em frente ao domicílio ou a uma distância curta do mesmo (de até cerca de 100 metros).",
   jogado:
-    "Domicílios cujo lixo é jogado em terreno baldio, encosta ou área pública, em relação ao total de domicílios particulares permanentes do recorte.",
+    "Indica o percentual de lixo do domicílio levado pelos moradores de diversas casas ou prédios para uma mesma caçamba, tanque ou depósito, em local público, para ser recolhido por serviço de limpeza de empresa pública ou particular que posteriormente o recolhe.",
   serie:
-    "Domicílios com coleta de lixo (coletado no domicílio ou depositado em caçamba de serviço de limpeza) em relação ao total, em cada Censo Demográfico. A série mostra os dois censos, qualquer que seja o ano do filtro.",
-  destinos:
-    "Domicílios particulares permanentes do recorte pelo destino do lixo, nas categorias do Censo Demográfico do IBGE.",
-  mapa: "Percentual de domicílios com coleta de lixo (coletado no domicílio ou depositado em caçamba de serviço de limpeza) em cada município.",
+    "Mostra a dinâmica do percentual de domicílios cujo lixo é coletado por serviço de limpeza, público ou particular, conforme os Censos Demográficos de 2010 e 2022.",
+  mapa: "Cada município é representado pela cor correspondente à sua faixa de percentual de domicílios com lixo coletado por serviço de limpeza.",
   municipios:
-    "Para cada município do recorte, a divisão dos domicílios pelo destino do lixo. Os municípios estão em ordem decrescente de número de domicílios.",
+    "Mostra a distribuição dos domicílios de cada município conforme o destino dado ao lixo gerado.",
 } as const;
 
 export const LIXO_SAIBA_MAIS_TITLE = "Saiba mais sobre o destino do lixo";

@@ -2,7 +2,10 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { analfabetismoBigNumber } from "@/components/AnalfabetismoDashboard/AnalfabetismoBigNumber";
 import { AnalfabetismoDashboard } from "@/components/AnalfabetismoDashboard/AnalfabetismoDashboard";
-import { ANALFABETISMO_CARD_TITLES } from "@/components/AnalfabetismoDashboard/analfabetismoTexts";
+import {
+  ANALFABETISMO_CARD_INFO,
+  ANALFABETISMO_CARD_TITLES,
+} from "@/components/AnalfabetismoDashboard/analfabetismoTexts";
 import { chooseComboboxOption } from "@/components/Panel/filters/comboboxTestHelpers";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import {
@@ -65,6 +68,12 @@ describe("analfabetismoBigNumber", () => {
 
     expect(cell.value).toBe("6.123.753");
     expect(cell.caption).toBe("Nordeste · 2022");
+  });
+
+  it("carries the info text so the big number gets its ⓘ button", () => {
+    expect(analfabetismoBigNumber(PANEL).info).toBe(
+      ANALFABETISMO_CARD_INFO.bigNumber,
+    );
   });
 
   it("leaves the value empty when nobody is in the selection", () => {

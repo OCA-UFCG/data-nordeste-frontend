@@ -1,9 +1,9 @@
 "use client";
 
 import type { LixoCardProps } from "@/components/LixoDashboard/lixoCardProps";
+import { LIXO_DESTINOS_INFO } from "@/components/LixoDashboard/lixoDestinosInfo";
 import {
   LIXO_CARD_TITLES,
-  LIXO_INFO,
   LIXO_VALUE_LABEL,
 } from "@/components/LixoDashboard/lixoTexts";
 import { LIXO_DESTINO_COLORS } from "@/components/LixoDashboard/lixoTheme";
@@ -66,7 +66,7 @@ export const LixoDestinosCard = ({ data, place, ...status }: LixoCardProps) => {
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={LIXO_INFO.destinos} />
+          <ProtoCardInfo title={TITLE} text={LIXO_DESTINOS_INFO} />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

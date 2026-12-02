@@ -19,13 +19,18 @@ export const CISTERNAS_BIG_NUMBER_LABELS = {
   escolares: "Atividades escolares",
 } as const;
 
+// INTENTIONAL: os ⓘ dos números e dos cards são os da revisão, copiados como
+// vieram (PDF "Texto base (i) painéis 2.0", 02/12/2026). O de "por categoria
+// de uso" tem lista e fica em `CisternasUsoInfo.tsx`.
 export const CISTERNAS_BIG_NUMBER_INFO = {
-  total: "Total acumulado de cisternas entregues, somando os três usos.",
+  total:
+    "Indica a quantidade de cisternas entregues, uma das tecnologias sociais de acesso à água. Essas tecnologias são soluções simples, de baixo custo, criadas junto com as comunidades para garantir o armazenamento, o manejo e o uso sustentável da água em regiões onde ela é escassa ou mal distribuída, como no Semiárido brasileiro.",
   abastecimento:
-    "Cisternas de 1ª água: captação para consumo humano no domicílio.",
+    "Indica a quantidade de tecnologias sociais de acesso à água destinadas ao abastecimento humano. Diferente dos demais indicadores, os valores englobam tanto as tecnologias entregues pelo MDS quanto as fornecidas por outros parceiros.",
   producao:
-    "Cisternas de 2ª água: irrigação e dessedentação de animais (beber).",
-  escolares: "Cisternas entregues a escolas, para atividades escolares.",
+    "Indica a quantidade de tecnologias sociais de acesso à água destinadas à irrigação, para a produção de alimentos, e à dessedentação de animais, isto é, ao fornecimento de água para os animais beberem. Os valores correspondem às tecnologias entregues pelo Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome (MDS).",
+  escolares:
+    "Indica a quantidade de tecnologias sociais de acesso à água destinadas às atividades escolares, entregues pelo Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome (MDS).",
 } as const;
 
 // Rótulos das finalidades, na legenda da rosca e das barras por município.
@@ -43,11 +48,11 @@ export const CISTERNAS_CARD_TITLES = {
 } as const;
 
 export const CISTERNAS_CARD_INFO = {
-  evolucao: "Número acumulado de cisternas entregues até cada ano.",
-  map: "Quantidade de cisternas entregues em cada município.",
-  uso: "Cisternas entregues por categoria de uso: quantidade total e participação de cada categoria.",
+  evolucao:
+    "Mostra a variação do número acumulado de cisternas entregues ao longo dos anos.",
+  map: "Mostra a quantidade de cisternas entregues em cada município. Cada município é representado pela cor correspondente à sua faixa de quantidade de cisternas entregues.",
   municipios:
-    "Municípios com mais cisternas entregues, divididos por categoria de uso.",
+    "Mostra a quantidade de cisternas entregues em cada município, distribuída conforme a categoria de uso da água armazenada.",
 } as const;
 
 // Rótulo do número no tooltip dos gráficos e do mapa.

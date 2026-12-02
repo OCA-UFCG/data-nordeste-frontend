@@ -4,6 +4,7 @@ import {
   ProtoCard,
   type ProtoCardState,
 } from "@/components/ProtoPanel/ProtoCard";
+import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
 import { formatShare } from "@/features/panels/demografia/demografiaAnalise";
 import {
@@ -48,6 +49,9 @@ export type ProtoSexoCardProps = {
   subtitle: string;
   state: ProtoCardState;
   onRetry: () => void;
+
+  // Texto do "i"; sem ele, o card não mostra o botão (Perfil demográfico).
+  info?: string;
 };
 
 /**
@@ -62,6 +66,7 @@ export const ProtoSexoCard = ({
   subtitle,
   state,
   onRetry,
+  info,
 }: ProtoSexoCardProps) => (
   <ProtoCard
     title={TITLE}
@@ -70,7 +75,12 @@ export const ProtoSexoCard = ({
     state={state}
     onRetry={onRetry}
     bodyClassName="flex flex-col justify-end [--sh:290px] max-[1000px]:[--sh:240px] max-[700px]:[--sh:200px]"
-    actions={<ProtoCardMenu title={TITLE} />}
+    actions={
+      <>
+        {info ? <ProtoCardInfo title={TITLE} text={info} /> : null}
+        <ProtoCardMenu title={TITLE} />
+      </>
+    }
   >
     <div className="flex items-end justify-center gap-8">
       {sexColumns(sexo).map((column) => (

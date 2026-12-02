@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PerfilMunicipiosCard } from "@/components/DemografiaDashboard/PerfilMunicipiosCard";
-import { PERFIL_DESMEMBRAMENTO_NOTE } from "@/components/DemografiaDashboard/perfilTexts";
+import { PERFIL_MUNICIPIOS_INFO } from "@/components/DemografiaDashboard/perfilTexts";
 import { emptyDemografiaPanel } from "@/features/panels/demografia/demografiaPanel";
 
 // O jsdom não tem matchMedia; o ⓘ do card pergunta se a tela é de celular.
@@ -24,7 +24,7 @@ describe("PerfilMunicipiosCard", () => {
   beforeEach(() => vi.stubGlobal("matchMedia", matchMediaFake));
   afterEach(() => vi.unstubAllGlobals());
 
-  it("explains in the info balloon why some municipalities lack older censuses", async () => {
+  it("shows the content-review text in the info balloon", async () => {
     render(
       <PerfilMunicipiosCard
         data={PANEL}
@@ -36,8 +36,6 @@ describe("PerfilMunicipiosCard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Sobre este gráfico" }));
 
-    expect(
-      await screen.findByText(PERFIL_DESMEMBRAMENTO_NOTE),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(PERFIL_MUNICIPIOS_INFO)).toBeInTheDocument();
   });
 });

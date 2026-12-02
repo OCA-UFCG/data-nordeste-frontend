@@ -16,13 +16,16 @@ export const MORTALIDADE_CARD_TITLES = {
   ranking: "5 municípios com maiores taxas de mortalidade infantil",
 } as const;
 
+// Textos do ⓘ, do texto-base dos ⓘ dos painéis 2.0. O mapa leva só o
+// parágrafo: a lista de faixas vem em JSX no MortalidadeMapCard.
 export const MORTALIDADE_CARD_INFO = {
   serie:
-    "Óbitos de menores de 1 ano para cada mil nascidos vivos, em cada ano.",
-  estados: "Total de óbitos de menores de 1 ano em cada estado.",
+    "Taxa de mortalidade infantil por ano, de 2010 a 2025: óbitos de crianças com menos de 1 ano para cada 1.000 nascidos vivos.",
+  estados:
+    "Quantidade de óbitos infantis (crianças nascidas vivas que morreram antes de completar 1 ano de idade) por estado.",
   ranking:
-    "Os cinco municípios com mais óbitos infantis para cada mil nascidos vivos. Em municípios pequenos, poucos óbitos já elevam bastante a taxa.",
-  map: "Taxa de mortalidade infantil de cada município, em três faixas.",
+    "Os 5 municípios com as maiores taxas de mortalidade infantil (óbitos de crianças com menos de 1 ano por 1.000 nascidos vivos).",
+  map: "Cada município é representado pela cor correspondente à sua classificação da taxa de mortalidade infantil.",
 } as const;
 
 // Unidade da taxa nos subtítulos dos cards.

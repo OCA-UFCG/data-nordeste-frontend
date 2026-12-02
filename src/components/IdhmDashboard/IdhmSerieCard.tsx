@@ -2,8 +2,8 @@
 
 import type { IdhmCardProps } from "@/components/IdhmDashboard/idhmCardProps";
 import { useMediaQuery } from "@/components/Panel/layout/useMediaQuery";
+import { IDHM_SERIE_INFO } from "@/components/IdhmDashboard/idhmInfo";
 import {
-  IDHM_CARD_INFO,
   IDHM_CARD_TITLES,
   IDHM_VALUE_LABEL,
 } from "@/components/IdhmDashboard/idhmTexts";
@@ -75,7 +75,7 @@ export const IdhmSerieCard = ({ data, place, ...status }: IdhmCardProps) => {
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={IDHM_CARD_INFO.serie} />
+          <ProtoCardInfo title={TITLE} text={IDHM_SERIE_INFO} />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

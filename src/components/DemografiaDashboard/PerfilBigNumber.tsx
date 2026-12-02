@@ -3,6 +3,7 @@ import {
   ProtoStatCards,
   type ProtoStatCell,
 } from "@/components/ProtoPanel/ProtoStatCards";
+import { PERFIL_POPULACAO_INFO } from "@/components/DemografiaDashboard/perfilTexts";
 import type { DemografiaPanelData } from "@/features/panels/demografia/demografiaPanel";
 import { formatPessoas } from "@/features/panels/format";
 import { findPerfilPopulacao } from "@/features/panels/demografia/perfilPopulacao";
@@ -27,6 +28,7 @@ export const perfilBigNumbers = (
     {
       icon: "users",
       label: "População residente",
+      info: PERFIL_POPULACAO_INFO,
       value: populacao ? formatPessoas(populacao.value) : null,
       caption: `em ${data.filters.ano}`,
       pill: change
