@@ -269,9 +269,20 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   python3 -I scripts/geodata/geodata.py issues-pdf "$OUT/data-issues.json" relatorio.pdf
   ```
 
+  Without GDAL installed (no `sudo`), the build runs in the official image,
+  with the repository mounted read-only:
+
+  ```bash
+  docker run --rm -u $(id -u):$(id -g) -v "$PWD/scripts:/scripts:ro" \
+    -v "$RAW:/raw:ro" -v "$OUT:/out" ghcr.io/osgeo/gdal:ubuntu-small-3.10.3 \
+    python3 -I /scripts/geodata/geodata.py build /raw /out
+  ```
+
   `build` writes `vector/*.geojson` (`pib`, `demografia`, `idh`, `estados`,
   `municipios`, `areas`, and `estados_<area>` / `estados_fora_<area>` for
-  `nordeste`, `semiarido`, `caatinga`, `sudene`), `raster/aridez_<ano>_<area>.png`, `styles.json` (classes and outlines read
+  `nordeste`, `semiarido`, `caatinga`, `sudene`), one outline per
+  conservation unit in `vector/ucs/<cd_cnuc>.geojson` (841 files, 17 MB on
+  02/12/2026; see the conservation units section), `raster/aridez_<ano>_<area>.png`, `styles.json` (classes and outlines read
   from the `.qgz`), `manifest.json` and `data-issues.json`. Each aridez PNG is
   clipped to one area (`nordeste`, `semiarido`, `caatinga`, `sudene`; 16 files):
   `gdal_translate -r nearest` repeats each 0.1° pixel on a 0.01° grid (same
@@ -1705,7 +1716,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - **The tab is self-contained**, waiting for the panel page (route
   `/demo/unidades-de-conservacao`, cover, tabs). The page renders
   `UcUnidadeDashboard` with `{ data, failed, loading, catalogHref }`, where
-  `data = await loadUcUnidadePanel(queryDataDb, parseUcParam(searchParams.uc))`
+  `data = await loadUcUnidadePanel(queryDataDb, parseUcParam(searchParams.uc), readGeodataJson)`
   and, on failure, `emptyUcUnidadePanel(uc)` with `failed`, like the IDHM
   page. Picking another unit only replaces `uc` in the URL and keeps every
   other parameter (the tab's, for instance). The tab reads `useSearchParams`,
@@ -1730,10 +1741,28 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   ("Marinho dos Abrolhos", "Botânico do Ceará") keeps the full name, and then
   the label skips the abbreviation too. Checked over the 833 names: 11 keep
   the full name, none repeats the category.
-- Map card: always "sem dado". There is no unit geometry in the database nor
-  in the "Mapas_painéis" Drive folder; the data team was asked for the CNUC
-  polygons (02/12/2026). The card keeps the 560/340 px height so the layout
-  does not jump when the map arrives.
+- Map card: the unit's silhouette in SVG (`#596E1D` on `#CCCCCC`, as in the
+  Figma), with fullscreen and "Baixar imagem"; no basemap, zoom or pan
+  (developer decision of 02/12/2026). Source: `unidades_conservacao/shapefile/ucs_2025`
+  in "Mapas_painéis" (CNUC). `scripts/geodata` writes one GeoJSON per unit:
+  - Key: drop the dots and leading zeros of the shapefile's `cd_cnuc`
+    ("0000.26.1928" → "261928", the database code). All 833 units match; 8
+    polygons are not in the database; 3 units come in two records and are
+    merged (`data-issues.json` lists them).
+  - WARNING: the shapefile has no `.prj`; the build declares SIRGAS 2000
+    (`-s_srs EPSG:4674`) until the data team adds one.
+  - No simplification in the build: the smallest unit (RPPN Aruá) has
+    0,11 ha and the municipal tolerance (0,002°) would erase it. The server
+    (`features/panels/ucs/ucContorno.ts`) projects (equirectangular with the
+    cosine of the mid latitude), fits the longest side to 1000 units and
+    simplifies relative to that box: the heaviest file (Parque Estadual das
+    Águas, 1,9 MB) becomes a 39 KB path in ~130 ms.
+  - Without `GEODATA_DIR` or the unit's file, or when reading fails (logged
+    as `uc_contorno_unavailable`), the card shows "sem dado" and the rest of
+    the tab is unaffected. Publishing means copying `vector/ucs/` to
+    `/opt/datane/geodata` on gamma and beta, like the other layers.
+  - The APA of Fernando de Noronha spans three archipelagos about 1.000 km
+    apart, so its islands look tiny in the box: that is the data.
 - Management instruments show the view's values as they are, including
   `ppgiri` with the type repeated ("Projeto Projeto GEF Mar…", 103 units).
   That is a load bug reported to the data team; the frontend does not clean
