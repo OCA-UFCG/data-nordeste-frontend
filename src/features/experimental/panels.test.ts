@@ -23,6 +23,7 @@ describe("pickExperimentalPanels", () => {
       post("/data-panel/cisternas"),
       post("/data-panel/unidades_conservacao"),
       post("/data-panel/inova_cultura"),
+      post("/data-panel/caged"),
     ]);
     expect(panels.map((panel) => panel.href)).toEqual([
       "/demo/pib",
@@ -38,6 +39,7 @@ describe("pickExperimentalPanels", () => {
       "/demo/cisternas",
       "/demo/mortalidade-infantil",
       "/demo/esgotamento-sanitario",
+      "/demo/caged",
       "/demo/unidades-de-conservacao",
       "/demo/inova-cultura",
     ]);
