@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chooseComboboxOption } from "@/components/Panel/filters/comboboxTestHelpers";
 import { AridezDashboard } from "@/components/AridezDashboard/AridezDashboard";
@@ -173,5 +173,7 @@ describe("AridezDashboard", () => {
 
     expect(screen.getByText(/não há dados para/)).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Municípios" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+    expect(screen.getByText(/Não há texto disponível/)).toBeTruthy();
   });
 });

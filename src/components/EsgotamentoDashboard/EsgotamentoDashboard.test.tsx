@@ -104,6 +104,8 @@ describe("EsgotamentoDashboard", () => {
     expect(screen.getByText(/não há dados para/)).toBeInTheDocument();
     expect(screen.getByTestId("panel-map")).toBeInTheDocument();
     expect(screen.queryByText(ESGOTAMENTO_CARD_TITLES.tipos)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+    expect(screen.getByText(ESGOTAMENTO_VEJA_ANALISE_EMPTY)).toBeTruthy();
   });
 
   it("opens Veja análise with the in-preparation message", () => {

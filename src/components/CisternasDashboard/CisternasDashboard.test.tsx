@@ -264,13 +264,14 @@ describe("CisternasDashboard", () => {
     expect(screen.queryByText(/Fonte dos dados/)).toBeNull();
   });
 
-  it("says no cisterna was delivered, shows the map alone and no Veja análise", () => {
+  it("says no cisterna was delivered, shows the map alone and Veja análise without text", () => {
     renderPanel(emptyCisternasPanel(PANEL.filters));
 
     expect(screen.getByText(/nenhuma cisterna entregue em/)).toBeTruthy();
     expect(screen.queryByText(/não há dados/)).toBeNull();
     expect(screen.getByTestId("panel-map")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Veja análise/ })).toBeNull();
     expect(screen.queryByText(CISTERNAS_CARD_TITLES.uso)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+    expect(screen.getByText(/Não há texto disponível/)).toBeTruthy();
   });
 });

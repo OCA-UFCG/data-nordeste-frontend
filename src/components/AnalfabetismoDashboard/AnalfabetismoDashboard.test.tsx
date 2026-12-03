@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { analfabetismoBigNumber } from "@/components/AnalfabetismoDashboard/AnalfabetismoBigNumber";
 import { AnalfabetismoDashboard } from "@/components/AnalfabetismoDashboard/AnalfabetismoDashboard";
@@ -159,5 +159,7 @@ describe("AnalfabetismoDashboard", () => {
     expect(screen.getByText(/não há dados para/)).toBeTruthy();
     expect(screen.getByTestId("panel-map")).toBeTruthy();
     expect(screen.queryByText(ANALFABETISMO_CARD_TITLES.porte)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+    expect(screen.getByText(/Não há texto disponível/)).toBeTruthy();
   });
 });

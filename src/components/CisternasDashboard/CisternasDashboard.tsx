@@ -133,15 +133,13 @@ export const CisternasDashboard = ({
         className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
       >
         {/* Mesmo espaço até os cards que no Perfil: 24 px, 16 no celular. */}
-        {showEmpty ? null : (
-          <div className="mb-6 max-[700px]:mb-4">
-            <ProtoVejaMais
-              analysis={buildAnalise(data)}
-              state={panel.states.bigNumbers}
-              icon={CISTERNAS_ICON}
-            />
-          </div>
-        )}
+        <div className="mb-6 max-[700px]:mb-4">
+          <ProtoVejaMais
+            analysis={showEmpty ? null : buildAnalise(data)}
+            state={panel.states.bigNumbers}
+            icon={CISTERNAS_ICON}
+          />
+        </div>
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {showEmpty ? (
             <CisternasEmptyLayout {...layout} onReset={panel.reset} />
