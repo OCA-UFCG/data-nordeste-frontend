@@ -17,6 +17,8 @@ const RESUMO_NORDESTE = {
   producao: "162612",
   escolares: "7894",
   total: "1278849",
+  abastecimento_mds: "984365",
+  abastecimento_outros: "123978",
 };
 
 const ITAPIPOCA = {
@@ -106,6 +108,8 @@ describe("loadCisternasPanel", () => {
     expect(panel.resumo).toEqual({
       total: 1278849,
       abastecimento: 1108343,
+      abastecimentoMds: 984365,
+      abastecimentoOutros: 123978,
       producao: 162612,
       escolares: 7894,
     });

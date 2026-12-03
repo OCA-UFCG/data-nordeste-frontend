@@ -33,6 +33,14 @@ export type CisternasUsos = {
 
 export type CisternasResumo = CisternasUsos & { total: number };
 
+// O resumo do recorte separa a 1ª água por quem implementou (MDS ou parceiros),
+// como pede o texto do "Veja análise". Só o resumo tem esse detalhe: cards,
+// mapa e ranking usam a 1ª água inteira.
+export type CisternasResumoRecorte = CisternasResumo & {
+  abastecimentoMds: number;
+  abastecimentoOutros: number;
+};
+
 export type CisternasAno = { ano: number; total: number };
 
 export type CisternasMunicipio = CisternasResumo & {
@@ -48,7 +56,7 @@ export type CisternasMunicipio = CisternasResumo & {
 // `mesReferencia`: último mês carregado no Ano (12 no ano fechado; 4 em 2026,
 // carga até abril no gamma em 01/12/2026), ou null sem referência.
 export type CisternasPanelData = TerritorialSelection & {
-  resumo: CisternasResumo | null;
+  resumo: CisternasResumoRecorte | null;
   serie: CisternasAno[];
   mapa: CisternasMunicipio[];
   porMunicipio: CisternasMunicipio[];
@@ -80,7 +88,8 @@ export const emptyCisternasPanel = (
 const CISTERNAS_VIEW = `(SELECT cd_mun::text AS cd_mun, sigla_uf,
     uf AS estado_uf, nm_mun || ' (' || sigla_uf || ')' AS municipio_uf,
     ne AS nordeste, semi_21 AS semiarido, caat_24 AS caatinga,
-    aas_21 AS sudene, ano, i_agua_total, ii_agua, escolares, tot_cisternas
+    aas_21 AS sudene, ano, i_agua_total, i_agua_mds, i_agua_outros, ii_agua,
+    escolares, tot_cisternas
   FROM hidr_cisternas.view_cisternas_todos_anos) cisternas`;
 
 // IMPORTANT: os valores são estoque acumulado até o ano, não entregas do ano;
@@ -89,6 +98,11 @@ const CISTERNAS_VIEW = `(SELECT cd_mun::text AS cd_mun, sigla_uf,
 const CISTERNAS_SUMS = `SUM(i_agua_total) AS abastecimento,
   SUM(ii_agua) AS producao, SUM(escolares) AS escolares,
   SUM(tot_cisternas) AS total`;
+
+// i_agua_mds + i_agua_outros = i_agua_total.
+const RESUMO_SUMS = `${CISTERNAS_SUMS},
+  SUM(i_agua_mds) AS abastecimento_mds,
+  SUM(i_agua_outros) AS abastecimento_outros`;
 
 const MUNICIPIO_COLUMNS = `cd_mun, sigla_uf, municipio_uf,
   i_agua_total AS abastecimento, ii_agua AS producao,
@@ -108,17 +122,28 @@ const toUsos = (row: UsosRow): CisternasResumo => ({
 const whereFor = (filters: TerritorialFilters, byYear = true): SqlWhere =>
   buildTerritorialWhere(filters, { byYear, byMunicipality: true });
 
+type ResumoRow = UsosRow & {
+  abastecimento_mds: NumericCell;
+  abastecimento_outros: NumericCell;
+};
+
+const toResumo = (row: ResumoRow): CisternasResumoRecorte => ({
+  ...toUsos(row),
+  abastecimentoMds: toNumber(row.abastecimento_mds),
+  abastecimentoOutros: toNumber(row.abastecimento_outros),
+});
+
 const loadResumo = async (
   query: SqlQuery,
   filters: TerritorialFilters,
-): Promise<CisternasResumo | null> => {
+): Promise<CisternasResumoRecorte | null> => {
   const where = whereFor(filters);
-  const [row] = await query<UsosRow>(
-    `SELECT ${CISTERNAS_SUMS} FROM ${CISTERNAS_VIEW} WHERE ${where.sql}`,
+  const [row] = await query<ResumoRow>(
+    `SELECT ${RESUMO_SUMS} FROM ${CISTERNAS_VIEW} WHERE ${where.sql}`,
     where.params,
   );
 
-  return row && toNumber(row.total) > 0 ? toUsos(row) : null;
+  return row && toNumber(row.total) > 0 ? toResumo(row) : null;
 };
 
 type AnoRow = { ano: NumericCell; total: NumericCell };
