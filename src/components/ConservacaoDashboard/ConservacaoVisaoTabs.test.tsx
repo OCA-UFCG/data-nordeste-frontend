@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ConservacaoEmPreparacao,
+  ConservacaoVisaoPanel,
   ConservacaoVisaoTabs,
 } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
 import { CONSERVACAO_VISAO_EM_PREPARACAO } from "@/components/ConservacaoDashboard/conservacaoTexts";
@@ -61,6 +62,18 @@ describe("ConservacaoVisaoTabs", () => {
     render(<ConservacaoVisaoTabs active="geral" />);
 
     expect(screen.getByRole("tablist").closest(".w-full")).not.toBeNull();
+  });
+});
+
+describe("ConservacaoVisaoPanel", () => {
+  // A Visão geral começa pela barra de filtros fixa, que ocupa a largura
+  // toda: o painel da aba não pode aplicar as margens do conteúdo.
+  it("não aplica margem nem espaçamento ao conteúdo da aba", () => {
+    render(<ConservacaoVisaoPanel>conteúdo</ConservacaoVisaoPanel>);
+
+    const classes = screen.getByRole("tabpanel").className.split(" ");
+
+    expect(classes.filter((name) => /^(px|pt)-/.test(name))).toEqual([]);
   });
 });
 

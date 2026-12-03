@@ -56,8 +56,13 @@ export const ConservacaoVisaoTabs = ({
   );
 };
 
+// Espaço do conteúdo da aba, o mesmo dos outros painéis demo.
+export const CONSERVACAO_CONTENT_CLASS = `${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`;
+
 /**
- * O painel da aba aberta (`role="tabpanel"`), que as abas controlam.
+ * O painel da aba aberta (`role="tabpanel"`), que as abas controlam. Sem
+ * margens: a Visão geral começa pela barra de filtros fixa, de largura toda;
+ * o espaço do conteúdo fica com quem está dentro (`CONSERVACAO_CONTENT_CLASS`).
  *
  * @example <ConservacaoVisaoPanel active="geral">{conteúdo}</ConservacaoVisaoPanel>
  */
@@ -73,7 +78,7 @@ export const ConservacaoVisaoPanel = ({
     id={CONSERVACAO_TAB_IDS.panel}
     aria-labelledby={`${CONSERVACAO_TAB_IDS.bar}-${active}`}
     style={protoToneStyle(CONSERVACAO_TONE)}
-    className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
+    className="w-full"
   >
     {children}
   </div>
@@ -87,10 +92,12 @@ export const ConservacaoVisaoPanel = ({
  */
 export const ConservacaoEmPreparacao = () => (
   <ConservacaoVisaoPanel>
-    <article className={PROTO_CARD_CLASS}>
-      <ProtoCardNotice tone="warn">
-        {CONSERVACAO_VISAO_EM_PREPARACAO}
-      </ProtoCardNotice>
-    </article>
+    <div className={CONSERVACAO_CONTENT_CLASS}>
+      <article className={PROTO_CARD_CLASS}>
+        <ProtoCardNotice tone="warn">
+          {CONSERVACAO_VISAO_EM_PREPARACAO}
+        </ProtoCardNotice>
+      </article>
+    </div>
   </ConservacaoVisaoPanel>
 );
