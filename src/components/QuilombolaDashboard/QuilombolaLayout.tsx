@@ -20,6 +20,7 @@ import type { QuilombolaCardStates } from "@/features/panels/quilombola/quilombo
 import { QUILOMBOLA_YEAR_RANGE } from "@/features/panels/quilombola/quilombolaPanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type QuilombolaLayoutProps = Omit<QuilombolaCardProps, "state"> & {
   states: QuilombolaCardStates;
@@ -135,6 +136,10 @@ export const QuilombolaEmptyLayout = ({
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <MapCard {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapCard {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );
