@@ -15,7 +15,8 @@ export type ProtoTone =
   | "educacao"
   | "saude"
   | "hidrica"
-  | "infra";
+  | "infra"
+  | "cultura";
 
 export type ProtoToneColors = {
   accent: string;
@@ -89,6 +90,14 @@ export const PROTO_TONES: Record<ProtoTone, ProtoToneColors> = {
     accentStrong: "#001a72",
     accentSoft: "#e5eeff",
     accentLine: "#a7c5ff",
+  },
+
+  // Vermelho dos frames "Inova Cultura" do Figma (Data Nordeste 2.0 → Novos painéis).
+  cultura: {
+    accent: "#993F35",
+    accentStrong: "#7B3531",
+    accentSoft: "#F5E7DF",
+    accentLine: "#EBCDBD",
   },
 };
 

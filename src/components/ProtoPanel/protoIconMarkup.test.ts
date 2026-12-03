@@ -20,6 +20,17 @@ describe("protoIconMarkup", () => {
     expect(protoIconMarkup("close")).toBe('<path d="M6 6l12 12M18 6L6 18"/>');
   });
 
+  it.each([
+    "cultura",
+    "coinsCircle",
+    "handshake",
+    "filePlus",
+    "badgeCheck",
+    "star",
+  ] as const)("does not throw for the Inova Cultura icon %s", (name) => {
+    expect(() => protoIconMarkup(name)).not.toThrow();
+  });
+
   it("throws with the unknown name", () => {
     expect(() => protoIconMarkup("nope")).toThrow('"nope"');
   });

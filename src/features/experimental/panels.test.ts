@@ -22,6 +22,7 @@ describe("pickExperimentalPanels", () => {
       post("/data-panel/idhm"),
       post("/data-panel/cisternas"),
       post("/data-panel/unidades_conservacao"),
+      post("/data-panel/inova_cultura"),
     ]);
     expect(panels.map((panel) => panel.href)).toEqual([
       "/demo/pib",
@@ -38,6 +39,7 @@ describe("pickExperimentalPanels", () => {
       "/demo/mortalidade-infantil",
       "/demo/esgotamento-sanitario",
       "/demo/unidades-de-conservacao",
+      "/demo/inova-cultura",
     ]);
   });
 });

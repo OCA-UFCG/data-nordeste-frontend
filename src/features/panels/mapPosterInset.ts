@@ -29,7 +29,8 @@ const polygonsOf = (feature: Feature): Position[][][] => {
   return [];
 };
 
-const ringsOf = (feature: Feature): Position[][] => polygonsOf(feature).flat();
+export const ringsOf = (feature: Feature): Position[][] =>
+  polygonsOf(feature).flat();
 
 const extend = (bbox: Bbox | null, [lon, lat]: Position): Bbox =>
   bbox
@@ -81,18 +82,24 @@ const fmt = (value: number) => String(Number(value.toFixed(1)));
 
 /**
  * Anel GeoJSON como comando de path SVG fechado, sem os pontos quase
- * sobrepostos. Vazio se sobrarem menos de três.
+ * sobrepostos. Vazio se sobrarem menos de três. `minStep` é a distância mínima
+ * (px) entre pontos mantidos: o mapa do Inova Cultura usa 1,5 para o HTML
+ * não carregar ~200 KB de contorno.
  *
  * @example ringPath([[0, 0], [10, 0], [10, 10], [0, 0]], project) // "M0 0L10 0L10 -10Z"
  */
-export const ringPath = (ring: Position[], project: Project): string => {
+export const ringPath = (
+  ring: Position[],
+  project: Project,
+  minStep: number = MIN_STEP,
+): string => {
   const points: [number, number][] = [];
 
   for (const [lon, lat] of ring) {
     const point = project(lon, lat);
     const last = points[points.length - 1];
 
-    if (!last || Math.hypot(point[0] - last[0], point[1] - last[1]) >= MIN_STEP)
+    if (!last || Math.hypot(point[0] - last[0], point[1] - last[1]) >= minStep)
       points.push(point);
   }
   if (points.length < 3) return "";
