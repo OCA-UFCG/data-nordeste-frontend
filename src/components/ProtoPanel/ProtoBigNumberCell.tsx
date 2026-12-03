@@ -59,12 +59,17 @@ const BigNumberTop = ({
 
 // Valor 2 px acima da legenda; 12 px entre o cabeçalho e o bloco do valor.
 const BIG_NUMBER_VALUE_CLASS =
-  "mt-3 text-[28px] leading-8 font-bold whitespace-nowrap text-[#292829] tabular-nums";
+  "mt-3 text-[28px] leading-8 font-bold text-[#292829]";
+
+// Números numa linha só e com algarismos de largura fixa; texto (`wrapValue`)
+// quebra entre palavras.
+const valueLayout = (wrap?: boolean): string =>
+  wrap ? "text-balance break-words" : "whitespace-nowrap tabular-nums";
 
 const BigNumberValue = ({ cell }: { cell: ProtoStatCell }) => (
   <>
     <div
-      className={`${BIG_NUMBER_VALUE_CLASS} ${cell.value ? "" : "text-[#b7b3b5]"}`}
+      className={`${BIG_NUMBER_VALUE_CLASS} ${valueLayout(cell.wrapValue)} ${cell.value ? "" : "text-[#b7b3b5]"}`}
     >
       {cell.value ?? "—"}
     </div>

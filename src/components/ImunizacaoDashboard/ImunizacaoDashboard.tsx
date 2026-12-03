@@ -32,6 +32,7 @@ import {
 import type { ImunizacaoPanelData } from "@/features/panels/imunizacao/imunizacaoPanel";
 import { IMUNIZACAO_YEARS } from "@/features/panels/imunizacao/imunizacaoRows";
 import { listYears, withYear } from "@/features/panels/territorialFilters";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import {
   describeDefaultPlaceLabel,
   describeTerritorialPlace,
@@ -129,7 +130,13 @@ export const ImunizacaoDashboard = ({
         <div className="mb-6 max-[700px]:mb-4">
           <ProtoVejaMais
             analysis={
-              showEmpty ? null : buildImunizacaoAnalise(data, grids.place)
+              showEmpty
+                ? null
+                : buildImunizacaoAnalise({
+                    data,
+                    place: describeSelectedTerritory(data),
+                    placeFull: grids.place,
+                  })
             }
             state={grids.states.bigNumbers}
           />

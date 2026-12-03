@@ -12,6 +12,7 @@ import type { PibCardStates } from "@/features/panels/pib/pibCardState";
 import { PIB_YEAR_RANGE } from "@/features/panels/pib/pibPanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 export type PibLayoutProps = Omit<PibCardProps, "state"> & {
   states: PibCardStates;
@@ -122,11 +123,13 @@ export const PibEmptyLayout = ({
         <b>{`${card.place} · ${card.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <PibMapCard
-      selection={selection}
-      onFiltersChange={onFiltersChange}
-      state={states.map}
-      onRetry={card.onRetry}
-    />
+    <PanelMapNoDataProvider place={`${card.place} · ${card.data.filters.ano}`}>
+      <PibMapCard
+        selection={selection}
+        onFiltersChange={onFiltersChange}
+        state={states.map}
+        onRetry={card.onRetry}
+      />
+    </PanelMapNoDataProvider>
   </div>
 );

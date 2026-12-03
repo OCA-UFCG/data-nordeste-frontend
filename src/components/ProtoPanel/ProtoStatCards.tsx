@@ -51,6 +51,11 @@ export type ProtoStatCell = {
 
   // Texto do ⓘ ao lado do ⋮: o que o indicador mede (revisão do IDH, 25/11).
   info?: ReactNode;
+
+  // Valor em texto que quebra linha ("Reserva Particular do Patrimônio
+  // Natural", nas Unidades de Conservação); o card cresce para baixo. Sem
+  // ele, o valor fica numa linha só, como os números.
+  wrapValue?: boolean;
 };
 
 // Visual do cartão: `prototipo` é o dos painéis antigos; `bigNumber` é o "Big

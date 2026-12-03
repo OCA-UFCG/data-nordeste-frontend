@@ -1,109 +1,122 @@
-import {
-  coberturaVacinal,
-  type CoberturaEstado,
-  type CoberturaVacina,
-  type ImunizacaoPanelData,
+import { formatPercent } from "@/features/panels/format";
+import type {
+  CoberturaVacina,
+  ImunizacaoPanelData,
 } from "@/features/panels/imunizacao/imunizacaoPanel";
-import { formatNumber, formatPercent } from "@/features/panels/format";
-import type { PanelAnalysis } from "@/features/panels/panelAnalysis";
+import type {
+  PanelAnalysis,
+  PanelAnalysisBlock,
+} from "@/features/panels/panelAnalysis";
 
-/**
- * Parágrafo "Panorama": doses aplicadas, público-alvo e a cobertura agregada
- * do recorte. Sem público-alvo, não há texto.
- *
- * @example describePanorama({ doses: 18_600_000, publico: 24_400_000 }, "Nordeste · 2025") // "No recorte Nordeste · 2025, foram aplicadas 18.600.000 doses para um público-alvo de 24.400.000, uma cobertura de 76,2% somando todas as vacinas."
- */
-export const describePanorama = (
-  { doses, publico }: ImunizacaoPanelData["totais"],
-  place: string,
-): string | null => {
-  const cobertura = coberturaVacinal(doses, publico);
-
-  if (cobertura === null) return null;
-
-  return `No recorte ${place}, foram aplicadas ${formatNumber(doses)} doses para um público-alvo de ${formatNumber(publico)}, uma cobertura de ${formatPercent(cobertura)} somando todas as vacinas.`;
+// O que o texto precisa saber: os dados do recorte, o nome curto do lugar (no
+// meio da frase) e o completo com o ano (no rodapé).
+export type ImunizacaoAnaliseInput = {
+  data: Pick<ImunizacaoPanelData, "filters" | "vacinas">;
+  place: string;
+  placeFull: string;
 };
 
-const abaixoDaMeta = ({ cobertura, meta }: CoberturaVacina) =>
-  meta !== null && cobertura < meta;
+const LISTA = new Intl.ListFormat("pt-BR", {
+  style: "long",
+  type: "conjunction",
+});
+
+// Texto fixo do modelo do time de dados (03/12/2026), igual em todo recorte.
+export const IMUNIZACAO_LEITURA =
+  "Cada vacina deve ser interpretada segundo seu público-alvo e sua meta. Coberturas superiores a 100% indicam que o número de doses consideradas no cálculo excedeu a população-alvo estimada, o que pode decorrer de diferenças entre as estimativas populacionais e a população efetivamente vacinada, da vacinação de pessoas não residentes no município ou de inconsistências nos registros.";
+
+// INTENTIONAL: o modelo foi escrito para um município. Em recortes maiores,
+// "no recorte selecionado (Nordeste)" evita errar a preposição de cada área e
+// estado ("no Nordeste", "na Bahia"), como no quilombola. Mudança registrada
+// em ~/oca/vejaanalise_mudancas.md.
+const describeLugar = ({ data, place }: ImunizacaoAnaliseInput) =>
+  data.filters.mun?.length === 1
+    ? `em ${place}`
+    : `no recorte selecionado (${place})`;
+
+const metaText = (meta: number | null) =>
+  meta === null ? null : `meta: ${formatPercent(meta, 0)}`;
+
+const nomeComMeta = ({ vacina, meta }: CoberturaVacina) =>
+  meta === null ? vacina : `${vacina} (${metaText(meta)})`;
 
 /**
- * Parágrafo "Metas": quantas vacinas com meta ficaram abaixo dela. Sem vacina
- * com meta no recorte, não há texto.
+ * Vacinas empatadas com a mesma cobertura e a(s) meta(s). Uma meta só vai no
+ * fim ("com 90,22% (meta: 90%)"); metas diferentes vão junto de cada vacina.
+ * INTENTIONAL: Hepatite B (<= 1 dia) e (<= 2 dias) não têm meta no banco; o
+ * parêntese some em vez de "meta: —" (decisão da Rayane, 03/12/2026).
  *
- * @example describeMetas([{ vacina: "BCG", cobertura: 102.9, meta: 90 }, { vacina: "Varicela", cobertura: 65.8, meta: 95 }]) // "1 de 2 vacinas com meta ficou abaixo dela."
+ * @example describeEmpatadas([{ vacina: "BCG", cobertura: 100.4, meta: 90 }]) // "BCG, com 100,40% (meta: 90%)"
  */
-export const describeMetas = (vacinas: CoberturaVacina[]): string | null => {
-  const comMeta = vacinas.filter(({ meta }) => meta !== null);
+export const describeEmpatadas = (vacinas: CoberturaVacina[]): string => {
+  const cobertura = `com ${formatPercent(vacinas[0].cobertura, 2)}`;
+  const metas = new Set(vacinas.map(({ meta }) => meta));
 
-  if (comMeta.length === 0) return null;
-  const abaixo = comMeta.filter(abaixoDaMeta).length;
+  if (metas.size > 1)
+    return `${LISTA.format(vacinas.map(nomeComMeta))}, ${cobertura}`;
+  const nomes = LISTA.format(vacinas.map(({ vacina }) => vacina));
+  const meta = metaText(vacinas[0].meta);
 
-  if (abaixo === 0) return "Todas as vacinas com meta alcançaram a meta.";
-
-  return abaixo === 1
-    ? `1 de ${comMeta.length} vacinas com meta ficou abaixo dela.`
-    : `${abaixo} de ${comMeta.length} vacinas com meta ficaram abaixo dela.`;
+  return meta ? `${nomes}, ${cobertura} (${meta})` : `${nomes}, ${cobertura}`;
 };
 
-const vacinaLine = (rotulo: string, { vacina, cobertura }: CoberturaVacina) =>
-  `${rotulo}: ${vacina} (${formatPercent(cobertura, 2)}).`;
+// INTENTIONAL: em 2025, 237 municípios têm várias vacinas com a mesma maior
+// cobertura (Parari-PB: 6 com 158,33%). Todas entram, no plural; escolher uma
+// esconderia as outras (decisão da Rayane, 03/12/2026). Em ordem alfabética:
+// o GROUP BY do banco não garante ordem, e o texto mudaria entre cargas.
+const empatadasCom = (vacinas: CoberturaVacina[], cobertura: number) =>
+  vacinas
+    .filter((vacina) => vacina.cobertura === cobertura)
+    .sort((a, b) => a.vacina.localeCompare(b.vacina, "pt-BR"));
+
+const sujeito = (vacinas: CoberturaVacina[], extremo: "maior" | "menor") =>
+  vacinas.length === 1
+    ? `vacina com ${extremo} cobertura`
+    : `vacinas com ${extremo} cobertura`;
+
+const artigo = (vacinas: CoberturaVacina[]) =>
+  vacinas.length === 1 ? "a" : "as";
+
+const verbo = (vacinas: CoberturaVacina[]) =>
+  vacinas.length === 1 ? "foi" : "foram";
 
 /**
- * Lista "Vacinas": a maior e a menor cobertura (a lista já vem em ordem
- * decrescente); com uma vacina só, não há o que comparar.
+ * Parágrafo do modelo com a maior e a menor cobertura do ano. A lista vem em
+ * ordem decrescente (`coberturasPorVacina`). Se todas empatam, a frase da
+ * menor repetiria a da maior e some.
  *
- * @example describeVacinas(vacinas) // ["Maior cobertura: BCG (102,86%).", "Menor cobertura: Varicela (65,82%)."]
+ * @example describeExtremos({ data, place: "Recife (PE)", placeFull }) // "Em 2025, a vacina com maior cobertura em Recife (PE) foi: Hepatite B (< 30 Dias), com 134,40% (meta: 95%). A vacina com menor cobertura foi: Influenza, com 20,00% (meta: 90%)."
  */
-export const describeVacinas = (vacinas: CoberturaVacina[]): string[] => {
-  if (vacinas.length < 2) return [];
+export const describeExtremos = (input: ImunizacaoAnaliseInput): string => {
+  const { vacinas, filters } = input.data;
+  const maiores = empatadasCom(vacinas, vacinas[0].cobertura);
+  const menores = empatadasCom(vacinas, vacinas[vacinas.length - 1].cobertura);
+  const maior = `Em ${filters.ano}, ${artigo(maiores)} ${sujeito(maiores, "maior")} ${describeLugar(input)} ${verbo(maiores)}: ${describeEmpatadas(maiores)}.`;
 
-  return [
-    vacinaLine("Maior cobertura", vacinas[0]),
-    vacinaLine("Menor cobertura", vacinas[vacinas.length - 1]),
-  ];
+  if (menores.length === vacinas.length) return maior;
+  const artigoMenor = menores.length === 1 ? "A" : "As";
+
+  return `${maior} ${artigoMenor} ${sujeito(menores, "menor")} ${verbo(menores)}: ${describeEmpatadas(menores)}.`;
 };
 
 /**
- * Parágrafo "Estados": o de maior e o de menor cobertura agregada.
+ * Texto do "Veja análise" da imunização (modelo do time de dados, 03/12/2026):
+ * a vacina de maior e a de menor cobertura do recorte, com a meta, e a nota
+ * sobre como ler coberturas acima de 100%. Null sem vacina com público-alvo.
  *
- * @example describeEstados(estados) // "Maior cobertura: Ceará (88,1%). Menor cobertura: Maranhão (70,4%)."
- */
-export const describeEstados = (estados: CoberturaEstado[]): string | null => {
-  if (estados.length < 2) return null;
-  const ordem = [...estados].sort((a, b) => b.cobertura - a.cobertura);
-  const maior = ordem[0];
-  const menor = ordem[ordem.length - 1];
-
-  // INTENTIONAL: "Maior cobertura: Bahia" evita o artigo de cada estado, como
-  // no "Veja mais" da alfabetização.
-  return `Maior cobertura: ${maior.nome} (${formatPercent(maior.cobertura)}). Menor cobertura: ${menor.nome} (${formatPercent(menor.cobertura)}).`;
-};
-
-/**
- * Texto do "Veja mais" da imunização, com os números do banco. Sem público-alvo
- * no recorte não há texto (null). `place` já leva o ano ("Nordeste · 2025").
- *
- * @example buildImunizacaoAnalise(panel, "Nordeste · 2025")?.blocks[0].title // "Panorama"
+ * @example buildImunizacaoAnalise({ data, place: "Nordeste", placeFull: "Nordeste · 2025" })?.blocks[0].title // "Panorama"
  */
 export const buildImunizacaoAnalise = (
-  data: Pick<ImunizacaoPanelData, "totais" | "vacinas" | "estados">,
-  place: string,
+  input: ImunizacaoAnaliseInput,
 ): PanelAnalysis | null => {
-  const panorama = describePanorama(data.totais, place);
-
-  if (!panorama) return null;
-  const metas = describeMetas(data.vacinas);
-  const vacinas = describeVacinas(data.vacinas);
-  const estados = describeEstados(data.estados);
+  if (input.data.vacinas.length === 0) return null;
+  const blocks: PanelAnalysisBlock[] = [
+    { title: "Panorama", text: describeExtremos(input) },
+    { title: "Como interpretar", text: IMUNIZACAO_LEITURA },
+  ];
 
   return {
-    blocks: [
-      { title: "Panorama", text: panorama },
-      ...(metas ? [{ title: "Metas", text: metas }] : []),
-      ...(vacinas.length ? [{ title: "Vacinas", items: vacinas }] : []),
-      ...(estados ? [{ title: "Estados", text: estados }] : []),
-    ],
-    footnote: `Texto gerado conforme os filtros: ${place}.`,
+    blocks,
+    footnote: `Texto gerado conforme os filtros aplicados: ${input.placeFull}.`,
   };
 };

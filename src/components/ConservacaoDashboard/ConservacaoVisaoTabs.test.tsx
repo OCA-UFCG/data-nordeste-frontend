@@ -31,17 +31,20 @@ describe("ConservacaoVisaoTabs", () => {
     );
     expect(
       screen.getByRole("tab", { name: "Visão por Unidade de Conservação" }),
-    ).toHaveAttribute("aria-disabled", "true");
+    ).not.toHaveAttribute("aria-disabled", "true");
   });
 
-  it("não navega pela aba desabilitada", () => {
+  it("a aba por unidade leva a `visao=unidade`, mantendo o `uc`", () => {
     render(<ConservacaoVisaoTabs active="geral" />);
 
     fireEvent.click(
       screen.getByRole("tab", { name: "Visão por Unidade de Conservação" }),
     );
 
-    expect(push).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith(
+      "/demo/unidades-de-conservacao?uc=123&visao=unidade",
+      { scroll: false },
+    );
   });
 
   it("a Visão geral leva à URL sem `visao`, mantendo os outros parâmetros", () => {

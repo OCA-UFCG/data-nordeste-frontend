@@ -27,7 +27,13 @@ export type HBarChartInput = {
   // que o primeiro é dezenas de vezes o segundo (o ouro no valor médio da
   // exportação): na escala linear, as outras barras sumiriam.
   scale?: "linear" | "log";
+
+  // Altura da linha e da barra. Sem ele, 34 e 22; as Unidades de Conservação
+  // usam as barras grossas do Figma (92 e 76) para só três linhas.
+  size?: HBarSize;
 };
+
+export type HBarSize = { row: number; bar: number };
 
 export type HBarGeometry = HBarRow & {
   y: number;
@@ -46,8 +52,7 @@ export type HBarChartGeometry = {
   reference: { x: number; y1: number; y2: number } | null;
 };
 
-const ROW_HEIGHT = 34;
-const BAR_HEIGHT = 22;
+const DEFAULT_SIZE: HBarSize = { row: 34, bar: 22 };
 const LABEL_GAP = 10;
 
 // Espaço à direita para o rótulo do valor depois da barra mais longa.
@@ -104,8 +109,9 @@ const hbarRow = (
   row: HBarRow,
   index: number,
   scale: HBarScale,
+  size: HBarSize,
 ): HBarGeometry => {
-  const y = TOP + ROW_HEIGHT * index + (ROW_HEIGHT - BAR_HEIGHT) / 2;
+  const y = TOP + size.row * index + (size.row - size.bar) / 2;
   const end = scale.xOf(row.value);
 
   return {
@@ -113,10 +119,10 @@ const hbarRow = (
     y,
     barX: scale.barX,
     barWidth: end - scale.barX,
-    barHeight: BAR_HEIGHT,
+    barHeight: size.bar,
     labelX: scale.labelX,
     valueX: end + 6,
-    centerY: y + BAR_HEIGHT / 2,
+    centerY: y + size.bar / 2,
   };
 };
 
@@ -129,13 +135,14 @@ const hbarRow = (
  */
 export const buildHBarGeometry = (input: HBarChartInput): HBarChartGeometry => {
   const scale = hbarScale(input);
-  const height = TOP * 2 + ROW_HEIGHT * input.rows.length;
+  const size = input.size ?? DEFAULT_SIZE;
+  const height = TOP * 2 + size.row * input.rows.length;
   const { reference } = input;
 
   return {
     width: input.width,
     height,
-    rows: input.rows.map((row, index) => hbarRow(row, index, scale)),
+    rows: input.rows.map((row, index) => hbarRow(row, index, scale, size)),
     reference:
       reference === undefined
         ? null

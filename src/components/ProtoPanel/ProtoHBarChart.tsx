@@ -12,6 +12,7 @@ import {
   fitHBarLabel,
   wrapHBarLabel,
   type HBarGeometry,
+  type HBarSize,
   type HBarRow,
 } from "@/features/panels/hbarChart";
 
@@ -58,6 +59,9 @@ export type ProtoHBarChartProps = {
 
   // Escala do comprimento das barras (`HBarChartInput.scale`); padrão linear.
   scale?: "linear" | "log";
+
+  // Altura da linha e da barra (`HBarSize`); sem ela, as barras finas padrão.
+  size?: HBarSize;
   svgRef?: Ref<SVGSVGElement>;
 };
 
@@ -249,6 +253,7 @@ const useHBarLayout = (props: ProtoHBarChartProps) => {
         reference: props.reference?.value,
         valueRoom: valueRoomFor(props.valueRoom, narrow),
         scale: props.scale,
+        size: props.size,
       })
     : null;
 

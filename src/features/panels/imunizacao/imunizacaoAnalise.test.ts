@@ -1,105 +1,122 @@
 import { describe, expect, it } from "vitest";
 import {
   buildImunizacaoAnalise,
-  describeEstados,
-  describeMetas,
-  describePanorama,
-  describeVacinas,
+  describeEmpatadas,
+  describeExtremos,
+  IMUNIZACAO_LEITURA,
+  type ImunizacaoAnaliseInput,
 } from "@/features/panels/imunizacao/imunizacaoAnalise";
+import type { CoberturaVacina } from "@/features/panels/imunizacao/imunizacaoPanel";
 
-const VACINAS = [
-  { vacina: "BCG", cobertura: 102.86, meta: 90 },
-  { vacina: "Hepatite B (≤ 2 dias)", cobertura: 72.9, meta: null },
-  { vacina: "Varicela", cobertura: 65.82, meta: 95 },
+// Recife (PE), 2025: valores do gamma conferidos em 03/12/2026.
+const RECIFE: CoberturaVacina[] = [
+  { vacina: "Hepatite B (< 30 Dias)", cobertura: 134.4, meta: 95 },
+  { vacina: "BCG", cobertura: 128.37, meta: 90 },
+  { vacina: "Hepatite B (<= 1 dia)", cobertura: 65, meta: null },
+  { vacina: "Influenza", cobertura: 20, meta: 90 },
 ];
 
-const ESTADOS = [
-  { sigla: "CE", nome: "Ceará", cobertura: 88.1 },
-  { sigla: "MA", nome: "Maranhão", cobertura: 70.4 },
-  { sigla: "PE", nome: "Pernambuco", cobertura: 80 },
-];
+const input = (
+  vacinas: CoberturaVacina[],
+  mun: string[] | undefined,
+  place: string,
+): ImunizacaoAnaliseInput => ({
+  data: { filters: { ano: 2025, area: "nordeste", mun }, vacinas },
+  place,
+  placeFull: `${place} · 2025`,
+});
 
-describe("describePanorama", () => {
-  it("dá doses, público-alvo e a cobertura agregada", () => {
+describe("describeEmpatadas", () => {
+  it("uma vacina leva a meta no fim", () => {
+    expect(describeEmpatadas([RECIFE[1]])).toBe("BCG, com 128,37% (meta: 90%)");
+  });
+
+  it("sem meta no banco, o parêntese some", () => {
+    expect(describeEmpatadas([RECIFE[2]])).toBe(
+      "Hepatite B (<= 1 dia), com 65,00%",
+    );
+  });
+
+  it("empatadas com a mesma meta listam as vacinas e uma meta", () => {
     expect(
-      describePanorama({ doses: 762, publico: 1000 }, "Nordeste · 2025"),
+      describeEmpatadas([
+        { vacina: "Penta (DTP/HepB/Hib)", cobertura: 158.33, meta: 95 },
+        { vacina: "Meningo C (1° Reforço)", cobertura: 158.33, meta: 95 },
+        { vacina: "DTP (1° Reforço)", cobertura: 158.33, meta: 95 },
+      ]),
     ).toBe(
-      "No recorte Nordeste · 2025, foram aplicadas 762 doses para um público-alvo de 1.000, uma cobertura de 76,2% somando todas as vacinas.",
+      "Penta (DTP/HepB/Hib), Meningo C (1° Reforço) e DTP (1° Reforço), com 158,33% (meta: 95%)",
     );
   });
 
-  it("sem público-alvo, não há texto", () => {
-    expect(describePanorama({ doses: 8, publico: 0 }, "Ichu")).toBeNull();
+  it("empatadas com metas diferentes levam a meta de cada uma", () => {
+    expect(
+      describeEmpatadas([
+        { vacina: "BCG", cobertura: 110.91, meta: 90 },
+        { vacina: "Hepatite B (< 30 Dias)", cobertura: 110.91, meta: 95 },
+        { vacina: "Hepatite B (<= 2 dias)", cobertura: 110.91, meta: null },
+      ]),
+    ).toBe(
+      "BCG (meta: 90%), Hepatite B (< 30 Dias) (meta: 95%) e Hepatite B (<= 2 dias), com 110,91%",
+    );
   });
 });
 
-describe("describeMetas", () => {
-  it("conta só as vacinas que têm meta", () => {
-    expect(describeMetas(VACINAS)).toBe(
-      "1 de 2 vacinas com meta ficou abaixo dela.",
+describe("describeExtremos", () => {
+  it("um município segue o modelo", () => {
+    expect(describeExtremos(input(RECIFE, ["2611606"], "Recife (PE)"))).toBe(
+      "Em 2025, a vacina com maior cobertura em Recife (PE) foi: Hepatite B (< 30 Dias), com 134,40% (meta: 95%). A vacina com menor cobertura foi: Influenza, com 20,00% (meta: 90%).",
     );
   });
 
-  it("diz quando todas alcançaram a meta", () => {
-    expect(describeMetas([VACINAS[0]])).toBe(
-      "Todas as vacinas com meta alcançaram a meta.",
+  it("recortes maiores dizem o recorte selecionado", () => {
+    expect(describeExtremos(input(RECIFE, undefined, "Nordeste"))).toMatch(
+      /^Em 2025, a vacina com maior cobertura no recorte selecionado \(Nordeste\) foi:/,
     );
   });
 
-  it("sem vacina com meta, não há texto", () => {
-    expect(describeMetas([VACINAS[1]])).toBeNull();
-  });
-});
+  it("empate vai para o plural, em ordem alfabética", () => {
+    const vacinas = [
+      { vacina: "BCG", cobertura: 100, meta: 90 },
+      { vacina: "Rotavírus", cobertura: 100, meta: 90 },
+      { vacina: "Varicela", cobertura: 50, meta: 95 },
+      { vacina: "Febre Amarela", cobertura: 50, meta: 95 },
+    ];
 
-describe("describeVacinas", () => {
-  it("dá a primeira e a última da lista ordenada", () => {
-    expect(describeVacinas(VACINAS)).toEqual([
-      "Maior cobertura: BCG (102,86%).",
-      "Menor cobertura: Varicela (65,82%).",
-    ]);
+    expect(describeExtremos(input(vacinas, ["1"], "Ichu (BA)"))).toBe(
+      "Em 2025, as vacinas com maior cobertura em Ichu (BA) foram: BCG e Rotavírus, com 100,00% (meta: 90%). As vacinas com menor cobertura foram: Febre Amarela e Varicela, com 50,00% (meta: 95%).",
+    );
   });
 
-  it("com uma vacina só, não compara", () => {
-    expect(describeVacinas([VACINAS[0]])).toEqual([]);
-  });
-});
+  it("todas empatadas: a frase da menor some", () => {
+    const vacinas = [
+      { vacina: "BCG", cobertura: 100, meta: 90 },
+      { vacina: "Rotavírus", cobertura: 100, meta: 90 },
+    ];
 
-describe("describeEstados", () => {
-  it("dá o estado de maior e o de menor cobertura", () => {
-    expect(describeEstados(ESTADOS)).toBe(
-      "Maior cobertura: Ceará (88,1%). Menor cobertura: Maranhão (70,4%).",
+    expect(describeExtremos(input(vacinas, ["1"], "Ichu (BA)"))).toBe(
+      "Em 2025, as vacinas com maior cobertura em Ichu (BA) foram: BCG e Rotavírus, com 100,00% (meta: 90%).",
     );
   });
 });
 
 describe("buildImunizacaoAnalise", () => {
-  it("monta os blocos e a nota dos filtros", () => {
-    const analise = buildImunizacaoAnalise(
-      {
-        totais: { doses: 762, publico: 1000 },
-        vacinas: VACINAS,
-        estados: ESTADOS,
-      },
-      "Nordeste · 2025",
+  it("dá o panorama, a nota fixa e o rodapé com os filtros", () => {
+    const analysis = buildImunizacaoAnalise(
+      input(RECIFE, undefined, "Nordeste"),
     );
 
-    expect(analise?.blocks.map(({ title }) => title)).toEqual([
+    expect(analysis?.blocks.map(({ title }) => title)).toEqual([
       "Panorama",
-      "Metas",
-      "Vacinas",
-      "Estados",
+      "Como interpretar",
     ]);
-    expect(analise?.footnote).toBe(
-      "Texto gerado conforme os filtros: Nordeste · 2025.",
+    expect(analysis?.blocks[1].text).toBe(IMUNIZACAO_LEITURA);
+    expect(analysis?.footnote).toBe(
+      "Texto gerado conforme os filtros aplicados: Nordeste · 2025.",
     );
   });
 
-  it("sem público-alvo no recorte, não há análise", () => {
-    expect(
-      buildImunizacaoAnalise(
-        { totais: { doses: 0, publico: 0 }, vacinas: [], estados: [] },
-        "Ichu (BA) · 2025",
-      ),
-    ).toBeNull();
+  it("sem vacina no recorte, não há texto", () => {
+    expect(buildImunizacaoAnalise(input([], undefined, "Nordeste"))).toBeNull();
   });
 });

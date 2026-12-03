@@ -143,6 +143,17 @@ def _codes_text(codes: list[str]) -> str:
     return f"{shown} e mais {extra}" if extra > 0 else shown
 
 
+def repeated_uc_issues(arquivo: str, codes: list[str]) -> list[Issue]:
+    """UCs em mais de um registro do shapefile: o build une as partes e avisa o time de dados.
+
+    Exemplo: repeated_uc_issues("ucs.shp", ["244598"]) -> uma issue citando 244598.
+    """
+    if not codes:
+        return []
+    evidencia = f"{len(codes)} UCs em mais de um registro: {_codes_text(codes)}"
+    return [_issue(arquivo, "ucs", "cd_cnuc", "código repetido", evidencia, "um registro por UC (as partes foram unidas)")]
+
+
 def _duplicate_code_issues(arquivo: str, camada: str, rows: list[dict], code_field: str) -> list[Issue]:
     counts = Counter(str(row.get(code_field)) for row in rows)
     repeated = [code for code, n in counts.items() if n > 1]

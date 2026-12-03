@@ -12,16 +12,11 @@ type ConservacaoVisaoTab = {
   disabled?: boolean;
 };
 
-// As abas do Figma, na ordem dele. `key` vai para a URL (`?visao=`).
-// INTENTIONAL: a "Visão por Unidade de Conservação" aparece desabilitada até
-// o PR dela entrar; ao ligá-la, tire o `disabled` daqui.
+// As abas do Figma, na ordem dele. `key` vai para a URL (`?visao=`). Uma
+// visão ainda sem conteúdo entra com `disabled: true`.
 export const CONSERVACAO_VISOES: readonly ConservacaoVisaoTab[] = [
   { key: "geral", label: "Visão geral" },
-  {
-    key: "unidade",
-    label: "Visão por Unidade de Conservação",
-    disabled: true,
-  },
+  { key: "unidade", label: "Visão por Unidade de Conservação" },
 ];
 
 const DEFAULT_VISAO: ConservacaoVisao = "geral";
@@ -29,7 +24,7 @@ const DEFAULT_VISAO: ConservacaoVisao = "geral";
 /**
  * A aba aberta pela URL. Visão desconhecida ou desabilitada abre a geral.
  *
- * @example parseConservacaoVisao({ visao: "unidade" }) // "geral" enquanto ela estiver desabilitada
+ * @example parseConservacaoVisao({ visao: "unidade" }) // "unidade"
  */
 export const parseConservacaoVisao = (
   params: SearchParams,

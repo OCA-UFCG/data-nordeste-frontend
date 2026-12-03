@@ -269,9 +269,20 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   python3 -I scripts/geodata/geodata.py issues-pdf "$OUT/data-issues.json" relatorio.pdf
   ```
 
+  Without GDAL installed (no `sudo`), the build runs in the official image,
+  with the repository mounted read-only:
+
+  ```bash
+  docker run --rm -u $(id -u):$(id -g) -v "$PWD/scripts:/scripts:ro" \
+    -v "$RAW:/raw:ro" -v "$OUT:/out" ghcr.io/osgeo/gdal:ubuntu-small-3.10.3 \
+    python3 -I /scripts/geodata/geodata.py build /raw /out
+  ```
+
   `build` writes `vector/*.geojson` (`pib`, `demografia`, `idh`, `estados`,
   `municipios`, `areas`, and `estados_<area>` / `estados_fora_<area>` for
-  `nordeste`, `semiarido`, `caatinga`, `sudene`), `raster/aridez_<ano>_<area>.png`, `styles.json` (classes and outlines read
+  `nordeste`, `semiarido`, `caatinga`, `sudene`), one outline per
+  conservation unit in `vector/ucs/<cd_cnuc>.geojson` (841 files, 17 MB on
+  02/12/2026; see the conservation units section), `raster/aridez_<ano>_<area>.png`, `styles.json` (classes and outlines read
   from the `.qgz`), `manifest.json` and `data-issues.json`. Each aridez PNG is
   clipped to one area (`nordeste`, `semiarido`, `caatinga`, `sudene`; 16 files):
   `gdal_translate -r nearest` repeats each 0.1° pixel on a 0.01° grid (same
@@ -575,6 +586,15 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   so its map lists no filter dependency (`map: []` in `idhCardState.ts`): the
   map draws geodata for the requested filters and needs no server data. Only
   the first load, a failed query and its retry show the skeleton.
+- **Main thread during the fit** (user report 30/11/2026, "lentidão no mapa
+  após clicar em um estado ou município"): the map fits on the optimistic
+  recorte at once (600 ms animation), and the server response usually lands in
+  the middle of it. Everything the panel renders then shares the main thread
+  with the animation, so a long task freezes the map and it jumps to the end.
+  The aridez cost was `formatNumber` building a new `Intl.NumberFormat` per
+  call (~8 300 per click, ~0.4 s); `src/features/panels/format.ts` now keeps
+  one formatter per digit count. Never build an `Intl` formatter inside a
+  per-row or per-municipality function.
 - **Removed by this swap** (see each panel section): `IdhMapLegend`,
   `buildIdhMapProps`, `buildIdhLegend`; `pibStates.ts` (`PIB_STATE_BINS`,
   `buildPibStateLookup`), `buildPibMapProps` and the card legend;
@@ -1676,8 +1696,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Delivered in three PRs (agreed 02/12/2026): this shell first, then the
   "Visão geral" tab and the "Visão por Unidade de Conservação" tab, each in
   its own PR. Until a tab lands, the page shows "Esta visão do painel está
-  em preparação." and the per-area tab is disabled (`ProtoVisao.disabled`
-  in `ProtoViewBar`; turn it on in `CONSERVACAO_VISOES`).
+  em preparação." (a tab can also be disabled with `ProtoVisao.disabled` in
+  `ProtoViewBar`, through `CONSERVACAO_VISOES`). The per-area tab is on since
+  its PR; the overview still shows the placeholder until its own PR.
 - Shell: `ProtoCover` with the `ecoLeaf` icon and the `aridez` (Meio
   Ambiente) tone, the `ProtoViewBar` tabs, "Saiba mais" and related content.
   Code: `features/panels/conservacao/` and `components/ConservacaoDashboard/`
@@ -1747,3 +1768,85 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Deliberate deviations from the Figma: 16 categories with the database names
   (the Figma shows 7 sample ones); no "valores de exemplo" captions; no "Fonte
   dos dados" line above the catalog button (team decision of 30/11/2026).
+
+## Protected Areas Panel Demo: by-unit tab (`?visao=unidade`)
+
+- Reference: Figma "Data Nordeste 2.0 (Copy)" (`HKTmHR74U7k1oNSOoDveLy`) →
+  page "Novos painéis" → section "Unidades de Conservação" (`19424:197129`).
+  The panel has two tabs: "Visão geral" (a teammate's work) and "Visão por
+  Unidade de Conservação" (desktop `19425:201578`, mobile `19425:201701`).
+  Design and plan: `docs/superpowers/specs/2026-12-02-uc-por-unidade-design.md`.
+- **Wiring:** with `?visao=unidade`, the panel page
+  (`src/app/demo/unidades-de-conservacao/page.tsx`) calls
+  `loadConservacaoUnidadePanel(queryDataDb, parseUcParam(params.uc), readGeodataJson)`
+  and renders `ConservacaoUnidadeDashboard` with `{ data, failed, catalogHref }`;
+  on failure it logs `conservacao_unidade_query_failed` and passes
+  `emptyConservacaoUnidadePanel(uc)` with `failed`, like the IDHM page. Only
+  the open tab queries the database. The filter bar sits above the shell's
+  `ConservacaoVisaoPanel` (the `tabpanel`), which holds the cards, as in the
+  IDH. Picking another unit only replaces `uc` in the URL and keeps `visao`.
+  The tab reads `useSearchParams`, so the page must stay dynamic (it awaits
+  `searchParams`) or wrap the tab in `<Suspense>`.
+- Panel-wide names (title, `ecoLeaf` icon, `aridez` tone, macrotheme) come
+  from the shell's `conservacaoTheme.ts`. Domain helpers keep the "uc" names
+  (`UcUnidade`, `ucNomeCurto`, `formatUcArea`); files, components and the
+  panel API use the `ConservacaoUnidade*` prefix.
+- Data: `meio_ucs.vw_ucs` on gamma (checked 02/12/2026): 2.770 rows, one per
+  municipality × unit; 833 units (`cd_cnuc`), all in the Sudene area.
+  IMPORTANT: area and population belong to the unit and repeat on each of its
+  municipalities, so the queries use `DISTINCT ON (cd_cnuc)` and never sum.
+  APA Aldeia-Beberibe (`261928`, the Figma example) matches the design:
+  31.661,75 ha, 2010, Uso Sustentável, Estadual, Mata Atlântica, 58.818 / 108
+  / 5 inhabitants.
+- Default unit: the first in pt-BR alphabetical order (the first combobox
+  option); `?uc=` that is not digits or not a known code falls back to it.
+  Repeated names (three "RPPN Fazenda Boa Vista") get " (CNUC <code>)" in the
+  combobox.
+- Short name ("Aldeia-Beberibe") and mobile label ("APA Aldeia-Beberibe") come
+  from `features/panels/conservacao/conservacaoUnidadeNome.ts`: drop the category (with the spellings
+  found in the view), the sphere, a repeated "Rppn" and a leading "de/da/do";
+  Parque and Floresta get no abbreviation ("PE" would read as Pernambuco).
+  A name whose cut would start with a lowercase word or a type adjective
+  ("Marinho dos Abrolhos", "Botânico do Ceará") keeps the full name, and then
+  the label skips the abbreviation too. Checked over the 833 names: 11 keep
+  the full name, none repeats the category.
+- Map card: the unit's silhouette in SVG (`#596E1D` on `#CCCCCC`, as in the
+  Figma), with fullscreen and "Baixar imagem"; no basemap, zoom or pan
+  (developer decision of 02/12/2026). Source: `unidades_conservacao/shapefile/ucs_2025`
+  in "Mapas_painéis" (CNUC). `scripts/geodata` writes one GeoJSON per unit:
+  - Key: drop the dots and leading zeros of the shapefile's `cd_cnuc`
+    ("0000.26.1928" → "261928", the database code). All 833 units match; 8
+    polygons are not in the database; 3 units come in two records and are
+    merged (`data-issues.json` lists them).
+  - WARNING: the shapefile has no `.prj`; the build declares SIRGAS 2000
+    (`-s_srs EPSG:4674`) until the data team adds one.
+  - No simplification in the build: the smallest unit (RPPN Aruá) has
+    0,11 ha and the municipal tolerance (0,002°) would erase it. The server
+    (`features/panels/conservacao/conservacaoUnidadeContorno.ts`) projects (equirectangular with the
+    cosine of the mid latitude), fits the longest side to 1000 units and
+    simplifies relative to that box: the heaviest file (Parque Estadual das
+    Águas, 1,9 MB) becomes a 39 KB path in ~130 ms.
+  - Without `GEODATA_DIR` or the unit's file, or when reading fails (logged
+    as `uc_contorno_unavailable`), the card shows "sem dado" and the rest of
+    the tab is unaffected. Publishing means copying `vector/ucs/` to
+    `/opt/datane/geodata` on gamma and beta, like the other layers.
+  - The APA of Fernando de Noronha spans three archipelagos about 1.000 km
+    apart, so its islands look tiny in the box: that is the data.
+- Management instruments show the view's values as they are, including
+  `ppgiri` with the type repeated ("Projeto Projeto GEF Mar…", 103 units).
+  That is a load bug reported to the data team; the frontend does not clean
+  it (developer decision of 02/12/2026).
+- Population: zero is a value (297 units have 0 inhabitants); a null
+  indigenous or quilombola count drops that bar and a sentence says which is
+  missing (70 units); a null total (254 units) replaces the chart with a
+  notice. The bars use the Figma's thick rows (`HBarSize` 92/76).
+- No "Fonte dos dados" line (team decision of 30/11/2026), although the Figma
+  shows it; the source goes in the downloaded images (`UC_CARD_SOURCE`). The
+  ⓘ texts were written from the SNUC law (9.985/2000) and await the team's
+  review: the "Texto base (i) painéis 2.0" does not cover this tab.
+- Shared pieces this tab added, all opt-in: `ProtoStatCell.wrapValue` (text
+  values wrap), `ProtoFilterBar.phoneSummary` (the unit in bold on the phone)
+  and `ProtoHBarChart`/`buildHBarGeometry` `size` (next to the shell's
+  `scale` and `valueRoom`). The `ecoLeaf` icon is the shell's stroke leaf
+  from the navigable prototype, not the Figma's filled "Nest eco leaf"
+  (kept at the rebase, as agreed with the shell's author).

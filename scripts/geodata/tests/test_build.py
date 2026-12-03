@@ -191,3 +191,38 @@ class RunTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _feature(cd_cnuc, geometry: dict | None) -> dict:
+    return {"type": "Feature", "properties": {"cd_cnuc": cd_cnuc}, "geometry": geometry}
+
+
+class UcsTest(unittest.TestCase):
+    def test_uc_code_drops_dots_and_leading_zeros(self):
+        self.assertEqual(build.uc_code("0000.26.1928"), "261928")
+        self.assertEqual(build.uc_code("1160.26.4312"), "1160264312")
+        self.assertEqual(build.uc_code("0000.00.1389"), "1389")
+
+    def test_ucs_command_declares_sirgas_and_keeps_detail(self):
+        command = build.ucs_ogr_command(Path("u.shp"), "SQL")
+
+        self.assertIn("-s_srs EPSG:4674", " ".join(command))
+        self.assertIn("-t_srs EPSG:4326", " ".join(command))
+        self.assertIn("COORDINATE_PRECISION=6", command)
+        self.assertNotIn("-simplify", command)
+
+    def test_groups_the_parts_of_a_repeated_unit(self):
+        polygon = {"type": "Polygon", "coordinates": _square(0, 0, 1)}
+        two_parts = _multi(_square(2, 0, 1), _square(4, 0, 1))["geometry"]
+        geometries, repeated = build.group_uc_features([
+            _feature("0000.24.4598", polygon),
+            _feature("0000.24.4598", two_parts),
+            _feature("0000.26.1928", polygon),
+            _feature("0000.26.9999", None),
+        ])
+
+        self.assertEqual(sorted(geometries), ["244598", "261928"])
+        self.assertEqual(geometries["244598"]["type"], "MultiPolygon")
+        self.assertEqual(len(geometries["244598"]["coordinates"]), 3)
+        self.assertEqual(len(geometries["261928"]["coordinates"]), 1)
+        self.assertEqual(repeated, ["244598"])
