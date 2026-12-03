@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import {
   cardSubtitle,
@@ -8,6 +10,12 @@ import { ALFABETIZACAO_CARD_TITLES } from "@/components/AlfabetizacaoDashboard/a
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
+import { ProtoTooltip } from "@/components/ProtoPanel/ProtoTooltip";
+import {
+  useRowTooltip,
+  type RowTooltip,
+  type RowTooltipHandlers,
+} from "@/components/ProtoPanel/useRowTooltip";
 import type { TaxaFaixa } from "@/features/panels/alfabetizacao/alfabetizacaoPanel";
 import { formatPercent } from "@/features/panels/format";
 
@@ -39,6 +47,9 @@ const VALOR_CLASS = {
 const VALOR_MOBILE =
   "max-[700px]:absolute max-[700px]:inset-y-0 max-[700px]:flex max-[700px]:w-[calc(100%*var(--al-v))] max-[700px]:items-center max-[700px]:justify-center max-[700px]:p-0 max-[700px]:text-[11px] max-[700px]:text-white";
 
+const valorOuTraco = (taxa: number | null) =>
+  taxa === null ? "–" : formatPercent(taxa);
+
 const Barra = ({
   lado,
   taxa,
@@ -48,7 +59,7 @@ const Barra = ({
   taxa: number | null;
   faixa: string;
 }) => {
-  const valor = taxa === null ? "–" : formatPercent(taxa);
+  const valor = valorOuTraco(taxa);
   const rotulo = lado === "homens" ? "Homens" : "Mulheres";
   const proporcao = { "--al-v": (taxa ?? 0) / 100 } as CSSProperties;
 
@@ -74,13 +85,51 @@ const Barra = ({
 
 // `.al-f`: rótulo à direita numa coluna de 96 px (64 px no celular), que
 // quebra em duas linhas quando precisa ("65 anos ou mais").
-const FaixaRow = ({ item }: { item: TaxaFaixa }) => (
-  <div className="grid grid-cols-[96px_minmax(0,1fr)_minmax(0,1fr)] items-center max-[700px]:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)]">
+const FaixaRow = ({
+  item,
+  handlers,
+}: {
+  item: TaxaFaixa;
+  handlers: RowTooltipHandlers;
+}) => (
+  <div
+    {...handlers}
+    className="grid grid-cols-[96px_minmax(0,1fr)_minmax(0,1fr)] items-center max-[700px]:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)]"
+  >
     <span className="pr-2 text-right text-[12px]">{item.faixa}</span>
     <Barra lado="homens" taxa={item.homens} faixa={item.faixa} />
     <Barra lado="mulheres" taxa={item.mulheres} faixa={item.faixa} />
   </div>
 );
+
+const FaixaTooltip = ({ tooltip }: { tooltip: RowTooltip<TaxaFaixa> }) => (
+  <ProtoTooltip
+    at={tooltip}
+    title={tooltip.row.faixa}
+    rows={LEGENDA.map(({ label, color }) => ({
+      label,
+      color,
+      value: valorOuTraco(
+        label === "Homens" ? tooltip.row.homens : tooltip.row.mulheres,
+      ),
+    }))}
+  />
+);
+
+// O ⓘ promete "Passe o mouse ou toque em uma faixa para ver os valores": o
+// balão mostra homens e mulheres da faixa juntos.
+const FaixasList = ({ faixas }: { faixas: TaxaFaixa[] }) => {
+  const { tooltip, listRef, rowHandlers } = useRowTooltip<TaxaFaixa>();
+
+  return (
+    <div ref={listRef} className="flex flex-col gap-1 pt-2">
+      {faixas.map((item) => (
+        <FaixaRow key={item.faixa} item={item} handlers={rowHandlers(item)} />
+      ))}
+      {tooltip ? <FaixaTooltip tooltip={tooltip} /> : null}
+    </div>
+  );
+};
 
 /**
  * Card "Alfabetização por faixa etária e sexo" (`.al-fx` do protótipo): por
@@ -109,11 +158,7 @@ export const AlfabetizacaoFaixasCard = ({
       </>
     }
   >
-    <div className="flex flex-col gap-1 pt-2">
-      {data.faixas.map((item) => (
-        <FaixaRow key={item.faixa} item={item} />
-      ))}
-    </div>
+    <FaixasList faixas={data.faixas} />
     <AlfabetizacaoLegenda items={LEGENDA} />
   </ProtoCard>
 );

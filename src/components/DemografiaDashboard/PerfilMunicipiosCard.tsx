@@ -4,7 +4,13 @@ import { memo, useMemo } from "react";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
+import { ProtoTooltip } from "@/components/ProtoPanel/ProtoTooltip";
 import { useProgressiveRows } from "@/components/ProtoPanel/useProgressiveRows";
+import {
+  useRowTooltip,
+  type RowTooltip,
+  type RowTooltipHandlers,
+} from "@/components/ProtoPanel/useRowTooltip";
 import type { PerfilCardProps } from "@/components/DemografiaDashboard/perfilCardProps";
 import { PERFIL_MUNICIPIOS_INFO } from "@/components/DemografiaDashboard/perfilTexts";
 import {
@@ -15,6 +21,8 @@ import { formatPessoas } from "@/features/panels/format";
 import { withYear } from "@/features/panels/territorialFilters";
 
 const TITLE = "População por município";
+
+const BAR_COLOR = "#e484aa";
 
 // 4.5rem reservados ao número: a barra mais longa não o empurra para fora.
 const barWidth = (value: number, max: number): string =>
@@ -37,30 +45,51 @@ const longestLabel = (items: readonly MunicipioPoint[]) =>
 
 // `contents`: as células entram na grade da lista, e a coluna dos nomes fica
 // com a largura do nome mais longo, numa linha só.
+// O nome cortado com "…" aparece inteiro no balão (antes, no `title` nativo).
 const MunicipioRow = ({
   item,
   max,
   sizer,
+  handlers,
 }: {
   item: MunicipioPoint;
   max: number;
   sizer?: string;
+  handlers: RowTooltipHandlers;
 }) => (
-  <div className="contents text-[12px]">
-    <span className="truncate text-right leading-[1.2]" title={item.label}>
+  <div {...handlers} className="contents text-[12px]">
+    <span className="truncate text-right leading-[1.2]">
       {item.label}
       {sizer ? <NameColumnSizer text={sizer} /> : null}
     </span>
     <div className="flex min-w-0 items-center gap-1.5">
       <i
-        className="h-[14px] flex-none rounded-[2px] bg-[#e484aa]"
-        style={{ width: barWidth(item.value, max) }}
+        className="h-[14px] flex-none rounded-[2px]"
+        style={{ width: barWidth(item.value, max), background: BAR_COLOR }}
       />
       <span className="text-[11.5px] tabular-nums whitespace-nowrap">
         {formatPessoas(item.value)}
       </span>
     </div>
   </div>
+);
+
+const MunicipioTooltip = ({
+  tooltip,
+}: {
+  tooltip: RowTooltip<MunicipioPoint>;
+}) => (
+  <ProtoTooltip
+    at={tooltip}
+    title={tooltip.row.label}
+    rows={[
+      {
+        color: BAR_COLOR,
+        label: "População",
+        value: formatPessoas(tooltip.row.value),
+      },
+    ]}
+  />
 );
 
 // Linhas de até 2.25rem: poucas ficam no topo, muitas rolam dentro do card.
@@ -73,6 +102,7 @@ const MunicipiosList = memo(({ items }: { items: MunicipioPoint[] }) => {
     MunicipioPoint,
     HTMLDivElement
   >(items);
+  const tooltip = useRowTooltip<MunicipioPoint>(listRef);
 
   return (
     <div
@@ -86,8 +116,10 @@ const MunicipiosList = memo(({ items }: { items: MunicipioPoint[] }) => {
           item={item}
           max={max}
           sizer={index === 0 ? sizer : undefined}
+          handlers={tooltip.rowHandlers(item)}
         />
       ))}
+      {tooltip.tooltip ? <MunicipioTooltip tooltip={tooltip.tooltip} /> : null}
     </div>
   );
 });

@@ -38,4 +38,22 @@ describe("PerfilMunicipiosCard", () => {
 
     expect(await screen.findByText(PERFIL_MUNICIPIOS_INFO)).toBeInTheDocument();
   });
+
+  // Pedido de 03/12/2026: tocar no município mostra o balão com a população
+  // (antes só havia o `title` nativo no nome, que não abre no celular).
+  it("shows the municipality and its population when a row is tapped", () => {
+    render(
+      <PerfilMunicipiosCard
+        data={PANEL}
+        place="Nordeste"
+        state="ok"
+        onRetry={() => undefined}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByText(/^Salvador/)[0], { detail: 1 });
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Salvador");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("População");
+  });
 });

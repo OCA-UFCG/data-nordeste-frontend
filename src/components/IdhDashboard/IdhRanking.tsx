@@ -1,11 +1,12 @@
 "use client";
 
-import {
-  useRankingTooltip,
-  type RankingTooltip,
-} from "@/components/IdhDashboard/useRankingTooltip";
 import { ProtoTooltip } from "@/components/ProtoPanel/ProtoTooltip";
 import { FOCUS_RING } from "@/components/ProtoPanel/protoStyles";
+import {
+  useRowTooltip,
+  type RowTooltip,
+  type RowTooltipHandlers,
+} from "@/components/ProtoPanel/useRowTooltip";
 import type { IdhRankedState } from "@/features/panels/idh/idhClasses";
 import { formatIdh } from "@/features/panels/idh/idhFormat";
 
@@ -16,22 +17,18 @@ const ROW_CLASS = `relative grid h-[67px] w-full grid-cols-[128px_1fr_52px] item
 
 const AXIS_TICKS = ["0", "0,25", "0,50", "0,75", "1,00"];
 
-type RowHandlers = ReturnType<
-  ReturnType<typeof useRankingTooltip>["rowHandlers"]
->;
-
 // O clique filtra pelo estado e também abre o balão: no celular, tocar é o
 // único jeito de ver o valor exato.
 const RankRow = ({
   state,
   selected,
   onSelect,
-  handlers: { onShow, ...pointerHandlers },
+  handlers: { onClick: showTooltip, ...pointerHandlers },
 }: {
   state: IdhRankedState;
   selected: boolean;
   onSelect: (code: string) => void;
-  handlers: RowHandlers;
+  handlers: RowTooltipHandlers;
 }) => (
   <button
     type="button"
@@ -40,7 +37,7 @@ const RankRow = ({
     {...pointerHandlers}
     onClick={(event) => {
       onSelect(state.code);
-      onShow(event);
+      showTooltip(event);
     }}
     className={ROW_CLASS}
   >
@@ -59,15 +56,15 @@ const RankRow = ({
   </button>
 );
 
-const RankTooltip = ({ tooltip }: { tooltip: RankingTooltip }) => (
+const RankTooltip = ({ tooltip }: { tooltip: RowTooltip<IdhRankedState> }) => (
   <ProtoTooltip
     at={tooltip}
-    title={tooltip.state.label}
+    title={tooltip.row.label}
     rows={[
       {
-        color: tooltip.state.color,
+        color: tooltip.row.color,
         label: "IDH",
-        value: formatIdh(tooltip.state.value),
+        value: formatIdh(tooltip.row.value),
       },
     ]}
   />
@@ -104,7 +101,7 @@ export const IdhRankingBars = ({
   selectedUf?: string;
   onSelect: (code: string) => void;
 }) => {
-  const { tooltip, listRef, rowHandlers } = useRankingTooltip();
+  const { tooltip, listRef, rowHandlers } = useRowTooltip<IdhRankedState>();
 
   return (
     <>

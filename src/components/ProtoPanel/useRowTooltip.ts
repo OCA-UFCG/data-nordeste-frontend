@@ -13,9 +13,8 @@ import {
   tooltipAtElement,
   type TooltipAt,
 } from "@/components/ProtoPanel/ProtoTooltip";
-import type { IdhRankedState } from "@/features/panels/idh/idhClasses";
 
-export type RankingTooltip = { state: IdhRankedState } & TooltipAt;
+export type RowTooltip<Row> = { row: Row } & TooltipAt;
 
 const pointerPoint = (event: PointerEvent<HTMLElement>): TooltipAt => ({
   x: event.clientX,
@@ -34,8 +33,8 @@ const clickPoint = (event: MouseEvent<HTMLElement>): TooltipAt =>
 const isMouse = (event: PointerEvent<HTMLElement>) =>
   event.pointerType === "mouse";
 
-// Balão aberto pelo clique (celular): fecha ao tocar fora do ranking ou ao
-// rolar a página, já que ele fica fixo na tela.
+// Balão aberto pelo clique (celular): fecha ao tocar fora da lista ou ao
+// rolar a página ou a própria lista, já que ele fica fixo na tela.
 const useCloseOutside = (
   listRef: RefObject<HTMLElement | null>,
   open: boolean,
@@ -58,28 +57,36 @@ const useCloseOutside = (
 };
 
 /**
- * Balão do ranking do IDH: abre ao passar o mouse e também ao clicar ou tocar
- * na linha (no celular é o único jeito de vê-lo).
+ * Balão das listas de barras em HTML (rankings): abre ao passar o mouse e
+ * também ao clicar ou tocar na linha, que no celular é o único jeito de ver o
+ * valor exato. Pedido de 03/12/2026, no IDH, no Perfil e na alfabetização.
+ * Se a lista já tem um ref (ex.: `useProgressiveRows`), passe-o em `boxRef`
+ * e ignore o `listRef` devolvido.
  *
- * @example const { tooltip, listRef, rowHandlers } = useRankingTooltip();
+ * @example const { tooltip, listRef, rowHandlers } = useRowTooltip<TaxaEstado>();
+ * <div ref={listRef}>{rows.map((row) => <div {...rowHandlers(row)} />)}</div>
  */
-export const useRankingTooltip = () => {
-  const [tooltip, setTooltip] = useState<RankingTooltip | null>(null);
+export const useRowTooltip = <Row>(boxRef?: RefObject<HTMLElement | null>) => {
+  const [tooltip, setTooltip] = useState<RowTooltip<Row> | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setTooltip(null), []);
 
-  useCloseOutside(listRef, tooltip !== null, close);
+  useCloseOutside(boxRef ?? listRef, tooltip !== null, close);
 
-  const rowHandlers = (state: IdhRankedState) => ({
+  const rowHandlers = (row: Row) => ({
     onPointerEnter: (event: PointerEvent<HTMLElement>) =>
-      isMouse(event) && setTooltip({ state, ...pointerPoint(event) }),
+      isMouse(event) && setTooltip({ row, ...pointerPoint(event) }),
     onPointerMove: (event: PointerEvent<HTMLElement>) =>
-      isMouse(event) && setTooltip({ state, ...pointerPoint(event) }),
+      isMouse(event) && setTooltip({ row, ...pointerPoint(event) }),
     onPointerLeave: (event: PointerEvent<HTMLElement>) =>
       isMouse(event) && close(),
-    onShow: (event: MouseEvent<HTMLElement>) =>
-      setTooltip({ state, ...clickPoint(event) }),
+    onClick: (event: MouseEvent<HTMLElement>) =>
+      setTooltip({ row, ...clickPoint(event) }),
   });
 
   return { tooltip, listRef, rowHandlers };
 };
+
+export type RowTooltipHandlers = ReturnType<
+  ReturnType<typeof useRowTooltip>["rowHandlers"]
+>;
