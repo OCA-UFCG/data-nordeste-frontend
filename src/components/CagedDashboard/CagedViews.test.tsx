@@ -118,6 +118,25 @@ describe("CagedGeralView", () => {
   });
 });
 
+describe("CagedSaldoMensalCard", () => {
+  it("escreve o saldo na escala de milhares, com a nota abaixo", () => {
+    renderGeral({
+      ...DEZEMBRO_2025,
+      geral: {
+        ...DEZEMBRO_2025.geral,
+        serie: [
+          { mes: 11, admissoes: 290740, desligamentos: 255485, saldo: 35255 },
+          { mes: 12, admissoes: 221577, desligamentos: 284922, saldo: -63345 },
+        ],
+      },
+    });
+    const card = cardOf(CAGED_CARD_TITLES.saldoMensal);
+
+    expect(card).toHaveTextContent("-63,3");
+    expect(card).toHaveTextContent("Valores sobre as colunas em milhares.");
+  });
+});
+
 describe("CagedEmPreparacaoView", () => {
   it("avisa que a aba está em preparação", () => {
     render(<CagedEmPreparacaoView />);

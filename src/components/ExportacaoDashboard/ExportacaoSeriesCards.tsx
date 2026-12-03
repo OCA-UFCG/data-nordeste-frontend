@@ -20,8 +20,8 @@ import {
   escalaDe,
   formatDolares,
   formatDolaresAxis,
-  formatEscala,
 } from "@/features/panels/exportacao/exportacaoFormat";
+import { formatEscala } from "@/features/panels/format";
 import {
   describeMeses,
   MESES,

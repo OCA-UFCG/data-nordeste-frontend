@@ -22,8 +22,16 @@ import {
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
 import { ProtoLineChart } from "@/components/ProtoPanel/ProtoLineChart";
 import type { CagedPanelData } from "@/features/panels/caged/cagedPanel";
+import {
+  escalaDoSaldo,
+  maiorSaldoAbsoluto,
+} from "@/features/panels/caged/cagedFormat";
 import type { ColumnChartLook } from "@/features/panels/columnChart";
-import { formatNumber, formatNumberAxis } from "@/features/panels/format";
+import {
+  formatEscala,
+  formatNumber,
+  formatNumberAxis,
+} from "@/features/panels/format";
 import { describeMeses, mesCurto } from "@/features/panels/periodoMensal";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
 
@@ -37,9 +45,21 @@ export type CagedSerieCardProps = {
 const CHART_HEIGHT = 240;
 
 // INTENTIONAL: no celular, doze colunas com o valor escrito em cada uma não
-// cabem com o eixo à esquerda; o eixo sai e o valor encolhe.
+// cabem com o eixo à esquerda; o eixo sai e o valor encolhe. O valor vai na
+// escala do maior mês ("45,7" para 45.732), com a nota abaixo, como na
+// Exportação: com o número inteiro, os rótulos de 2025 se tocavam a 393 px.
 const SALDO_LOOK: ColumnChartLook = {
   narrow: { hideValueAxis: true, valueFontSize: 9, groupFontSize: 10 },
+};
+
+const EscalaNote = ({ saldos }: { saldos: readonly number[] }) => {
+  const escala = escalaDoSaldo(saldos);
+
+  return escala ? (
+    <p className="mt-1 text-center text-xs text-grey-800">
+      Valores sobre as colunas em {escala}.
+    </p>
+  ) : null;
 };
 
 const formatContagem = (value: number) => formatNumber(value);
@@ -130,6 +150,8 @@ export const CagedSaldoMensalCard = (props: CagedSerieCardProps) => {
   const chart = useSvgChart();
   const title = CAGED_CARD_TITLES.saldoMensal;
   const { serie } = props.data.geral;
+  const saldos = serie.map((item) => item.saldo);
+  const maior = maiorSaldoAbsoluto(saldos);
 
   return (
     <SerieCard
@@ -151,11 +173,13 @@ export const CagedSaldoMensalCard = (props: CagedSerieCardProps) => {
         valueLabel={CAGED_VALUE_LABEL}
         formatValue={formatContagem}
         formatTick={formatNumberAxis}
+        formatLabel={(value) => formatEscala(value, maior, 1)}
         showValues
         look={SALDO_LOOK}
         height={CHART_HEIGHT}
         svgRef={chart.ref}
       />
+      <EscalaNote saldos={saldos} />
     </SerieCard>
   );
 };
