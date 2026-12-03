@@ -34,42 +34,46 @@ export type InovaCulturaPanelData = {
   projetos: InovaProjeto[];
 };
 
-type LinhaRow = Omit<
-  InovaLinha,
-  "inscritos" | "habilitados" | "selecionados"
-> & {
+type LinhaRow = {
+  uf: string | null;
+  estado: string | null;
+  categoria: string | null;
   inscritos: NumericCell;
   habilitados: NumericCell;
   selecionados: NumericCell;
 };
 
 type ProjetoRow = {
-  titulo_projeto: string;
-  categoria: string;
-  uf: string;
-  municipio: string;
+  titulo_projeto: string | null;
+  categoria: string | null;
+  uf: string | null;
+  municipio: string | null;
   subvencao: NumericCell;
   contrapartida: NumericCell;
   valor_total: NumericCell;
 };
 
+// WARNING: uma coluna de texto pode vir NULL do banco; sem este tratamento,
+// um único municipio NULL lança TypeError e derruba o painel inteiro.
+const trimText = (value: string | null): string => (value ?? "").trim();
+
 // IMPORTANT: o pg devolve `numeric` como texto, por isso toda coluna numérica
 // passa por toNumber; texto vem com espaços do cadastro, e o trim evita que
 // "BA " e "BA" virem UFs diferentes nos filtros.
 const mapLinha = (row: LinhaRow): InovaLinha => ({
-  uf: row.uf.trim(),
-  estado: row.estado.trim(),
-  categoria: row.categoria.trim(),
+  uf: trimText(row.uf),
+  estado: trimText(row.estado),
+  categoria: trimText(row.categoria),
   inscritos: toNumber(row.inscritos),
   habilitados: toNumber(row.habilitados),
   selecionados: toNumber(row.selecionados),
 });
 
 const mapProjeto = (row: ProjetoRow): InovaProjeto => ({
-  titulo: row.titulo_projeto.trim(),
-  categoria: row.categoria.trim(),
-  uf: row.uf.trim(),
-  municipio: row.municipio.trim(),
+  titulo: trimText(row.titulo_projeto),
+  categoria: trimText(row.categoria),
+  uf: trimText(row.uf),
+  municipio: trimText(row.municipio),
   subvencao: toNumber(row.subvencao),
   contrapartida: toNumber(row.contrapartida),
   valorTotal: toNumber(row.valor_total),

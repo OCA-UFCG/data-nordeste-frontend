@@ -11,6 +11,9 @@ type RecordedQuery = { sql: string; params: unknown[] };
 class InovaCulturaDatabaseFake {
   readonly calls: RecordedQuery[] = [];
 
+  // Com `withNulls`, a linha vem sem estado e o projeto sem município (NULL no banco).
+  constructor(private readonly withNulls = false) {}
+
   readonly query = async <Row>(sql: string, params: unknown[]) => {
     this.calls.push({ sql, params });
 
@@ -30,7 +33,7 @@ class InovaCulturaDatabaseFake {
       return [
         {
           uf: " BA ",
-          estado: "Bahia ",
+          estado: this.withNulls ? null : "Bahia ",
           categoria: "Audiovisual e sua indústria",
           inscritos: 3,
           habilitados: "2",
@@ -44,7 +47,7 @@ class InovaCulturaDatabaseFake {
         titulo_projeto: " Festival de cinema ",
         categoria: "Audiovisual e sua indústria",
         uf: "BA",
-        municipio: "Salvador",
+        municipio: this.withNulls ? null : "Salvador",
         subvencao: "180000.00",
         contrapartida: "5000.50",
         valor_total: "200000.00",
@@ -54,6 +57,14 @@ class InovaCulturaDatabaseFake {
 }
 
 describe("loadInovaCulturaPanel", () => {
+  it("trata texto NULL do banco como vazio em vez de derrubar o painel", async () => {
+    const db = new InovaCulturaDatabaseFake(true);
+    const panel = await loadInovaCulturaPanel(db.query);
+
+    expect(panel.linhas[0]?.estado).toBe("");
+    expect(panel.projetos[0]?.municipio).toBe("");
+  });
+
   it("converte numeric em número e remove espaços do texto", async () => {
     const db = new InovaCulturaDatabaseFake();
     const panel = await loadInovaCulturaPanel(db.query);

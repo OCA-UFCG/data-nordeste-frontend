@@ -1,5 +1,6 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GeodataReaderFake } from "@/features/geodata/geodataReaderFakes";
 import {
   resetInovaUfMapCache,
   loadInovaUfMap,
@@ -30,26 +31,6 @@ const SUDENE_JSON = JSON.stringify({
     },
   ],
 });
-
-// Serve conteúdo de arquivos por caminho absoluto e anota cada leitura, para
-// o teste provar que o cache evita reler.
-class GeodataReaderFake {
-  readonly reads: string[] = [];
-  private readonly files: Map<string, string>;
-
-  constructor(files: Map<string, string>) {
-    this.files = files;
-  }
-
-  read = async (absolutePath: string): Promise<string> => {
-    this.reads.push(absolutePath);
-    const content = this.files.get(absolutePath);
-
-    if (content === undefined) throw new Error(`ENOENT: ${absolutePath}`);
-
-    return content;
-  };
-}
 
 const fullFiles = (): Map<string, string> =>
   new Map([
@@ -86,6 +67,25 @@ describe("loadInovaUfMap", () => {
 
     expect(second).toBe(first);
     expect(fake.reads).toHaveLength(2);
+  });
+
+  it("keeps the map without backdrop when only the neighbours file is missing, and reads again next time", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const sudeneOnly = new Map([[SUDENE_PATH, SUDENE_JSON]]);
+    const fake = new GeodataReaderFake(sudeneOnly);
+
+    const geometry = await loadInovaUfMap(ROOT, fake.read);
+    expect(geometry?.backdrop).toBe("");
+    expect(spy).toHaveBeenCalledWith(
+      expect.stringContaining('"reason":"neighbours_file_missing_or_invalid"'),
+    );
+    expect(spy).toHaveBeenCalledWith(
+      expect.stringContaining('"event":"inova_cultura_geodata_failed"'),
+    );
+    const readsAfterFirst = fake.reads.length;
+    await loadInovaUfMap(ROOT, fake.read);
+
+    expect(fake.reads.length).toBeGreaterThan(readsAfterFirst);
   });
 
   it("does not memoize a failure, so a later load can succeed", async () => {

@@ -2,18 +2,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { readGeodataJson } from "@/features/geodata/readGeodataJson";
+import { GeodataReaderFake } from "@/features/geodata/geodataReaderFakes";
 
 const ROOT = "/geo";
 const FILE = path.resolve(ROOT, "vector", "uf.geojson");
 const VALID = JSON.stringify({ type: "FeatureCollection", features: [] });
 
-const readFrom =
-  (content: string) =>
-  async (absolutePath: string): Promise<string> => {
-    if (absolutePath !== FILE) throw new Error(`missing ${absolutePath}`);
-
-    return content;
-  };
+const readFrom = (content: string) =>
+  new GeodataReaderFake(new Map([[FILE, content]])).read;
 
 describe("readGeodataJson", () => {
   it("returns the parsed FeatureCollection", async () => {
@@ -43,12 +39,10 @@ describe("readGeodataJson", () => {
   });
 
   it("returns null when the reader throws", async () => {
-    const failing = async (): Promise<string> => {
-      throw new Error("ENOENT");
-    };
+    const missing = new GeodataReaderFake(new Map()).read;
 
     expect(
-      await readGeodataJson(ROOT, ["vector", "uf.geojson"], failing),
+      await readGeodataJson(ROOT, ["vector", "uf.geojson"], missing),
     ).toBeNull();
   });
 

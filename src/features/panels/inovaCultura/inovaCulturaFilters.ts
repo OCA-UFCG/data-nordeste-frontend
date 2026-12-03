@@ -1,5 +1,6 @@
 import {
   firstValue,
+  UF_PATTERN,
   type SearchParams,
 } from "@/features/panels/territorialFilters";
 import type { InovaCulturaPanelData } from "@/features/panels/inovaCultura/inovaCulturaPanel";
@@ -26,7 +27,6 @@ export const DEFAULT_INOVA_FILTERS: InovaFilters = {
   categoria: null,
 };
 
-const UF_PATTERN = /^[A-Z]{2}$/;
 const CATEGORIA_MAX_LENGTH = 120;
 
 const parseVisao = (value: string | undefined): InovaVisao =>

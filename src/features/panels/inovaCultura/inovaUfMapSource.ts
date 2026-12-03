@@ -13,9 +13,15 @@ const SUDENE_SEGMENTS = ["vector", "estados_sudene.geojson"];
 // a parte de MG e ES fora da Sudene; o fundo usa as 27 UFs.
 const VIZINHOS_SEGMENTS = ["vector", "estados.geojson"];
 
+type GeodataBuild = {
+  geometry: UfMapGeometry | null;
+  complete: boolean;
+};
+
 // PERF: ler e projetar os GeoJSON custa dezenas de ms; uma vez por processo
 // basta. Indexado pela raiz para que testes com raízes diferentes não se
-// misturem. Falhas não entram aqui: um arquivo gerado depois precisa ser lido.
+// misturem. Resultados incompletos (falha ou vizinhos ausentes) não entram
+// aqui: um arquivo gerado depois precisa ser lido.
 const cache = new Map<string, Promise<UfMapGeometry | null>>();
 
 const logFailure = (root: string | undefined, reason: string): null => {
@@ -26,22 +32,44 @@ const logFailure = (root: string | undefined, reason: string): null => {
   return null;
 };
 
+// WARNING: sem os vizinhos o mapa ainda funciona, sem o fundo de MG/ES; por
+// isso a geometria é devolvida, marcada como incompleta para não ser cacheada.
+const buildWithNeighbours = (
+  root: string,
+  sudene: Parameters<typeof buildUfMapGeometry>[0],
+  vizinhos: Parameters<typeof buildUfMapGeometry>[1],
+): GeodataBuild => {
+  if (!vizinhos) logFailure(root, "neighbours_file_missing_or_invalid");
+
+  return {
+    geometry: buildUfMapGeometry(sudene, vizinhos),
+    complete: vizinhos !== null,
+  };
+};
+
 const buildFromFiles = async (
   root: string,
   read: GeodataReader | undefined,
-): Promise<UfMapGeometry | null> => {
+): Promise<GeodataBuild> => {
   try {
     const sudene = await readGeodataJson(root, SUDENE_SEGMENTS, read);
 
-    if (!sudene) return logFailure(root, "sudene_file_missing_or_invalid");
+    if (!sudene)
+      return {
+        geometry: logFailure(root, "sudene_file_missing_or_invalid"),
+        complete: false,
+      };
     const vizinhos = await readGeodataJson(root, VIZINHOS_SEGMENTS, read);
 
-    return buildUfMapGeometry(sudene, vizinhos);
+    return buildWithNeighbours(root, sudene, vizinhos);
   } catch (error) {
-    return logFailure(
-      root,
-      error instanceof Error ? error.message : String(error),
-    );
+    return {
+      geometry: logFailure(
+        root,
+        error instanceof Error ? error.message : String(error),
+      ),
+      complete: false,
+    };
   }
 };
 
@@ -59,8 +87,8 @@ export const loadInovaUfMap = (
   const cached = cache.get(root);
 
   if (cached) return cached;
-  const pending = buildFromFiles(root, read).then((geometry) => {
-    if (!geometry) cache.delete(root);
+  const pending = buildFromFiles(root, read).then(({ geometry, complete }) => {
+    if (!complete) cache.delete(root);
 
     return geometry;
   });
