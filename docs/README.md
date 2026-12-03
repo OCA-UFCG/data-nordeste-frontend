@@ -885,6 +885,18 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   "Escolher outro ano", which scrolls to the Ano select and rings it (on a
   phone it opens the filter sheet; `usePibYearField`). The sector ⓘ texts are
   the content team's (PR #413) and no longer cite that year.
+- **"Veja análise" (03/12/2026):** the panel had none; it now follows the
+  data team's template (`pibAnalise.ts`), written for one municipality
+  against `eco_pib.vw_pib` (same numbers as the panel's
+  `vw_pib_municipal_pbi`, now in `pibView.ts`). Every `$ano` is the year
+  filter; the comparison is the previous year (dropped in 2010), and the
+  sector paragraph uses the filter year or, without VAB yet (2022–2023), the
+  last year with VAB plus "(último ano com VAB)" (`loadPibComposicao`, in
+  `PibPanelData.composicao`, run after `loadVabLastYear`). Values read
+  "R$ … mil" as in the template. One municipality reads the three
+  `atividade_*_vab` columns; larger recortes rank the main activity of each
+  municipality by `SUM(vab_setor_maior)`, the order of the activity card.
+  Wording changes are logged in `~/oca/vejaanalise_mudancas.md`.
 - Deliberate deviations from the prototype:
   - The map is the shared MapLibre `PanelMap` (indicator "pib", municipal
     level, `.qgz` classes as delivered; `PibMapCard`), not the prototype's

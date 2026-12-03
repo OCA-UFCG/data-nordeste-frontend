@@ -220,6 +220,7 @@ describe("emptyPibPanel", () => {
       vab: null,
       atividades: [],
       vabLastYear: null,
+      composicao: null,
     });
   });
 });
