@@ -54,6 +54,9 @@ class SaudeDatabaseFake {
         { ano: 2025, total: "90966" },
       ];
     }
+    if (sql.includes("GROUP BY cat_estabelecimento")) {
+      return [{ categoria: "Consultório isolado", total: "23058" }];
+    }
     if (sql.includes("GROUP BY tipo_estab")) {
       return [{ tipo: "Consultório Isolado", total: "23058" }];
     }
@@ -92,6 +95,9 @@ describe("loadSaudePanel", () => {
     ]);
     expect(panel.tipos).toEqual([
       { tipo: "Consultório Isolado", total: 23058 },
+    ]);
+    expect(panel.categorias).toEqual([
+      { categoria: "Consultório isolado", total: 23058 },
     ]);
     expect(panel.mapa).toEqual([
       { cdMun: "2304400", uf: "CE", nome: "Fortaleza (CE)", total: 7162 },
@@ -158,6 +164,11 @@ describe("loadSaudePanel", () => {
       "CE",
       "2304400",
     ]);
+    expect(db.callFor("GROUP BY cat_estabelecimento").params).toEqual([
+      2025,
+      "CE",
+      "2304400",
+    ]);
   });
 });
 
@@ -168,5 +179,6 @@ describe("emptySaudePanel", () => {
     expect(panel.filters).toEqual(NORDESTE_2025);
     expect(panel.resumo).toBeNull();
     expect(panel.tipos).toEqual([]);
+    expect(panel.categorias).toEqual([]);
   });
 });

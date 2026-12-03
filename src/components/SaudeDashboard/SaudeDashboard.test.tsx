@@ -50,6 +50,10 @@ const PANEL: SaudePanelData = {
       total: 33,
     },
   ],
+  categorias: [
+    { categoria: "Consultório isolado", total: 23058 },
+    { categoria: "Clínica/ Centro de especialidade", total: 20711 },
+  ],
   mapa: [{ cdMun: "2304400", uf: "CE", nome: "Fortaleza (CE)", total: 7162 }],
 };
 
@@ -131,8 +135,22 @@ describe("SaudeDashboard", () => {
     expect(screen.getByText(/^Central de Notificação.*…$/)).toBeInTheDocument();
   });
 
+  it("opens the Veja análise with the text from the database numbers", () => {
+    renderPanel();
+
+    act(() => screen.getByRole("button", { name: /Veja análise/ }).click());
+
+    const dialog = screen.getByRole("dialog", { name: "Veja análise" });
+
+    expect(dialog.textContent).toContain(
+      "cadastrados no CNES no recorte selecionado (Nordeste) foi de 90.966",
+    );
+  });
+
   it("shows the no-data notice and only the map without establishments", () => {
     renderPanel({ ...PANEL, resumo: null });
+
+    expect(screen.queryByRole("button", { name: /Veja análise/ })).toBeNull();
 
     expect(screen.getByText(/não há dados para/)).toBeTruthy();
     expect(screen.getByTestId("panel-map")).toBeTruthy();
