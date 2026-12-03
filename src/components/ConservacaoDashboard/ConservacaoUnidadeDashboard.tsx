@@ -1,15 +1,11 @@
 "use client";
 
 import { CONSERVACAO_TONE } from "@/components/ConservacaoDashboard/conservacaoTheme";
+import { ConservacaoVisaoPanel } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
 import { ProtoCardNotice } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
-import {
-  PROTO_GAP,
-  PROTO_TEXT,
-  protoToneStyle,
-  WRAP,
-} from "@/components/ProtoPanel/protoStyles";
+import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
 import { ConservacaoUnidadeBigNumbers } from "@/components/ConservacaoDashboard/ConservacaoUnidadeBigNumbers";
@@ -136,10 +132,9 @@ export const ConservacaoUnidadeDashboard = ({
         stuck={sticky.stuck}
         barRef={sticky.filterRef}
       />
-      <div
-        style={protoToneStyle(CONSERVACAO_TONE)}
-        className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
-      >
+      {/* O painel da aba (`role="tabpanel"`) da casca; a barra de filtros
+          fica fora dele, como no IDH. */}
+      <ConservacaoVisaoPanel active="unidade">
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {hasNoUnit(data, { failed, loading }) ? (
             <ProtoCardNotice tone="warn">{UC_NOTICES.nenhuma}</ProtoCardNotice>
@@ -153,7 +148,7 @@ export const ConservacaoUnidadeDashboard = ({
           )}
         </ProtoCardMenuContext.Provider>
         <ProtoPanelFooter catalogHref={catalogHref} />
-      </div>
+      </ConservacaoVisaoPanel>
     </ProtoToneContext.Provider>
   );
 };

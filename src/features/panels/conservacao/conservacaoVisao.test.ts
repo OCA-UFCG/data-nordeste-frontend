@@ -6,14 +6,10 @@ import {
 } from "@/features/panels/conservacao/conservacaoVisao";
 
 describe("CONSERVACAO_VISOES", () => {
-  it("tem as duas abas do Figma, com a por unidade desabilitada", () => {
+  it("tem as duas abas do Figma, as duas habilitadas", () => {
     expect(CONSERVACAO_VISOES).toEqual([
       { key: "geral", label: "Visão geral" },
-      {
-        key: "unidade",
-        label: "Visão por Unidade de Conservação",
-        disabled: true,
-      },
+      { key: "unidade", label: "Visão por Unidade de Conservação" },
     ]);
   });
 });
@@ -23,9 +19,12 @@ describe("parseConservacaoVisao", () => {
     expect(parseConservacaoVisao({})).toBe("geral");
   });
 
-  it("não abre visão desconhecida nem desabilitada", () => {
+  it("abre a Visão por Unidade de Conservação pela URL", () => {
+    expect(parseConservacaoVisao({ visao: "unidade" })).toBe("unidade");
+  });
+
+  it("não abre visão desconhecida", () => {
     expect(parseConservacaoVisao({ visao: "mapa" })).toBe("geral");
-    expect(parseConservacaoVisao({ visao: "unidade" })).toBe("geral");
   });
 });
 

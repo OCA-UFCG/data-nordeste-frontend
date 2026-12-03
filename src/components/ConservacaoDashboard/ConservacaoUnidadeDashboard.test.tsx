@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   stubChartWidth,
@@ -76,6 +76,22 @@ describe("ConservacaoUnidadeDashboard", () => {
     expect(screen.getByText("31,7 Mil")).toBeInTheDocument();
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.getByText("58.818")).toBeInTheDocument();
+  });
+
+  // O conteúdo é o painel da aba (`aria-controls` da barra de abas); a barra
+  // de filtros fica fora dele, como no IDH.
+  it("puts the cards inside the tab panel of the by-unit tab", () => {
+    render(dashboard(ucTestPanel()));
+    const panel = screen.getByRole("tabpanel");
+
+    expect(panel).toHaveAttribute(
+      "aria-labelledby",
+      "conservacao-visao-unidade",
+    );
+    expect(within(panel).getByRole("table")).toBeInTheDocument();
+    expect(
+      within(panel).queryByRole("button", { name: /Limpar filtros/ }),
+    ).toBeNull();
   });
 
   it("dims every card while another unit loads", () => {

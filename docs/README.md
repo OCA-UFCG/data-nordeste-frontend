@@ -1686,8 +1686,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Delivered in three PRs (agreed 02/12/2026): this shell first, then the
   "Visão geral" tab and the "Visão por Unidade de Conservação" tab, each in
   its own PR. Until a tab lands, the page shows "Esta visão do painel está
-  em preparação." and the per-area tab is disabled (`ProtoVisao.disabled`
-  in `ProtoViewBar`; turn it on in `CONSERVACAO_VISOES`).
+  em preparação." (a tab can also be disabled with `ProtoVisao.disabled` in
+  `ProtoViewBar`, through `CONSERVACAO_VISOES`). The per-area tab is on since
+  its PR; the overview still shows the placeholder until its own PR.
 - Shell: `ProtoCover` with the `ecoLeaf` icon and the `aridez` (Meio
   Ambiente) tone, the `ProtoViewBar` tabs, "Saiba mais" and related content.
   Code: `features/panels/conservacao/` and `components/ConservacaoDashboard/`
@@ -1706,22 +1707,28 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Both tabs drop the "Fonte dos dados" line, following the team decision of
   30/11/2026.
 
-## Conservation Units Panel Demo: by-unit tab (`ConservacaoUnidadeDashboard`)
+## Protected Areas Panel Demo: by-unit tab (`?visao=unidade`)
 
 - Reference: Figma "Data Nordeste 2.0 (Copy)" (`HKTmHR74U7k1oNSOoDveLy`) →
   page "Novos painéis" → section "Unidades de Conservação" (`19424:197129`).
   The panel has two tabs: "Visão geral" (a teammate's work) and "Visão por
   Unidade de Conservação" (desktop `19425:201578`, mobile `19425:201701`).
   Design and plan: `docs/superpowers/specs/2026-12-02-uc-por-unidade-design.md`.
-- **The tab is self-contained**, waiting for the panel page (route
-  `/demo/unidades-de-conservacao`, cover, tabs). The page renders
-  `ConservacaoUnidadeDashboard` with `{ data, failed, loading, catalogHref }`, where
-  `data = await loadConservacaoUnidadePanel(queryDataDb, parseUcParam(searchParams.uc), readGeodataJson)`
-  and, on failure, `emptyConservacaoUnidadePanel(uc)` with `failed`, like the IDHM
-  page. Picking another unit only replaces `uc` in the URL and keeps every
-  other parameter (the tab's, for instance). The tab reads `useSearchParams`,
-  so the page must stay dynamic (it awaits `searchParams`) or wrap the tab in
-  `<Suspense>`.
+- **Wiring:** with `?visao=unidade`, the panel page
+  (`src/app/demo/unidades-de-conservacao/page.tsx`) calls
+  `loadConservacaoUnidadePanel(queryDataDb, parseUcParam(params.uc), readGeodataJson)`
+  and renders `ConservacaoUnidadeDashboard` with `{ data, failed, catalogHref }`;
+  on failure it logs `conservacao_unidade_query_failed` and passes
+  `emptyConservacaoUnidadePanel(uc)` with `failed`, like the IDHM page. Only
+  the open tab queries the database. The filter bar sits above the shell's
+  `ConservacaoVisaoPanel` (the `tabpanel`), which holds the cards, as in the
+  IDH. Picking another unit only replaces `uc` in the URL and keeps `visao`.
+  The tab reads `useSearchParams`, so the page must stay dynamic (it awaits
+  `searchParams`) or wrap the tab in `<Suspense>`.
+- Panel-wide names (title, `ecoLeaf` icon, `aridez` tone, macrotheme) come
+  from the shell's `conservacaoTheme.ts`. Domain helpers keep the "uc" names
+  (`UcUnidade`, `ucNomeCurto`, `formatUcArea`); files, components and the
+  panel API use the `ConservacaoUnidade*` prefix.
 - Data: `meio_ucs.vw_ucs` on gamma (checked 02/12/2026): 2.770 rows, one per
   municipality × unit; 833 units (`cd_cnuc`), all in the Sudene area.
   IMPORTANT: area and population belong to the unit and repeat on each of its
@@ -1775,7 +1782,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   shows it; the source goes in the downloaded images (`UC_CARD_SOURCE`). The
   ⓘ texts were written from the SNUC law (9.985/2000) and await the team's
   review: the "Texto base (i) painéis 2.0" does not cover this tab.
-- Shared pieces this tab added, all opt-in: `ProtoIcon` `ecoLeaf` (the
-  Figma's filled leaf), `ProtoStatCell.wrapValue` (text values wrap),
-  `ProtoFilterBar.phoneSummary` (the unit in bold on the phone) and
-  `ProtoHBarChart`/`buildHBarGeometry` `size`.
+- Shared pieces this tab added, all opt-in: `ProtoStatCell.wrapValue` (text
+  values wrap), `ProtoFilterBar.phoneSummary` (the unit in bold on the phone)
+  and `ProtoHBarChart`/`buildHBarGeometry` `size` (next to the shell's
+  `scale` and `valueRoom`). The `ecoLeaf` icon is the shell's stroke leaf
+  from the navigable prototype, not the Figma's filled "Nest eco leaf"
+  (kept at the rebase, as agreed with the shell's author).
