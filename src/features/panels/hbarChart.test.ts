@@ -78,6 +78,33 @@ describe("buildHBarGeometry", () => {
   });
 });
 
+describe("buildHBarGeometry bar size", () => {
+  // Barras grossas da população das UCs (Figma: linhas de 92 px, barra de 76).
+  it("uses the given row and bar heights", () => {
+    const geometry = buildHBarGeometry({
+      width: 500,
+      labelWidth: 120,
+      rows: ROWS,
+      size: { row: 92, bar: 76 },
+    });
+
+    expect(geometry.rows[0].barHeight).toBe(76);
+    expect(geometry.rows[1].y).toBe(4 + 92 + 8);
+    expect(geometry.height).toBe(4 * 2 + 92 * 2);
+  });
+
+  it("keeps the 34/22 rows by default", () => {
+    const geometry = buildHBarGeometry({
+      width: 500,
+      labelWidth: 120,
+      rows: ROWS,
+    });
+
+    expect(geometry.rows[0].barHeight).toBe(22);
+    expect(geometry.height).toBe(4 * 2 + 34 * 2);
+  });
+});
+
 describe("fitHBarLabel", () => {
   it("keeps a label that fits", () => {
     expect(fitHBarLabel("Farmácia", 120)).toBe("Farmácia");

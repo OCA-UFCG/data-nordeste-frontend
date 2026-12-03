@@ -147,3 +147,8 @@ class AreaStatesOutsideSelectTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UcsSelectTest(unittest.TestCase):
+    def test_selects_the_code_and_the_geometry(self):
+        self.assertEqual(sql.ucs_select("ucs_2025"), "SELECT cd_cnuc, geometry FROM ucs_2025")

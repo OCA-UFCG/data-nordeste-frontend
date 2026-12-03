@@ -28,6 +28,14 @@ function isInside(root: string, candidate: string): boolean {
 }
 
 /**
+ * Reads a JSON file under GEODATA_DIR on the server, or `null` when there is no
+ * such file. Injected into `src/features` loaders, which never touch the disk
+ * (implementation: `readGeodataJson` in `src/lib/geodataReader.ts`).
+ * Example: `await read(["vector", "ucs", "261928.geojson"])`.
+ */
+export type GeodataJsonReader = (segments: string[]) => Promise<unknown | null>;
+
+/**
  * Maps URL segments to a file under `root`, or `null` when the path could leave
  * the directory, points at a type the map does not need or names a private
  * file (`data-issues.json`).
