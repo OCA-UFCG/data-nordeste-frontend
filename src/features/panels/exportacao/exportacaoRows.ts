@@ -1,4 +1,5 @@
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
+import { anoMes } from "@/features/panels/periodoMensal";
 import {
   buildTerritorialWhere,
   type SqlWhere,
@@ -66,13 +67,6 @@ export const EXPORTACAO_SECOES_SQL = `SELECT DISTINCT co_ncm_secrom AS codigo,
     no_sec_por AS nome
   FROM eco_comercio_exterior.sh4
   WHERE co_ncm_secrom IS NOT NULL ORDER BY nome`;
-
-/**
- * AAAAMM de um ano e mês.
- *
- * @example anoMes(2026, 8) // 202608
- */
-export const anoMes = (ano: number, mes: number): number => ano * 100 + mes;
 
 // Período de cada consulta: o mês escolhido, o mesmo mês em cada ano (série
 // anual e fatia de mercado) ou o ano todo (série mensal).

@@ -1,8 +1,4 @@
-import {
-  type ExportacaoFilters,
-  type ExportacaoPeriodos,
-  mesesDoAno,
-} from "@/features/panels/exportacao/exportacaoFilters";
+import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import {
   type ExportacaoFatiaEstado,
   type ExportacaoGrupo,
@@ -17,6 +13,10 @@ import {
   EXPORTACAO_ROWS,
   type ExportacaoScope,
 } from "@/features/panels/exportacao/exportacaoRows";
+import {
+  mesesDoAno,
+  type PeriodosMensais,
+} from "@/features/panels/periodoMensal";
 import {
   resolveTerritorialSelection,
   type TerritorialSelection,
@@ -82,7 +82,7 @@ export type ExportacaoMercado = {
 
 export type ExportacaoPanelData = Omit<TerritorialSelection, "filters"> & {
   filters: ExportacaoFilters;
-  periodos: ExportacaoPeriodos;
+  periodos: PeriodosMensais;
   secoes: ExportacaoSecaoOpcao[];
   geral: ExportacaoGeral;
   produto: ExportacaoProduto;
@@ -327,7 +327,7 @@ const semDerrubarOPainel = async <Result>(
 };
 
 // Anos com o mês escolhido, do mais antigo ao mais recente (eixo das séries).
-const anosComMes = (periodos: ExportacaoPeriodos, mes: number): number[] =>
+const anosComMes = (periodos: PeriodosMensais, mes: number): number[] =>
   [...periodos.anos]
     .filter((ano) => mesesDoAno(periodos, ano).includes(mes))
     .sort((a, b) => a - b);
@@ -413,7 +413,7 @@ const resolveSecao = (
 export const loadExportacaoPanel = async (
   query: SqlQuery,
   requested: ExportacaoFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
   secoes: ExportacaoSecaoOpcao[],
 ): Promise<ExportacaoPanelData> => {
   const selection = await resolveTerritorialSelection(
@@ -457,7 +457,7 @@ const ZERO: ExportacaoTotais = { fob: 0, kg: 0 };
  */
 export const emptyExportacaoPanel = (
   filters: ExportacaoFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): ExportacaoPanelData => ({
   filters,
   periodos,
