@@ -1466,10 +1466,18 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Estado and Município, as in PIB. Rate ties sort by name (Parari before São
   Félix do Piauí, both 111,11 in 2025), so the order does not depend on
   Postgres.
-- Map classes (`MORTALIDADE_MAP_CLASSES`) are **provisional**: the Figma and
-  the prototype only label Baixo/Médio/Alto. Until the data team decides,
-  ≤ 10, 10–20 and > 20 deaths per 1.000 births. Small municipalities (fewer
-  than 20 births) reach 111 per 1.000, so any fixed limit keeps them "Alto".
+- Map classes (`MORTALIDADE_MAP_CLASSES`) are the Power BI's: < 19 Baixo,
+  19–50 Médio (50 included), > 50 Alto deaths per 1.000 births. The Power BI
+  computes them in its own model (column `legenda`, not in the database) and
+  labels them "0 a 19", "20 a 49" and "> 49"; the limits above are what it
+  actually paints (checked on 02/12/2026). The Figma only names the classes.
+- Power BI parity (02/12/2026, every year × the 4 areas, each state in 2010,
+  2022 and 2025, 7 municipalities): big numbers, series, deaths by state,
+  ranking (order and ties) and every map value match. Two deliberate
+  differences: with a Município selected, the Power BI ranking shows only
+  that municipality, the native one keeps the state's top 5; a state outside
+  the area (only reachable by editing the URL) empties the Power BI, while
+  the native panel drops it and shows the whole area.
 - Charts keep the standard `ProtoPanel` drawing (review of #464: where the
   Figma and the panel standard differ, the standard wins). The only extras
   are legibility options for many columns on a phone: `look` on
