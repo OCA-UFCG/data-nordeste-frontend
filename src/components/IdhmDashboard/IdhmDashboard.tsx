@@ -18,11 +18,13 @@ import {
   protoToneStyle,
   WRAP,
 } from "@/components/ProtoPanel/protoStyles";
+import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { useProtoCardMenuValue } from "@/components/ProtoPanel/useProtoCardMenuValue";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
 import { useTerritorialPanel } from "@/components/ProtoPanel/useTerritorialPanel";
+import { buildIdhmAnalise } from "@/features/panels/idhm/idhmAnalise";
 import {
   type IdhmCardStates,
   resolveIdhmCardStates,
@@ -115,6 +117,16 @@ export const IdhmDashboard = ({
         style={protoToneStyle("idh")}
         className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
       >
+        {/* Mesmo espaço até os cards que no Perfil: 24 px, 16 no celular. */}
+        <div className="mb-6 max-[700px]:mb-4">
+          <ProtoVejaMais
+            analysis={
+              showEmpty ? null : buildIdhmAnalise({ data, place: layout.place })
+            }
+            state={panel.states.indicadores}
+            icon={IDHM_ICON}
+          />
+        </div>
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {showEmpty ? (
             <IdhmEmptyLayout {...layout} onReset={panel.reset} />
