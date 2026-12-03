@@ -21,17 +21,18 @@ import {
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
 import { ProtoLineChart } from "@/components/ProtoPanel/ProtoLineChart";
+import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import type { CagedPanelData } from "@/features/panels/caged/cagedPanel";
 import {
   escalaDoSaldo,
   maiorSaldoAbsoluto,
+  rotuloDoSaldo,
 } from "@/features/panels/caged/cagedFormat";
-import type { ColumnChartLook } from "@/features/panels/columnChart";
 import {
-  formatEscala,
-  formatNumber,
-  formatNumberAxis,
-} from "@/features/panels/format";
+  COLUMN_NARROW_WIDTH,
+  type ColumnChartLook,
+} from "@/features/panels/columnChart";
+import { formatNumber, formatNumberAxis } from "@/features/panels/format";
 import { describeMeses, mesCurto } from "@/features/panels/periodoMensal";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
 
@@ -130,7 +131,7 @@ export const CagedFluxoCard = (props: CagedSerieCardProps) => {
             values: serie.map((item) => item.desligamentos),
           },
         ]}
-        valueLabel={CAGED_SERIES_LABELS.admissoes}
+        valueLabel={CAGED_SERIES_LABELS.vinculos}
         formatValue={formatContagem}
         formatTick={formatNumberAxis}
         height={CHART_HEIGHT}
@@ -148,10 +149,15 @@ export const CagedFluxoCard = (props: CagedSerieCardProps) => {
  */
 export const CagedSaldoMensalCard = (props: CagedSerieCardProps) => {
   const chart = useSvgChart();
+  const { ref: boxRef, width: boxWidth } = useElementWidth();
   const title = CAGED_CARD_TITLES.saldoMensal;
   const { serie } = props.data.geral;
   const saldos = serie.map((item) => item.saldo);
   const maior = maiorSaldoAbsoluto(saldos);
+
+  // Só o celular leva a escala: no desktop cabe o saldo inteiro, como na
+  // Conferência da spec ("11.013, 14.702, …").
+  const narrow = boxWidth > 0 && boxWidth < COLUMN_NARROW_WIDTH;
 
   return (
     <SerieCard
@@ -160,26 +166,34 @@ export const CagedSaldoMensalCard = (props: CagedSerieCardProps) => {
       info={CAGED_INFO.saldoMensal}
       chart={chart}
     >
-      <ProtoColumnChart
-        label={title}
-        groups={serie.map((item) => ({
-          label: mesCurto(item.mes),
-          values: [item.saldo],
-          color: corDoSaldo(item.saldo, CAGED_COLORS.saldo),
-        }))}
-        series={[
-          { key: "saldo", label: CAGED_VALUE_LABEL, color: CAGED_COLORS.saldo },
-        ]}
-        valueLabel={CAGED_VALUE_LABEL}
-        formatValue={formatContagem}
-        formatTick={formatNumberAxis}
-        formatLabel={(value) => formatEscala(value, maior, 1)}
-        showValues
-        look={SALDO_LOOK}
-        height={CHART_HEIGHT}
-        svgRef={chart.ref}
-      />
-      <EscalaNote saldos={saldos} />
+      <div ref={boxRef}>
+        <ProtoColumnChart
+          label={title}
+          groups={serie.map((item) => ({
+            label: mesCurto(item.mes),
+            values: [item.saldo],
+            color: corDoSaldo(item.saldo, CAGED_COLORS.saldo),
+          }))}
+          series={[
+            {
+              key: "saldo",
+              label: CAGED_VALUE_LABEL,
+              color: CAGED_COLORS.saldo,
+            },
+          ]}
+          valueLabel={CAGED_VALUE_LABEL}
+          formatValue={formatContagem}
+          formatTick={formatNumberAxis}
+          formatLabel={
+            narrow ? (value) => rotuloDoSaldo(value, maior) : formatContagem
+          }
+          showValues
+          look={SALDO_LOOK}
+          height={CHART_HEIGHT}
+          svgRef={chart.ref}
+        />
+      </div>
+      {narrow ? <EscalaNote saldos={saldos} /> : null}
     </SerieCard>
   );
 };

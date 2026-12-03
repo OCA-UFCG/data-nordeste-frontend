@@ -39,6 +39,9 @@ export const CAGED_SERIES_LABELS = {
   admissoes: "Admissões",
   desligamentos: "Desligamentos",
   participacao: "Participação no saldo",
+
+  // Linha do tooltip do fluxo, comum às duas séries (o título já diz qual).
+  vinculos: "Vínculos",
 } as const;
 
 // Títulos dos cards, na ordem do protótipo (`CG_BN` e `renderCg`).

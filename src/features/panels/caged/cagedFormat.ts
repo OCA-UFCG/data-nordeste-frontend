@@ -1,3 +1,5 @@
+import { formatEscala } from "@/features/panels/format";
+
 /**
  * Maior saldo da série em valor absoluto: a referência da escala dos rótulos
  * (um mês negativo pode ser o maior, como dezembro de 2025).
@@ -24,3 +26,13 @@ export const escalaDoSaldo = (
 
   return null;
 };
+
+/**
+ * Rótulo do saldo sobre a coluna no celular: na escala do maior mês, com uma
+ * casa. Um saldo pequeno vira zero na escala, e o Intl mantém o sinal
+ * ("-0,0" para -20 em milhares); o zero sai sem ele.
+ *
+ * @example rotuloDoSaldo(-63_345, 63_345) // "-63,3"
+ */
+export const rotuloDoSaldo = (value: number, maior: number): string =>
+  formatEscala(value, maior, 1).replace(/^-(?=0(,0+)?$)/, "");

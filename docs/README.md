@@ -1726,9 +1726,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   values (`buildSignedAxis`; with no negative value the geometry is the same
   as before, tests guard it); `useServerTab` in `ProtoPanel`;
   `formatEscala` moved from Exportação to `features/panels/format.ts`. The
-  monthly balance columns write values in the scale of the largest month
-  ("45,7" + "Valores sobre as colunas em milhares."): with whole numbers the
-  twelve labels of 2025 touched at 393 px.
+  monthly balance columns write whole numbers; only below
+  `COLUMN_NARROW_WIDTH` (phone) they switch to the scale of the largest month
+  ("45,7" + "Valores sobre as colunas em milhares."), because the twelve
+  whole labels of 2025 touched at 393 px. A month without movement in the
+  selection is a zero, not a missing category (`GROUP BY mes` skips it).
 - Checked against the prototype/Power BI on 03/12/2026 (Nordeste, August
   2026): 352.116 admissions, 292.760 separations, balance 59.356, 28,01%,
   211,09%; PE 13.428 … PI 1.883.

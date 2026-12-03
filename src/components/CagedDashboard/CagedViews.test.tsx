@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   CagedEmPreparacaoView,
@@ -118,22 +118,48 @@ describe("CagedGeralView", () => {
   });
 });
 
+const renderDezembro = () =>
+  renderGeral({
+    ...DEZEMBRO_2025,
+    geral: {
+      ...DEZEMBRO_2025.geral,
+      serie: [
+        { mes: 11, admissoes: 290740, desligamentos: 255485, saldo: 35255 },
+        { mes: 12, admissoes: 221577, desligamentos: 284922, saldo: -63345 },
+      ],
+    },
+  });
+
 describe("CagedSaldoMensalCard", () => {
-  it("escreve o saldo na escala de milhares, com a nota abaixo", () => {
-    renderGeral({
-      ...DEZEMBRO_2025,
-      geral: {
-        ...DEZEMBRO_2025.geral,
-        serie: [
-          { mes: 11, admissoes: 290740, desligamentos: 255485, saldo: 35255 },
-          { mes: 12, admissoes: 221577, desligamentos: 284922, saldo: -63345 },
-        ],
-      },
-    });
+  // Revisão final: a escala valia também no desktop, onde a Conferência da
+  // spec pede o saldo inteiro sobre a coluna.
+  it("escreve o saldo inteiro com espaço para ele", () => {
+    renderDezembro();
+    const card = cardOf(CAGED_CARD_TITLES.saldoMensal);
+
+    expect(card).toHaveTextContent("-63.345");
+    expect(card).not.toHaveTextContent("Valores sobre as colunas");
+  });
+
+  it("no celular, escreve o saldo em milhares, com a nota abaixo", () => {
+    stubChartWidth(393);
+    renderDezembro();
     const card = cardOf(CAGED_CARD_TITLES.saldoMensal);
 
     expect(card).toHaveTextContent("-63,3");
     expect(card).toHaveTextContent("Valores sobre as colunas em milhares.");
+  });
+});
+
+describe("CagedFluxoCard", () => {
+  // Revisão final: o tooltip da linha de desligamentos dizia "Admissões".
+  it("não chama de admissões o valor da linha de desligamentos", () => {
+    renderGeral(PANEL);
+
+    fireEvent.focus(screen.getByRole("img", { name: /^Desligamentos · Ago/ }));
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent("292.760");
+    expect(screen.getByRole("tooltip")).not.toHaveTextContent("Admissões");
   });
 });
 
