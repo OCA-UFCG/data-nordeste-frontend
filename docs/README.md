@@ -691,6 +691,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   ⋯ menu, "Saiba mais sobre o IDH" with "Ler mais" and glossary. The cover
   of every prototype panel is light only (`ProtoCover`, PRs #410–#412). It
   replaced the Power BI-faithful version of `129cef4` (gauges, no ranking).
+- **"Veja análise" (03/12/2026):** the data team's template
+  (`idhAnalise.ts`), above the view tabs' content and the same in all three
+  views. It reads only what `loadIdhPanel` already loads: the state's series
+  (IDH, IDH ajustado, Gini) and the sexo/cor series, all in the year filter;
+  "No início da série" is the first year of the series (2012) and is dropped
+  when the filter is 2012. Indices keep 3 decimals, as in the views (the
+  cards use 2). Without a state (the `/demo/idh-powerbi` average) there is no
+  text: an average of IDHs is not an IDH. Wording changes are logged in
+  `~/oca/vejaanalise_mudancas.md`.
 - The prototype building blocks (card, sheet, ⓘ, ⋯ menu, cover, filter bar
   shell, stat cards, the map fullscreen frame, "Saiba mais", sticky chain)
   live in `src/components/ProtoPanel/` and are shared with the demographic

@@ -193,6 +193,18 @@ describe("IdhDashboard", () => {
     expect(years).toEqual(["2018", "2019", "2020", "2021", "2022", "2023"]);
   });
 
+  it("opens the Veja análise with the text of the chosen state", () => {
+    render(dashboard({ ...GERAL, uf: "PE" }));
+
+    act(() => screen.getByRole("button", { name: /Veja análise/ }).click());
+
+    const dialog = screen.getByRole("dialog", { name: "Veja análise" });
+
+    expect(dialog.textContent).toContain(
+      "Pernambuco registrou, em 2021, Índice de Desenvolvimento Humano (IDH) de 0,710.",
+    );
+  });
+
   // A fonte fica só na seção "Fonte dos dados" do painel, não em cada card.
   it("shows no source under the charts", () => {
     render(dashboard(GERAL));

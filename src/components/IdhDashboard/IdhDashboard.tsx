@@ -27,7 +27,9 @@ import {
   WRAP,
 } from "@/components/ProtoPanel/protoStyles";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
+import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
+import { buildIdhAnalise } from "@/features/panels/idh/idhAnalise";
 import {
   buildIdhSearch,
   IDH_DEFAULT_UF,
@@ -235,6 +237,8 @@ type IdhDashboardProps = {
  * a consulta falhou e os cards mostram o erro com "Tentar de novo".
  * `updatedAt`: "MM/AAAA" do cartaz do mapa. Os cards não mostram mais
  * "Atualizado em" (revisão do painel, 25/11/2026). `macroTheme`: o nome do painel no cartaz do mapa.
+ * O "Veja análise" segue o modelo do time de dados (03/12/2026) e vale para as
+ * três visões.
  *
  * @example <IdhDashboard data={panel} catalogHref="/catalog?category=desenvolvimento-social" />
  */
@@ -255,6 +259,12 @@ export const IdhDashboard = (props: IdhDashboardProps) => {
         style={protoToneStyle("idh")}
         className={LAYOUT_CLASS}
       >
+        <div className="mb-6 max-[700px]:mb-4">
+          <ProtoVejaMais
+            analysis={buildIdhAnalise(data)}
+            state={dashboard.states.bigNumbers}
+          />
+        </div>
         <IdhTabPanel {...panel} />
         <IdhPanelFooter {...panel} />
       </div>
