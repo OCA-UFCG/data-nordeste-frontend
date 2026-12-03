@@ -17,6 +17,27 @@ describe("ProtoIcon water", () => {
   });
 });
 
+describe("ProtoIcon Inova Cultura", () => {
+  it.each([
+    "cultura",
+    "coinsCircle",
+    "handshake",
+    "filePlus",
+    "badgeCheck",
+    "star",
+  ] as const)("renders the %s icon with the stroke convention", (name) => {
+    const { container } = render(<ProtoIcon name={name} />);
+
+    const svg = container.querySelector("svg");
+
+    expect(container.querySelectorAll("path, circle").length).toBeGreaterThan(
+      0,
+    );
+    expect(svg?.getAttribute("fill")).toBe("none");
+    expect(svg?.getAttribute("stroke")).toBe("currentColor");
+  });
+});
+
 describe("ProtoIcon cisternas", () => {
   it.each(["cihouse", "ciglass", "citractor", "cischool"] as const)(
     "renders the %s icon with the stroke convention",
