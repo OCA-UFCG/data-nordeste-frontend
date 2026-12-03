@@ -43,10 +43,15 @@ const PANEL: AnalfabetismoPanelData = {
   ufs: [{ sigla: "PE", nome: "Pernambuco" }],
   municipios: [{ cdMun: "2611606", nome: "Recife (PE)" }],
   mediaNacional: 7,
-  resumo: { naoAlfabetizadas: 6_123_753, total: 43_104_757, taxa: 14.21 },
+  resumo: {
+    naoAlfabetizadas: 6_123_753,
+    alfabetizadas: 36_981_004,
+    total: 43_104_757,
+    taxa: 14.21,
+  },
   serie: [
-    { ano: 2000, naoAlfabetizadas: 7_895_342 },
-    { ano: 2022, naoAlfabetizadas: 6_123_753 },
+    { ano: 2000, naoAlfabetizadas: 7_895_342, total: 31_772_107 },
+    { ano: 2022, naoAlfabetizadas: 6_123_753, total: 43_104_757 },
   ],
   porte: [
     { porte: "Mais de 500 mil", taxa: 5.56 },
@@ -147,10 +152,16 @@ describe("AnalfabetismoDashboard", () => {
     expect(screen.getByText("85,8%")).toBeInTheDocument();
   });
 
-  it("renders the Veja análise button", () => {
+  it("opens the Veja análise with the data team's text", () => {
     renderPanel();
 
-    expect(screen.getByRole("button", { name: /Veja análise/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+
+    expect(
+      screen.getByRole("dialog", { name: "Veja análise" }).textContent,
+    ).toContain(
+      "O número de pessoas alfabetizadas foi de 36.981.004, e o de não alfabetizadas, de 6.123.753.",
+    );
   });
 
   it("shows the no-data notice and only the map without anyone in the selection", () => {

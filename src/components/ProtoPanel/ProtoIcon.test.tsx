@@ -55,3 +55,17 @@ describe("ProtoIcon cisternas", () => {
     },
   );
 });
+
+describe("ProtoIcon ecoLeaf", () => {
+  it("desenha a folha dos painéis de meio ambiente em traço", () => {
+    const { container } = render(<ProtoIcon name="ecoLeaf" />);
+    const svg = container.querySelector("svg");
+
+    expect(
+      container.querySelector(
+        'path[d="M20 4C9 4 4 9 4 15a5 5 0 0 0 5 5c6 0 11-5 11-16zM4 20c3-6 7-9 11-11"]',
+      ),
+    ).not.toBeNull();
+    expect(svg?.getAttribute("fill")).toBe("none");
+  });
+});

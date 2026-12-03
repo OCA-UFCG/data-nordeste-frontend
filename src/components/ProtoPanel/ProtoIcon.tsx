@@ -117,6 +117,12 @@ const PATHS_24: Record<string, ReactNode> = {
     </>
   ),
 
+  // Folha dos painéis de Meio Ambiente (`IC.ucleaf` do protótipo navegável
+  // das Unidades de Conservação): capa, marca da barra de filtros e números.
+  ecoLeaf: (
+    <path d="M20 4C9 4 4 9 4 15a5 5 0 0 0 5 5c6 0 11-5 11-16zM4 20c3-6 7-9 11-11" />
+  ),
+
   // Chave inglesa dos painéis de Infraestrutura e Saneamento (o "Tools
   // wrench" do Figma do destino do lixo), no traço da lucide (wrench).
   wrench: (

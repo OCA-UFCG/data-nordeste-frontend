@@ -619,7 +619,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Aridez, Analfabetismo, Alfabetização quilombola and indígena,
   Estabelecimentos de saúde, População em situação de rua, População
   quilombola, Imunização, Cisternas, Destino do lixo, Mortalidade infantil,
-  Esgotamento sanitário, Exportação and Inova Cultura; FNE and the
+  Esgotamento sanitário, Exportação, Unidades de Conservação and Inova
+  Cultura; FNE and the
   `-powerbi` variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
@@ -1125,6 +1126,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `analfabetismoMapClasses`), rate by age × cor ou raça (`ProtoColumnChart`
   with legend), literacy goal (`ProtoGauge`, 100 − rate) and the census series
   (`ProtoColumnChart`, single series; ignores the Ano filter).
+- **"Veja análise" (03/12/2026):** the data team's template replaced the
+  prototype's `anText` (panorama in "6,1 milhões", municipal size and
+  age × cor ou raça). It cites the `alfabetizadas` column, now in
+  `AnalfabetismoResumo` (it can differ from `total − nao_alfabetizadas` by up
+  to 3 people in 2000/2010, see `TAXA_SQL`), and compares with the previous
+  census (2022 → 2010 → 2000, dropped in 2000), whose rate comes from
+  `serie[].total`. One municipality reads "de Fortaleza (CE)"; other recortes
+  "do recorte selecionado (Nordeste)". Wording changes are logged in
+  `~/oca/vejaanalise_mudancas.md`.
 - `ProtoColumnChart`, `ProtoHBarChart` and `ProtoGauge` are generic SVG charts
   in `ProtoPanel/` (geometry in `features/panels/columnChart.ts`,
   `hbarChart.ts`, `gaugeArc.ts`), so "Baixar imagem" works on every card.
@@ -1656,6 +1666,35 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   its August is an older SECEX revision (FOB Nordeste 3.010.264.161 vs
   2.938.269.285 in the Power BI, which has data up to October). That is the
   data load, not the panel.
+
+## Protected Areas Panel Demo (`/demo/unidades-de-conservacao`)
+
+- Replaces the Power BI `unidades_conservacao` panel ("Unidades de
+  Conservação"). Figma: file `Ampmd3oDxdLPzjWZwcEKpu`, section `22:2399`
+  (overview desktop `22:2400` / mobile `22:2532`; per-area tab desktop
+  `22:2718` / mobile `22:2841`).
+- Delivered in three PRs (agreed 02/12/2026): this shell first, then the
+  "Visão geral" tab and the "Visão por Unidade de Conservação" tab, each in
+  its own PR. Until a tab lands, the page shows "Esta visão do painel está
+  em preparação." and the per-area tab is disabled (`ProtoVisao.disabled`
+  in `ProtoViewBar`; turn it on in `CONSERVACAO_VISOES`).
+- Shell: `ProtoCover` with the `ecoLeaf` icon and the `aridez` (Meio
+  Ambiente) tone, the `ProtoViewBar` tabs, "Saiba mais" and related content.
+  Code: `features/panels/conservacao/` and `components/ConservacaoDashboard/`
+  (each tab adds its own `ConservacaoGeral*` / `ConservacaoUnidade*` files).
+- URL: `?visao=unidade` opens the per-area tab; the overview is the default
+  and has no parameter. Switching tabs keeps the other parameters, so each
+  tab's filters survive the round trip. Agreed names: the overview uses
+  `ano`, `area`, `uf`, `mun` and `esfera`; the per-area tab uses `uc`
+  (`cd_cnuc`).
+- The cover always uses `CONSERVACAO_LEAD` (decision of 02/12/2026), not the
+  Contentful `abovePanelDescription`; Contentful (`unidades_conservacao`)
+  gives only the date and related content.
+- Data (for both tabs): `meio_ucs.vw_ucs` has one row per protected area ×
+  municipality, so area and population repeat per municipality. Count and
+  sum only after grouping by `cd_cnuc`.
+- Both tabs drop the "Fonte dos dados" line, following the team decision of
+  30/11/2026.
 
 ## Inova Cultura Panel Demo (`/demo/inova-cultura`)
 
