@@ -257,3 +257,76 @@ describe("MultiSelectCombobox", () => {
     });
   });
 });
+
+describe("MultiSelectCombobox com allLabel", () => {
+  const ALL = OPTIONS.map((option) => option.value);
+  const renderWithAll = (values: string[], onChange = vi.fn()) => {
+    render(
+      <MultiSelectCombobox
+        id="mun"
+        label="Município"
+        plural="municípios"
+        values={values}
+        options={OPTIONS}
+        onChange={onChange}
+        allLabel="Todos"
+      />,
+    );
+
+    return onChange;
+  };
+  const close = () =>
+    fireEvent.click(screen.getByRole("button", { name: /Município/ }));
+
+  it("resume Todos com tudo marcado e Nenhum sem nada", () => {
+    renderWithAll(ALL);
+
+    expect(
+      screen.getByRole("button", { name: /Município Todos/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("resume Nenhum sem nada marcado", () => {
+    renderWithAll([]);
+
+    expect(
+      screen.getByRole("button", { name: /Município Nenhum/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("Todos marcado desmarca a lista inteira", () => {
+    const onChange = renderWithAll(ALL);
+
+    open();
+    expect(screen.getByRole("checkbox", { name: "Todos" })).toBeChecked();
+    check("Todos");
+    close();
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith([]);
+  });
+
+  it("Todos desmarcado marca a lista inteira", () => {
+    const onChange = renderWithAll(["2611606"]);
+
+    open();
+    expect(screen.getByRole("checkbox", { name: "Todos" })).not.toBeChecked();
+    check("Todos");
+    close();
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(ALL);
+  });
+
+  it("não mostra o Limpar seleção, que o Todos substitui", () => {
+    renderWithAll(["2611606"]);
+    open();
+
+    expect(screen.queryByRole("button", { name: "Limpar seleção" })).toBeNull();
+  });
+
+  it("sem allLabel não há a linha Todos", () => {
+    renderCombobox(["2611606"]);
+    open();
+
+    expect(screen.queryByRole("checkbox", { name: "Todos" })).toBeNull();
+  });
+});

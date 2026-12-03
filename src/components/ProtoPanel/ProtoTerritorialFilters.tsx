@@ -23,12 +23,17 @@ import {
 } from "@/features/panels/territorialOptions";
 import { cn } from "@/lib/utils";
 
-// Campos de um painel além dos territoriais (a Seção e o Mês da exportação).
-// Cada um recebe o visual do campo vizinho: `leading` vem antes do Ano, com o
-// dos lugares; `afterYear`, logo depois dele, com o do Ano.
+// Campos de um painel além dos territoriais (a Seção e o Mês da exportação;
+// o Ano de marcar e a Esfera das Unidades de Conservação). Cada um recebe o
+// visual do campo vizinho: `leading` vem antes do Ano, com o dos lugares;
+// `year` toma o lugar do Ano padrão (escolha única de `years`), com o dele;
+// `afterYear`, logo depois do Ano, com o do Ano; `trailing`, depois do
+// Município, com o dos lugares.
 export type ProtoExtraFields = {
   leading?: (look: ComboboxLook) => ReactNode;
+  year?: (look: ComboboxLook) => ReactNode;
   afterYear?: (look: ComboboxLook) => ReactNode;
+  trailing?: (look: ComboboxLook) => ReactNode;
 };
 
 // `years`: os anos do painel, do mais recente ao mais antigo (`listYears`).
@@ -117,7 +122,8 @@ const TerritorialFilterFields = ({
   return (
     <>
       {extraFields?.leading?.(placeLook)}
-      {showYear ? (
+      {extraFields?.year?.(yearLook)}
+      {!extraFields?.year && showYear ? (
         <MultiSelectCombobox
           id={`${id}-ano`}
           label="Ano"
@@ -187,6 +193,7 @@ const TerritorialFilterFields = ({
         onChange={(mun) => onChange({ ...filters, mun })}
         look={placeLook}
       />
+      {extraFields?.trailing?.(placeLook)}
     </>
   );
 };
