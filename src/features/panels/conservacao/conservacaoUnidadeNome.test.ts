@@ -5,7 +5,7 @@ import {
   ucOpcoesRotuladas,
   ucRotuloCurto,
   ucSigla,
-} from "@/features/panels/ucs/ucNome";
+} from "@/features/panels/conservacao/conservacaoUnidadeNome";
 
 const APA = "Área de Proteção Ambiental";
 

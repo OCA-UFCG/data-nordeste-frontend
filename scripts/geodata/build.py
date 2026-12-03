@@ -77,7 +77,7 @@ UCS_SHP = "unidades_conservacao/shapefile/ucs_2025.shp"
 UCS_SOURCE_SRS = "EPSG:4674"
 # INTENTIONAL: sem `-simplify`. A menor UC tem 0,11 ha (~33 m), e a tolerância das
 # malhas municipais (0,002°, ~200 m) a apagaria. Quem simplifica é o servidor, em
-# relação ao tamanho de cada UC (`src/features/panels/ucs/ucContorno.ts`).
+# relação ao tamanho de cada UC (`src/features/panels/conservacao/conservacaoUnidadeContorno.ts`).
 UCS_COORD_PRECISION = 6
 EXPECTED_SHAPEFILES = [
     *(spec["shp"] for spec in INDICATORS.values()),

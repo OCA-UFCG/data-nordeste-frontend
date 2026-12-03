@@ -4,19 +4,22 @@ import {
   ProtoStatCards,
   type ProtoStatCell,
 } from "@/components/ProtoPanel/ProtoStatCards";
-import type { UcCardProps } from "@/components/UcDashboard/ucCardProps";
+import { CONSERVACAO_ICON } from "@/components/ConservacaoDashboard/conservacaoTheme";
+import type { ConservacaoUnidadeCardProps } from "@/components/ConservacaoDashboard/conservacaoUnidadeCardProps";
 import {
   UC_BIG_NUMBER_INFO,
   UC_BIG_NUMBER_TITLES,
-  UC_ICON,
   type UcBigNumberKey,
-} from "@/components/UcDashboard/ucUnidadeTexts";
-import { formatUcArea, formatUcBiomas } from "@/features/panels/ucs/ucFormat";
-import { ucLegenda } from "@/features/panels/ucs/ucNome";
+} from "@/components/ConservacaoDashboard/conservacaoUnidadeTexts";
+import {
+  formatUcArea,
+  formatUcBiomas,
+} from "@/features/panels/conservacao/conservacaoUnidadeFormat";
+import { ucLegenda } from "@/features/panels/conservacao/conservacaoUnidadeNome";
 import {
   UC_CNUC_EDICAO,
   type UcUnidade,
-} from "@/features/panels/ucs/ucUnidadePanel";
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 /**
  * Os seis big numbers da UC, na ordem do Figma. Os quatro em texto quebram
@@ -31,7 +34,7 @@ export const ucBigNumberCells = (uc: UcUnidade): ProtoStatCell[] => {
     value: string,
     wrapValue = false,
   ): ProtoStatCell => ({
-    icon: UC_ICON,
+    icon: CONSERVACAO_ICON,
     label: UC_BIG_NUMBER_TITLES[key],
     value,
     caption,
@@ -52,9 +55,13 @@ export const ucBigNumberCells = (uc: UcUnidade): ProtoStatCell[] => {
 /**
  * Linha A da aba: seis big numbers em três colunas (carrossel até 700 px).
  *
- * @example <UcBigNumbers unidade={aldeia} state="ok" onRetry={retry} />
+ * @example <ConservacaoUnidadeBigNumbers unidade={aldeia} state="ok" onRetry={retry} />
  */
-export const UcBigNumbers = ({ unidade, state, onRetry }: UcCardProps) => (
+export const ConservacaoUnidadeBigNumbers = ({
+  unidade,
+  state,
+  onRetry,
+}: ConservacaoUnidadeCardProps) => (
   <ProtoStatCards
     label="Números da Unidade de Conservação"
     cells={ucBigNumberCells(unidade)}

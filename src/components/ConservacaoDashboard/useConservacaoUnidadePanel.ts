@@ -9,24 +9,31 @@ import {
   type PanelCardState,
   resolveDependentCardStates,
 } from "@/features/panels/panelCardState";
-import { withUcParam } from "@/features/panels/ucs/ucUnidadeParams";
+import { withUcParam } from "@/features/panels/conservacao/conservacaoUnidadeParams";
 import {
   type UcFilters,
-  type UcUnidadePanelData,
+  type ConservacaoUnidadePanelData,
   ucPadrao,
-} from "@/features/panels/ucs/ucUnidadePanel";
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
-export type UcCard = "bigNumbers" | "mapa" | "instrumentos" | "populacao";
+export type ConservacaoUnidadeCard =
+  | "bigNumbers"
+  | "mapa"
+  | "instrumentos"
+  | "populacao";
 
 // Todo card depende só da UC escolhida: trocar a UC esmaece a aba inteira.
-const UC_CARD_DEPENDENCIES: Record<UcCard, readonly (keyof UcFilters)[]> = {
+const UC_CARD_DEPENDENCIES: Record<
+  ConservacaoUnidadeCard,
+  readonly (keyof UcFilters)[]
+> = {
   bigNumbers: ["uc"],
   mapa: ["uc"],
   instrumentos: ["uc"],
   populacao: ["uc"],
 };
 
-const LOADING_STATES: Record<UcCard, PanelCardState> = {
+const LOADING_STATES: Record<ConservacaoUnidadeCard, PanelCardState> = {
   bigNumbers: "loading",
   mapa: "loading",
   instrumentos: "loading",
@@ -38,10 +45,10 @@ const LOADING_STATES: Record<UcCard, PanelCardState> = {
  * parâmetro da aba), mostra a escolha na hora, esmaece os cards até o
  * servidor responder e tenta de novo depois de um erro.
  *
- * @example const panel = useUcUnidadePanel(data, { failed, loading });
+ * @example const panel = useConservacaoUnidadePanel(data, { failed, loading });
  */
-export const useUcUnidadePanel = (
-  data: UcUnidadePanelData,
+export const useConservacaoUnidadePanel = (
+  data: ConservacaoUnidadePanelData,
   { failed, loading }: { failed: boolean; loading: boolean },
 ) => {
   const search = useSearchParams()?.toString() ?? "";

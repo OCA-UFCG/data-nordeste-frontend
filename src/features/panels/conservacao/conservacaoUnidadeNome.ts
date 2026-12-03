@@ -1,4 +1,7 @@
-import type { UcOpcao, UcUnidade } from "@/features/panels/ucs/ucUnidadePanel";
+import type {
+  UcOpcao,
+  UcUnidade,
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 // Grafias de `nm_uc` que não começam exatamente pela `cat_manejo` (gamma,
 // 02/12/2026). Acentos e maiúsculas já são ignorados na comparação.

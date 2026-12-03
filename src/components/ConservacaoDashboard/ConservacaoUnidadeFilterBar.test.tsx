@@ -2,15 +2,15 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPanelBrowserApis } from "@/components/ProtoPanel/protoBrowserFakes";
-import { UcUnidadeFilterBar } from "@/components/UcDashboard/UcUnidadeFilterBar";
-import { ucTestPanel } from "@/components/UcDashboard/ucTestFixtures";
+import { ConservacaoUnidadeFilterBar } from "@/components/ConservacaoDashboard/ConservacaoUnidadeFilterBar";
+import { ucTestPanel } from "@/components/ConservacaoDashboard/conservacaoUnidadeTestFixtures";
 
 const renderBar = (uc = "261928") => {
   const onChange = vi.fn();
   const onClear = vi.fn();
 
   render(
-    <UcUnidadeFilterBar
+    <ConservacaoUnidadeFilterBar
       data={ucTestPanel()}
       selection={{ uc }}
       disabled={false}
@@ -30,7 +30,7 @@ const renderBar = (uc = "261928") => {
 const trigger = () =>
   screen.getByRole("button", { name: /^Unidade de Conservação / });
 
-describe("UcUnidadeFilterBar", () => {
+describe("ConservacaoUnidadeFilterBar", () => {
   beforeEach(stubPanelBrowserApis);
   afterEach(() => vi.useRealTimers());
 

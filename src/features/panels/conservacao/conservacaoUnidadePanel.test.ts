@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  emptyUcUnidadePanel,
-  loadUcUnidadePanel,
-} from "@/features/panels/ucs/ucUnidadePanel";
+  emptyConservacaoUnidadePanel,
+  loadConservacaoUnidadePanel,
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 type RecordedQuery = { sql: string; params: unknown[] };
 
@@ -60,9 +60,9 @@ class UcDatabaseFake {
   }
 }
 
-describe("loadUcUnidadePanel", () => {
+describe("loadConservacaoUnidadePanel", () => {
   it("sorts the options in pt-BR", async () => {
-    const panel = await loadUcUnidadePanel(
+    const panel = await loadConservacaoUnidadePanel(
       new UcDatabaseFake().query,
       null,
       NO_GEODATA,
@@ -77,7 +77,7 @@ describe("loadUcUnidadePanel", () => {
 
   it("loads the requested unit with numbers parsed", async () => {
     const database = new UcDatabaseFake();
-    const panel = await loadUcUnidadePanel(
+    const panel = await loadConservacaoUnidadePanel(
       database.query,
       "261928",
       NO_GEODATA,
@@ -110,7 +110,11 @@ describe("loadUcUnidadePanel", () => {
     "falls back to the first option for %j",
     async (uc) => {
       const database = new UcDatabaseFake();
-      const panel = await loadUcUnidadePanel(database.query, uc, NO_GEODATA);
+      const panel = await loadConservacaoUnidadePanel(
+        database.query,
+        uc,
+        NO_GEODATA,
+      );
 
       expect(panel.filters.uc).toBe("261928");
       expect(database.callFor("WHERE cd_cnuc = $1").params).toEqual(["261928"]);
@@ -124,7 +128,7 @@ describe("loadUcUnidadePanel", () => {
       pop_ind: null,
       pop_quil: null,
     };
-    const panel = await loadUcUnidadePanel(
+    const panel = await loadConservacaoUnidadePanel(
       new UcDatabaseFake(OPTION_ROWS, unit).query,
       "261928",
       NO_GEODATA,
@@ -139,7 +143,7 @@ describe("loadUcUnidadePanel", () => {
 
   it("skips the unit query without options", async () => {
     const database = new UcDatabaseFake([]);
-    const panel = await loadUcUnidadePanel(
+    const panel = await loadConservacaoUnidadePanel(
       database.query,
       "261928",
       NO_GEODATA,
@@ -189,10 +193,10 @@ class GeodataReaderFake {
   };
 }
 
-describe("loadUcUnidadePanel outline", () => {
+describe("loadConservacaoUnidadePanel outline", () => {
   it("loads the outline of the chosen unit", async () => {
     const reader = new GeodataReaderFake(SQUARE_GEOJSON);
-    const panel = await loadUcUnidadePanel(
+    const panel = await loadConservacaoUnidadePanel(
       new UcDatabaseFake().query,
       "261928",
       reader.read,
@@ -203,7 +207,7 @@ describe("loadUcUnidadePanel outline", () => {
   });
 
   it("has no outline when the unit file is missing", async () => {
-    const panel = await loadUcUnidadePanel(
+    const panel = await loadConservacaoUnidadePanel(
       new UcDatabaseFake().query,
       "261928",
       NO_GEODATA,
@@ -215,8 +219,10 @@ describe("loadUcUnidadePanel outline", () => {
   // Sem o leitor, toda UC mostraria "sem dado" sem aviso nenhum, igual a um
   // GEODATA_DIR vazio. O parâmetro obrigatório faz o esquecimento não compilar.
   it("requires the outline reader", async () => {
+    const query = new UcDatabaseFake().query;
+
     // @ts-expect-error a página precisa passar `readGeodataJson`.
-    const load = () => loadUcUnidadePanel(new UcDatabaseFake().query, "261928");
+    const load = () => loadConservacaoUnidadePanel(query, "261928");
 
     expect(typeof load).toBe("function");
   });
@@ -224,7 +230,7 @@ describe("loadUcUnidadePanel outline", () => {
   it("keeps the tab when the outline fails", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const reader = new GeodataReaderFake(new Error("disk"));
-    const panel = await loadUcUnidadePanel(
+    const panel = await loadConservacaoUnidadePanel(
       new UcDatabaseFake().query,
       "261928",
       reader.read,
@@ -242,20 +248,24 @@ describe("loadUcUnidadePanel outline", () => {
   it("never reads an outline for an unknown code", async () => {
     const reader = new GeodataReaderFake(null);
 
-    await loadUcUnidadePanel(new UcDatabaseFake().query, "999", reader.read);
+    await loadConservacaoUnidadePanel(
+      new UcDatabaseFake().query,
+      "999",
+      reader.read,
+    );
 
     expect(reader.requested).toEqual([["vector", "ucs", "261928.geojson"]]);
   });
 });
 
-describe("emptyUcUnidadePanel", () => {
+describe("emptyConservacaoUnidadePanel", () => {
   it("builds an empty panel for the error state", () => {
-    expect(emptyUcUnidadePanel("261928")).toEqual({
+    expect(emptyConservacaoUnidadePanel("261928")).toEqual({
       filters: { uc: "261928" },
       opcoes: [],
       unidade: null,
       contorno: null,
     });
-    expect(emptyUcUnidadePanel(null).filters.uc).toBe("");
+    expect(emptyConservacaoUnidadePanel(null).filters.uc).toBe("");
   });
 });

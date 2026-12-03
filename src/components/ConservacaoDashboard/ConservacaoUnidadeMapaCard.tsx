@@ -16,16 +16,16 @@ import { ProtoMapFullscreen } from "@/components/ProtoPanel/ProtoMapFullscreen";
 import {
   UcContornoLegenda,
   UcSilhuetaFrame,
-} from "@/components/UcDashboard/UcSilhueta";
-import type { UcCardProps } from "@/components/UcDashboard/ucCardProps";
+} from "@/components/ConservacaoDashboard/ConservacaoUnidadeSilhueta";
+import type { ConservacaoUnidadeCardProps } from "@/components/ConservacaoDashboard/conservacaoUnidadeCardProps";
 import {
   UC_CARD_INFO,
   UC_CARD_TITLES,
   UC_NOTICES,
-} from "@/components/UcDashboard/ucUnidadeTexts";
-import type { UcContorno } from "@/features/panels/ucs/ucContorno";
-import { ucLegenda } from "@/features/panels/ucs/ucNome";
-import { UC_CNUC_EDICAO } from "@/features/panels/ucs/ucUnidadePanel";
+} from "@/components/ConservacaoDashboard/conservacaoUnidadeTexts";
+import type { UcContorno } from "@/features/panels/conservacao/conservacaoUnidadeContorno";
+import { ucLegenda } from "@/features/panels/conservacao/conservacaoUnidadeNome";
+import { UC_CNUC_EDICAO } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 const TITLE = UC_CARD_TITLES.mapa;
 
@@ -34,7 +34,9 @@ const TITLE = UC_CARD_TITLES.mapa;
 // quando o contorno chegar.
 const MAP_HEIGHT = "h-[560px] max-[700px]:h-[340px]";
 
-type UcMapaCardProps = UcCardProps & { contorno: UcContorno | null };
+type UcMapaCardProps = ConservacaoUnidadeCardProps & {
+  contorno: UcContorno | null;
+};
 
 const MapaBody = ({
   unidade,
@@ -84,9 +86,9 @@ const MapaActions = ({
  * cheia e "Baixar imagem". Sem o arquivo (fora do gamma e do beta, ou antes
  * do build), o aviso de "sem dado", sem tela cheia nem imagem.
  *
- * @example <UcMapaCard unidade={aldeia} contorno={data.contorno} state="ok" onRetry={retry} />
+ * @example <ConservacaoUnidadeMapaCard unidade={aldeia} contorno={data.contorno} state="ok" onRetry={retry} />
  */
-export const UcMapaCard = (props: UcMapaCardProps) => {
+export const ConservacaoUnidadeMapaCard = (props: UcMapaCardProps) => {
   const { unidade, contorno, state, onRetry } = props;
   const chart = useSvgChart();
   const [fullscreen, setFullscreen] = useState(false);

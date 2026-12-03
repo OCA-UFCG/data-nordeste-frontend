@@ -4,16 +4,16 @@ import {
   stubChartWidth,
   stubPanelBrowserApis,
 } from "@/components/ProtoPanel/protoBrowserFakes";
-import { UcUnidadeDashboard } from "@/components/UcDashboard/UcUnidadeDashboard";
+import { ConservacaoUnidadeDashboard } from "@/components/ConservacaoDashboard/ConservacaoUnidadeDashboard";
 import {
   UC_OPCOES,
   ucTestPanel,
-} from "@/components/UcDashboard/ucTestFixtures";
-import { emptyUcUnidadePanel } from "@/features/panels/ucs/ucUnidadePanel";
+} from "@/components/ConservacaoDashboard/conservacaoUnidadeTestFixtures";
+import { emptyConservacaoUnidadePanel } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 import type {
   UcFilters,
-  UcUnidadePanelData,
-} from "@/features/panels/ucs/ucUnidadePanel";
+  ConservacaoUnidadePanelData,
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 // Navegação da aba controlada pelo teste: guarda as UCs pedidas e deixa o
 // teste decidir quando a resposta do servidor está pendente.
@@ -45,8 +45,12 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("visao=unidade"),
 }));
 
-const dashboard = (data: UcUnidadePanelData, failed = false) => (
-  <UcUnidadeDashboard data={data} failed={failed} catalogHref="/catalog" />
+const dashboard = (data: ConservacaoUnidadePanelData, failed = false) => (
+  <ConservacaoUnidadeDashboard
+    data={data}
+    failed={failed}
+    catalogHref="/catalog"
+  />
 );
 
 const cardBody = (title: string) =>
@@ -55,7 +59,7 @@ const cardBody = (title: string) =>
     .closest("article")
     ?.querySelector("[aria-busy]");
 
-describe("UcUnidadeDashboard", () => {
+describe("ConservacaoUnidadeDashboard", () => {
   beforeEach(() => {
     stubPanelBrowserApis();
     stubChartWidth(594);
@@ -129,8 +133,8 @@ describe("UcUnidadeDashboard", () => {
     ["failed", { failed: true }],
   ] as const)("leaves no orphan captions while %s", (_, status) => {
     render(
-      <UcUnidadeDashboard
-        data={emptyUcUnidadePanel(null)}
+      <ConservacaoUnidadeDashboard
+        data={emptyConservacaoUnidadePanel(null)}
         catalogHref="/catalog"
         {...status}
       />,

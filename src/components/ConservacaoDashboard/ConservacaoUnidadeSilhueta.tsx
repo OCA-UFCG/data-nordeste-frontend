@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import type { UcContorno } from "@/features/panels/ucs/ucContorno";
+import type { UcContorno } from "@/features/panels/conservacao/conservacaoUnidadeContorno";
 
 // Cores do Figma (nó `19425:201616`): forma e ponto da legenda no verde do
 // tema, fundo cinza do miolo, texto da legenda.
@@ -10,9 +10,9 @@ const UC_CONTORNO_FUNDO = "bg-[#CCCCCC]";
  * A silhueta da UC em SVG. Mantém a proporção do contorno dentro da caixa;
  * `evenodd` deixa os buracos vazados.
  *
- * @example <UcSilhueta contorno={contorno} nome="APA Aldeia-Beberibe" className="h-full w-full" />
+ * @example <ConservacaoUnidadeSilhueta contorno={contorno} nome="APA Aldeia-Beberibe" className="h-full w-full" />
  */
-export const UcSilhueta = ({
+export const ConservacaoUnidadeSilhueta = ({
   contorno,
   nome,
   svgRef,
@@ -44,9 +44,11 @@ export const UcSilhueta = ({
 export const UcSilhuetaFrame = ({
   frameClassName,
   ...silhueta
-}: Parameters<typeof UcSilhueta>[0] & { frameClassName: string }) => (
+}: Parameters<typeof ConservacaoUnidadeSilhueta>[0] & {
+  frameClassName: string;
+}) => (
   <div className={`${frameClassName} ${UC_CONTORNO_FUNDO} rounded-[4px] p-4`}>
-    <UcSilhueta {...silhueta} className="block h-full w-full" />
+    <ConservacaoUnidadeSilhueta {...silhueta} className="block h-full w-full" />
   </div>
 );
 

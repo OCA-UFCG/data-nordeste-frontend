@@ -3,16 +3,16 @@
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
-import type { UcCardProps } from "@/components/UcDashboard/ucCardProps";
+import type { ConservacaoUnidadeCardProps } from "@/components/ConservacaoDashboard/conservacaoUnidadeCardProps";
 import {
   UC_CARD_INFO,
   UC_CARD_TITLES,
-} from "@/components/UcDashboard/ucUnidadeTexts";
-import { ucLegenda } from "@/features/panels/ucs/ucNome";
+} from "@/components/ConservacaoDashboard/conservacaoUnidadeTexts";
+import { ucLegenda } from "@/features/panels/conservacao/conservacaoUnidadeNome";
 import {
   UC_CNUC_EDICAO,
   type UcUnidade,
-} from "@/features/panels/ucs/ucUnidadePanel";
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 const TITLE = UC_CARD_TITLES.instrumentos;
 
@@ -75,13 +75,13 @@ const InstrumentosRows = ({ unidade }: { unidade: UcUnidade }) => (
  * o menu só compartilha e abre o catálogo, como no ranking da população de
  * rua.
  *
- * @example <UcInstrumentosCard unidade={aldeia} state="ok" onRetry={retry} />
+ * @example <ConservacaoUnidadeInstrumentosCard unidade={aldeia} state="ok" onRetry={retry} />
  */
-export const UcInstrumentosCard = ({
+export const ConservacaoUnidadeInstrumentosCard = ({
   unidade,
   state,
   onRetry,
-}: UcCardProps) => (
+}: ConservacaoUnidadeCardProps) => (
   <ProtoCard
     title={TITLE}
     subtitle={unidade.nome}

@@ -6,13 +6,13 @@ import {
   stubChartWidth,
   stubPanelBrowserApis,
 } from "@/components/ProtoPanel/protoBrowserFakes";
-import { UcBigNumbers } from "@/components/UcDashboard/UcBigNumbers";
-import { UcInstrumentosCard } from "@/components/UcDashboard/UcInstrumentosCard";
-import { UcMapaCard } from "@/components/UcDashboard/UcMapaCard";
-import { UcPopulacaoCard } from "@/components/UcDashboard/UcPopulacaoCard";
-import { ALDEIA_BEBERIBE } from "@/components/UcDashboard/ucTestFixtures";
+import { ConservacaoUnidadeBigNumbers } from "@/components/ConservacaoDashboard/ConservacaoUnidadeBigNumbers";
+import { ConservacaoUnidadeInstrumentosCard } from "@/components/ConservacaoDashboard/ConservacaoUnidadeInstrumentosCard";
+import { ConservacaoUnidadeMapaCard } from "@/components/ConservacaoDashboard/ConservacaoUnidadeMapaCard";
+import { ConservacaoUnidadePopulacaoCard } from "@/components/ConservacaoDashboard/ConservacaoUnidadePopulacaoCard";
+import { ALDEIA_BEBERIBE } from "@/components/ConservacaoDashboard/conservacaoUnidadeTestFixtures";
 import type { PanelCardState } from "@/features/panels/panelCardState";
-import type { UcUnidade } from "@/features/panels/ucs/ucUnidadePanel";
+import type { UcUnidade } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 const MENU = {
   share: { path: "/demo/unidades-de-conservacao?uc=261928", chips: [] },
@@ -27,13 +27,13 @@ const MapaSemContorno = (props: {
   unidade: UcUnidade;
   state: PanelCardState;
   onRetry: () => void;
-}) => <UcMapaCard {...props} contorno={null} />;
+}) => <ConservacaoUnidadeMapaCard {...props} contorno={null} />;
 
 const MapaComContorno = (props: {
   unidade: UcUnidade;
   state: PanelCardState;
   onRetry: () => void;
-}) => <UcMapaCard {...props} contorno={CONTORNO} />;
+}) => <ConservacaoUnidadeMapaCard {...props} contorno={CONTORNO} />;
 
 type CardComponent = (props: {
   unidade: UcUnidade;
@@ -60,7 +60,7 @@ describe("UcUnidade cards", () => {
   });
 
   it("shows the six big numbers of the unit", () => {
-    renderCard(UcBigNumbers);
+    renderCard(ConservacaoUnidadeBigNumbers);
 
     for (const value of [
       "31,7 Mil",
@@ -147,7 +147,7 @@ describe("UcUnidade cards", () => {
   });
 
   it("lists the management instruments in the Figma order", () => {
-    renderCard(UcInstrumentosCard);
+    renderCard(ConservacaoUnidadeInstrumentosCard);
     const [head, ...rows] = screen.getAllByRole("row");
 
     expect(
@@ -162,7 +162,7 @@ describe("UcUnidade cards", () => {
   });
 
   it("draws the population bars", () => {
-    renderCard(UcPopulacaoCard);
+    renderCard(ConservacaoUnidadePopulacaoCard);
 
     expect(screen.getByText("58.818")).toBeInTheDocument();
     expect(screen.getByText("108")).toBeInTheDocument();
@@ -170,13 +170,13 @@ describe("UcUnidade cards", () => {
   });
 
   it("uses the thick bars of the Figma", () => {
-    const { container } = renderCard(UcPopulacaoCard);
+    const { container } = renderCard(ConservacaoUnidadePopulacaoCard);
 
     expect(container.querySelector("svg rect")).toHaveAttribute("height", "76");
   });
 
   it("explains missing indigenous and quilombola counts", () => {
-    renderCard(UcPopulacaoCard, {
+    renderCard(ConservacaoUnidadePopulacaoCard, {
       ...ALDEIA_BEBERIBE,
       popIndigena: null,
       popQuilombola: null,
@@ -191,7 +191,10 @@ describe("UcUnidade cards", () => {
   });
 
   it("replaces the chart when the population is missing", () => {
-    renderCard(UcPopulacaoCard, { ...ALDEIA_BEBERIBE, popTotal: null });
+    renderCard(ConservacaoUnidadePopulacaoCard, {
+      ...ALDEIA_BEBERIBE,
+      popTotal: null,
+    });
 
     expect(
       screen.getByText("Sem dado de população para esta UC."),
@@ -200,10 +203,10 @@ describe("UcUnidade cards", () => {
   });
 
   it.each([
-    ["big numbers", UcBigNumbers],
+    ["big numbers", ConservacaoUnidadeBigNumbers],
     ["map", MapaSemContorno],
-    ["instruments", UcInstrumentosCard],
-    ["population", UcPopulacaoCard],
+    ["instruments", ConservacaoUnidadeInstrumentosCard],
+    ["population", ConservacaoUnidadePopulacaoCard],
   ] as const)("shows the retry button on the %s error", (_, Card) => {
     renderCard(Card, ALDEIA_BEBERIBE, "error");
 

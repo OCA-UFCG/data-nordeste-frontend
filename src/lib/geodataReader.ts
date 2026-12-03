@@ -48,7 +48,7 @@ export const createGeodataJsonReader =
 /**
  * O leitor do GEODATA_DIR deste servidor, para as páginas passarem às cargas.
  *
- * @example await loadUcUnidadePanel(queryDataDb, uc, readGeodataJson)
+ * @example await loadConservacaoUnidadePanel(queryDataDb, uc, readGeodataJson)
  */
 export const readGeodataJson: GeodataJsonReader = (segments) =>
   createGeodataJsonReader(process.env.GEODATA_DIR)(segments);

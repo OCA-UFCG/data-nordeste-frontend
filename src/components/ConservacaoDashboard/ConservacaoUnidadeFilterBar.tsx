@@ -5,19 +5,22 @@ import { MultiSelectCombobox } from "@/components/Panel/filters/MultiSelectCombo
 import { ProtoFilterBar } from "@/components/ProtoPanel/ProtoFilterBar";
 import { protoFieldLook } from "@/components/ProtoPanel/ProtoSelectField";
 import {
-  UC_FILTER_LABEL,
-  UC_ICON,
-  UC_TITLE,
-} from "@/components/UcDashboard/ucUnidadeTexts";
-import { ucOpcoesRotuladas, ucRotuloCurto } from "@/features/panels/ucs/ucNome";
+  CONSERVACAO_ICON,
+  CONSERVACAO_TITLE,
+} from "@/components/ConservacaoDashboard/conservacaoTheme";
+import { UC_FILTER_LABEL } from "@/components/ConservacaoDashboard/conservacaoUnidadeTexts";
+import {
+  ucOpcoesRotuladas,
+  ucRotuloCurto,
+} from "@/features/panels/conservacao/conservacaoUnidadeNome";
 import {
   type UcFilters,
-  type UcUnidadePanelData,
+  type ConservacaoUnidadePanelData,
   ucPadrao,
-} from "@/features/panels/ucs/ucUnidadePanel";
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
-export type UcUnidadeFilterBarProps = {
-  data: UcUnidadePanelData;
+export type ConservacaoUnidadeFilterBarProps = {
+  data: ConservacaoUnidadePanelData;
   selection: UcFilters;
   disabled: boolean;
   onChange: (next: UcFilters) => void;
@@ -42,7 +45,7 @@ const UcField = ({
   selection,
   onChange,
   wide,
-}: Pick<UcUnidadeFilterBarProps, "data" | "selection" | "onChange"> & {
+}: Pick<ConservacaoUnidadeFilterBarProps, "data" | "selection" | "onChange"> & {
   wide: boolean;
 }) => {
   const id = useId();
@@ -66,16 +69,18 @@ const UcField = ({
  * Barra de filtros da aba por unidade: o nome do painel e o combobox da UC
  * (com busca nas 833) no desktop; no celular, a UC em negrito e a folha.
  *
- * @example <UcUnidadeFilterBar data={data} selection={panel.selection} disabled={false} onChange={panel.request} onClear={panel.reset} top={80} stuck={false} barRef={ref} />
+ * @example <ConservacaoUnidadeFilterBar data={data} selection={panel.selection} disabled={false} onChange={panel.request} onClear={panel.reset} top={80} stuck={false} barRef={ref} />
  */
-export const UcUnidadeFilterBar = (props: UcUnidadeFilterBarProps) => {
+export const ConservacaoUnidadeFilterBar = (
+  props: ConservacaoUnidadeFilterBarProps,
+) => {
   const { data, selection, onChange } = props;
   const curto = data.unidade ? ucRotuloCurto(data.unidade) : UC_FILTER_LABEL;
 
   return (
     <ProtoFilterBar
       summaryTitle={curto}
-      brand={{ icon: UC_ICON, title: UC_TITLE }}
+      brand={{ icon: CONSERVACAO_ICON, title: CONSERVACAO_TITLE }}
       brandInBar
       phoneSummary={
         data.unidade ? { title: curto, caption: UC_FILTER_LABEL } : undefined

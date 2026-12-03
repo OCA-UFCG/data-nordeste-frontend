@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildUcContorno,
   ucContornoSegments,
-} from "@/features/panels/ucs/ucContorno";
+} from "@/features/panels/conservacao/conservacaoUnidadeContorno";
 
 type Ring = number[][];
 

@@ -1,8 +1,8 @@
 import type {
   UcOpcao,
   UcUnidade,
-  UcUnidadePanelData,
-} from "@/features/panels/ucs/ucUnidadePanel";
+  ConservacaoUnidadePanelData,
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 // APA Aldeia-Beberibe no gamma (02/12/2026), o exemplo do Figma.
 export const ALDEIA_BEBERIBE: UcUnidade = {
@@ -36,7 +36,7 @@ export const UC_OPCOES: UcOpcao[] = [
  */
 export const ucTestPanel = (
   overrides: Partial<UcUnidade> = {},
-): UcUnidadePanelData => ({
+): ConservacaoUnidadePanelData => ({
   filters: { uc: ALDEIA_BEBERIBE.cdCnuc },
   opcoes: UC_OPCOES,
   unidade: { ...ALDEIA_BEBERIBE, ...overrides },

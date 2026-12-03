@@ -4,7 +4,7 @@ import {
   formatNumberCompact,
 } from "@/features/panels/format";
 import type { HBarRow, HBarSize } from "@/features/panels/hbarChart";
-import type { UcUnidade } from "@/features/panels/ucs/ucUnidadePanel";
+import type { UcUnidade } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 // Verde-escuro das barras de população no Figma (`19425:201619`).
 export const UC_POPULACAO_COR = "#1f290a";

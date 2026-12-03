@@ -1,5 +1,6 @@
 "use client";
 
+import { CONSERVACAO_TONE } from "@/components/ConservacaoDashboard/conservacaoTheme";
 import { ProtoCardNotice } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
@@ -11,23 +12,23 @@ import {
 } from "@/components/ProtoPanel/protoStyles";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
-import { UcBigNumbers } from "@/components/UcDashboard/UcBigNumbers";
-import { UcInstrumentosCard } from "@/components/UcDashboard/UcInstrumentosCard";
-import { UcMapaCard } from "@/components/UcDashboard/UcMapaCard";
-import { UcPopulacaoCard } from "@/components/UcDashboard/UcPopulacaoCard";
-import { UcUnidadeFilterBar } from "@/components/UcDashboard/UcUnidadeFilterBar";
-import { UC_NOTICES } from "@/components/UcDashboard/ucUnidadeTexts";
-import { useUcCardMenuValue } from "@/components/UcDashboard/useUcCardMenuValue";
+import { ConservacaoUnidadeBigNumbers } from "@/components/ConservacaoDashboard/ConservacaoUnidadeBigNumbers";
+import { ConservacaoUnidadeInstrumentosCard } from "@/components/ConservacaoDashboard/ConservacaoUnidadeInstrumentosCard";
+import { ConservacaoUnidadeMapaCard } from "@/components/ConservacaoDashboard/ConservacaoUnidadeMapaCard";
+import { ConservacaoUnidadePopulacaoCard } from "@/components/ConservacaoDashboard/ConservacaoUnidadePopulacaoCard";
+import { ConservacaoUnidadeFilterBar } from "@/components/ConservacaoDashboard/ConservacaoUnidadeFilterBar";
+import { UC_NOTICES } from "@/components/ConservacaoDashboard/conservacaoUnidadeTexts";
+import { useConservacaoUnidadeCardMenuValue } from "@/components/ConservacaoDashboard/useConservacaoUnidadeCardMenuValue";
 import {
-  type UcCard,
-  useUcUnidadePanel,
-} from "@/components/UcDashboard/useUcUnidadePanel";
+  type ConservacaoUnidadeCard,
+  useConservacaoUnidadePanel,
+} from "@/components/ConservacaoDashboard/useConservacaoUnidadePanel";
 import type { PanelCardState } from "@/features/panels/panelCardState";
-import type { UcContorno } from "@/features/panels/ucs/ucContorno";
+import type { UcContorno } from "@/features/panels/conservacao/conservacaoUnidadeContorno";
 import type {
   UcUnidade,
-  UcUnidadePanelData,
-} from "@/features/panels/ucs/ucUnidadePanel";
+  ConservacaoUnidadePanelData,
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 // Linha C do Figma: instrumentos e população lado a lado, uma coluna no
 // celular (o mesmo grid do IDHM).
@@ -37,7 +38,7 @@ const PAIR_GRID = `grid grid-cols-2 items-stretch max-[700px]:grid-cols-1 ${PROT
 // que a carga nova não tem): os cards não têm o que mostrar, e uma UC vazia
 // apareceria como "0,0" e campos em branco.
 const hasNoUnit = (
-  data: UcUnidadePanelData,
+  data: ConservacaoUnidadePanelData,
   { failed, loading }: { failed: boolean; loading: boolean },
 ) => !failed && !loading && !data.unidade;
 
@@ -49,28 +50,28 @@ const UcGrids = ({
 }: {
   unidade: UcUnidade;
   contorno: UcContorno | null;
-  states: Record<UcCard, PanelCardState>;
+  states: Record<ConservacaoUnidadeCard, PanelCardState>;
   onRetry: () => void;
 }) => (
   <div className={`flex flex-col ${PROTO_GAP}`}>
-    <UcBigNumbers
+    <ConservacaoUnidadeBigNumbers
       unidade={unidade}
       state={states.bigNumbers}
       onRetry={onRetry}
     />
-    <UcMapaCard
+    <ConservacaoUnidadeMapaCard
       unidade={unidade}
       contorno={contorno}
       state={states.mapa}
       onRetry={onRetry}
     />
     <div className={PAIR_GRID}>
-      <UcInstrumentosCard
+      <ConservacaoUnidadeInstrumentosCard
         unidade={unidade}
         state={states.instrumentos}
         onRetry={onRetry}
       />
-      <UcPopulacaoCard
+      <ConservacaoUnidadePopulacaoCard
         unidade={unidade}
         state={states.populacao}
         onRetry={onRetry}
@@ -104,28 +105,28 @@ const UNIDADE_VAZIA: UcUnidade = {
  * Aba "Visão por Unidade de Conservação" do painel de UCs: barra de filtros
  * com a UC, os seis big numbers, o mapa (ainda sem contorno), os
  * instrumentos de gestão e a população. A página do painel a monta com o
- * resultado de `loadUcUnidadePanel`.
+ * resultado de `loadConservacaoUnidadePanel`.
  *
- * @example <UcUnidadeDashboard data={panel} failed={!panel} catalogHref={getCatalogHref("Meio Ambiente")} />
+ * @example <ConservacaoUnidadeDashboard data={panel} failed={!panel} catalogHref={getCatalogHref("Meio Ambiente")} />
  */
-export const UcUnidadeDashboard = ({
+export const ConservacaoUnidadeDashboard = ({
   data,
   failed = false,
   loading = false,
   catalogHref,
 }: {
-  data: UcUnidadePanelData;
+  data: ConservacaoUnidadePanelData;
   failed?: boolean;
   loading?: boolean;
   catalogHref: string | null;
 }) => {
-  const panel = useUcUnidadePanel(data, { failed, loading });
+  const panel = useConservacaoUnidadePanel(data, { failed, loading });
   const sticky = useProtoSticky();
-  const cardMenu = useUcCardMenuValue(data, panel, catalogHref);
+  const cardMenu = useConservacaoUnidadeCardMenuValue(data, panel, catalogHref);
 
   return (
-    <ProtoToneContext.Provider value="aridez">
-      <UcUnidadeFilterBar
+    <ProtoToneContext.Provider value={CONSERVACAO_TONE}>
+      <ConservacaoUnidadeFilterBar
         data={data}
         selection={panel.selection}
         disabled={loading}
@@ -136,7 +137,7 @@ export const UcUnidadeDashboard = ({
         barRef={sticky.filterRef}
       />
       <div
-        style={protoToneStyle("aridez")}
+        style={protoToneStyle(CONSERVACAO_TONE)}
         className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
       >
         <ProtoCardMenuContext.Provider value={cardMenu}>

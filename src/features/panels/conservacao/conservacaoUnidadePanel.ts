@@ -8,7 +8,7 @@ import {
   buildUcContorno,
   type UcContorno,
   ucContornoSegments,
-} from "@/features/panels/ucs/ucContorno";
+} from "@/features/panels/conservacao/conservacaoUnidadeContorno";
 
 // Edição do Cadastro Nacional de Unidades de Conservação carregada em
 // `meio_ucs.vw_ucs` (gamma, 02/12/2026). Vai nas legendas ("· 2025").
@@ -39,7 +39,7 @@ export type UcUnidade = {
 
 export type UcFilters = { uc: string };
 
-export type UcUnidadePanelData = {
+export type ConservacaoUnidadePanelData = {
   filters: UcFilters;
   opcoes: UcOpcao[];
   unidade: UcUnidade | null;
@@ -94,9 +94,11 @@ export const ucPadrao = (opcoes: readonly UcOpcao[]): string =>
  * Painel sem dados: a página o usa quando a consulta falha, para os cards
  * mostrarem o erro com "Tentar de novo".
  *
- * @example emptyUcUnidadePanel("261928").unidade // null
+ * @example emptyConservacaoUnidadePanel("261928").unidade // null
  */
-export const emptyUcUnidadePanel = (uc: string | null): UcUnidadePanelData => ({
+export const emptyConservacaoUnidadePanel = (
+  uc: string | null,
+): ConservacaoUnidadePanelData => ({
   filters: { uc: uc ?? "" },
   opcoes: [],
   unidade: null,
@@ -164,16 +166,16 @@ const loadContorno = async (
  * escolhida e o contorno dela (`readGeodata`, o leitor do GEODATA_DIR). Sem `uc`, ou com um código
  * que não está nas opções, vale a UC padrão; só esse código chega ao leitor.
  *
- * @example await loadUcUnidadePanel(queryDataDb, parseUcParam(searchParams.uc), readGeodataJson)
+ * @example await loadConservacaoUnidadePanel(queryDataDb, parseUcParam(searchParams.uc), readGeodataJson)
  */
-export const loadUcUnidadePanel = async (
+export const loadConservacaoUnidadePanel = async (
   query: SqlQuery,
   uc: string | null,
 
   // IMPORTANT: obrigatório. Sem ele toda UC mostraria "sem dado" sem aviso,
   // igual a um GEODATA_DIR vazio; a página passa `readGeodataJson`.
   readGeodata: GeodataJsonReader,
-): Promise<UcUnidadePanelData> => {
+): Promise<ConservacaoUnidadePanelData> => {
   const opcoes = await loadOpcoes(query);
   const known = opcoes.some((opcao) => opcao.cdCnuc === uc);
   const chosen = known && uc ? uc : ucPadrao(opcoes);

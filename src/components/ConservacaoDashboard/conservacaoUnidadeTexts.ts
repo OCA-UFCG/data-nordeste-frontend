@@ -1,8 +1,5 @@
-import type { ProtoIconName } from "@/components/ProtoPanel/ProtoIcon";
-
-export const UC_TITLE = "Unidades de Conservação";
-export const UC_MACROTHEME = "Meio Ambiente";
-export const UC_ICON: ProtoIconName = "ecoLeaf";
+// Título, ícone, tom e macrotema do painel ficam em `conservacaoTheme.ts`,
+// junto da casca; aqui só os textos da aba por unidade.
 export const UC_FILTER_LABEL = "Unidade de Conservação";
 
 // Vai na imagem baixada de cada card. A aba não tem a linha "Fonte dos dados"

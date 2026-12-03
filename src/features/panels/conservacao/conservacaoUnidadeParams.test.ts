@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseUcParam,
   withUcParam,
-} from "@/features/panels/ucs/ucUnidadeParams";
+} from "@/features/panels/conservacao/conservacaoUnidadeParams";
 
 describe("parseUcParam", () => {
   it("accepts a numeric code", () => {

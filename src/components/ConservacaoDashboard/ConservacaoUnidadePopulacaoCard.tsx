@@ -7,23 +7,23 @@ import {
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoHBarChart } from "@/components/ProtoPanel/ProtoHBarChart";
-import type { UcCardProps } from "@/components/UcDashboard/ucCardProps";
+import type { ConservacaoUnidadeCardProps } from "@/components/ConservacaoDashboard/conservacaoUnidadeCardProps";
 import {
   UC_CARD_INFO,
   UC_CARD_TITLES,
   UC_NOTICES,
-} from "@/components/UcDashboard/ucUnidadeTexts";
+} from "@/components/ConservacaoDashboard/conservacaoUnidadeTexts";
 import { formatPessoas } from "@/features/panels/format";
 import {
   UC_POPULACAO_TAMANHO,
   ucPopulacaoFaltante,
   ucPopulacaoRows,
-} from "@/features/panels/ucs/ucFormat";
-import { ucLegenda } from "@/features/panels/ucs/ucNome";
+} from "@/features/panels/conservacao/conservacaoUnidadeFormat";
+import { ucLegenda } from "@/features/panels/conservacao/conservacaoUnidadeNome";
 import {
   UC_CENSO_ANO,
   type UcUnidade,
-} from "@/features/panels/ucs/ucUnidadePanel";
+} from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 const TITLE = UC_CARD_TITLES.populacao;
 
@@ -57,9 +57,13 @@ const PopulacaoChart = ({
  * Linha C, à direita: a população residente na UC no Censo 2022. Sem o
  * total, o gráfico dá lugar a um aviso e o menu não oferece imagem.
  *
- * @example <UcPopulacaoCard unidade={aldeia} state="ok" onRetry={retry} />
+ * @example <ConservacaoUnidadePopulacaoCard unidade={aldeia} state="ok" onRetry={retry} />
  */
-export const UcPopulacaoCard = ({ unidade, state, onRetry }: UcCardProps) => {
+export const ConservacaoUnidadePopulacaoCard = ({
+  unidade,
+  state,
+  onRetry,
+}: ConservacaoUnidadeCardProps) => {
   const chart = useSvgChart();
   const semDado = unidade.popTotal === null;
 

@@ -5,8 +5,8 @@ import {
   UC_POPULACAO_COR,
   ucPopulacaoFaltante,
   ucPopulacaoRows,
-} from "@/features/panels/ucs/ucFormat";
-import type { UcUnidade } from "@/features/panels/ucs/ucUnidadePanel";
+} from "@/features/panels/conservacao/conservacaoUnidadeFormat";
+import type { UcUnidade } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 const ALDEIA: UcUnidade = {
   cdCnuc: "261928",

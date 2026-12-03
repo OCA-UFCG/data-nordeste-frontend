@@ -1706,7 +1706,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Both tabs drop the "Fonte dos dados" line, following the team decision of
   30/11/2026.
 
-## Conservation Units Panel Demo: by-unit tab (`UcUnidadeDashboard`)
+## Conservation Units Panel Demo: by-unit tab (`ConservacaoUnidadeDashboard`)
 
 - Reference: Figma "Data Nordeste 2.0 (Copy)" (`HKTmHR74U7k1oNSOoDveLy`) →
   page "Novos painéis" → section "Unidades de Conservação" (`19424:197129`).
@@ -1715,9 +1715,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Design and plan: `docs/superpowers/specs/2026-12-02-uc-por-unidade-design.md`.
 - **The tab is self-contained**, waiting for the panel page (route
   `/demo/unidades-de-conservacao`, cover, tabs). The page renders
-  `UcUnidadeDashboard` with `{ data, failed, loading, catalogHref }`, where
-  `data = await loadUcUnidadePanel(queryDataDb, parseUcParam(searchParams.uc), readGeodataJson)`
-  and, on failure, `emptyUcUnidadePanel(uc)` with `failed`, like the IDHM
+  `ConservacaoUnidadeDashboard` with `{ data, failed, loading, catalogHref }`, where
+  `data = await loadConservacaoUnidadePanel(queryDataDb, parseUcParam(searchParams.uc), readGeodataJson)`
+  and, on failure, `emptyConservacaoUnidadePanel(uc)` with `failed`, like the IDHM
   page. Picking another unit only replaces `uc` in the URL and keeps every
   other parameter (the tab's, for instance). The tab reads `useSearchParams`,
   so the page must stay dynamic (it awaits `searchParams`) or wrap the tab in
@@ -1734,7 +1734,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Repeated names (three "RPPN Fazenda Boa Vista") get " (CNUC <code>)" in the
   combobox.
 - Short name ("Aldeia-Beberibe") and mobile label ("APA Aldeia-Beberibe") come
-  from `features/panels/ucs/ucNome.ts`: drop the category (with the spellings
+  from `features/panels/conservacao/conservacaoUnidadeNome.ts`: drop the category (with the spellings
   found in the view), the sphere, a repeated "Rppn" and a leading "de/da/do";
   Parque and Floresta get no abbreviation ("PE" would read as Pernambuco).
   A name whose cut would start with a lowercase word or a type adjective
@@ -1753,7 +1753,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     (`-s_srs EPSG:4674`) until the data team adds one.
   - No simplification in the build: the smallest unit (RPPN Aruá) has
     0,11 ha and the municipal tolerance (0,002°) would erase it. The server
-    (`features/panels/ucs/ucContorno.ts`) projects (equirectangular with the
+    (`features/panels/conservacao/conservacaoUnidadeContorno.ts`) projects (equirectangular with the
     cosine of the mid latitude), fits the longest side to 1000 units and
     simplifies relative to that box: the heaviest file (Parque Estadual das
     Águas, 1,9 MB) becomes a 39 KB path in ~130 ms.
