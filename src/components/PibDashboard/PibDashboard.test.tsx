@@ -65,6 +65,7 @@ describe("PibDashboard", () => {
     );
 
     expect(screen.getByText(/não há dados para/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Veja análise/ })).toBeNull();
     expect(yearSelect().closest("[inert]")).toBeNull();
   });
 
@@ -73,6 +74,18 @@ describe("PibDashboard", () => {
     render(<PibDashboard data={PANEL} catalogHref="/catalog" />);
 
     expect(screen.queryByText(PIB_CARD_SOURCE)).toBeNull();
+  });
+
+  it("opens the Veja análise with the text from the database numbers", () => {
+    render(<PibDashboard data={PANEL} catalogHref="/catalog" />);
+
+    act(() => screen.getByRole("button", { name: /Veja análise/ }).click());
+
+    const dialog = screen.getByRole("dialog", { name: "Veja análise" });
+
+    expect(dialog.textContent).toContain(
+      "Em 2023, o Produto Interno Bruto (PIB) do recorte selecionado (Nordeste) foi de R$ 1.100.000 mil",
+    );
   });
 
   it("switches to the last year with sector data and rings the year select", () => {

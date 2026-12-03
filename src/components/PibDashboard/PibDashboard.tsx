@@ -26,12 +26,14 @@ import {
   protoToneStyle,
   WRAP,
 } from "@/components/ProtoPanel/protoStyles";
+import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { usePendingFilters } from "@/components/ProtoPanel/usePendingFilters";
 import { useProtoRetry } from "@/components/ProtoPanel/useProtoRetry";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
 import { posterPlace } from "@/features/panels/mapPosterBuild";
+import { buildPibAnalise } from "@/features/panels/pib/pibAnalise";
 import {
   type PibCardStates,
   resolvePibCardStates,
@@ -46,6 +48,7 @@ import {
   listYears,
   type TerritorialFilters,
 } from "@/features/panels/territorialFilters";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import {
   describeTerritorialPlace,
   describeTerritorialShareChips,
@@ -97,7 +100,8 @@ const useCardMenuValue = (
  * Painel do PIB no formato do protótipo: barra de filtros, grade de cards e a
  * fonte com o catálogo. `failed`: a consulta falhou e os cards mostram o erro
  * com "Tentar de novo". Sem PIB no território e ano escolhidos, mostra o
- * aviso e o mapa. `loading`: a página ainda carrega (`loading.tsx`) e todos
+ * aviso e o mapa. O "Veja análise" segue o modelo do time de dados
+ * (03/12/2026). `loading`: a página ainda carrega (`loading.tsx`) e todos
  * os cards mostram o esqueleto.
  *
  * `macroTheme` e `updatedAt` ("MM/AAAA") vão no cabeçalho e no rodapé da imagem
@@ -154,6 +158,11 @@ export const PibDashboard = ({
     onPickYear: yearField.pickYear,
   };
   const showEmpty = !failed && !loading && data.serie.length === 0;
+  const analysis = buildPibAnalise({
+    data,
+    place: describeSelectedTerritory(data),
+    placeFull: layout.place,
+  });
 
   return (
     <ProtoToneContext.Provider value="pib">
@@ -177,6 +186,11 @@ export const PibDashboard = ({
         style={protoToneStyle("pib")}
         className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
       >
+        {showEmpty ? null : (
+          <div className="mb-6 max-[700px]:mb-4">
+            <ProtoVejaMais analysis={analysis} state={states.bigNumbers} />
+          </div>
+        )}
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {showEmpty ? (
             <PibEmptyLayout {...layout} onReset={reset} />

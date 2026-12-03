@@ -1,4 +1,9 @@
 import type { ChartPoint } from "@/features/panels/chartBase";
+import {
+  loadPibComposicao,
+  type PibComposicao,
+} from "@/features/panels/pib/pibComposicao";
+import { PIB_VIEW } from "@/features/panels/pib/pibView";
 import type {
   TerritorialFilters,
   YearRange,
@@ -25,6 +30,10 @@ export type PibPanelData = TerritorialSelection & {
 
   // Último ano com VAB no banco (o IBGE publica o setorial depois do PIB).
   vabLastYear: number | null;
+
+  // Para o "Veja análise": VAB e atividades no ano do filtro ou no último
+  // com VAB (ver loadPibComposicao).
+  composicao: PibComposicao | null;
 };
 
 /**
@@ -63,9 +72,8 @@ export const emptyPibPanel = (filters: TerritorialFilters): PibPanelData => ({
   vab: null,
   atividades: [],
   vabLastYear: null,
+  composicao: null,
 });
-
-const PIB_VIEW = "eco_pib.vw_pib_municipal_pbi";
 
 const loadSerie = async (query: SqlQuery, filters: TerritorialFilters) => {
   const where = buildTerritorialWhere(filters, {
@@ -152,6 +160,15 @@ const loadVabLastYear = async (query: SqlQuery) => {
   return ano === null ? null : toNumber(ano);
 };
 
+// A composição do texto depende do último ano com VAB; as duas consultas vão
+// em sequência, em paralelo com o resto do painel.
+const loadSectorYear = async (query: SqlQuery, filters: TerritorialFilters) => {
+  const vabLastYear = await loadVabLastYear(query);
+  const composicao = await loadPibComposicao(query, filters, vabLastYear);
+
+  return { vabLastYear, composicao };
+};
+
 export const loadPibPanel = async (
   query: SqlQuery,
   requested: TerritorialFilters,
@@ -162,12 +179,12 @@ export const loadPibPanel = async (
     requested,
   );
   const { filters } = selection;
-  const [serie, vab, atividades, vabLastYear] = await Promise.all([
+  const [serie, vab, atividades, sectorYear] = await Promise.all([
     loadSerie(query, filters),
     loadVab(query, filters),
     loadAtividades(query, filters),
-    loadVabLastYear(query),
+    loadSectorYear(query, filters),
   ]);
 
-  return { ...selection, serie, vab, atividades, vabLastYear };
+  return { ...selection, serie, vab, atividades, ...sectorYear };
 };
