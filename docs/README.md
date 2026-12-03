@@ -637,6 +637,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `panels.test.ts` keeps the limit above the number of panels.
 - **Header width:** with the extra item, the desktop menu at 1440 px ends about
   60 px past the content's right edge (still inside the viewport).
+- **Long municipal lists:** lists that scroll inside a card and can hold every
+  municipality (Destino do lixo, Aridez, Perfil demográfico) render through
+  `useProgressiveRows` (`src/components/ProtoPanel/`, rule in
+  `src/features/panels/progressiveRows.ts`): 40 rows in the first render and
+  the server HTML, 160 more each time the scroll gets within 600 px of the end.
+  Rendering all ~1,800 rows made `/demo/destino-do-lixo` ship 4.7 MB of HTML
+  (4.0 MB of list markup) and 20,000 DOM nodes (gamma, 02/12/2026). Tradeoff:
+  browser find (Ctrl+F) and screen readers only reach rows already rendered.
+  Use the hook for any new list of that size.
 
 ## FNE Panel Demo (`/demo/fne`)
 

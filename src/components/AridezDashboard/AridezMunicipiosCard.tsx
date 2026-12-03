@@ -13,6 +13,7 @@ import {
   ProtoTooltip,
   type TooltipAt,
 } from "@/components/ProtoPanel/ProtoTooltip";
+import { useProgressiveRows } from "@/components/ProtoPanel/useProgressiveRows";
 import {
   ARIDEZ_CLASSES,
   classShares,
@@ -133,7 +134,8 @@ const SegmentTooltip = ({
 
 // PERF: a área inteira tem perto de 1.800 municípios; o memo evita refazer a
 // lista quando só o estado do card muda (esmaecido → normal) ou a dica se
-// move. Um só ouvinte na lista (delegação), não um por trecho.
+// move. Um só ouvinte na lista (delegação), não um por trecho. As linhas
+// entram aos poucos, conforme a rolagem (useProgressiveRows).
 const MunicipioList = memo(function MunicipioList({
   rows,
   onHover,
@@ -141,15 +143,22 @@ const MunicipioList = memo(function MunicipioList({
   rows: AridezMunicipio[];
   onHover: (hover: SegmentHover | null) => void;
 }) {
+  const { listRef, visibleRows, onScroll } = useProgressiveRows<
+    AridezMunicipio,
+    HTMLUListElement
+  >(rows);
+
   return (
     <ul
+      ref={listRef}
+      onScroll={onScroll}
       onPointerMove={(event) => onHover(segmentAt(event))}
       onPointerLeave={() => onHover(null)}
       tabIndex={0}
       aria-label="Municípios"
       className="mt-2 flex max-h-[430px] flex-col gap-2 overflow-y-auto pr-1.5 max-[700px]:max-h-[380px]"
     >
-      {rows.map((row) => (
+      {visibleRows.map((row) => (
         <MunicipioRow key={row.cdMun} row={row} />
       ))}
     </ul>
