@@ -1,6 +1,6 @@
 "use client";
 
-import { type Ref, useState } from "react";
+import { useState } from "react";
 import { InovaDetalheDialog } from "@/components/InovaCulturaDashboard/InovaDetalheDialog";
 import {
   ProtoCard,
@@ -9,15 +9,22 @@ import {
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import {
   ProtoCardMenu,
-  useSvgChart,
+  type ProtoCardImage,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoIcon } from "@/components/ProtoPanel/ProtoIcon";
 import { FOCUS_RING } from "@/components/ProtoPanel/protoStyles";
-import { formatNumber, formatPercent } from "@/features/panels/format";
+import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
+import { svgMarkupSource } from "@/lib/chartImage";
+import { formatNumber } from "@/features/panels/format";
 import {
   buildInovaFunnel,
+  INOVA_FUNNEL_BOX,
+  INOVA_FUNNEL_COLORS,
   type InovaFunnelGeometry,
+  pctInscritosTexto,
+  rotuloCabeNaBarra,
 } from "@/features/panels/inovaCultura/inovaFunnel";
+import { buildInovaFunnelImage } from "@/features/panels/inovaCultura/inovaFunnelImage";
 import {
   type InovaDetalheItem,
   type InovaEtapa,
@@ -40,15 +47,6 @@ export type InovaFunnelCardProps = {
 // WHY 60%: o centro do funil do protótipo; as barras são centradas nele e o
 // rótulo interno segue a mesma linha.
 const CENTRO_PCT = 60;
-
-// Cores do funil do Figma: faixa de fundo, ligação entre etapas e barra.
-const FAIXA = "#F5E7DF";
-const LIGACAO = "#D08267";
-const BARRA = "#993F35";
-
-// "100% dos inscritos" (Figma), mas "28,46%" com duas casas.
-const pctTexto = (pct: number): string =>
-  `${formatPercent(pct, Number.isInteger(pct) ? 0 : 2)} dos inscritos`;
 
 const juntaPt = (partes: readonly string[]): string => {
   if (partes.length <= 1) return partes.join("");
@@ -74,15 +72,8 @@ const larguraRelativa = (valor: number, base: number): string => {
   return `max(10px, ${pct}%)`;
 };
 
-const FunilSvg = ({
-  geometry,
-  svgRef,
-}: {
-  geometry: InovaFunnelGeometry;
-  svgRef: Ref<SVGSVGElement>;
-}) => (
+const FunilSvg = ({ geometry }: { geometry: InovaFunnelGeometry }) => (
   <svg
-    ref={svgRef}
     viewBox={`0 0 ${geometry.width} ${geometry.height}`}
     preserveAspectRatio="none"
     aria-hidden="true"
@@ -95,11 +86,11 @@ const FunilSvg = ({
         y={step.band.y}
         width={step.band.width}
         height={step.band.height}
-        fill={FAIXA}
+        fill={INOVA_FUNNEL_COLORS.faixa}
       />
     ))}
     {geometry.links.map((d, index) => (
-      <path key={`ligacao-${index}`} d={d} fill={LIGACAO} />
+      <path key={`ligacao-${index}`} d={d} fill={INOVA_FUNNEL_COLORS.ligacao} />
     ))}
     {geometry.steps.map((step) => (
       <rect
@@ -108,7 +99,7 @@ const FunilSvg = ({
         y={step.bar.y}
         width={step.bar.width}
         height={step.bar.height}
-        fill={BARRA}
+        fill={INOVA_FUNNEL_COLORS.barra}
       />
     ))}
   </svg>
@@ -145,57 +136,75 @@ const RotuloFora = ({
   </p>
 );
 
-const rotulosDoFunil = (
-  etapas: readonly InovaEtapa[],
-  geometry: InovaFunnelGeometry,
-) =>
-  etapas.map((etapa, index) => {
-    const step = geometry.steps[index];
-    const ultima = index === etapas.length - 1;
+// Os textos de uma etapa: a parcela (a partir da segunda), o rótulo de dentro
+// da barra ou o de fora, à direita.
+const FunilEtapaRotulos = ({
+  etapa,
+  index,
+  geometry,
+  containerPx,
+}: {
+  etapa: InovaEtapa;
+  index: number;
+  geometry: InovaFunnelGeometry;
+  containerPx: number;
+}) => {
+  const step = geometry.steps[index];
+  const ultima = index === geometry.steps.length - 1;
+  const dentro =
+    !ultima &&
+    rotuloCabeNaBarra(etapa, step.bar.width, geometry.width, containerPx);
 
-    return (
-      <span key={etapa.key}>
-        {etapa.pctInscritos !== null && index > 0 ? (
-          <span
-            className="absolute left-3 -translate-y-1/2 text-sm font-semibold whitespace-nowrap text-[#512522]"
-            style={{ top: `${step.labelTopPct}%` }}
-          >
-            {pctTexto(etapa.pctInscritos)}
-          </span>
-        ) : null}
-        {index < 2 ? (
-          <RotuloDentro etapa={etapa} top={step.labelTopPct} />
-        ) : null}
-        {ultima && index >= 2 ? (
-          <RotuloFora
-            etapa={etapa}
-            top={step.labelTopPct}
-            right={step.barRightPct}
-          />
-        ) : null}
-      </span>
-    );
-  });
+  return (
+    <span>
+      {etapa.pctInscritos !== null && index > 0 ? (
+        <span
+          className="absolute left-3 -translate-y-1/2 text-sm font-semibold whitespace-nowrap text-[#512522]"
+          style={{ top: `${step.labelTopPct}%` }}
+        >
+          {pctInscritosTexto(etapa.pctInscritos)}
+        </span>
+      ) : null}
+      {dentro ? (
+        <RotuloDentro etapa={etapa} top={step.labelTopPct} />
+      ) : (
+        <RotuloFora
+          etapa={etapa}
+          top={step.labelTopPct}
+          right={step.barRightPct}
+        />
+      )}
+    </span>
+  );
+};
 
 // Desktop: o funil desenhado e os rótulos em HTML sobre ele, para o texto não
 // esticar com o SVG (que usa preserveAspectRatio="none").
-const FunilDesktop = ({
-  etapas,
-  svgRef,
-}: {
-  etapas: readonly InovaEtapa[];
-  svgRef: Ref<SVGSVGElement>;
-}) => {
+const FunilDesktop = ({ etapas }: { etapas: readonly InovaEtapa[] }) => {
+  const { ref, width } = useElementWidth();
   const geometry = buildInovaFunnel(etapas);
+
+  // WHY: no primeiro render (e no SSR) a largura ainda é 0; a caixa do funil
+  // serve de referência até a medida chegar.
+  const containerPx = width || INOVA_FUNNEL_BOX.width;
 
   return (
     <div
+      ref={ref}
       role="img"
       aria-label={funilDescricao(etapas)}
       className="relative h-[384px] w-full max-[700px]:hidden"
     >
-      <FunilSvg geometry={geometry} svgRef={svgRef} />
-      {rotulosDoFunil(etapas, geometry)}
+      <FunilSvg geometry={geometry} />
+      {etapas.map((etapa, index) => (
+        <FunilEtapaRotulos
+          key={etapa.key}
+          etapa={etapa}
+          index={index}
+          geometry={geometry}
+          containerPx={containerPx}
+        />
+      ))}
     </div>
   );
 };
@@ -214,14 +223,20 @@ const FunilMobile = ({ etapas }: { etapas: readonly InovaEtapa[] }) => {
             </b>
             {etapa.pctInscritos !== null ? (
               <span className="text-[#512522]">
-                {pctTexto(etapa.pctInscritos)}
+                {pctInscritosTexto(etapa.pctInscritos)}
               </span>
             ) : null}
           </div>
-          <div className="h-9 rounded-[4px] bg-[#F5E7DF]">
+          <div
+            className="h-9 rounded-[4px]"
+            style={{ backgroundColor: INOVA_FUNNEL_COLORS.faixa }}
+          >
             <div
-              className="mx-auto h-full rounded-[4px] bg-[#993F35]"
-              style={{ width: larguraRelativa(etapa.valor, base) }}
+              className="mx-auto h-full rounded-[4px]"
+              style={{
+                width: larguraRelativa(etapa.valor, base),
+                backgroundColor: INOVA_FUNNEL_COLORS.barra,
+              }}
             />
           </div>
         </li>
@@ -250,6 +265,12 @@ const DetalheButton = ({
   </div>
 );
 
+// WHY: os rótulos são HTML sobre um SVG esticado, então o SVG da tela não serve
+// para baixar. O download redesenha o funil já rotulado, como o stat card faz.
+const funilImagem = (etapas: readonly InovaEtapa[]): ProtoCardImage => ({
+  getSource: () => svgMarkupSource(buildInovaFunnelImage(etapas)),
+});
+
 /**
  * Card do funil de inscritos → habilitados → selecionados do Inova Cultura:
  * o funil no desktop, a lista de barras no celular e o botão que abre o
@@ -259,7 +280,7 @@ const DetalheButton = ({
  */
 export const InovaFunnelCard = (props: InovaFunnelCardProps) => {
   const { titulo, subtitulo, info, etapas, state, onRetry } = props;
-  const chart = useSvgChart();
+  const chart = funilImagem(etapas);
   const [detalheAberto, setDetalheAberto] = useState(false);
 
   return (
@@ -289,7 +310,7 @@ export const InovaFunnelCard = (props: InovaFunnelCardProps) => {
         label={props.detalheBotao}
         onClick={() => setDetalheAberto(true)}
       />
-      <FunilDesktop etapas={etapas} svgRef={chart.ref} />
+      <FunilDesktop etapas={etapas} />
       <FunilMobile etapas={etapas} />
     </ProtoCard>
   );

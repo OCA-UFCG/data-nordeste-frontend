@@ -1,7 +1,10 @@
-import type {
-  InovaEtapa,
-  InovaEtapaKey,
+import { formatNumber, formatPercent } from "@/features/panels/format";
+import {
+  type InovaEtapa,
+  type InovaEtapaKey,
+  rotuloEtapa,
 } from "@/features/panels/inovaCultura/inovaCulturaSelectors";
+import { estimateTextWidth } from "@/features/panels/statImage";
 
 export type FunnelRect = {
   x: number;
@@ -39,6 +42,49 @@ const CENTRE_SHARE = 0.6;
 const MIN_BAR_WIDTH = 8;
 
 export const INOVA_FUNNEL_BOX = { width: 1000, height: 384 } as const;
+
+// Cores do funil do Figma: faixa de fundo, ligação entre etapas e barra.
+export const INOVA_FUNNEL_COLORS = {
+  faixa: "#F5E7DF",
+  ligacao: "#D08267",
+  barra: "#993F35",
+} as const;
+
+// "100% dos inscritos" (Figma), mas "28,46%" com duas casas.
+export const pctInscritosTexto = (pct: number): string =>
+  `${formatPercent(pct, Number.isInteger(pct) ? 0 : 2)} dos inscritos`;
+
+// Folga do rótulo dentro da barra (8 px de cada lado), para o texto não
+// encostar na borda.
+const ROTULO_PADDING = 16;
+const ROTULO_NUMERO_SIZE = 18;
+const ROTULO_NOME_SIZE = 14;
+
+const rotuloLarguraPx = (etapa: InovaEtapa): number =>
+  Math.max(
+    estimateTextWidth(formatNumber(etapa.valor), ROTULO_NUMERO_SIZE),
+    estimateTextWidth(rotuloEtapa(etapa.key, etapa.valor), ROTULO_NOME_SIZE),
+  ) + ROTULO_PADDING;
+
+/**
+ * Se o rótulo da etapa cabe dentro da barra, já convertida para px do
+ * contêiner (`containerPx` é a largura real da tela, `boxWidth` a do funil).
+ *
+ * @example rotuloCabeNaBarra({ key: "habilitados", valor: 74, pctInscritos: 28.46 }, 188, 1000, 1000) // true
+ */
+export const rotuloCabeNaBarra = (
+  etapa: InovaEtapa,
+  barWidth: number,
+  boxWidth: number,
+  containerPx: number,
+): boolean => {
+  // WHY: o texto é branco e só se lê sobre a barra vermelha. Quando ele não cabe
+  // (uma barra de 8 px com "0 habilitados"), o rótulo sai para fora, à direita,
+  // em tinta escura. Revisão da PR #485.
+  const barPx = (barWidth / boxWidth) * containerPx;
+
+  return barPx >= rotuloLarguraPx(etapa);
+};
 
 const round2 = (value: number): number => Number(value.toFixed(2));
 

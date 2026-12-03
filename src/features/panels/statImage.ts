@@ -34,7 +34,13 @@ const PILL_COLORS = {
   flat: { fill: "#efefef", text: "#3e3c3d" },
 } as const;
 
-const estimateTextWidth = (text: string, size: number) =>
+/**
+ * Largura estimada, em px, de um texto na fonte de `size` px: o SVG não mede
+ * texto, então a conta é a média de um caractere.
+ *
+ * @example estimateTextWidth("habilitados", 14) // 96
+ */
+export const estimateTextWidth = (text: string, size: number) =>
   Math.ceil(text.length * size * CHAR_EM);
 
 const statText = (text: string, x: number, y: number, style: StatTextStyle) =>

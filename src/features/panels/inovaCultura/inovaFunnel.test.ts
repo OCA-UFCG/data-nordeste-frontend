@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { InovaEtapa } from "@/features/panels/inovaCultura/inovaCulturaSelectors";
-import { buildInovaFunnel } from "@/features/panels/inovaCultura/inovaFunnel";
+import {
+  buildInovaFunnel,
+  pctInscritosTexto,
+  rotuloCabeNaBarra,
+} from "@/features/panels/inovaCultura/inovaFunnel";
 
 const etapa = (key: InovaEtapa["key"], valor: number): InovaEtapa => ({
   key,
@@ -83,5 +87,35 @@ describe("buildInovaFunnel", () => {
 
     expect(geometry.steps[1].band.y).toBe(284);
     expect(geometry.steps[0].band.height).toBe(200);
+  });
+});
+
+describe("rotuloCabeNaBarra", () => {
+  it("keeps the label outside a zero step drawn at the minimum width", () => {
+    expect(rotuloCabeNaBarra(etapa("habilitados", 0), 8, 1000, 1000)).toBe(
+      false,
+    );
+  });
+
+  it("puts the label inside a wide enough bar", () => {
+    expect(rotuloCabeNaBarra(etapa("habilitados", 74), 188, 1000, 1000)).toBe(
+      true,
+    );
+  });
+
+  it("measures the bar in container pixels, so a narrow screen moves it out", () => {
+    expect(rotuloCabeNaBarra(etapa("habilitados", 74), 188, 1000, 400)).toBe(
+      false,
+    );
+  });
+});
+
+describe("pctInscritosTexto", () => {
+  it("drops the decimals for whole percentages", () => {
+    expect(pctInscritosTexto(100)).toBe("100% dos inscritos");
+  });
+
+  it("keeps two decimals otherwise", () => {
+    expect(pctInscritosTexto(28.4615)).toBe("28,46% dos inscritos");
   });
 });
