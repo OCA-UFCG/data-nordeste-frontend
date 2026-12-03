@@ -1687,6 +1687,52 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   2.938.269.285 in the Power BI, which has data up to October). That is the
   data load, not the panel.
 
+## CAGED Panel Demo (`/demo/caged`)
+
+- Replaces the Power BI `caged` panel (Contentful entry `caged`, "Painel de
+  Economia e Renda"). Reference: the navigable prototype (`renderCg`,
+  `cgContent`, `CG_*`). Code: `features/panels/caged/` and
+  `components/CagedDashboard/`, in the Exportação mold. Tone `pib`, icon
+  `usd`. Source: Ministério do Trabalho e Emprego (MTE), Novo CAGED.
+- Three tabs (Visão Geral, Setor, Demografia; `?visao=`). Only Visão Geral
+  has content (decision of 03/12/2026); Setor and Demografia show an
+  "em preparação" notice until their own design. One load per filter brings
+  every tab; switching tabs is local state (`replaceState`). Filters: Ano,
+  **Mês** (`ProtoMesField`, shared with Exportação), Área, Estado, Município.
+  Month logic lives in `features/panels/periodoMensal.ts` (`PeriodosMensais`,
+  `pickMes`, `describeMeses`…), extracted from Exportação.
+- Data: aggregated views in schema `eco_caged`, **gamma only for now**
+  (decision of 03/12/2026): on beta and prod the page and its `/demo` card
+  show, but the cards show the error with "Tentar de novo" until the views
+  exist there. Visão Geral reads only `eco_caged.vw_caged_setor` (year ×
+  month × municipality × CNAE section, `admissoes`, `desligamentos`,
+  `saldo`); `vw_caged_perfil` and `vw_caged_ocupacao` are for the next tabs.
+  Never read the microdata (`tb_caged_catalogo`, `mvw_caged_<ano>`): they
+  pass the 15 s `statement_timeout`. Visão Geral queries take 40–340 ms.
+- Traps: the Sudene area column is **`ass_21`** (two "s"), not the `aas_21`
+  of other views; `cd_mun` is an integer in the view and is cast to text
+  (`cd_mun::text`) to match `?mun=`. The areas are aliased to
+  `nordeste`/`semiarido`/`caatinga`/`sudene` in a subquery
+  (`CAGED_ROWS`, `CAGED_MUNICIPIOS`), and state names come from
+  `eco_comercio_exterior.estados`.
+- Rule for divisors ≤ 0 (decision of 03/12/2026): a percentage over a
+  negative total flips the sign (in December 2025 all nine Nordeste states
+  closed negative). The state percentage ranking shows a notice instead of
+  bars when the area's balance is ≤ 0; "participação no acumulado do ano" is
+  "—" when the year-to-date sum is ≤ 0; "variação mensal" divides by the
+  absolute previous month and is "—" when it is 0 or missing (January 2025).
+  January compares with December of the previous year.
+- Shared pieces: `ProtoColumnChart` and `ProtoHBarChart` draw negative
+  values (`buildSignedAxis`; with no negative value the geometry is the same
+  as before, tests guard it); `useServerTab` in `ProtoPanel`;
+  `formatEscala` moved from Exportação to `features/panels/format.ts`. The
+  monthly balance columns write values in the scale of the largest month
+  ("45,7" + "Valores sobre as colunas em milhares."): with whole numbers the
+  twelve labels of 2025 touched at 393 px.
+- Checked against the prototype/Power BI on 03/12/2026 (Nordeste, August
+  2026): 352.116 admissions, 292.760 separations, balance 59.356, 28,01%,
+  211,09%; PE 13.428 … PI 1.883.
+
 ## Protected Areas Panel Demo (`/demo/unidades-de-conservacao`)
 
 - Replaces the Power BI `unidades_conservacao` panel ("Unidades de
