@@ -1176,8 +1176,18 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Counts add up, so there is no `stateValues`: the state hover sums the
   municipalities. Types card: `ProtoHBarChart` with a wider label column
   (`labelWidth`) and "…" for long names (`fitHBarLabel`), full name in the
-  tooltip; the list scrolls inside the card. No "Veja mais": the prototype has
-  no text for this panel.
+  tooltip; the list scrolls inside the card.
+- **"Veja análise" (03/12/2026):** the prototype had none; the data team sent
+  a template written for one municipality (`saudeAnalise.ts`). Each
+  `soma($total)` of the template is one `cat_estabelecimento`: total,
+  `Hospital`, `Centro de saúde/ Unidade básica` and
+  `Clínica/ Centro de especialidade`. The largest category comes from
+  `categorias` (all 28 `cat_estabelecimento`, largest first, ties
+  alphabetical), so it can differ from the first bar of the types card, which
+  groups by `tipo_estab`. The "Em 2010 (início da série)" sentence is dropped
+  when the year filter is 2010 or the series has no 2010. Other recortes read
+  "no recorte selecionado (Nordeste)", as in the other panels; wording changes
+  are logged in `~/oca/vejaanalise_mudancas.md`.
 - Shared with the illiteracy panel (and meant for PIB/Aridez later):
   `useTerritorialPanel` (navigation, pending filters, retry, card states,
   reset), `useProtoCardMenuValue` (share link and poster context) and

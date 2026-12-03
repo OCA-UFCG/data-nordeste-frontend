@@ -37,6 +37,7 @@ export type SaudeResumo = Record<SaudeCategoria | "total", number>;
 
 export type SaudeAno = { ano: number; total: number };
 export type SaudeTipo = { tipo: string; total: number };
+export type SaudeCategoriaTotal = { categoria: string; total: number };
 
 export type SaudeMunicipio = {
   cdMun: string;
@@ -45,14 +46,15 @@ export type SaudeMunicipio = {
   total: number;
 };
 
-// `resumo` é null quando o recorte não tem estabelecimento no ano. `serie` e
-// `tipos` seguem Estado e Município do filtro; `mapa` não: são todos os
+// `resumo` é null quando o recorte não tem estabelecimento no ano. `serie`,
+// `tipos` e `categorias` seguem Estado e Município do filtro; `mapa` não: são todos os
 // municípios da área, como no PIB. Contagens se somam: o hover por estado do
 // mapa soma os municípios, sem `stateValues`.
 export type SaudePanelData = TerritorialSelection & {
   resumo: SaudeResumo | null;
   serie: SaudeAno[];
   tipos: SaudeTipo[];
+  categorias: SaudeCategoriaTotal[];
   mapa: SaudeMunicipio[];
 };
 
@@ -71,6 +73,7 @@ export const emptySaudePanel = (
   resumo: null,
   serie: [],
   tipos: [],
+  categorias: [],
   mapa: [],
 });
 
@@ -158,6 +161,25 @@ const loadTipos = async (query: SqlQuery, filters: TerritorialFilters) => {
   return rows.map((row) => ({ tipo: row.tipo, total: toNumber(row.total) }));
 };
 
+// As 28 categorias do CNES (`cat_estabelecimento`), do maior para o menor,
+// para o "Veja análise": o modelo do time de dados cita as clínicas e a maior
+// categoria. O empate sai em ordem alfabética, para o texto não mudar a cada
+// carga.
+const loadCategorias = async (query: SqlQuery, filters: TerritorialFilters) => {
+  const where = whereFor(filters, true);
+  const rows = await query<{ categoria: string; total: NumericCell }>(
+    `SELECT cat_estabelecimento AS categoria, SUM(total) AS total
+     FROM ${SAUDE_VIEW} WHERE ${where.sql} GROUP BY cat_estabelecimento
+     HAVING SUM(total) > 0 ORDER BY total DESC, cat_estabelecimento`,
+    where.params,
+  );
+
+  return rows.map((row) => ({
+    categoria: row.categoria,
+    total: toNumber(row.total),
+  }));
+};
+
 type MunicipioRow = {
   cd_mun: string;
   sigla_uf: string;
@@ -187,7 +209,7 @@ const loadMapa = async (query: SqlQuery, filters: TerritorialFilters) => {
 /**
  * Dados do painel de estabelecimentos de saúde para os filtros da URL: opções
  * de Estado e Município, os quatro números de destaque, a evolução por ano, o
- * total por tipo e por município.
+ * total por tipo, por categoria e por município.
  *
  * @example await loadSaudePanel(queryDataDb, { ano: 2025, area: "nordeste" })
  */
@@ -201,12 +223,13 @@ export const loadSaudePanel = async (
     requested,
   );
   const { filters } = selection;
-  const [resumo, serie, tipos, mapa] = await Promise.all([
+  const [resumo, serie, tipos, categorias, mapa] = await Promise.all([
     loadResumo(query, filters),
     loadSerie(query, filters),
     loadTipos(query, filters),
+    loadCategorias(query, filters),
     loadMapa(query, filters),
   ]);
 
-  return { ...selection, resumo, serie, tipos, mapa };
+  return { ...selection, resumo, serie, tipos, categorias, mapa };
 };
