@@ -16,6 +16,7 @@ import {
 import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
 import type { AlfabetizacaoCardStates } from "@/features/panels/alfabetizacao/alfabetizacaoCardState";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 // `selection`: os filtros pedidos (iguais a `data.filters` fora da navegação):
 // o recorte do mapa já mostra o pedido, e o zoom o devolve pelo `onFiltersChange`.
@@ -149,6 +150,10 @@ export const AlfabetizacaoEmptyLayout = ({
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <MapSlot {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapSlot {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );

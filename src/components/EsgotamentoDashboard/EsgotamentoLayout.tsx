@@ -17,6 +17,7 @@ import {
   describeTerritorialPlace,
   dropSelectedMunicipios,
 } from "@/features/panels/territorialPlace";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type EsgotamentoLayoutProps = Omit<EsgotamentoCardProps, "state"> & {
   states: EsgotamentoCardStates;
@@ -101,6 +102,10 @@ export const EsgotamentoEmptyLayout = ({
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <MapCard {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapCard {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );

@@ -2,10 +2,7 @@ import { ConservacaoDashboard } from "@/components/ConservacaoDashboard/Conserva
 import { ConservacaoPageFrame } from "@/components/ConservacaoDashboard/ConservacaoPageFrame";
 import { CONSERVACAO_LEAD } from "@/components/ConservacaoDashboard/conservacaoTexts";
 import { CONSERVACAO_MACROTHEME } from "@/components/ConservacaoDashboard/conservacaoTheme";
-import {
-  ConservacaoVisaoPanel,
-  ConservacaoVisaoTabs,
-} from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
+import { ConservacaoVisaoTabs } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
 import { getCatalogHref } from "@/components/Panel/texts/PanelTexts";
 import { CONSERVACAO_DEFAULT_FILTERS } from "@/features/panels/conservacao/conservacaoFilters";
 import { emptyConservacaoPanel } from "@/features/panels/conservacao/conservacaoPanel";
@@ -25,13 +22,11 @@ export default function ConservacaoDemoLoading() {
         lead={CONSERVACAO_LEAD}
       >
         <ConservacaoVisaoTabs active="geral" />
-        <ConservacaoVisaoPanel>
-          <ConservacaoDashboard
-            data={emptyConservacaoPanel(CONSERVACAO_DEFAULT_FILTERS)}
-            loading
-            catalogHref={getCatalogHref(CONSERVACAO_MACROTHEME)}
-          />
-        </ConservacaoVisaoPanel>
+        <ConservacaoDashboard
+          data={emptyConservacaoPanel(CONSERVACAO_DEFAULT_FILTERS)}
+          loading
+          catalogHref={getCatalogHref(CONSERVACAO_MACROTHEME)}
+        />
       </ConservacaoPageFrame>
     </HubTemplate>
   );

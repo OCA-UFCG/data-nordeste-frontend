@@ -22,13 +22,9 @@ export type HBarChartInput = {
   // houver). Sem ele, `VALUE_ROOM`.
   valueRoom?: number;
 
-  // Linhas de 24 px e barras de 16 px (Figma das Unidades de Conservação:
-  // 15 nomes na altura da rosca ao lado). Sem ele, 34 e 22 px.
-  compact?: boolean;
-
   // O nome em cima da barra, à esquerda, em até duas linhas, e a barra a
   // partir da borda (Figma mobile das Unidades de Conservação). Ignora
-  // `labelWidth` e `compact`.
+  // `labelWidth` e `size`.
   labelsAbove?: boolean;
 
   // `log`: comprimento pelo logaritmo do valor, a partir de 1 (ou da potência
@@ -36,7 +32,13 @@ export type HBarChartInput = {
   // que o primeiro é dezenas de vezes o segundo (o ouro no valor médio da
   // exportação): na escala linear, as outras barras sumiriam.
   scale?: "linear" | "log";
+
+  // Altura da linha e da barra. Sem ele, 34 e 22; as Unidades de Conservação
+  // usam as barras grossas do Figma (92 e 76) para só três linhas.
+  size?: HBarSize;
 };
+
+export type HBarSize = { row: number; bar: number };
 
 export type HBarGeometry = HBarRow & {
   y: number;
@@ -58,13 +60,7 @@ export type HBarChartGeometry = {
   reference: { x: number; y1: number; y2: number } | null;
 };
 
-const REGULAR = { row: 34, bar: 22 } as const;
-const COMPACT = { row: 24, bar: 16 } as const;
-
-type HBarSize = { row: number; bar: number };
-
-const sizeOf = (input: HBarChartInput): HBarSize =>
-  input.compact ? COMPACT : REGULAR;
+const DEFAULT_SIZE: HBarSize = { row: 34, bar: 22 };
 const LABEL_GAP = 10;
 
 // Espaço à direita para o rótulo do valor depois da barra mais longa.
@@ -148,7 +144,7 @@ const hbarRow = (
 export const buildHBarGeometry = (input: HBarChartInput): HBarChartGeometry => {
   if (input.labelsAbove) return buildLabelsAboveGeometry(input);
   const scale = hbarScale(input);
-  const size = sizeOf(input);
+  const size = input.size ?? DEFAULT_SIZE;
   const height = TOP * 2 + size.row * input.rows.length;
   const { reference } = input;
 

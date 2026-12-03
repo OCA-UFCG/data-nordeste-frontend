@@ -13,7 +13,7 @@ import {
   type HBarLabelWidth,
 } from "@/components/ProtoPanel/ProtoHBarChart";
 import type { ConservacaoBar } from "@/features/panels/conservacao/conservacaoPanel";
-import type { HBarRow } from "@/features/panels/hbarChart";
+import type { HBarRow, HBarSize } from "@/features/panels/hbarChart";
 
 export type ConservacaoBarCardProps = {
   title: string;
@@ -42,6 +42,10 @@ export const conservacaoBarRows = (
   color: string,
 ): HBarRow[] =>
   bars.map((bar) => ({ label: bar.label, value: bar.areaHa, color }));
+
+// Linhas de 24 px e barras de 16 px: as 15 maiores cabem na altura da rosca
+// ao lado (Figma). No celular, o nome vai em cima da barra e isto não vale.
+const MAIORES_SIZE: HBarSize = { row: 24, bar: 16 };
 
 const SCROLL_CLASS =
   "[scrollbar-width:thin] max-[700px]:max-h-[340px] max-[700px]:overflow-y-auto max-[700px]:pr-1.5";
@@ -72,7 +76,7 @@ export const ConservacaoBarCard = ({
       valueLabel={CONSERVACAO_AREA_LABEL}
       formatValue={formatHectares}
       wrapLabels="narrow"
-      compact={scroll}
+      size={scroll ? MAIORES_SIZE : undefined}
       labelsAboveNarrow={scroll}
       svgRef={chart.ref}
     />

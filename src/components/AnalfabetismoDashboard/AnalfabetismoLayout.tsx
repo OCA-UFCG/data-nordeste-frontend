@@ -14,6 +14,7 @@ import type { AnalfabetismoCardStates } from "@/features/panels/analfabetismo/an
 import { ANALFABETISMO_YEAR_RANGE } from "@/features/panels/analfabetismo/analfabetismoPanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type AnalfabetismoLayoutProps = Omit<AnalfabetismoCardProps, "state"> & {
   states: AnalfabetismoCardStates;
@@ -99,6 +100,10 @@ export const AnalfabetismoEmptyLayout = ({
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <MapCard {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapCard {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );

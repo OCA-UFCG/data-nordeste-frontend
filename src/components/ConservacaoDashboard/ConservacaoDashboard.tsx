@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { ConservacaoAnoField } from "@/components/ConservacaoDashboard/ConservacaoAnoField";
 import { ConservacaoEsferaField } from "@/components/ConservacaoDashboard/ConservacaoEsferaField";
 import { ConservacaoBody } from "@/components/ConservacaoDashboard/ConservacaoLayout";
-import { CONSERVACAO_CONTENT_CLASS } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
+import { ConservacaoVisaoPanel } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
 import {
   CONSERVACAO_CARD_SOURCE,
   CONSERVACAO_VEJA_ANALISE_EMPTY,
@@ -18,7 +18,6 @@ import {
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import type { PosterPanelInfo } from "@/components/ProtoPanel/posterBase";
-import { protoToneStyle } from "@/components/ProtoPanel/protoStyles";
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
@@ -169,10 +168,9 @@ export const ConservacaoDashboard = ({
         stuck={sticky.stuck}
         barRef={sticky.filterRef}
       />
-      <div
-        style={protoToneStyle(CONSERVACAO_TONE)}
-        className={CONSERVACAO_CONTENT_CLASS}
-      >
+      {/* O painel da aba (`role="tabpanel"`) da casca; a barra de filtros
+          fica fora dele, como na aba por unidade e no IDH. */}
+      <ConservacaoVisaoPanel active="geral">
         {showEmpty ? null : (
           <ProtoVejaMais
             analysis={null}
@@ -194,7 +192,7 @@ export const ConservacaoDashboard = ({
           />
         </ProtoCardMenuContext.Provider>
         <ProtoPanelFooter catalogHref={catalogHref} />
-      </div>
+      </ConservacaoVisaoPanel>
     </ProtoToneContext.Provider>
   );
 };

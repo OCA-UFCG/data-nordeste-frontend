@@ -77,6 +77,11 @@ def states_select(layer: str) -> str:
     return f"SELECT uf AS code, estado AS name, uf AS uf, geometry FROM {layer}"
 
 
+def ucs_select(layer: str) -> str:
+    """Código do CNUC e polígono de cada UC; a chave do banco sai do `uc_code` (build.py)."""
+    return f"SELECT cd_cnuc, geometry FROM {layer}"
+
+
 def area_select(area: str, layer: str) -> str:
     return f"SELECT '{area}' AS area, geometry FROM {layer}"
 

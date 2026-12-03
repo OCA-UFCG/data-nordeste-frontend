@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ConservacaoEmPreparacao,
-  ConservacaoVisaoPanel,
   ConservacaoVisaoTabs,
 } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
 import { CONSERVACAO_VISAO_EM_PREPARACAO } from "@/components/ConservacaoDashboard/conservacaoTexts";
@@ -32,17 +31,20 @@ describe("ConservacaoVisaoTabs", () => {
     );
     expect(
       screen.getByRole("tab", { name: "Visão por Unidade de Conservação" }),
-    ).toHaveAttribute("aria-disabled", "true");
+    ).not.toHaveAttribute("aria-disabled", "true");
   });
 
-  it("não navega pela aba desabilitada", () => {
+  it("a aba por unidade leva a `visao=unidade`, mantendo o `uc`", () => {
     render(<ConservacaoVisaoTabs active="geral" />);
 
     fireEvent.click(
       screen.getByRole("tab", { name: "Visão por Unidade de Conservação" }),
     );
 
-    expect(push).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith(
+      "/demo/unidades-de-conservacao?uc=123&visao=unidade",
+      { scroll: false },
+    );
   });
 
   it("a Visão geral leva à URL sem `visao`, mantendo os outros parâmetros", () => {
@@ -62,18 +64,6 @@ describe("ConservacaoVisaoTabs", () => {
     render(<ConservacaoVisaoTabs active="geral" />);
 
     expect(screen.getByRole("tablist").closest(".w-full")).not.toBeNull();
-  });
-});
-
-describe("ConservacaoVisaoPanel", () => {
-  // A Visão geral começa pela barra de filtros fixa, que ocupa a largura
-  // toda: o painel da aba não pode aplicar as margens do conteúdo.
-  it("não aplica margem nem espaçamento ao conteúdo da aba", () => {
-    render(<ConservacaoVisaoPanel>conteúdo</ConservacaoVisaoPanel>);
-
-    const classes = screen.getByRole("tabpanel").className.split(" ");
-
-    expect(classes.filter((name) => /^(px|pt)-/.test(name))).toEqual([]);
   });
 });
 

@@ -33,6 +33,11 @@ const CLEAR_ICON_ONLY_900 =
 // Ícone e nome do painel no resumo do celular (`.fb-tile` do protótipo).
 export type ProtoFilterBarBrand = { icon: ProtoIconName; title: string };
 
+// As duas linhas do resumo do celular quando não são "painel / recorte". Nas
+// Unidades de Conservação o Figma inverte: a UC em negrito ("APA
+// Aldeia-Beberibe") e "Unidade de Conservação" embaixo.
+export type ProtoPhoneSummary = { title: string; caption: string };
+
 // Folha controlada por fora (o painel a abre a partir de um card): as duas
 // props vêm juntas, senão a folha não fecharia. Sem elas, a barra cuida do
 // próprio estado.
@@ -43,6 +48,9 @@ export type ProtoFilterSheetControl =
 export type ProtoFilterBarProps = ProtoFilterSheetControl & {
   summaryTitle: string;
   brand?: ProtoFilterBarBrand;
+
+  // Só com `brand`: troca as duas linhas do resumo do celular.
+  phoneSummary?: ProtoPhoneSummary;
 
   // Também põe a `brand` no início da barra do desktop (`.fb-id`, IDH).
   // "compact": barra com quatro campos (perfil demográfico), em que o nome
@@ -152,14 +160,21 @@ const BarBrand = ({
 const PhoneSummary = ({
   title,
   brand,
+  phoneSummary,
   onOpen,
 }: {
   title: string;
   brand?: ProtoFilterBarBrand;
+  phoneSummary?: ProtoPhoneSummary;
   onOpen: () => void;
 }) =>
   brand ? (
-    <PhoneBrandSummary brand={brand} place={title} onOpen={onOpen} />
+    <PhoneBrandSummary
+      icon={brand.icon}
+      title={phoneSummary?.title ?? brand.title}
+      caption={phoneSummary?.caption ?? title}
+      onOpen={onOpen}
+    />
   ) : (
     <button
       type="button"
@@ -175,12 +190,12 @@ const PhoneSummary = ({
   );
 
 const PhoneBrandSummary = ({
-  brand,
-  place,
+  icon,
+  title,
+  caption,
   onOpen,
-}: {
-  brand: ProtoFilterBarBrand;
-  place: string;
+}: ProtoPhoneSummary & {
+  icon: ProtoIconName;
   onOpen: () => void;
 }) => (
   <button
@@ -189,11 +204,11 @@ const PhoneBrandSummary = ({
     aria-label="Filtros selecionados. Toque para alterar"
     className="hidden min-w-0 flex-1 items-center gap-2 py-1 text-left max-[700px]:flex"
   >
-    <BrandTile icon={brand.icon} />
+    <BrandTile icon={icon} />
     <span className="flex min-w-0 flex-col">
-      <b className="truncate text-[15px] leading-5 font-bold">{brand.title}</b>
+      <b className="truncate text-[15px] leading-5 font-bold">{title}</b>
       <small className="truncate text-[12.5px] leading-4 text-grey-800">
-        {place}
+        {caption}
       </small>
     </span>
   </button>
@@ -209,6 +224,7 @@ const PhoneBrandSummary = ({
 export const ProtoFilterBar = ({
   summaryTitle,
   brand,
+  phoneSummary,
   brandInBar = false,
   fillRow,
   disabled,
@@ -252,6 +268,7 @@ export const ProtoFilterBar = ({
         <PhoneSummary
           title={summaryTitle}
           brand={brand}
+          phoneSummary={phoneSummary}
           onOpen={() => setSheetOpen(true)}
         />
         <button

@@ -212,3 +212,37 @@ describe("ProtoStatCards cell style", () => {
     expect(getByText("1.278").className).not.toContain("mt-auto");
   });
 });
+
+const LONG_TEXT = "Reserva Particular do Patrimônio Natural";
+
+const renderTextValue = (wrapValue?: boolean) =>
+  render(
+    <ProtoCardMenuContext.Provider value={MENU}>
+      <ProtoStatCards
+        label="Números"
+        cells={[
+          { icon: "ecoLeaf", label: "Categoria", value: LONG_TEXT, wrapValue },
+        ]}
+        state="ok"
+        onRetry={() => {}}
+        variant="trio"
+        cellStyle="bigNumber"
+      />
+    </ProtoCardMenuContext.Provider>,
+  );
+
+describe("ProtoStatCards text values", () => {
+  beforeEach(stubPanelBrowserApis);
+
+  it("wraps text values when wrapValue is set", () => {
+    const { getAllByText } = renderTextValue(true);
+
+    expect(getAllByText(LONG_TEXT)[0]).not.toHaveClass("whitespace-nowrap");
+  });
+
+  it("keeps values on one line by default", () => {
+    const { getAllByText } = renderTextValue();
+
+    expect(getAllByText(LONG_TEXT)[0]).toHaveClass("whitespace-nowrap");
+  });
+});

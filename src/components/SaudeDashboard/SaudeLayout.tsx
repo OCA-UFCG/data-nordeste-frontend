@@ -12,6 +12,7 @@ import type { SaudeCardStates } from "@/features/panels/saude/saudeCardState";
 import { SAUDE_YEAR_RANGE } from "@/features/panels/saude/saudePanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type SaudeLayoutProps = Omit<SaudeCardProps, "state"> & {
   states: SaudeCardStates;
@@ -86,6 +87,10 @@ export const SaudeEmptyLayout = ({ onReset, ...props }: SaudeLayoutProps) => (
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <MapCard {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapCard {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );

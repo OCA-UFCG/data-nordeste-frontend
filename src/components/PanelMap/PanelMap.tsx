@@ -4,6 +4,7 @@ import { type ReactNode, useEffect } from "react";
 
 import { BasemapSwitch } from "@/components/PanelMap/BasemapSwitch";
 import { PanelMapLegend } from "@/components/PanelMap/PanelMapLegend";
+import { PanelMapNoDataBadge } from "@/components/PanelMap/PanelMapNoData";
 import { useAreaStates } from "@/components/PanelMap/useAreaStates";
 import {
   PanelMapTooltip,
@@ -260,9 +261,16 @@ const PanelMapStage = ({
         className={frameClass(props.className)}
       >
         {/* IMPORTANT: o maplibre-gl.css força `.maplibregl-map { position: relative }`
-            e anula o `absolute inset-0`; sem `h-full w-full` o contêiner fica com
-            altura 0 e o canvas some. */}
-        <div ref={containerRef} className="absolute inset-0 h-full w-full" />
+            e anula o `absolute inset-0` da classe. Com `relative`, o `h-full` só
+            vale num quadro de altura definida: no de só `min-height` (o
+            PROTO_MAP_FILL_CLASS fora da grade, como no layout "sem dados") o
+            contêiner ficava com altura 0 e o mapa sumia. O `position` inline
+            vence o CSS da lib e o `inset-0` volta a preencher qualquer quadro. */}
+        <div
+          ref={containerRef}
+          className="absolute inset-0 h-full w-full"
+          style={{ position: "absolute" }}
+        />
         {/* WHY sem o switch no chapado: não há ladrilhos para trocar. */}
         {props.variant !== "flat" && (
           <BasemapSwitch
@@ -270,6 +278,7 @@ const PanelMapStage = ({
             onChange={controls.setBasemap}
           />
         )}
+        <PanelMapNoDataBadge />
         <PanelMapTooltip tooltip={tooltip} />
       </div>
       <PanelMapLegend

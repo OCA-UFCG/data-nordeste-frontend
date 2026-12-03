@@ -78,6 +78,33 @@ describe("buildHBarGeometry", () => {
   });
 });
 
+describe("buildHBarGeometry bar size", () => {
+  // Barras grossas da população das UCs (Figma: linhas de 92 px, barra de 76).
+  it("uses the given row and bar heights", () => {
+    const geometry = buildHBarGeometry({
+      width: 500,
+      labelWidth: 120,
+      rows: ROWS,
+      size: { row: 92, bar: 76 },
+    });
+
+    expect(geometry.rows[0].barHeight).toBe(76);
+    expect(geometry.rows[1].y).toBe(4 + 92 + 8);
+    expect(geometry.height).toBe(4 * 2 + 92 * 2);
+  });
+
+  it("keeps the 34/22 rows by default", () => {
+    const geometry = buildHBarGeometry({
+      width: 500,
+      labelWidth: 120,
+      rows: ROWS,
+    });
+
+    expect(geometry.rows[0].barHeight).toBe(22);
+    expect(geometry.height).toBe(4 * 2 + 34 * 2);
+  });
+});
+
 describe("fitHBarLabel", () => {
   it("keeps a label that fits", () => {
     expect(fitHBarLabel("Farmácia", 120)).toBe("Farmácia");
@@ -135,33 +162,6 @@ describe("wrapHBarLabel", () => {
     expect(wrapHBarLabel("Abcdefghijklmnopqrstuvwxyz", 60, 12)).toEqual([
       fitHBarLabel("Abcdefghijklmnopqrstuvwxyz", 60, 12),
     ]);
-  });
-});
-
-describe("buildHBarGeometry compacto", () => {
-  const rows = [
-    { label: "A", value: 2, color: "#000" },
-    { label: "B", value: 1, color: "#000" },
-  ];
-
-  it("usa linhas de 24 px e barras de 16 px", () => {
-    const geometry = buildHBarGeometry({
-      width: 500,
-      labelWidth: 120,
-      rows,
-      compact: true,
-    });
-
-    expect(geometry.rows[1].y - geometry.rows[0].y).toBe(24);
-    expect(geometry.rows[0].barHeight).toBe(16);
-    expect(geometry.height).toBe(4 * 2 + 24 * 2);
-  });
-
-  it("sem compact, mantém 34 px e 22 px", () => {
-    const geometry = buildHBarGeometry({ width: 500, labelWidth: 120, rows });
-
-    expect(geometry.rows[1].y - geometry.rows[0].y).toBe(34);
-    expect(geometry.rows[0].barHeight).toBe(22);
   });
 });
 

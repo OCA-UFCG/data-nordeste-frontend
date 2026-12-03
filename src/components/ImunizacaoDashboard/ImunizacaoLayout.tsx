@@ -15,6 +15,7 @@ import {
 import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
 import type { ImunizacaoCardStates } from "@/features/panels/imunizacao/imunizacaoCardState";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 // `selection`: os filtros pedidos (iguais a `data.filters` fora da navegação):
 // o recorte do mapa já mostra o pedido, e o zoom o devolve pelo `onFiltersChange`.
@@ -100,6 +101,8 @@ export const ImunizacaoEmptyLayout = ({
         <b>ATENÇÃO:</b> não há dados de vacinação para <b>{props.place}</b>.
       </ProtoCardNotice>
     </article>
-    <MapSlot {...props} />
+    <PanelMapNoDataProvider place={props.place}>
+      <MapSlot {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );

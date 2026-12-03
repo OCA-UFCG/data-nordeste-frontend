@@ -7,11 +7,27 @@ const SCALES = [
   { limit: 1e3, suffix: "mil" },
 ] as const;
 
-const decimal = (digits: number) =>
-  new Intl.NumberFormat("pt-BR", {
+// PERF: um formatador por número de casas, criado uma vez. Construir um
+// Intl.NumberFormat custa ~50-90 µs, e formatá-lo depois, ~2 µs. Os painéis
+// formatam milhares de números a cada resposta do servidor (aridez: ~8 300 por
+// clique no mapa, as linhas do tooltip de todos os municípios); com um
+// formatador novo por chamada, a thread principal travava ~0,4 s bem durante
+// o enquadramento animado do mapa, que parava e depois saltava.
+const DECIMAL_FORMATS = new Map<number, Intl.NumberFormat>();
+
+const decimal = (digits: number): Intl.NumberFormat => {
+  const cached = DECIMAL_FORMATS.get(digits);
+
+  if (cached) return cached;
+  const format = new Intl.NumberFormat("pt-BR", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
+
+  DECIMAL_FORMATS.set(digits, format);
+
+  return format;
+};
 
 // `reference` fixa a escala: com o máximo da série, todos os rótulos saem na
 // mesma unidade ("R$ 0,52 tri" ... "R$ 1,51 tri", como no Power BI do PIB).

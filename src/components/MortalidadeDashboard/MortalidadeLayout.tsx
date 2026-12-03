@@ -13,6 +13,7 @@ import type { MortalidadeCardStates } from "@/features/panels/mortalidade/mortal
 import { MORTALIDADE_YEAR_RANGE } from "@/features/panels/mortalidade/mortalidadePanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type MortalidadeLayoutProps = Omit<MortalidadeCardProps, "state"> & {
   states: MortalidadeCardStates;
@@ -102,6 +103,10 @@ export const MortalidadeEmptyLayout = ({
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <MapCard {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapCard {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );

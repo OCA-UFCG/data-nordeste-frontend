@@ -12,6 +12,7 @@ import type { AridezCardStates } from "@/features/panels/aridez/aridezCardState"
 import { ARIDEZ_YEAR_RANGE } from "@/features/panels/aridez/aridezPanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type AridezLayoutProps = Omit<AridezCardProps, "state"> & {
   states: AridezCardStates;
@@ -85,6 +86,10 @@ export const AridezEmptyLayout = ({ onReset, ...props }: AridezLayoutProps) => (
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <MapCard {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapCard {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );

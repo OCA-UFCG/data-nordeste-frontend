@@ -184,5 +184,17 @@ class CheckExpectedFilesTest(unittest.TestCase):
         self.assertIn("ausente", issues[0]["problema"])
 
 
+class RepeatedUcIssuesTest(unittest.TestCase):
+    def test_lists_the_repeated_units(self):
+        issues = checks.repeated_uc_issues("ucs.shp", ["244598", "310403"])
+
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(issues[0]["campo"], "cd_cnuc")
+        self.assertIn("244598, 310403", issues[0]["evidencia"])
+
+    def test_no_issue_without_repeats(self):
+        self.assertEqual(checks.repeated_uc_issues("ucs.shp", []), [])
+
+
 if __name__ == "__main__":
     unittest.main()

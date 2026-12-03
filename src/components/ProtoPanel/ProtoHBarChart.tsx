@@ -13,6 +13,7 @@ import {
   fitHBarLabel,
   wrapHBarLabel,
   type HBarGeometry,
+  type HBarSize,
   type HBarRow,
 } from "@/features/panels/hbarChart";
 
@@ -61,12 +62,11 @@ export type ProtoHBarChartProps = {
   // Escala do comprimento das barras (`HBarChartInput.scale`); padrão linear.
   scale?: "linear" | "log";
 
-  // Linhas de 24 px no gráfico largo (`HBarChartInput.compact`). No estreito
-  // ficam as de sempre: o nome em duas linhas precisa da altura.
-  compact?: boolean;
+  // Altura da linha e da barra (`HBarSize`); sem ela, as barras finas padrão.
+  size?: HBarSize;
 
   // No gráfico estreito (celular), o nome em cima da barra, à esquerda, e a
-  // barra a partir da borda (`HBarChartInput.labelsAbove`).
+  // barra a partir da borda (`HBarChartInput.labelsAbove`, que ignora `size`).
   labelsAboveNarrow?: boolean;
   svgRef?: Ref<SVGSVGElement>;
 };
@@ -280,7 +280,7 @@ const useHBarLayout = (props: ProtoHBarChartProps) => {
         reference: props.reference?.value,
         valueRoom: valueRoomFor(props.valueRoom, narrow),
         scale: props.scale,
-        compact: !narrow && props.compact,
+        size: props.size,
         labelsAbove: narrow && props.labelsAboveNarrow,
       })
     : null;

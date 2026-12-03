@@ -357,7 +357,7 @@ describe("ProtoGauge", () => {
   });
 });
 
-describe("ProtoHBarChart compacto", () => {
+describe("ProtoHBarChart wrapLabels narrow", () => {
   const LONG =
     "Área de Proteção Ambiental Dunas e Veredas do Baixo Médio São Francisco";
   const renderBars = () =>
@@ -372,23 +372,19 @@ describe("ProtoHBarChart compacto", () => {
         valueLabel="Área"
         formatValue={String}
         wrapLabels="narrow"
-        compact
       />,
     );
-  const rects = () => [...document.querySelectorAll("svg rect")];
 
-  it("no gráfico largo usa barras de 16 px e o nome numa linha", () => {
+  it("no gráfico largo deixa o nome numa linha, com reticências", () => {
     renderBars();
 
-    expect(rects()[0].getAttribute("height")).toBe("16");
     expect(document.querySelectorAll("svg tspan")).toHaveLength(0);
   });
 
-  it("no estreito volta às barras de 22 px e quebra o nome", () => {
+  it("no estreito quebra o nome em duas linhas", () => {
     stubChartWidth(400);
     renderBars();
 
-    expect(rects()[0].getAttribute("height")).toBe("22");
     expect(document.querySelectorAll("svg tspan").length).toBeGreaterThan(0);
   });
 });
