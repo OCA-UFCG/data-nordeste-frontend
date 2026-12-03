@@ -165,6 +165,42 @@ describe("wrapHBarLabel", () => {
   });
 });
 
+describe("buildHBarGeometry com o nome acima da barra", () => {
+  const LONG =
+    "Área de Proteção Ambiental de Upaon-Açu / Miritiba / Alto Preguiças e a Plataforma Continental do Litoral Norte";
+  const geometry = buildHBarGeometry({
+    width: 300,
+    labelWidth: 120,
+    labelsAbove: true,
+    rows: [
+      { label: LONG, value: 2, color: "#000" },
+      { label: "Parque", value: 1, color: "#000" },
+    ],
+  });
+
+  it("começa a barra na borda e põe o nome em cima, à esquerda", () => {
+    const [first] = geometry.rows;
+
+    expect(first.barX).toBe(0);
+    expect(first.above?.y).toBeLessThan(first.y);
+  });
+
+  it("quebra o nome longo em até duas linhas, com reticências", () => {
+    const [first, second] = geometry.rows;
+
+    expect(first.above?.lines).toHaveLength(2);
+    expect(first.above?.lines[1].endsWith("…")).toBe(true);
+    expect(second.above?.lines).toEqual(["Parque"]);
+  });
+
+  it("dá mais altura à linha de nome em duas linhas", () => {
+    const [first, second] = geometry.rows;
+
+    expect(second.y - first.y).toBeGreaterThan(40);
+    expect(geometry.height).toBeGreaterThan(second.y + second.barHeight);
+  });
+});
+
 describe("buildHBarGeometry com escala log", () => {
   // O valor médio da exportação: o ouro vale ~40 vezes o segundo produto.
   const VALOR_MEDIO = [

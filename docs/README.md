@@ -1715,6 +1715,42 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   sum only after grouping by `cd_cnuc`.
 - Both tabs drop the "Fonte dos dados" line, following the team decision of
   30/11/2026.
+- **Visão geral** (second PR). Design and decisions:
+  `docs/superpowers/specs/2026-12-02-painel-unidades-conservacao-design.md`.
+  Cards: two big numbers, cumulative area, the 15 largest areas, management
+  plan donut and area by category of each management group.
+  - Data: every count and sum filters the rows first and then deduplicates
+    by `cd_cnuc` (`ucsCte` in `conservacaoSql.ts`). Rows of municipalities
+    without any area have `cd_cnuc` null and stay out. `sigla_uf` comes from
+    `mun_uf` ("Recife (PE)"); the place options read a `DISTINCT` view.
+  - `area_ha` is the whole protected area. With Estado or Município chosen,
+    an area crossing the border counts with its full size; the base has no
+    area per municipality (outside this repo).
+  - Filters: Ano is a checklist of the years with an area created in the
+    chosen Área (read from the base, as the Power BI slider); every card
+    except the cumulative one counts only the areas created in the checked
+    years (`ano_uc = ANY(anos)`). The list starts all checked, with a "Todos"
+    row that checks or unchecks every year (`MultiSelectCombobox`
+    `allLabel`). URL: none for all, `?ano=1946&ano=2006` for some,
+    `?ano=nenhum` for none (notice with "Marcar todos os anos"); years
+    without a creation in the Área are dropped. Esfera is Federal /
+    Estadual / Municipal or Todos.
+  - The cumulative card ignores the checked years and has one point per
+    creation year on a time-proportional axis, as in the Power BI and the
+    Figma.
+  - Shared, all opt-in: `ProtoTerritorialFilters` `extraFields.year` (the
+    panel's own Ano field) and `extraFields.trailing` (after Município);
+    `useTerritorialPanel` `buildSearch`/`defaults`; `MultiSelectCombobox`
+    `allLabel`; `ProtoLineChart` `timeAxis` (decade ticks, `narrowTicks` on
+    phones, straight segments), `dotMarkers` and `formatLastLabel`;
+    `ProtoHBarChart` `wrapLabels="narrow"` and `labelsAboveNarrow` (the
+    15 largest use the `size` of the by-unit tab with 24 px rows); `ProtoDonutChart` `legend="row"` (a column on
+    narrow cards). The share link uses `search` and `extraChips` of
+    `useProtoCardMenuValue`.
+  - Nordeste, all years (02/12/2026): 738 areas, 25.058.850,15 ha; plano de
+    manejo Sim 140, Não 473, Sem informação 125, matching the Figma. ⓘ texts
+    come from the navigable prototype; "Veja análise" says the analysis is
+    in preparation.
 
 ## Protected Areas Panel Demo: by-unit tab (`?visao=unidade`)
 

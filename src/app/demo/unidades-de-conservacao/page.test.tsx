@@ -1,8 +1,8 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ConservacaoDemoPage from "@/app/demo/unidades-de-conservacao/page";
+import { ConservacaoDashboard } from "@/components/ConservacaoDashboard/ConservacaoDashboard";
 import { ConservacaoUnidadeDashboard } from "@/components/ConservacaoDashboard/ConservacaoUnidadeDashboard";
-import { ConservacaoEmPreparacao } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
 import type { ConservacaoUnidadePanelData } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 // Banco da aba por unidade: uma UC só, a APA Aldeia-Beberibe, ou a falha da
@@ -75,11 +75,30 @@ describe("ConservacaoDemoPage", () => {
     expect(dashboardProps(page)?.failed).toBe(false);
   });
 
-  it("keeps the overview placeholder without ?visao", async () => {
+  it("renders the overview without ?visao and keeps the unit tab closed", async () => {
     const page = await renderPage({ uc: "261928" });
+    const overview = findElement(page, ConservacaoDashboard);
 
     expect(findElement(page, ConservacaoUnidadeDashboard)).toBeUndefined();
-    expect(findElement(page, ConservacaoEmPreparacao)).toBeDefined();
+    expect(overview?.props).toMatchObject({
+      failed: false,
+      data: { filters: { area: "nordeste" } },
+    });
+  });
+
+  it("shows the overview error state when the database fails", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    dataDb.failure = new Error("tunnel down");
+    const page = await renderPage({ ano: "1946" });
+
+    expect(findElement(page, ConservacaoDashboard)?.props).toMatchObject({
+      failed: true,
+      data: { filters: { anos: [1946] }, resumo: null },
+    });
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("conservacao_demo_query_failed"),
+    );
   });
 
   it("shows the error state when the database fails", async () => {

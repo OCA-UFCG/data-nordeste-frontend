@@ -160,6 +160,32 @@ const DonutHtmlLegend = ({ arcs, props }: DonutPartProps) => (
   </ul>
 );
 
+// Legenda em linha (`legend="row"`): bolinha, nome e o valor com a fatia em
+// negrito. Em coluna no card estreito (Figma mobile) e numa linha a partir
+// de 480 px, quebrando se não couber.
+const DonutRowLegend = ({ arcs, props }: DonutPartProps) => (
+  <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-xs text-grey-1100 @[480px]:flex-row @[480px]:flex-wrap @[480px]:justify-center @[480px]:gap-x-5">
+    {arcs.map((arc) => (
+      <li
+        key={props.slices[arc.index].key}
+        className="flex items-center gap-1.5"
+      >
+        <i
+          className="size-2.5 rounded-full"
+          style={{ background: props.slices[arc.index].color }}
+        />
+        <span>{props.slices[arc.index].label}</span>
+        <b className="font-semibold [font-variant-numeric:tabular-nums]">
+          {sliceAmount(props, arc)}
+        </b>
+      </li>
+    ))}
+  </ul>
+);
+
+const isRowLegend = (props: ProtoDonutChartProps) =>
+  props.variant === "center" && props.legend === "row";
+
 type DonutFrame = {
   viewBox: string;
   sizeClass: string;
@@ -175,6 +201,14 @@ const donutFrame = (props: ProtoDonutChartProps, width: number): DonutFrame => {
     return {
       viewBox: DONUT_RING_VIEWBOX,
       sizeClass: "size-[180px]",
+      donutX: 0,
+      table: null,
+    };
+  }
+  if (props.legend === "row") {
+    return {
+      viewBox: DONUT_RING_VIEWBOX,
+      sizeClass: "h-auto w-[min(100%,260px)]",
       donutX: 0,
       table: null,
     };
@@ -214,7 +248,9 @@ const DonutCenterParts = ({
   return (
     <>
       <g transform={`translate(${frame.donutX} 0)`}>
-        {frame.table ? null : <DonutArcLabels arcs={arcs} props={props} />}
+        {frame.table || isRowLegend(props) ? null : (
+          <DonutArcLabels arcs={arcs} props={props} />
+        )}
         <DonutCenterText
           value={props.centerValue}
           caption={props.centerCaption}
@@ -222,7 +258,8 @@ const DonutCenterParts = ({
       </g>
       {frame.table ? (
         <DonutTableLegend arcs={arcs} props={props} layout={frame.table} />
-      ) : (
+      ) : null}
+      {frame.table || isRowLegend(props) ? null : (
         <DonutSvgLegend arcs={arcs} props={props} />
       )}
     </>
@@ -237,7 +274,9 @@ const FramedDonutChart = ({ svgRef, ...props }: ProtoDonutChartProps) => {
 
   return (
     <div ref={boxRef} className="@container">
-      <div className="flex flex-col items-center justify-center gap-4 py-2 @[480px]:flex-row @[480px]:gap-6">
+      <div
+        className={`flex flex-col items-center justify-center gap-4 py-2 ${isRowLegend(props) ? "" : "@[480px]:flex-row @[480px]:gap-6"}`}
+      >
         <svg
           ref={svgRef}
           viewBox={frame.viewBox}
@@ -253,6 +292,9 @@ const FramedDonutChart = ({ svgRef, ...props }: ProtoDonutChartProps) => {
         </svg>
         {props.variant === "list" ? (
           <DonutHtmlLegend arcs={arcs} props={props} />
+        ) : null}
+        {isRowLegend(props) ? (
+          <DonutRowLegend arcs={arcs} props={props} />
         ) : null}
       </div>
       {hover ? <DonutTooltip hover={hover} props={props} /> : null}

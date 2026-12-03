@@ -18,6 +18,8 @@ import {
   buildLineGeometry,
   type LineChartGeometry,
   type LinePoint,
+  LINE_NARROW_WIDTH,
+  type LineTimeAxis,
   type LineValues,
 } from "@/features/panels/lineChart";
 
@@ -26,6 +28,7 @@ import {
 const MARKER_RADIUS = 4.5;
 const HIT_RADIUS = 11;
 const LINE_WIDTH = 2.5;
+const DOT_LINE_WIDTH = 2;
 
 // Literal: a imagem baixada não enxerga as variáveis CSS do painel.
 const MARKER_RING = "#ffffff";
@@ -52,6 +55,17 @@ export type ProtoLineChartProps = {
   // Teto mínimo do eixo (`LineChartInput.minMax`).
   minMax?: number;
 
+  // Eixo x proporcional ao tempo, com retas e só as marcas pedidas
+  // (`LineChartInput.timeAxis`). Sem ele, uma categoria por vão igual.
+  timeAxis?: LineTimeAxis;
+
+  // Pontos cheios e pequenos na cor da série, sem o anel branco, e linha
+  // mais fina (Figma das Unidades de Conservação, com um ponto por ano).
+  dotMarkers?: boolean;
+
+  // Valor escrito acima do último ponto da primeira série ("25,06 Mi").
+  formatLastLabel?: (value: number) => string;
+
   // Pinta a área sob cada curva na cor da série, mais clara (a série mensal
   // da exportação).
   area?: boolean;
@@ -65,24 +79,36 @@ export type ProtoLineChartProps = {
 
 type LineHover = { point: LinePoint } & TooltipAt;
 
+type MarkerLook = { radius: number; ring: boolean };
+
+const RING_MARKER: MarkerLook = { radius: MARKER_RADIUS, ring: true };
+
+// Pontos cheios (`dotMarkers`): 3,5 px no largo e 2,2 px no celular, como os
+// `<circle>` do acumulado do protótipo.
+const dotMarker = (narrow: boolean): MarkerLook => ({
+  radius: narrow ? 2.2 : 3.5,
+  ring: false,
+});
+
 type MarkerProps = {
   point: LinePoint;
   color: string;
   name: string;
+  look: MarkerLook;
   onHover: (hover: LineHover | null) => void;
 };
 
 // O círculo transparente maior recebe ponteiro e foco; no foco ele ganha o
 // contorno, que serve de anel de foco em volta do marcador.
-const LineMarker = ({ point, color, name, onHover }: MarkerProps) => (
+const LineMarker = ({ point, color, name, look, onHover }: MarkerProps) => (
   <g>
     <circle
       cx={point.x}
       cy={point.y}
-      r={MARKER_RADIUS}
+      r={look.radius}
       fill={color}
-      stroke={MARKER_RING}
-      strokeWidth={1.5}
+      stroke={look.ring ? MARKER_RING : undefined}
+      strokeWidth={look.ring ? 1.5 : undefined}
     />
     <circle
       cx={point.x}
@@ -110,6 +136,36 @@ const LineMarker = ({ point, color, name, onHover }: MarkerProps) => (
 
 const markerName = (props: ProtoLineChartProps, point: LinePoint): string =>
   `${props.series[point.series].label} · ${props.categories[point.category]}: ${props.formatValue(point.value)}`;
+
+// O último ponto da primeira série visível, para o `formatLastLabel`.
+const LastLabel = ({
+  geometry,
+  props,
+  narrow,
+}: {
+  geometry: LineChartGeometry;
+  props: ProtoLineChartProps;
+  narrow: boolean;
+}) => {
+  const last = geometry.points
+    .filter((point) => point.series === geometry.points[0]?.series)
+    .at(-1);
+
+  if (!last || !props.formatLastLabel) return null;
+
+  return (
+    <text
+      x={last.x + 4}
+      y={last.y - 9}
+      textAnchor="end"
+      fontSize={narrow ? 10.5 : 12}
+      fontWeight={600}
+      fill="#1b1a1c"
+    >
+      {props.formatLastLabel(last.value)}
+    </text>
+  );
+};
 
 // Opacidade da área sob a curva: o laranja da linha vira o pêssego do Figma.
 const AREA_OPACITY = 0.4;
@@ -170,37 +226,44 @@ const LinePlot = ({
   geometry: LineChartGeometry;
   props: ProtoLineChartProps;
   onHover: (hover: LineHover | null) => void;
-}) => (
-  <>
-    <ProtoChartAxis
-      geometry={{ ...geometry, labels: geometry.categories }}
-      formatTick={props.formatTick}
-    />
-    <LineAreas geometry={geometry} props={props} />
-    {geometry.paths.map((path) => (
-      <path
-        key={path.series}
-        d={path.d}
-        fill="none"
-        stroke={props.series[path.series].color}
-        strokeWidth={LINE_WIDTH}
-        strokeLinecap="round"
+}) => {
+  const narrow = geometry.width < LINE_NARROW_WIDTH;
+  const look = props.dotMarkers ? dotMarker(narrow) : RING_MARKER;
+
+  return (
+    <>
+      <ProtoChartAxis
+        geometry={{ ...geometry, labels: geometry.categories }}
+        formatTick={props.formatTick}
       />
-    ))}
-    {geometry.points.map((point) => (
-      <LineMarker
-        key={`${point.series}-${point.category}`}
-        point={point}
-        color={props.series[point.series].color}
-        name={markerName(props, point)}
-        onHover={onHover}
-      />
-    ))}
-    {props.formatPointLabel ? (
-      <PointLabels points={geometry.points} format={props.formatPointLabel} />
-    ) : null}
-  </>
-);
+      <LineAreas geometry={geometry} props={props} />
+      {geometry.paths.map((path) => (
+        <path
+          key={path.series}
+          d={path.d}
+          fill="none"
+          stroke={props.series[path.series].color}
+          strokeWidth={props.dotMarkers ? DOT_LINE_WIDTH : LINE_WIDTH}
+          strokeLinecap="round"
+        />
+      ))}
+      {geometry.points.map((point) => (
+        <LineMarker
+          key={`${point.series}-${point.category}`}
+          point={point}
+          color={props.series[point.series].color}
+          name={markerName(props, point)}
+          look={look}
+          onHover={onHover}
+        />
+      ))}
+      {props.formatPointLabel ? (
+        <PointLabels points={geometry.points} format={props.formatPointLabel} />
+      ) : null}
+      <LastLabel geometry={geometry} props={props} narrow={narrow} />
+    </>
+  );
+};
 
 // O tooltip guarda o ponto, não só os índices: se as séries mudam com ele
 // aberto (outro território), os índices antigos podem não existir mais.
@@ -252,6 +315,7 @@ export const ProtoLineChart = ({ svgRef, ...props }: ProtoLineChartProps) => {
         series: props.series.map((item) => item.values),
         visible: legend.visible,
         minMax: props.minMax,
+        timeAxis: props.timeAxis,
       })
     : null;
 

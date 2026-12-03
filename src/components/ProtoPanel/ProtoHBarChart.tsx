@@ -9,6 +9,7 @@ import { PROTO_CHART_FONT } from "@/components/ProtoPanel/protoStyles";
 import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildHBarGeometry,
+  HBAR_ABOVE_LINE_HEIGHT,
   fitHBarLabel,
   wrapHBarLabel,
   type HBarGeometry,
@@ -55,13 +56,18 @@ export type ProtoHBarChartProps = {
   // Nome longo em até duas linhas, quebrando entre palavras ("Cedro de São
   // João" / "(SE)"), em vez de cortado com "…". Para nomes de município, que
   // no celular perdem a UF no corte.
-  wrapLabels?: boolean;
+  // `"narrow"`: só no gráfico estreito (celular); no largo, uma linha com "…".
+  wrapLabels?: boolean | "narrow";
 
   // Escala do comprimento das barras (`HBarChartInput.scale`); padrão linear.
   scale?: "linear" | "log";
 
   // Altura da linha e da barra (`HBarSize`); sem ela, as barras finas padrão.
   size?: HBarSize;
+
+  // No gráfico estreito (celular), o nome em cima da barra, à esquerda, e a
+  // barra a partir da borda (`HBarChartInput.labelsAbove`, que ignora `size`).
+  labelsAboveNarrow?: boolean;
   svgRef?: Ref<SVGSVGElement>;
 };
 
@@ -72,6 +78,23 @@ const LABEL_LINE_HEIGHT = 14;
 // com "…" ou, com `wrap`, em até duas linhas centradas na barra.
 // INTENTIONAL: numa linha só, o mesmo `<text>` de antes (sem `<tspan>`), para
 // o SVG dos outros painéis não mudar.
+// Nome em cima da barra (`labelsAbove`): à esquerda, uma linha por `tspan`.
+const AboveLabel = ({
+  above,
+}: {
+  above: NonNullable<HBarGeometry["above"]>;
+}) => (
+  <text x={0} y={above.y} textAnchor="start" fontSize={12} fill={INK}>
+    {above.lines.length === 1
+      ? above.lines[0]
+      : above.lines.map((line, index) => (
+          <tspan key={line} x={0} dy={index === 0 ? 0 : HBAR_ABOVE_LINE_HEIGHT}>
+            {line}
+          </tspan>
+        ))}
+  </text>
+);
+
 const RowLabel = ({
   row,
   labelWidth,
@@ -153,12 +176,16 @@ const HBarRows = ({
         }
         onPointerLeave={() => onHover(null)}
       >
-        <RowLabel
-          row={row}
-          labelWidth={labelWidth}
-          narrow={narrow}
-          wrap={wrap}
-        />
+        {row.above ? (
+          <AboveLabel above={row.above} />
+        ) : (
+          <RowLabel
+            row={row}
+            labelWidth={labelWidth}
+            narrow={narrow}
+            wrap={wrap}
+          />
+        )}
         <rect
           x={row.barX}
           y={row.y}
@@ -254,11 +281,17 @@ const useHBarLayout = (props: ProtoHBarChartProps) => {
         valueRoom: valueRoomFor(props.valueRoom, narrow),
         scale: props.scale,
         size: props.size,
+        labelsAbove: narrow && props.labelsAboveNarrow,
       })
     : null;
 
   return { ref, narrow, labelWidth, geometry };
 };
+
+const wrapsLabels = (
+  wrapLabels: ProtoHBarChartProps["wrapLabels"],
+  narrow: boolean,
+): boolean => (wrapLabels === "narrow" ? narrow : wrapLabels ?? false);
 
 // Título do balão: a linha (ou a descrição dela) e a nota, se houver.
 const tooltipTitle = (props: ProtoHBarChartProps, row: HBarRow) => {
@@ -306,7 +339,7 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
             formatValue={props.formatValue}
             note={narrow ? undefined : props.note}
             narrow={narrow}
-            wrap={props.wrapLabels ?? false}
+            wrap={wrapsLabels(props.wrapLabels, narrow)}
             onHover={setHover}
           />
         </svg>

@@ -130,3 +130,87 @@ describe("ProtoTerritorialFilters years", () => {
     ).toBeGreaterThan(0);
   });
 });
+
+const EXTENDED = {
+  ...DATA,
+  filters: { ...DATA.filters, ano: 0, esfera: "Federal" },
+};
+
+const renderExtended = (onChange = vi.fn(), data = EXTENDED) => {
+  render(
+    <ProtoTerritorialFilters
+      data={data}
+      years={[]}
+      summaryTitle="Nordeste · todos os anos"
+      extraFields={{
+        year: () => <span data-testid="ano-proprio">Ano do painel</span>,
+        trailing: () => <span data-testid="campo-extra">Esfera</span>,
+      }}
+      onChange={onChange}
+      onClear={vi.fn()}
+      isDefault={false}
+      top={0}
+      stuck={false}
+      barRef={createRef<HTMLDivElement>()}
+    />,
+  );
+
+  return onChange;
+};
+
+describe("ProtoTerritorialFilters extensions", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("sem year nem trailing a barra fica como antes", () => {
+    renderBar();
+    fireEvent.click(screen.getAllByRole("button", { name: /^Ano/ })[0]);
+
+    expect(screen.queryByRole("button", { name: "Todos" })).toBeNull();
+    expect(screen.queryByTestId("ano-proprio")).toBeNull();
+    expect(screen.queryByTestId("campo-extra")).toBeNull();
+  });
+
+  it("year troca o Ano padrão pelo campo do painel, no primeiro lugar", () => {
+    renderExtended();
+    const [ano] = screen.getAllByTestId("ano-proprio");
+    const [estado] = screen.getAllByRole("button", { name: /^Estado/ });
+
+    expect(screen.queryByRole("button", { name: /^Ano/ })).toBeNull();
+    expect(
+      ano.compareDocumentPosition(estado) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("trailing aparece depois do Município", () => {
+    renderExtended();
+    const [extra] = screen.getAllByTestId("campo-extra");
+    const [municipio] = screen.getAllByRole("button", { name: /^Município/ });
+
+    expect(
+      municipio.compareDocumentPosition(extra) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("trocar o Estado mantém campos extras do filtro", () => {
+    vi.useFakeTimers();
+    const onChange = renderExtended();
+
+    pick(/^Estado/, "Paraíba");
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      ano: 0,
+      area: "nordeste",
+      esfera: "Federal",
+      uf: ["PB"],
+    });
+  });
+
+  it("usa o summaryTitle no resumo do celular", () => {
+    renderExtended();
+
+    expect(
+      screen.getAllByText("Nordeste · todos os anos").length,
+    ).toBeGreaterThan(0);
+  });
+});

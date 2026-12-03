@@ -15,16 +15,25 @@ import {
   type YearRange,
 } from "@/features/panels/territorialFilters";
 
-export type TerritorialPanelOptions<Card extends string> = {
+export type TerritorialPanelOptions<
+  Card extends string,
+  F extends TerritorialFilters = TerritorialFilters,
+> = {
   range: YearRange;
   failed: boolean;
+
+  // Para filtros além dos territoriais (a Esfera das Unidades de
+  // Conservação): a URL e o "Limpar". Sem eles, `buildTerritorialSearch` e
+  // `defaultTerritorialFilters` da `range`.
+  buildSearch?: (filters: F) => string;
+  defaults?: F;
 
   // `loading.tsx`: todos os cards em esqueleto (`loadingStates`).
   loading: boolean;
   loadingStates: Record<Card, PanelCardState>;
   resolveStates: (
-    status: PanelLoadRequest<TerritorialFilters>,
-    current: TerritorialFilters,
+    status: PanelLoadRequest<F>,
+    current: F,
   ) => Record<Card, PanelCardState>;
 };
 
@@ -35,17 +44,24 @@ export type TerritorialPanelOptions<Card extends string> = {
  *
  * @example const panel = useTerritorialPanel(data.filters, { range: SAUDE_YEAR_RANGE, failed, loading, loadingStates, resolveStates: resolveSaudeCardStates });
  */
-export const useTerritorialPanel = <Card extends string>(
-  current: TerritorialFilters,
-  options: TerritorialPanelOptions<Card>,
+export const useTerritorialPanel = <
+  Card extends string,
+  F extends TerritorialFilters = TerritorialFilters,
+>(
+  current: F,
+  options: TerritorialPanelOptions<Card, F>,
 ) => {
-  const { range, failed, loading } = options;
+  const { range, failed, loading, buildSearch: customSearch } = options;
 
   // WHY useCallback: `usePanelNavigation` refaz o `applyFilters` quando o
-  // `buildSearch` muda; uma função nova a cada render o refaria sempre.
+  // `buildSearch` muda; uma função nova a cada render o refaria sempre. Quem
+  // passa `buildSearch` deve passar uma função estável (de módulo).
   const buildSearch = useCallback(
-    (filters: TerritorialFilters) => buildTerritorialSearch(filters, range),
-    [range],
+    (filters: F) =>
+      customSearch
+        ? customSearch(filters)
+        : buildTerritorialSearch(filters, range),
+    [range, customSearch],
   );
   const { isPending, pathname, applyFilters } = usePanelNavigation(buildSearch);
   const { retrying, retry } = useProtoRetry();
@@ -57,7 +73,8 @@ export const useTerritorialPanel = <Card extends string>(
   const states = loading
     ? options.loadingStates
     : options.resolveStates({ failed, retrying, pending }, current);
-  const reset = () => request(defaultTerritorialFilters(range));
+  const reset = () =>
+    request(options.defaults ?? (defaultTerritorialFilters(range) as F));
 
   return { pathname, retry, selection, request, states, reset };
 };

@@ -25,12 +25,17 @@ export const InsideDialogContext = createContext(false);
 const APPLY_DELAY_MS = 400;
 const MAX_RENDERED = 100;
 
+// Com `allLabel`, nada marcado é "Nenhum" (não "Todos") e tudo marcado é o
+// `allLabel`: a lista começa toda marcada.
 const summarize = (
   values: string[],
   options: SelectOption[],
   plural: string,
   emptyLabel = "Todos",
+  allLabel?: string,
 ) => {
+  if (allLabel && values.length === 0) return "Nenhum";
+  if (allLabel && values.length === options.length) return allLabel;
   if (values.length === 0) return emptyLabel;
   if (values.length > 1) return `${values.length} ${plural}`;
 
@@ -145,6 +150,25 @@ const RenderedCountNotice = ({ total }: { total: number }) =>
     </p>
   ) : null;
 
+// Linha "Todos" (`allLabel`) no topo da lista: marcada quando todas estão;
+// marcar marca todas, desmarcar desmarca todas.
+const AllCheckbox = ({
+  label,
+  checked,
+  onToggle,
+}: {
+  label: string;
+  checked: boolean;
+  onToggle: () => void;
+}) => (
+  <OptionCheckbox
+    option={{ value: "", label }}
+    checked={checked}
+    disabled={false}
+    onToggle={onToggle}
+  />
+);
+
 type OptionListProps = {
   label: string;
   options: SelectOption[];
@@ -230,6 +254,8 @@ const useComboboxSelection = (
     setSelected(next);
     schedule(next);
   };
+  const toggleAll = (all: string[]) =>
+    update(selected.length === all.length ? [] : all);
   const toggle = (value: string) => {
     if (single && required && selected.includes(value)) return;
     if (single) return update(selected.includes(value) ? [] : [value]);
@@ -241,7 +267,7 @@ const useComboboxSelection = (
     );
   };
 
-  return { selected, full, update, toggle, flush };
+  return { selected, full, update, toggle, toggleAll, flush };
 };
 
 // Padrão do filtro do PIB; o painel do protótipo troca a classe inteira por `triggerClassName`.
@@ -335,6 +361,11 @@ type MultiSelectComboboxProps = ComboboxLook & {
   // Texto do botão sem escolha; o padrão é "Todos" (feminino: a Seção da
   // exportação diz "Todas").
   emptyLabel?: string;
+
+  // Linha de marcar/desmarcar todas no topo, com este rótulo (sem `single`):
+  // o resumo mostra o rótulo com tudo marcado e "Nenhum" sem nada, e o
+  // "Limpar seleção" sai (os anos das Unidades de Conservação).
+  allLabel?: string;
 };
 
 // Abrir ou fechar zera a busca; fechar aplica na hora o que estava pendente.
@@ -353,7 +384,7 @@ const usePopoverState = (flush: () => void) => {
 
 type ComboboxPanelProps = Pick<
   MultiSelectComboboxProps,
-  "label" | "plural" | "options" | "max" | "single" | "required"
+  "label" | "plural" | "options" | "max" | "single" | "required" | "allLabel"
 > & {
   selection: ReturnType<typeof useComboboxSelection>;
   search: string;
@@ -379,6 +410,15 @@ const ComboboxPanel = (props: ComboboxPanelProps) => {
       className="flex max-h-[max(11rem,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width) min-w-72 flex-col gap-2 bg-white p-2"
     >
       <OptionSearch label={label} search={search} onSearch={props.onSearch} />
+      {props.allLabel && !search ? (
+        <AllCheckbox
+          label={props.allLabel}
+          checked={selection.selected.length === options.length}
+          onToggle={() =>
+            selection.toggleAll(options.map((option) => option.value))
+          }
+        />
+      ) : null}
       <OptionList
         label={label}
         options={visible}
@@ -392,7 +432,7 @@ const ComboboxPanel = (props: ComboboxPanelProps) => {
         max={props.max}
         plural={props.plural}
       />
-      {!props.required && selection.selected.length > 0 && (
+      {!props.required && !props.allLabel && selection.selected.length > 0 && (
         <ClearSelectionButton onClear={() => selection.update([])} />
       )}
     </PopoverContent>
@@ -420,6 +460,7 @@ export const MultiSelectCombobox = (props: MultiSelectComboboxProps) => {
     props.options,
     props.plural,
     props.emptyLabel,
+    props.allLabel,
   );
 
   return (
@@ -451,6 +492,7 @@ export const MultiSelectCombobox = (props: MultiSelectComboboxProps) => {
           max={props.max}
           single={props.single}
           required={props.required}
+          allLabel={props.allLabel}
           selection={selection}
           search={popover.search}
           onSearch={popover.setSearch}
