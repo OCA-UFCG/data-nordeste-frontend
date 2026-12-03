@@ -619,7 +619,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Aridez, Analfabetismo, Alfabetização quilombola and indígena,
   Estabelecimentos de saúde, População em situação de rua, População
   quilombola, Imunização, Cisternas, Destino do lixo, Mortalidade infantil,
-  Esgotamento sanitário and Exportação; FNE and the
+  Esgotamento sanitário, Exportação and Inova Cultura; FNE and the
   `-powerbi` variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
@@ -1656,3 +1656,55 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   its August is an older SECEX revision (FOB Nordeste 3.010.264.161 vs
   2.938.269.285 in the Power BI, which has data up to October). That is the
   data load, not the panel.
+
+## Inova Cultura Panel Demo (`/demo/inova-cultura`)
+
+- Replaces the Power BI `inova_cultura` panel (Contentful entry
+  `inova_cultura`, macrotheme "Cultura"). Reference: Figma "Data Nordeste 2.0
+  (cópia)" → "Novos painéis" → section "Principais resultados do edital Inova
+  Cultura" (4 frames + 4 "Seleção por…" dialogs) and the `inova` prototype.
+  Code: `features/panels/inovaCultura/` (data, filters, selectors, map
+  classes, labels and card state in `inovaCulturaRecorte.ts`, map and funnel
+  geometry) and `components/InovaCulturaDashboard/`
+  (copy in `inovaCulturaTexts.ts`). New tone `cultura` and stroke icons
+  `cultura`, `coinsCircle`, `handshake`, `filePlus`, `badgeCheck`, `star`
+  (from lucide) in `ProtoPanel`.
+- Data: schema `cult_inova`, **only on the gamma database**. Ask for the load
+  on beta before publishing. It reads the base tables `cult_inova.inova` (176
+  rows = 11 UFs × 16 categories: inscritos, habilitados, selecionados) and
+  `cult_inova.selecionados` (11 projects, with subvenção, contrapartida and
+  valor total). `vw_inova` has no category, so it is not used (developer
+  decision of 03/12/2026). Checked on gamma on 03/12/2026: 260 / 74 / 11
+  projects, R$ 1.998.635 = 1.893.006 + 105.629, as in the Figma; the
+  `selecionados` column matches the projects table per UF and per category.
+- The data is tiny, so the page loads everything once and the dashboard
+  filters on the client (`useInovaCulturaDashboard`). Tabs and filters only
+  call `history.replaceState`: no server round trip and no "stale" cards. URL:
+  `?visao=categoria`, `?uf=BA` (estados tab only), `?cat=<name>` (categoria tab
+  only). Switching tabs clears both filters, as in the prototype; "Limpar
+  filtros" keeps the tab.
+- Big numbers: values come from the selected projects, counts from `inova`;
+  "Seleção entre habilitados" = selecionados ÷ habilitados (14,86%), "—"
+  without habilitados.
+- Maps are a panel-owned SVG (`InovaUfMap`), not `PanelMap`: MapLibre has no
+  state-level values layer or circles (developer decision of 03/12/2026). The
+  server projects `GEODATA_DIR/vector/estados_sudene.geojson` (11 UFs, MG and
+  ES cut to the Sudene part) with `buildUfMapGeometry` and sends the paths as
+  a prop (~88 KB), memoized per process (`loadInovaUfMap`). The backdrop is
+  `estados.geojson` minus the UFs the Sudene mesh covers whole (bbox equal
+  within 0,05°), so the non-Sudene parts of MG and ES and the neighbours show.
+  `estados_fora_sudene.geojson` is not a neighbours mesh; do not use it as
+  one. Without `GEODATA_DIR` the map cards say "Mapa indisponível" and the rest
+  works.
+- Estados tab: choropleth with the Figma classes for all 11 UFs, the chosen
+  UF highlighted and drawn last. Categoria tab: proportional bubbles per UF
+  for the chosen category. Hovering a UF opens the panels' dark
+  `ProtoTooltip` (state name and value, dot in the UF colour); the native SVG
+  `<title>` was dropped so two tooltips do not show.
+- Funnel: SVG port of the prototype (`buildInovaFunnel`), a bar list below
+  700 px. "Detalhar cada categoria" (estados tab) / "cada estado" (categoria
+  tab) opens a grid of the current cut, ordered by inscritos. Counts agree in
+  number ("1 selecionado").
+- Deliberate deviations from the Figma: 16 categories with the database names
+  (the Figma shows 7 sample ones); no "valores de exemplo" captions; no "Fonte
+  dos dados" line above the catalog button (team decision of 30/11/2026).

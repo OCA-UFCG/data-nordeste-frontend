@@ -1,0 +1,140 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { InovaCulturaDashboard } from "@/components/InovaCulturaDashboard/InovaCulturaDashboard";
+import {
+  stubChartWidth,
+  stubPanelBrowserApis,
+} from "@/components/ProtoPanel/protoBrowserFakes";
+import { formatReais } from "@/features/panels/format";
+import {
+  DEFAULT_INOVA_FILTERS,
+  type InovaFilters,
+} from "@/features/panels/inovaCultura/inovaCulturaFilters";
+import type { InovaCulturaPanelData } from "@/features/panels/inovaCultura/inovaCulturaPanel";
+import type { UfMapGeometry } from "@/features/panels/inovaCultura/ufMapGeometry";
+
+const refresh = vi.hoisted(() => vi.fn());
+const replace = vi.hoisted(() => vi.fn());
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/demo/inova-cultura",
+  useRouter: () => ({ refresh, replace, push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+// Dois estados e duas categorias; os projetos somam R$ 150.000 de valor total.
+const DATA: InovaCulturaPanelData = {
+  linhas: [
+    {
+      uf: "BA",
+      estado: "Bahia",
+      categoria: "Audiovisual",
+      inscritos: 10,
+      habilitados: 8,
+      selecionados: 3,
+    },
+    {
+      uf: "PE",
+      estado: "Pernambuco",
+      categoria: "Música",
+      inscritos: 6,
+      habilitados: 4,
+      selecionados: 2,
+    },
+  ],
+  projetos: [
+    {
+      titulo: "Projeto Baiano",
+      categoria: "Audiovisual",
+      uf: "BA",
+      municipio: "Salvador",
+      subvencao: 90000,
+      contrapartida: 10000,
+      valorTotal: 100000,
+    },
+    {
+      titulo: "Projeto Pernambucano",
+      categoria: "Música",
+      uf: "PE",
+      municipio: "Recife",
+      subvencao: 45000,
+      contrapartida: 5000,
+      valorTotal: 50000,
+    },
+  ],
+};
+
+// Geometria mínima: só os dois estados que o fixture usa.
+const GEOMETRY: UfMapGeometry = {
+  width: 600,
+  height: 720,
+  backdrop: "",
+  ufs: [
+    { uf: "BA", nome: "Bahia", d: "M1 1L5 1Z", labelX: 100, labelY: 200 },
+    { uf: "PE", nome: "Pernambuco", d: "M9 9L12 9Z", labelX: 300, labelY: 400 },
+  ],
+};
+
+const renderDashboard = (
+  filters: InovaFilters = DEFAULT_INOVA_FILTERS,
+  extra: { failed?: boolean; loading?: boolean } = {},
+) =>
+  render(
+    <InovaCulturaDashboard
+      data={DATA}
+      filters={filters}
+      geometry={GEOMETRY}
+      catalogHref="/catalog"
+      {...extra}
+    />,
+  );
+
+describe("InovaCulturaDashboard", () => {
+  beforeEach(() => {
+    stubPanelBrowserApis();
+    stubChartWidth(640);
+    replace.mockReset();
+    refresh.mockReset();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("shows the total value of the selected projects in the big numbers", () => {
+    renderDashboard();
+
+    expect(screen.getAllByText("Valor total").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(formatReais(150000)).length).toBeGreaterThan(0);
+  });
+
+  it("switches the field label and the funnel button when the categoria tab opens", () => {
+    renderDashboard();
+
+    fireEvent.click(
+      screen.getByRole("tab", { name: "Projetos por categoria" }),
+    );
+
+    expect(screen.getAllByText("Categoria").length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("button", { name: "Detalhar cada estado" }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("opens the category detail dialog listing a category name", () => {
+    renderDashboard();
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Detalhar cada categoria" })[0],
+    );
+
+    const dialog = screen.getByRole("dialog");
+
+    expect(within(dialog).getByText("Audiovisual")).toBeInTheDocument();
+  });
+
+  it("shows the error notices with a retry action when the query failed", () => {
+    renderDashboard(DEFAULT_INOVA_FILTERS, { failed: true });
+
+    expect(
+      screen.getAllByRole("button", { name: "Tentar de novo" }).length,
+    ).toBeGreaterThan(0);
+  });
+});
