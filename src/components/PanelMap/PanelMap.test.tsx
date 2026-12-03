@@ -693,6 +693,17 @@ describe("PanelMap ciclo de vida", () => {
     expect(onEngine).toHaveBeenLastCalledWith(null);
   });
 
+  // Regressão: o maplibre-gl.css põe `position: relative` no contêiner; num
+  // quadro de só `min-height` (layout "sem dados") o mapa ficava com altura 0.
+  it("prende o contêiner do motor ao quadro com position inline", async () => {
+    await renderPanelMap();
+    const frame = screen.getByRole("region", {
+      name: "Mapa do PIB por município",
+    });
+
+    expect(frame.firstElementChild).toHaveStyle({ position: "absolute" });
+  });
+
   it("re-renderizar com callbacks novos não recria o mapa", async () => {
     const { factory, rerender } = await renderPanelMap();
 

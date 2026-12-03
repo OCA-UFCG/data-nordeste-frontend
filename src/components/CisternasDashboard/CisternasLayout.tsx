@@ -14,6 +14,7 @@ import type { CisternasCardStates } from "@/features/panels/cisternas/cisternasC
 import { CISTERNAS_YEAR_RANGE } from "@/features/panels/cisternas/cisternasPanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type CisternasLayoutProps = Omit<CisternasCardProps, "state"> & {
   states: CisternasCardStates;
@@ -108,6 +109,10 @@ export const CisternasEmptyLayout = ({
         Cisternas atende famílias e escolas da zona rural.
       </ProtoCardNotice>
     </article>
-    <MapCard {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapCard {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );

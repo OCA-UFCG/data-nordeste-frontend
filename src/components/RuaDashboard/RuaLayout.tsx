@@ -14,6 +14,7 @@ import type { RuaCardStates } from "@/features/panels/rua/ruaCardState";
 import { RUA_YEAR_RANGE } from "@/features/panels/rua/ruaPanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type RuaLayoutProps = Omit<RuaCardProps, "state"> & {
   states: RuaCardStates;
@@ -112,6 +113,10 @@ export const RuaEmptyLayout = ({ onReset, ...props }: RuaLayoutProps) => (
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <MapCard {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapCard {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );

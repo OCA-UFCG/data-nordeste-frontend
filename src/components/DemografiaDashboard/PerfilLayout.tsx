@@ -17,6 +17,7 @@ import {
 import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
 import type { PerfilCardStates } from "@/features/panels/demografia/perfilCardState";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type PerfilGridsProps = Omit<PerfilCardProps, "state"> & {
   states: PerfilCardStates;
@@ -128,13 +129,17 @@ export const PerfilEmptyLayout = ({
       </ProtoCardNotice>
     </article>
     <Slot className="mt-4">
-      <PerfilPorteMapCard
-        {...card}
-        state={states.map}
-        selection={selection}
-        onFiltersChange={onFiltersChange}
-        mapView={mapView}
-      />
+      <PanelMapNoDataProvider
+        place={`${card.place} · ${card.data.filters.ano}`}
+      >
+        <PerfilPorteMapCard
+          {...card}
+          state={states.map}
+          selection={selection}
+          onFiltersChange={onFiltersChange}
+          mapView={mapView}
+        />
+      </PanelMapNoDataProvider>
     </Slot>
   </div>
 );

@@ -9,6 +9,7 @@ import {
 import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
 import type { IdhmCardStates } from "@/features/panels/idhm/idhmCardState";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
+import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 
 type IdhmLayoutProps = Omit<IdhmCardProps, "state"> & {
   states: IdhmCardStates;
@@ -82,6 +83,10 @@ export const IdhmEmptyLayout = ({ onReset, ...props }: IdhmLayoutProps) => (
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
-    <MapCard {...props} />
+    <PanelMapNoDataProvider
+      place={`${props.place} · ${props.data.filters.ano}`}
+    >
+      <MapCard {...props} />
+    </PanelMapNoDataProvider>
   </div>
 );
