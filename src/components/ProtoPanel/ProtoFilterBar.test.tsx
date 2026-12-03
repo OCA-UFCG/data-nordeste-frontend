@@ -42,3 +42,29 @@ describe("ProtoFilterBar", () => {
     expect(content(barRef).hasAttribute("inert")).toBe(false);
   });
 });
+
+describe("ProtoFilterBar phoneSummary", () => {
+  it("shows the phone summary instead of brand and place", () => {
+    const { getByRole } = render(
+      <ProtoFilterBar
+        summaryTitle="Área de Proteção Ambiental Aldeia-Beberibe"
+        brand={{ icon: "ecoLeaf", title: "Unidades de Conservação" }}
+        phoneSummary={{
+          title: "APA Aldeia-Beberibe",
+          caption: "Unidade de Conservação",
+        }}
+        renderFields={() => <span>campos</span>}
+        isDefault
+        onClear={() => undefined}
+        top={80}
+        stuck={false}
+        barRef={createRef<HTMLDivElement>()}
+      />,
+    );
+    const summary = getByRole("button", { name: /Filtros selecionados/ });
+
+    expect(summary.textContent).toBe(
+      "APA Aldeia-BeberibeUnidade de Conservação",
+    );
+  });
+});
