@@ -105,6 +105,73 @@ describe("buildLineGeometry", () => {
   });
 });
 
+describe("buildLineGeometry com eixo de tempo", () => {
+  const input = {
+    width: 600,
+    height: 240,
+    categories: ["1946", "1950", "2025"],
+    series: [[10, 20, 30]],
+    timeAxis: { positions: [1946, 1950, 2025], ticks: [1950, 2000] },
+  };
+
+  it("posiciona os pontos pelo ano, não em vãos iguais", () => {
+    const [first, second, last] = buildLineGeometry(input).points;
+    const span = last.x - first.x;
+
+    expect((second.x - first.x) / span).toBeCloseTo(4 / 79, 5);
+  });
+
+  it("rotula o eixo só com as marcas pedidas, na posição do ano", () => {
+    const geometry = buildLineGeometry(input);
+    const [p1946, , p2025] = geometry.points;
+
+    expect(geometry.categories.map((tick) => tick.label)).toEqual([
+      "1950",
+      "2000",
+    ]);
+    expect(geometry.categories[1].x).toBeCloseTo(
+      p1946.x + ((2000 - 1946) / 79) * (p2025.x - p1946.x),
+      5,
+    );
+  });
+
+  it("liga os pontos com retas", () => {
+    expect(buildLineGeometry(input).paths[0].d).not.toContain("C");
+  });
+
+  it("sem eixo de tempo, mantém os vãos iguais", () => {
+    const [first, second, last] = buildLineGeometry({
+      ...input,
+      timeAxis: undefined,
+    }).points;
+
+    expect(second.x - first.x).toBeCloseTo(last.x - second.x, 5);
+  });
+});
+
+describe("buildLineGeometry com marcas do eixo no gráfico estreito", () => {
+  const input = {
+    height: 240,
+    categories: ["1946", "2025"],
+    series: [[10, 30]],
+    timeAxis: {
+      positions: [1946, 2025],
+      ticks: [1950, 1960, 1970],
+      narrowTicks: [1950, 1970],
+    },
+  };
+  const labels = (width: number) =>
+    buildLineGeometry({ ...input, width }).categories.map((tick) => tick.label);
+
+  it("usa as marcas estreitas abaixo de 520 px", () => {
+    expect(labels(330)).toEqual(["1950", "1970"]);
+  });
+
+  it("usa as marcas de sempre no gráfico largo", () => {
+    expect(labels(600)).toEqual(["1950", "1960", "1970"]);
+  });
+});
+
 describe("seriesArea", () => {
   it("fecha cada trecho de anos seguidos até a base", () => {
     expect(

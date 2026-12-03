@@ -22,6 +22,15 @@ export type HBarChartInput = {
   // houver). Sem ele, `VALUE_ROOM`.
   valueRoom?: number;
 
+  // Linhas de 24 px e barras de 16 px (Figma das Unidades de Conservação:
+  // 15 nomes na altura da rosca ao lado). Sem ele, 34 e 22 px.
+  compact?: boolean;
+
+  // O nome em cima da barra, à esquerda, em até duas linhas, e a barra a
+  // partir da borda (Figma mobile das Unidades de Conservação). Ignora
+  // `labelWidth` e `compact`.
+  labelsAbove?: boolean;
+
   // `log`: comprimento pelo logaritmo do valor, a partir de 1 (ou da potência
   // de 10 abaixo do menor valor, se ele for menor que 1). Para rankings em
   // que o primeiro é dezenas de vezes o segundo (o ouro no valor médio da
@@ -31,6 +40,9 @@ export type HBarChartInput = {
 
 export type HBarGeometry = HBarRow & {
   y: number;
+
+  // Só com `labelsAbove`: as linhas do nome e a linha de base da primeira.
+  above?: { lines: string[]; y: number };
   barX: number;
   barWidth: number;
   barHeight: number;
@@ -46,8 +58,13 @@ export type HBarChartGeometry = {
   reference: { x: number; y1: number; y2: number } | null;
 };
 
-const ROW_HEIGHT = 34;
-const BAR_HEIGHT = 22;
+const REGULAR = { row: 34, bar: 22 } as const;
+const COMPACT = { row: 24, bar: 16 } as const;
+
+type HBarSize = { row: number; bar: number };
+
+const sizeOf = (input: HBarChartInput): HBarSize =>
+  input.compact ? COMPACT : REGULAR;
 const LABEL_GAP = 10;
 
 // Espaço à direita para o rótulo do valor depois da barra mais longa.
@@ -87,7 +104,7 @@ const hbarScale = (input: HBarChartInput): HBarScale => {
     ...input.rows.map((row) => row.value),
   );
   const fraction = trackFraction(input, highest);
-  const barX = input.labelWidth + LABEL_GAP;
+  const barX = input.labelsAbove ? 0 : input.labelWidth + LABEL_GAP;
   const track = Math.max(
     1,
     input.width - barX - (input.valueRoom ?? VALUE_ROOM),
@@ -104,8 +121,9 @@ const hbarRow = (
   row: HBarRow,
   index: number,
   scale: HBarScale,
+  size: HBarSize,
 ): HBarGeometry => {
-  const y = TOP + ROW_HEIGHT * index + (ROW_HEIGHT - BAR_HEIGHT) / 2;
+  const y = TOP + size.row * index + (size.row - size.bar) / 2;
   const end = scale.xOf(row.value);
 
   return {
@@ -113,10 +131,10 @@ const hbarRow = (
     y,
     barX: scale.barX,
     barWidth: end - scale.barX,
-    barHeight: BAR_HEIGHT,
+    barHeight: size.bar,
     labelX: scale.labelX,
     valueX: end + 6,
-    centerY: y + BAR_HEIGHT / 2,
+    centerY: y + size.bar / 2,
   };
 };
 
@@ -128,14 +146,16 @@ const hbarRow = (
  * @example buildHBarGeometry({ width: 500, labelWidth: 120, rows: [{ label: "Mais de 500 mil", value: 5.6, color: "#FFD65A" }], reference: 7 }).reference?.x
  */
 export const buildHBarGeometry = (input: HBarChartInput): HBarChartGeometry => {
+  if (input.labelsAbove) return buildLabelsAboveGeometry(input);
   const scale = hbarScale(input);
-  const height = TOP * 2 + ROW_HEIGHT * input.rows.length;
+  const size = sizeOf(input);
+  const height = TOP * 2 + size.row * input.rows.length;
   const { reference } = input;
 
   return {
     width: input.width,
     height,
-    rows: input.rows.map((row, index) => hbarRow(row, index, scale)),
+    rows: input.rows.map((row, index) => hbarRow(row, index, scale, size)),
     reference:
       reference === undefined
         ? null
@@ -208,4 +228,61 @@ export const wrapHBarLabel = (
   }
 
   return [first, fitHBarLabel(rest, maxWidth, fontSize)];
+};
+
+// Nome em cima da barra (`labelsAbove`): linhas de 15 px, 3 px até a barra
+// de 14 px e 10 px até o próximo nome.
+export const HBAR_ABOVE_LINE_HEIGHT = 15;
+
+const ABOVE = {
+  line: HBAR_ABOVE_LINE_HEIGHT,
+  gap: 3,
+  bar: 14,
+  rowGap: 10,
+  baseline: 12,
+} as const;
+
+const aboveRow = (
+  row: HBarRow,
+  top: number,
+  scale: HBarScale,
+  width: number,
+): HBarGeometry => {
+  const lines = wrapHBarLabel(row.label, width);
+  const y = top + lines.length * ABOVE.line + ABOVE.gap;
+  const end = scale.xOf(row.value);
+
+  return {
+    ...row,
+    above: { lines, y: top + ABOVE.baseline },
+    y,
+    barX: 0,
+    barWidth: end,
+    barHeight: ABOVE.bar,
+    labelX: 0,
+    valueX: end + 6,
+    centerY: y + ABOVE.bar / 2,
+  };
+};
+
+const buildLabelsAboveGeometry = (input: HBarChartInput): HBarChartGeometry => {
+  const scale = hbarScale(input);
+  let top = TOP;
+  const rows = input.rows.map((row) => {
+    const geometry = aboveRow(row, top, scale, input.width);
+    top = geometry.y + ABOVE.bar + ABOVE.rowGap;
+
+    return geometry;
+  });
+  const height = top - ABOVE.rowGap + TOP;
+
+  return {
+    width: input.width,
+    height,
+    rows,
+    reference:
+      input.reference === undefined
+        ? null
+        : { x: scale.xOf(input.reference), y1: 0, y2: height },
+  };
 };

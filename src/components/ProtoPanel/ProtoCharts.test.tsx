@@ -356,3 +356,157 @@ describe("ProtoGauge", () => {
     ).toBe("269.5 314.2");
   });
 });
+
+describe("ProtoHBarChart compacto", () => {
+  const LONG =
+    "Área de Proteção Ambiental Dunas e Veredas do Baixo Médio São Francisco";
+  const renderBars = () =>
+    render(
+      <ProtoHBarChart
+        label="Área por UC"
+        rows={[
+          { label: LONG, value: 2, color: "#000" },
+          { label: "Parque", value: 1, color: "#000" },
+        ]}
+        labelWidth={{ wide: 200, narrow: 120 }}
+        valueLabel="Área"
+        formatValue={String}
+        wrapLabels="narrow"
+        compact
+      />,
+    );
+  const rects = () => [...document.querySelectorAll("svg rect")];
+
+  it("no gráfico largo usa barras de 16 px e o nome numa linha", () => {
+    renderBars();
+
+    expect(rects()[0].getAttribute("height")).toBe("16");
+    expect(document.querySelectorAll("svg tspan")).toHaveLength(0);
+  });
+
+  it("no estreito volta às barras de 22 px e quebra o nome", () => {
+    stubChartWidth(400);
+    renderBars();
+
+    expect(rects()[0].getAttribute("height")).toBe("22");
+    expect(document.querySelectorAll("svg tspan").length).toBeGreaterThan(0);
+  });
+});
+
+describe("ProtoDonutChart legenda em linha", () => {
+  const renderDonut = () =>
+    render(
+      <ProtoDonutChart
+        variant="center"
+        legend="row"
+        label="Plano de manejo"
+        slices={[
+          { key: "sim", label: "Sim", value: 140, color: "#97B42E" },
+          { key: "nao", label: "Não", value: 473, color: "#F5791A" },
+          { key: "si", label: "Sem informação", value: 125, color: "#7E797B" },
+        ]}
+        centerValue="738"
+        centerCaption="unidades"
+        valueLabel="Unidades"
+        formatValue={String}
+        formatShare={(share) => `${share.toFixed(2).replace(".", ",")}%`}
+      />,
+    );
+
+  it("mostra nome, quantidade e fatia numa lista abaixo da rosca", () => {
+    renderDonut();
+    const items = screen.getAllByRole("listitem");
+
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Sim140 (18,97%)",
+      "Não473 (64,09%)",
+      "Sem informação125 (16,94%)",
+    ]);
+  });
+
+  it("empilha a legenda em coluna no card estreito e a põe em linha no largo", () => {
+    renderDonut();
+    const list = screen.getAllByRole("listitem")[0]
+      .parentElement as HTMLElement;
+
+    expect(list).toHaveClass("flex-col", "@[480px]:flex-row");
+  });
+
+  it("não escreve o percentual sobre os arcos", () => {
+    renderDonut();
+
+    expect(screen.queryByText("64%")).toBeNull();
+    expect(screen.getByText("738")).toBeInTheDocument();
+  });
+});
+
+describe("ProtoLineChart com pontos cheios e rótulo no último ponto", () => {
+  const renderLine = () =>
+    render(
+      <ProtoLineChart
+        label="Acumulado"
+        categories={["1946", "2025"]}
+        series={[
+          { key: "a", label: "Área", color: "#596E1D", values: [10, 30] },
+        ]}
+        valueLabel="Área"
+        formatValue={String}
+        formatTick={String}
+        timeAxis={{ positions: [1946, 2025], ticks: [1950] }}
+        dotMarkers
+        formatLastLabel={(value) => `${value} Mi`}
+        height={240}
+      />,
+    );
+
+  it("desenha pontos cheios na cor da série, sem anel", () => {
+    renderLine();
+    const dots = [...document.querySelectorAll('circle[fill="#596E1D"]')];
+
+    expect(dots).toHaveLength(2);
+    expect(dots[0].getAttribute("stroke")).toBeNull();
+    expect(Number(dots[0].getAttribute("r"))).toBeLessThan(4.5);
+  });
+
+  it("escreve o valor do último ponto", () => {
+    renderLine();
+
+    expect(screen.getByText("30 Mi")).toBeInTheDocument();
+  });
+});
+
+describe("ProtoHBarChart com o nome acima no celular", () => {
+  const renderBars = () =>
+    render(
+      <ProtoHBarChart
+        label="Área por UC"
+        rows={[
+          { label: "Parque Estadual de Mirador", value: 2, color: "#000" },
+        ]}
+        labelWidth={{ wide: 200, narrow: 120 }}
+        valueLabel="Área"
+        formatValue={String}
+        labelsAboveNarrow
+      />,
+    );
+
+  it("no estreito põe o nome à esquerda, em cima da barra", () => {
+    stubChartWidth(330);
+    renderBars();
+    const name = screen.getByText("Parque Estadual de Mirador");
+    const bar = document.querySelector("svg rect") as Element;
+
+    expect(name.getAttribute("text-anchor")).toBe("start");
+    expect(bar.getAttribute("x")).toBe("0");
+  });
+
+  it("no largo mantém o nome à esquerda da barra", () => {
+    renderBars();
+
+    expect(
+      screen
+        .getByText("Parque Estadual de Mirador")
+        .getAttribute("text-anchor"),
+    ).toBe("end");
+  });
+});

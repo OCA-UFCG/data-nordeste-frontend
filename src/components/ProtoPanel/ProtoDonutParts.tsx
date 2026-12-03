@@ -53,6 +53,9 @@ export type ProtoDonutCommonProps = {
 // - `legend="side"` (Figma de cisternas): rosca de 208 px e legenda ao lado,
 //   com o nome em até 2 linhas e o % à direita; empilhadas no celular
 //   (`buildDonutSideLayout`). Também sem o % sobre o traço.
+// - `legend="row"` (Figma das Unidades de Conservação): rosca de 260 px e,
+//   embaixo, uma linha em HTML com nome, valor e fatia ("Sim 140 (18,97%)").
+//   Sem o % sobre o traço; a imagem baixada leva só o anel e o furo.
 export type ProtoDonutChartProps = ProtoDonutCommonProps &
   (
     | { variant: "list" }
@@ -60,7 +63,7 @@ export type ProtoDonutChartProps = ProtoDonutCommonProps &
         variant: "center";
         centerValue: string;
         centerCaption: string;
-        legend?: "below" | "table" | "side";
+        legend?: "below" | "table" | "side" | "row";
       }
   );
 

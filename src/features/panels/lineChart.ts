@@ -4,11 +4,26 @@ import {
   highestPlottedValue,
   visibleSeriesIndexes,
 } from "@/features/panels/categoryAxis";
-import { smoothLinePath } from "@/features/panels/svgPath";
+import { linePath, smoothLinePath } from "@/features/panels/svgPath";
 
 // Valores de uma série, um por categoria (ano), na ordem das categorias;
 // null = sem dado naquele ano (a linha não passa por ele).
 export type LineValues = readonly (number | null)[];
+
+// Eixo x proporcional ao tempo (o acumulado das Unidades de Conservação, como
+// no Power BI): `positions` é o ano de cada categoria e `ticks` os anos
+// rotulados no eixo ("1950", "1960"…). Os pontos se ligam com retas.
+export type LineTimeAxis = {
+  positions: readonly number[];
+  ticks: readonly number[];
+
+  // Marcas do gráfico estreito (celular, abaixo de `LINE_NARROW_WIDTH`):
+  // menos anos para os rótulos não se encostarem. Sem elas, `ticks`.
+  narrowTicks?: readonly number[];
+};
+
+// Abaixo desta largura o gráfico é "estreito" (celular).
+export const LINE_NARROW_WIDTH = 520;
 
 export type LineChartInput = {
   width: number;
@@ -23,6 +38,9 @@ export type LineChartInput = {
   // por intervalo) impede passos fracionários: com máximo 1, o eixo ia de
   // 0,25 em 0,25 e os rótulos inteiros saíam "0, 0, 1, 1, 1".
   minMax?: number;
+
+  // Sem ele, uma categoria por vão igual, como sempre.
+  timeAxis?: LineTimeAxis;
 };
 
 export type LinePoint = {
@@ -88,10 +106,12 @@ export const lineRuns = <Point extends { category: number }>(
     return runs;
   }, []);
 
-const seriesPath = (points: readonly LinePoint[]): string =>
+// INTENTIONAL: no eixo de tempo, retas: a curva suavizada passa do ponto
+// quando os vãos são muito desiguais (1961 → 1979 ao lado de 1979 → 1980).
+const seriesPath = (points: readonly LinePoint[], straight: boolean): string =>
   lineRuns(points)
     .filter((run) => run.length > 1)
-    .map(smoothLinePath)
+    .map(straight ? linePath : smoothLinePath)
     .join("");
 
 /**
@@ -130,11 +150,47 @@ const buildLines = (
       .filter((shape) => shape.d);
 
   return {
-    paths: shapes(seriesPath),
+    paths: shapes((points) => seriesPath(points, Boolean(input.timeAxis))),
     areas: shapes((points) => seriesArea(points, axis.base)),
     points: bySeries.flat(),
   };
 };
+
+// `xOfYear`: só no eixo de tempo, para posicionar as marcas do eixo.
+type TimedAxis = CategoryAxis & { xOfYear?: (year: number) => number };
+
+// Folga nas pontas do eixo de tempo, para o primeiro e o último marcador não
+// encostarem nas bordas.
+const TIME_PAD = 8;
+
+/**
+ * Troca o `x` do eixo de categorias por uma escala linear no tempo, entre as
+ * bordas da área do gráfico.
+ *
+ * @example withTimeAxis(axis, { positions: [1946, 2025], ticks: [1950] }).x(1) // borda direita menos a folga
+ */
+const withTimeAxis = (axis: CategoryAxis, time: LineTimeAxis): TimedAxis => {
+  const first = Math.min(...time.positions);
+  const span = Math.max(1, Math.max(...time.positions) - first);
+  const left = axis.plot.x1 + TIME_PAD;
+  const width = axis.plot.x2 - TIME_PAD - left;
+  const at = (year: number) => left + ((year - first) / span) * width;
+
+  return { ...axis, x: (index) => at(time.positions[index]), xOfYear: at };
+};
+
+const timeTicks = (input: LineChartInput, time: LineTimeAxis) =>
+  input.width < LINE_NARROW_WIDTH && time.narrowTicks
+    ? time.narrowTicks
+    : time.ticks;
+
+const axisLabels = (input: LineChartInput, axis: TimedAxis) =>
+  input.timeAxis && axis.xOfYear
+    ? timeTicks(input, input.timeAxis).map((year) => ({
+        x: axis.xOfYear!(year),
+        label: String(year),
+      }))
+    : input.categories.map((label, index) => ({ x: axis.x(index), label }));
 
 /**
  * Geometria SVG de um gráfico de linhas por categoria (anos), com eixo a
@@ -145,12 +201,15 @@ const buildLines = (
  */
 export const buildLineGeometry = (input: LineChartInput): LineChartGeometry => {
   const series = visibleSeriesIndexes(input.series.length, input.visible);
-  const axis = buildCategoryAxis({
+  const categoryAxis = buildCategoryAxis({
     width: input.width,
     height: input.height,
     count: input.categories.length,
     highest: highestValue(input, series),
   });
+  const axis: TimedAxis = input.timeAxis
+    ? withTimeAxis(categoryAxis, input.timeAxis)
+    : categoryAxis;
 
   return {
     width: input.width,
@@ -158,10 +217,7 @@ export const buildLineGeometry = (input: LineChartInput): LineChartGeometry => {
     base: axis.base,
     plot: axis.plot,
     ticks: axis.ticks,
-    categories: input.categories.map((label, index) => ({
-      x: axis.x(index),
-      label,
-    })),
+    categories: axisLabels(input, axis),
     ...buildLines(input, series, axis),
   };
 };
