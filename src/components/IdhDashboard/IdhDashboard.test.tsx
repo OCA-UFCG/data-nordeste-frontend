@@ -76,7 +76,7 @@ const cardBody = (title: RegExp) =>
 
 // O ranking é o que escolhe estado por clique: o mapa filtra pelo zoom.
 const rankingState = (name: string) =>
-  screen.getByTitle(new RegExp(`^${name}:`));
+  screen.getByRole("button", { name: new RegExp(`^${name}:`) });
 
 describe("IdhDashboard", () => {
   beforeEach(() => {
