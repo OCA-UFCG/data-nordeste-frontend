@@ -66,6 +66,8 @@ const PANEL: CisternasPanelData = {
   resumo: {
     total: 1278849,
     abastecimento: 1108343,
+    abastecimentoMds: 984365,
+    abastecimentoOutros: 123978,
     producao: 162612,
     escolares: 7894,
   },
@@ -234,7 +236,7 @@ describe("CisternasDashboard", () => {
 
     expect(dialog.textContent).toContain("Panorama");
     expect(dialog.textContent).toContain(
-      "O recorte selecionado (Nordeste) soma 1,28 milhão de cisternas entregues.",
+      "Até 2026, o número acumulado de cisternas e outras tecnologias sociais de acesso à água para consumo humano (1ª água) no recorte selecionado (Nordeste) foi de 1.108.343, sendo 984.365 implementadas pelo MDS e 123.978 por parceiros.",
     );
     expect(dialog.textContent).not.toContain(
       "Não há texto disponível para a combinação de filtros",
