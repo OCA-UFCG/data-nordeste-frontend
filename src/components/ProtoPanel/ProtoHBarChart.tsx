@@ -6,6 +6,7 @@ import {
   type TooltipAt,
 } from "@/components/ProtoPanel/ProtoTooltip";
 import { PROTO_CHART_FONT } from "@/components/ProtoPanel/protoStyles";
+import { AXIS_COLOR } from "@/features/panels/chartBase";
 import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildHBarGeometry,
@@ -197,6 +198,7 @@ const HBarRows = ({
         <text
           x={row.valueX}
           y={row.centerY + 4}
+          textAnchor={row.valueAnchor}
           fontSize={12}
           fontWeight={600}
           fill={INK}
@@ -216,6 +218,26 @@ const ValueNote = ({ text }: { text: string | null }) =>
     <tspan fontWeight={400} fill={MUTED}>
       {` ${text}`}
     </tspan>
+  ) : null;
+
+// Linha do zero, só quando alguma barra é negativa: sem ela, as barras
+// partem todas da mesma borda e o desenho fica o de sempre.
+const ZeroLine = ({
+  rows,
+  height,
+}: {
+  rows: HBarGeometry[];
+  height: number;
+}) =>
+  rows.some((row) => row.value < 0) ? (
+    <line
+      x1={rows[0].zeroX}
+      x2={rows[0].zeroX}
+      y1={0}
+      y2={height}
+      stroke={AXIS_COLOR}
+      strokeWidth={1}
+    />
   ) : null;
 
 // A frase da referência fica abaixo das barras, dentro do SVG.
@@ -333,6 +355,7 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
               caption={props.reference.caption}
             />
           ) : null}
+          <ZeroLine rows={geometry.rows} height={geometry.height} />
           <HBarRows
             rows={geometry.rows}
             labelWidth={labelWidth}

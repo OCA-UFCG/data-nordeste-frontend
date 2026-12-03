@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildHBarGeometry,
   fitHBarLabel,
+  type HBarGeometry,
   wrapHBarLabel,
 } from "@/features/panels/hbarChart";
 
@@ -242,5 +243,119 @@ describe("buildHBarGeometry com escala log", () => {
     }).rows;
 
     expect(menor.barWidth).toBeGreaterThan(0);
+  });
+});
+
+const UFS = [
+  { label: "PE", value: 13428, color: "#F79339" },
+  { label: "BA", value: 11647, color: "#F79339" },
+  { label: "PI", value: 1883, color: "#F79339" },
+];
+
+// Geometria de antes dos valores negativos (medida em 03/12/2026): os painéis
+// só com positivos não podem mudar.
+const pick = ({ y, barX, barWidth, valueX, centerY }: HBarGeometry) => ({
+  y,
+  barX,
+  barWidth,
+  valueX,
+  centerY,
+});
+
+describe("buildHBarGeometry sem valores negativos", () => {
+  it("keeps the geometry of before, with the zero at the bar start", () => {
+    const geometry = buildHBarGeometry({
+      width: 500,
+      labelWidth: 120,
+      rows: UFS,
+      reference: 7000,
+    });
+
+    expect(geometry.height).toBe(110);
+    expect(geometry.reference?.x).toBeCloseTo(269.125);
+    expect(geometry.rows.map(pick)).toEqual([
+      { y: 10, barX: 130, barWidth: 266.8815, valueX: 402.8815, centerY: 21 },
+      {
+        y: 44,
+        barX: 130,
+        barWidth: 231.484125,
+        valueX: 367.484125,
+        centerY: 55,
+      },
+      {
+        y: 78,
+        barX: 130,
+        barWidth: expect.closeTo(37.424625),
+        valueX: 173.424625,
+        centerY: 89,
+      },
+    ]);
+    geometry.rows.forEach((row) => {
+      expect(row.zeroX).toBe(row.barX);
+      expect(row.valueAnchor).toBe("start");
+    });
+  });
+
+  it("keeps the labels-above geometry of before", () => {
+    const geometry = buildHBarGeometry({
+      width: 360,
+      labelWidth: 104,
+      rows: UFS,
+      labelsAbove: true,
+    });
+
+    expect(geometry.rows.map(pick)).toEqual([
+      {
+        y: 22,
+        barX: 0,
+        barWidth: expect.closeTo(258.489),
+        valueX: expect.closeTo(264.489),
+        centerY: 29,
+      },
+      {
+        y: 64,
+        barX: 0,
+        barWidth: expect.closeTo(224.20475),
+        valueX: expect.closeTo(230.20475),
+        centerY: 71,
+      },
+      {
+        y: 106,
+        barX: 0,
+        barWidth: expect.closeTo(36.24775),
+        valueX: expect.closeTo(42.24775),
+        centerY: 113,
+      },
+    ]);
+  });
+});
+
+describe("buildHBarGeometry com valores negativos", () => {
+  const geometry = buildHBarGeometry({
+    width: 500,
+    labelWidth: 120,
+    rows: [
+      { label: "PE", value: 13428, color: "#F79339" },
+      { label: "BA", value: -5825, color: "#A3400F" },
+    ],
+  });
+  const [positive, negative] = geometry.rows;
+
+  it("draws the negative bar to the left, ending at the zero line", () => {
+    expect(negative.barX + negative.barWidth).toBeCloseTo(negative.zeroX);
+    expect(negative.barWidth).toBeGreaterThan(0);
+    expect(negative.valueAnchor).toBe("end");
+    expect(negative.valueX).toBeCloseTo(negative.barX - 6);
+  });
+
+  it("starts the positive bar at the same zero line", () => {
+    expect(positive.barX).toBeCloseTo(negative.zeroX);
+    expect(positive.zeroX).toBe(negative.zeroX);
+    expect(positive.valueAnchor).toBe("start");
+  });
+
+  it("keeps room for the negative value left of the track", () => {
+    expect(negative.valueX).toBeGreaterThanOrEqual(120 + 10 + 40);
+    expect(positive.valueX).toBeLessThanOrEqual(500 - 40);
   });
 });
