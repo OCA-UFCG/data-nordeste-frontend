@@ -126,4 +126,30 @@ describe("ProtoColumnChart negative values", () => {
       Number(rect?.getAttribute("y")) + Number(rect?.getAttribute("height")),
     );
   });
+
+  // Revisão final: com o mínimo caindo num tick do eixo, o rótulo "-2" ficava
+  // 4 px acima do nome do mês.
+  it("keeps the negative value clear of the category label", () => {
+    stubChartWidth(600);
+
+    render(
+      <ProtoColumnChart
+        label="Saldo"
+        groups={["Jan", "Fev", "Mar", "Abr"].map((label, index) => ({
+          label,
+          values: [[3, -2, 5, 1][index]],
+        }))}
+        series={[{ key: "saldo", label: "Saldo", color: "#F5791A" }]}
+        valueLabel="Saldo"
+        formatValue={(value) => `${value} vagas`}
+        formatTick={(value) => `${value} t`}
+        showValues
+        height={240}
+      />,
+    );
+    const value = Number(screen.getByText("-2 vagas").getAttribute("y"));
+    const month = Number(screen.getByText("Fev").getAttribute("y"));
+
+    expect(month - value).toBeGreaterThanOrEqual(12);
+  });
 });

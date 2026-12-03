@@ -77,8 +77,9 @@ export const lowestPlottedValue = (
 // da categoria abaixo da base.
 export const CATEGORY_PAD = { left: 44, right: 8, top: 22, bottom: 28 };
 
-// Com negativo, o rótulo do valor vai abaixo da coluna: a borda de baixo sobe
-// para ele não encostar no rótulo da categoria.
+// Com negativo, o rótulo do valor vai abaixo da coluna: o desenho sobe e o
+// rótulo da categoria fica na borda de baixo (`bottom`), para os dois não se
+// tocarem nem quando o mínimo cai num tick (antes, 4 px de folga).
 const NEGATIVE_LABEL_ROOM = 16;
 
 /**
@@ -92,9 +93,9 @@ export const buildCategoryAxis = (input: CategoryAxisInput): CategoryAxis => {
   const axis = buildSignedAxis(input.lowest ?? 0, input.highest);
   const left = input.hideValueAxis ? 0 : CATEGORY_PAD.left;
   const plotWidth = input.width - left - CATEGORY_PAD.right;
-  const bottomPad =
-    CATEGORY_PAD.bottom + (axis.min < 0 ? NEGATIVE_LABEL_ROOM : 0);
-  const plotHeight = input.height - CATEGORY_PAD.top - bottomPad;
+  const labelRoom = axis.min < 0 ? NEGATIVE_LABEL_ROOM : 0;
+  const plotHeight =
+    input.height - CATEGORY_PAD.top - CATEGORY_PAD.bottom - labelRoom;
   const slot = plotWidth / Math.max(1, input.count);
   const span = axis.max - axis.min;
   const y = (value: number) =>
@@ -102,7 +103,7 @@ export const buildCategoryAxis = (input: CategoryAxisInput): CategoryAxis => {
 
   return {
     base: y(0),
-    bottom: y(axis.min),
+    bottom: y(axis.min) + labelRoom,
     plot: { x1: left, x2: input.width - CATEGORY_PAD.right },
     ticks: axis.ticks.map((value) => ({ y: y(value), value })),
     slot,
