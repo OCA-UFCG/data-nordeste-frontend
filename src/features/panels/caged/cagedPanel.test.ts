@@ -77,12 +77,33 @@ describe("loadCagedPanel", () => {
       CAGED_FALLBACK_PERIODOS,
     );
 
-    expect(panel.geral.serie).toEqual([
+    expect(panel.geral.serie.slice(-2)).toEqual([
       { mes: 7, admissoes: 300000, desligamentos: 280920, saldo: 19080 },
       { mes: 8, admissoes: 352116, desligamentos: 292760, saldo: 59356 },
     ]);
     expect(panel.geral.dezembroAnterior).toBe(-63345);
     expect(fake.callWith("saldo_dezembro")?.params).toEqual([2025, 12]);
+  });
+
+  // Revisão final: um município sem movimentação em maio sumia com o mês dos
+  // gráficos (abril ligado direto a junho).
+  it("preenche com zero os meses do ano sem movimentação no recorte", async () => {
+    const fake = new CagedDatabaseFake();
+    const panel = await loadCagedPanel(
+      fake.query,
+      FILTERS,
+      CAGED_FALLBACK_PERIODOS,
+    );
+
+    expect(panel.geral.serie.map((mes) => mes.mes)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8,
+    ]);
+    expect(panel.geral.serie[4]).toEqual({
+      mes: 5,
+      admissoes: 0,
+      desligamentos: 0,
+      saldo: 0,
+    });
   });
 
   it("soma todas as UFs da área e mostra só as filtradas", async () => {

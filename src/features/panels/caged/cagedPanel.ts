@@ -4,7 +4,10 @@ import {
   CAGED_MUNICIPIOS,
   CAGED_ROWS,
 } from "@/features/panels/caged/cagedRows";
-import type { PeriodosMensais } from "@/features/panels/periodoMensal";
+import {
+  mesesDoAno,
+  type PeriodosMensais,
+} from "@/features/panels/periodoMensal";
 import {
   resolveTerritorialSelection,
   type TerritorialSelection,
@@ -62,10 +65,27 @@ const toCagedMes = (row: CagedMesRow): CagedMes => ({
   saldo: toNumber(row.saldo),
 });
 
+// O `GROUP BY mes` não devolve o mês sem linha no recorte (um município sem
+// movimentação em maio): sem este zero, os gráficos ligavam abril a junho.
+const completarMeses = (
+  serie: readonly CagedMes[],
+  meses: readonly number[],
+): CagedMes[] =>
+  meses.map(
+    (mes) =>
+      serie.find((linha) => linha.mes === mes) ?? {
+        mes,
+        admissoes: 0,
+        desligamentos: 0,
+        saldo: 0,
+      },
+  );
+
 // Série mensal do ano escolhido, com o recorte completo (área, UF, município).
 const loadSerie = async (
   query: SqlQuery,
   filters: CagedFilters,
+  periodos: PeriodosMensais,
 ): Promise<CagedMes[]> => {
   const where = buildCagedWhere(filters, {
     periodo: { kind: "ano" },
@@ -79,7 +99,10 @@ const loadSerie = async (
     where.params,
   );
 
-  return rows.map(toCagedMes);
+  return completarMeses(
+    rows.map(toCagedMes),
+    mesesDoAno(periodos, filters.ano),
+  );
 };
 
 // Saldo de dezembro do ano anterior, para a variação de janeiro; null, sem
@@ -146,7 +169,7 @@ const loadGeral = async (
   periodos: PeriodosMensais,
 ): Promise<CagedGeral> => {
   const [serie, dezembroAnterior, estados] = await Promise.all([
-    loadSerie(query, filters),
+    loadSerie(query, filters, periodos),
     loadDezembroAnterior(query, filters, periodos),
     loadEstados(query, filters),
   ]);
