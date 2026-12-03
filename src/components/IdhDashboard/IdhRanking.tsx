@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  useRankingTooltip,
+  type RankingTooltip,
+} from "@/components/IdhDashboard/useRankingTooltip";
+import { ProtoTooltip } from "@/components/ProtoPanel/ProtoTooltip";
 import { FOCUS_RING } from "@/components/ProtoPanel/protoStyles";
 import type { IdhRankedState } from "@/features/panels/idh/idhClasses";
 import { formatIdh } from "@/features/panels/idh/idhFormat";
@@ -11,20 +16,32 @@ const ROW_CLASS = `relative grid h-[67px] w-full grid-cols-[128px_1fr_52px] item
 
 const AXIS_TICKS = ["0", "0,25", "0,50", "0,75", "1,00"];
 
+type RowHandlers = ReturnType<
+  ReturnType<typeof useRankingTooltip>["rowHandlers"]
+>;
+
+// O clique filtra pelo estado e também abre o balão: no celular, tocar é o
+// único jeito de ver o valor exato.
 const RankRow = ({
   state,
   selected,
   onSelect,
+  handlers: { onShow, ...pointerHandlers },
 }: {
   state: IdhRankedState;
   selected: boolean;
   onSelect: (code: string) => void;
+  handlers: RowHandlers;
 }) => (
   <button
     type="button"
     aria-pressed={selected}
-    title={`${state.label}: ${formatIdh(state.value)}`}
-    onClick={() => onSelect(state.code)}
+    aria-label={`${state.label}: ${formatIdh(state.value)}`}
+    {...pointerHandlers}
+    onClick={(event) => {
+      onSelect(state.code);
+      onShow(event);
+    }}
     className={ROW_CLASS}
   >
     <span className="text-right text-[11.5px] leading-[14px] max-[700px]:text-left max-[700px]:text-sm max-[700px]:[grid-area:n]">
@@ -42,9 +59,39 @@ const RankRow = ({
   </button>
 );
 
+const RankTooltip = ({ tooltip }: { tooltip: RankingTooltip }) => (
+  <ProtoTooltip
+    at={tooltip}
+    title={tooltip.state.label}
+    rows={[
+      {
+        color: tooltip.state.color,
+        label: "IDH",
+        value: formatIdh(tooltip.state.value),
+      },
+    ]}
+  />
+);
+
+const RankAxis = () => (
+  <div
+    aria-hidden="true"
+    className="mt-1.5 grid grid-cols-[128px_1fr_52px] gap-3 text-[11px] text-grey-800 max-[700px]:hidden"
+  >
+    <span />
+    <div className="flex justify-between tabular-nums">
+      {AXIS_TICKS.map((tick) => (
+        <span key={tick}>{tick}</span>
+      ))}
+    </div>
+    <span />
+  </div>
+);
+
 /**
  * Ranking do IDH por estado (`.rk` do protótipo): barras de 0 a 1 na cor da
- * faixa. Clicar numa linha filtra pelo estado; clicar de novo desfaz.
+ * faixa. Clicar numa linha filtra pelo estado (clicar de novo desfaz) e abre
+ * o balão com o valor, que também aparece ao passar o mouse.
  *
  * @example <IdhRankingBars states={rankIdhStates(panel.mapa)} selectedUf="PE" onSelect={toggleUf} />
  */
@@ -56,29 +103,24 @@ export const IdhRankingBars = ({
   states: IdhRankedState[];
   selectedUf?: string;
   onSelect: (code: string) => void;
-}) => (
-  <>
-    <div className="flex flex-col min-[1001px]:flex-1">
-      {states.map((state) => (
-        <RankRow
-          key={state.code}
-          state={state}
-          selected={state.code === selectedUf}
-          onSelect={onSelect}
-        />
-      ))}
-    </div>
-    <div
-      aria-hidden="true"
-      className="mt-1.5 grid grid-cols-[128px_1fr_52px] gap-3 text-[11px] text-grey-800 max-[700px]:hidden"
-    >
-      <span />
-      <div className="flex justify-between tabular-nums">
-        {AXIS_TICKS.map((tick) => (
-          <span key={tick}>{tick}</span>
+}) => {
+  const { tooltip, listRef, rowHandlers } = useRankingTooltip();
+
+  return (
+    <>
+      <div ref={listRef} className="flex flex-col min-[1001px]:flex-1">
+        {states.map((state) => (
+          <RankRow
+            key={state.code}
+            state={state}
+            selected={state.code === selectedUf}
+            onSelect={onSelect}
+            handlers={rowHandlers(state)}
+          />
         ))}
       </div>
-      <span />
-    </div>
-  </>
-);
+      {tooltip ? <RankTooltip tooltip={tooltip} /> : null}
+      <RankAxis />
+    </>
+  );
+};
