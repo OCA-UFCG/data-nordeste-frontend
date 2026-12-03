@@ -7,7 +7,11 @@ import {
 type RecordedQuery = { sql: string; params: unknown[] };
 
 // Valores do Nordeste em 2022 no gamma (30/11/2026).
-const RESUMO_NORDESTE = { nao: "6123753", total: "43095117" };
+const RESUMO_NORDESTE = {
+  nao: "6123753",
+  alf: "36981004",
+  total: "43095117",
+};
 
 class AnalfabetismoDatabaseFake {
   readonly calls: RecordedQuery[] = [];
@@ -43,8 +47,8 @@ class AnalfabetismoDatabaseFake {
     if (sql.includes("MAX(media_nacional)")) return [{ media: "0.0700" }];
     if (sql.includes("GROUP BY ano")) {
       return [
-        { ano: 2000, nao: "7895342" },
-        { ano: 2022, nao: "6123753" },
+        { ano: 2000, nao: "7895342", total: "31772107" },
+        { ano: 2022, nao: "6123753", total: "43104757" },
       ];
     }
     if (sql.includes("porte_municipio AS porte")) {
@@ -83,10 +87,11 @@ describe("loadAnalfabetismoPanel", () => {
 
     expect(panel.mediaNacional).toBe(7);
     expect(panel.resumo?.naoAlfabetizadas).toBe(6123753);
+    expect(panel.resumo?.alfabetizadas).toBe(36981004);
     expect(panel.resumo?.taxa).toBeCloseTo(14.21, 2);
     expect(panel.serie).toEqual([
-      { ano: 2000, naoAlfabetizadas: 7895342 },
-      { ano: 2022, naoAlfabetizadas: 6123753 },
+      { ano: 2000, naoAlfabetizadas: 7895342, total: 31772107 },
+      { ano: 2022, naoAlfabetizadas: 6123753, total: 43104757 },
     ]);
     expect(panel.porte).toEqual([{ porte: "Mais de 500 mil", taxa: 5.6 }]);
     expect(panel.corIdade[0].taxas).toEqual([null, null, null, 2.4, null]);

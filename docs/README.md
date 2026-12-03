@@ -1125,6 +1125,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `analfabetismoMapClasses`), rate by age × cor ou raça (`ProtoColumnChart`
   with legend), literacy goal (`ProtoGauge`, 100 − rate) and the census series
   (`ProtoColumnChart`, single series; ignores the Ano filter).
+- **"Veja análise" (03/12/2026):** the data team's template replaced the
+  prototype's `anText` (panorama in "6,1 milhões", municipal size and
+  age × cor ou raça). It cites the `alfabetizadas` column, now in
+  `AnalfabetismoResumo` (it can differ from `total − nao_alfabetizadas` by up
+  to 3 people in 2000/2010, see `TAXA_SQL`), and compares with the previous
+  census (2022 → 2010 → 2000, dropped in 2000), whose rate comes from
+  `serie[].total`. One municipality reads "de Fortaleza (CE)"; other recortes
+  "do recorte selecionado (Nordeste)". Wording changes are logged in
+  `~/oca/vejaanalise_mudancas.md`.
 - `ProtoColumnChart`, `ProtoHBarChart` and `ProtoGauge` are generic SVG charts
   in `ProtoPanel/` (geometry in `features/panels/columnChart.ts`,
   `hbarChart.ts`, `gaugeArc.ts`), so "Baixar imagem" works on every card.

@@ -28,13 +28,22 @@ export const ANALFABETISMO_YEAR_RANGE: YearRange = {
 };
 
 // `taxa` em % das pessoas de 15 anos ou mais; `mediaNacional` também em %.
+// `alfabetizadas` é a coluna da view, não `total - naoAlfabetizadas`: o
+// modelo do "Veja análise" cita a coluna (ver TAXA_SQL).
 export type AnalfabetismoResumo = {
   naoAlfabetizadas: number;
+  alfabetizadas: number;
   total: number;
   taxa: number;
 };
 
-export type AnalfabetismoAno = { ano: number; naoAlfabetizadas: number };
+// `total` (15 anos ou mais) dá a taxa de cada censo, que o "Veja análise"
+// compara com a do ano escolhido.
+export type AnalfabetismoAno = {
+  ano: number;
+  naoAlfabetizadas: number;
+  total: number;
+};
 export type AnalfabetismoEstado = { uf: string; taxa: number };
 export type AnalfabetismoPorte = { porte: string; taxa: number };
 
@@ -87,8 +96,8 @@ export const emptyAnalfabetismoPanel = (
 const ANALFABETISMO_VIEW = `(SELECT TRIM(cd_mun::text) AS cd_mun, sigla_uf,
     uf AS estado_uf, nm_mun || ' (' || sigla_uf || ')' AS municipio_uf,
     ne AS nordeste, semi_21 AS semiarido, caat_24 AS caatinga, aas_21 AS sudene,
-    ano, cor_ou_raca, faixa_etaria, porte_municipio, total, nao_alfabetizadas,
-    media_nacional
+    ano, cor_ou_raca, faixa_etaria, porte_municipio, total, alfabetizadas,
+    nao_alfabetizadas, media_nacional
   FROM edu_analfabetismo.vw_analfabetismo) analfabetismo`;
 
 // `resolveTerritorialSelection` lista municípios linha a linha: aqui, uma por
@@ -122,8 +131,13 @@ const loadMediaNacional = async (query: SqlQuery, ano: number) => {
 
 const loadResumo = async (query: SqlQuery, filters: TerritorialFilters) => {
   const where = whereFor(filters, true);
-  const [row] = await query<{ nao: NumericCell; total: NumericCell }>(
-    `SELECT SUM(nao_alfabetizadas) AS nao, SUM(total) AS total
+  const [row] = await query<{
+    nao: NumericCell;
+    alf: NumericCell;
+    total: NumericCell;
+  }>(
+    `SELECT SUM(nao_alfabetizadas) AS nao, SUM(alfabetizadas) AS alf,
+       SUM(total) AS total
      FROM ${ANALFABETISMO_VIEW} WHERE ${where.sql}`,
     where.params,
   );
@@ -133,21 +147,31 @@ const loadResumo = async (query: SqlQuery, filters: TerritorialFilters) => {
 
   const naoAlfabetizadas = toNumber(row.nao);
 
-  return { naoAlfabetizadas, total, taxa: (100 * naoAlfabetizadas) / total };
+  return {
+    naoAlfabetizadas,
+    alfabetizadas: toNumber(row.alf),
+    total,
+    taxa: (100 * naoAlfabetizadas) / total,
+  };
 };
 
 // A série mostra os três censos, qualquer que seja o ano do filtro.
 const loadSerie = async (query: SqlQuery, filters: TerritorialFilters) => {
   const where = whereFor(filters, false);
-  const rows = await query<{ ano: number; nao: NumericCell }>(
-    `SELECT ano, SUM(nao_alfabetizadas) AS nao FROM ${ANALFABETISMO_VIEW}
-     WHERE ${where.sql} GROUP BY ano ORDER BY ano`,
+  const rows = await query<{
+    ano: number;
+    nao: NumericCell;
+    total: NumericCell;
+  }>(
+    `SELECT ano, SUM(nao_alfabetizadas) AS nao, SUM(total) AS total
+     FROM ${ANALFABETISMO_VIEW} WHERE ${where.sql} GROUP BY ano ORDER BY ano`,
     where.params,
   );
 
   return rows.map((row) => ({
     ano: Number(row.ano),
     naoAlfabetizadas: toNumber(row.nao),
+    total: toNumber(row.total),
   }));
 };
 
