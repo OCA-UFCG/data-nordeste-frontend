@@ -1,0 +1,116 @@
+import {
+  INOVA_LINHAS_SQL,
+  INOVA_PROJETOS_SQL,
+} from "@/features/panels/inovaCultura/inovaCulturaRows";
+import {
+  toNumber,
+  type NumericCell,
+  type SqlQuery,
+} from "@/features/panels/territorialSql";
+
+// Uma linha por UF e categoria: inscritos, habilitados e selecionados.
+export type InovaLinha = {
+  uf: string;
+  estado: string;
+  categoria: string;
+  inscritos: number;
+  habilitados: number;
+  selecionados: number;
+};
+
+// Um projeto selecionado, com os valores em reais do edital.
+export type InovaProjeto = {
+  titulo: string;
+  categoria: string;
+  uf: string;
+  municipio: string;
+  subvencao: number;
+  contrapartida: number;
+  valorTotal: number;
+};
+
+export type InovaCulturaPanelData = {
+  linhas: InovaLinha[];
+  projetos: InovaProjeto[];
+};
+
+type LinhaRow = Omit<
+  InovaLinha,
+  "inscritos" | "habilitados" | "selecionados"
+> & {
+  inscritos: NumericCell;
+  habilitados: NumericCell;
+  selecionados: NumericCell;
+};
+
+type ProjetoRow = {
+  titulo_projeto: string;
+  categoria: string;
+  uf: string;
+  municipio: string;
+  subvencao: NumericCell;
+  contrapartida: NumericCell;
+  valor_total: NumericCell;
+};
+
+// IMPORTANT: o pg devolve `numeric` como texto, por isso toda coluna numérica
+// passa por toNumber; texto vem com espaços do cadastro, e o trim evita que
+// "BA " e "BA" virem UFs diferentes nos filtros.
+const mapLinha = (row: LinhaRow): InovaLinha => ({
+  uf: row.uf.trim(),
+  estado: row.estado.trim(),
+  categoria: row.categoria.trim(),
+  inscritos: toNumber(row.inscritos),
+  habilitados: toNumber(row.habilitados),
+  selecionados: toNumber(row.selecionados),
+});
+
+const mapProjeto = (row: ProjetoRow): InovaProjeto => ({
+  titulo: row.titulo_projeto.trim(),
+  categoria: row.categoria.trim(),
+  uf: row.uf.trim(),
+  municipio: row.municipio.trim(),
+  subvencao: toNumber(row.subvencao),
+  contrapartida: toNumber(row.contrapartida),
+  valorTotal: toNumber(row.valor_total),
+});
+
+const loadLinhas = async (query: SqlQuery): Promise<InovaLinha[]> => {
+  const rows = await query<LinhaRow>(INOVA_LINHAS_SQL, []);
+
+  return rows.map(mapLinha);
+};
+
+const loadProjetos = async (query: SqlQuery): Promise<InovaProjeto[]> => {
+  const rows = await query<ProjetoRow>(INOVA_PROJETOS_SQL, []);
+
+  return rows.map(mapProjeto);
+};
+
+/**
+ * Dados do painel Inova Cultura: as linhas por UF e categoria e os projetos
+ * selecionados. As duas consultas são independentes e rodam em paralelo.
+ *
+ * @example await loadInovaCulturaPanel(queryDataDb) // { linhas: [{ uf: "BA", ... }], projetos: [...] }
+ */
+export const loadInovaCulturaPanel = async (
+  query: SqlQuery,
+): Promise<InovaCulturaPanelData> => {
+  const [linhas, projetos] = await Promise.all([
+    loadLinhas(query),
+    loadProjetos(query),
+  ]);
+
+  return { linhas, projetos };
+};
+
+/**
+ * Painel sem dados: a página o usa quando a consulta falha, e os filtros
+ * então mantêm o que a URL pediu.
+ *
+ * @example emptyInovaCulturaPanel().linhas // []
+ */
+export const emptyInovaCulturaPanel = (): InovaCulturaPanelData => ({
+  linhas: [],
+  projetos: [],
+});
