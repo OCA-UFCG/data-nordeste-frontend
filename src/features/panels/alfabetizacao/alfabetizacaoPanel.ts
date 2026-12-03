@@ -2,6 +2,7 @@ import {
   alfabetizacaoRows,
   temSerieHistorica,
   type AlfabetizacaoGrupo,
+  type FaixaEtaria,
 } from "@/features/panels/alfabetizacao/alfabetizacaoGrupos";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import {
@@ -24,21 +25,6 @@ const municipiosSql = (rows: string) => `(SELECT DISTINCT cd_mun,
   FROM ${rows}
   WHERE idade = 'Total' AND grupo_pop > 0) AS municipios`;
 
-// As faixas do banco, da mais velha para a mais nova (de cima para baixo no
-// card, como no Figma). As duas views têm as mesmas. WARNING: o Figma
-// quilombola separa "15 a 17" e "18 e 19 anos", mas o banco só tem "15 a 19
-// anos"; o indígena junta "15 a 24 anos", e o card mantém as duas faixas do
-// banco, como no quilombola. O card mostra o que o banco tem.
-export const ALFABETIZACAO_FAIXAS = [
-  "65 anos ou mais",
-  "55 a 64 anos",
-  "45 a 54 anos",
-  "35 a 44 anos",
-  "25 a 34 anos",
-  "20 a 24 anos",
-  "15 a 19 anos",
-] as const;
-
 export type AlfabetizacaoContagem = {
   populacao: number;
   alfabetizados: number;
@@ -48,7 +34,13 @@ export type AlfabetizacaoContagem = {
 // Alfabetizados de 15 anos ou mais da população do painel, por sexo.
 export type AlfabetizadosPorSexo = { mulheres: number; homens: number };
 
-export type TaxaEstado = { sigla: string; nome: string; taxa: number };
+// `taxa` com uma casa (cards e textos); `taxaMapa` com as casas do mapa.
+export type TaxaEstado = {
+  sigla: string;
+  nome: string;
+  taxa: number;
+  taxaMapa: number;
+};
 
 export type TaxaFaixa = {
   faixa: string;
@@ -82,16 +74,30 @@ export type AlfabetizacaoPanelData = TerritorialSelection & {
 };
 
 /**
- * Taxa de alfabetização em %, com uma casa (a precisão que o painel mostra e
- * que as classes do mapa usam). Sem população, não há taxa.
+ * Taxa de alfabetização em %, com `casas` decimais (uma por padrão, a precisão
+ * que o painel mostra). Sem população, não há taxa.
  *
  * @example taxaAlfabetizacao(541_313, 690_459) // 78.4
+ * @example taxaAlfabetizacao(6_504, 10_000, 2) // 65.04
  */
 export const taxaAlfabetizacao = (
   alfabetizados: number,
   populacao: number,
-): number | null =>
-  populacao > 0 ? Math.round((1000 * alfabetizados) / populacao) / 10 : null;
+  casas = 1,
+): number | null => {
+  if (populacao <= 0) return null;
+
+  const escala = 10 ** casas;
+
+  return Math.round((100 * escala * alfabetizados) / populacao) / escala;
+};
+
+// IMPORTANT: o mapa classifica com duas casas, a precisão do QGIS do Drive.
+// Com uma casa, 65,04% virava 65,0 e mudava de classe (Quiterianópolis-CE,
+// Banzaê-BA e Itaparica-BA no indígena; 4 municípios no quilombola, 2022).
+// O tooltip do mapa também mostra duas casas, para o valor não contradizer a
+// classe ("65,04%" em "65,01% a 80%", e não "65,0%").
+const CASAS_DO_MAPA = 2;
 
 type TotaisRow = Record<
   | "grupo_pop"
@@ -176,6 +182,12 @@ const loadEstados = async (
       sigla: row.sigla_uf,
       nome: row.estado_uf,
       taxa: taxaAlfabetizacao(toNumber(row.alf), toNumber(row.pop)) ?? 0,
+      taxaMapa:
+        taxaAlfabetizacao(
+          toNumber(row.alf),
+          toNumber(row.pop),
+          CASAS_DO_MAPA,
+        ) ?? 0,
     }))
     .sort(porTaxaDecrescente);
 };
@@ -189,6 +201,7 @@ const loadFaixas = async (
   query: SqlQuery,
   rows: string,
   filters: TerritorialFilters,
+  faixasDoCard: readonly FaixaEtaria[],
 ) => {
   const where = buildTerritorialWhere(filters, {
     byYear: true,
@@ -202,32 +215,37 @@ const loadFaixas = async (
     where.params,
   );
 
-  return ordenarFaixas(faixas);
+  return ordenarFaixas(faixas, faixasDoCard);
+};
+
+const somaFaixas = (rows: FaixaRow[], idades: readonly string[]) => {
+  const linhas = rows.filter((row) => idades.includes(row.idade));
+  const soma = (coluna: Exclude<keyof FaixaRow, "idade">) =>
+    linhas.reduce((total, row) => total + toNumber(row[coluna]), 0);
+
+  return linhas.length === 0
+    ? null
+    : {
+        homens: taxaAlfabetizacao(soma("homens_alf"), soma("homens_pop")),
+        mulheres: taxaAlfabetizacao(soma("mulheres_alf"), soma("mulheres_pop")),
+      };
 };
 
 /**
- * Taxas de homens e mulheres por faixa, na ordem do card (`ALFABETIZACAO_FAIXAS`).
- * Faixa sem linha ou sem população fica com `null`.
+ * Taxas de homens e mulheres por barra do card, na ordem de `faixas`. Uma
+ * barra que junta faixas do banco soma as contagens antes da taxa. Barra sem
+ * linha ou sem população fica com `null`.
  *
- * @example ordenarFaixas([{ idade: "15 a 19 anos", homens_alf: 95, homens_pop: 100, mulheres_alf: 0, mulheres_pop: 0 }]).at(-1) // { faixa: "15 a 19 anos", homens: 95, mulheres: null }
+ * @example ordenarFaixas([{ idade: "15 a 19 anos", homens_alf: 95, homens_pop: 100, mulheres_alf: 0, mulheres_pop: 0 }], QUILOMBOLA.faixas).at(-1) // { faixa: "15 a 19 anos", homens: 95, mulheres: null }
  */
-export const ordenarFaixas = (rows: FaixaRow[]): TaxaFaixa[] =>
-  ALFABETIZACAO_FAIXAS.map((faixa) => {
-    const row = rows.find((item) => item.idade === faixa);
-
-    return {
-      faixa,
-      homens: row
-        ? taxaAlfabetizacao(toNumber(row.homens_alf), toNumber(row.homens_pop))
-        : null,
-      mulheres: row
-        ? taxaAlfabetizacao(
-            toNumber(row.mulheres_alf),
-            toNumber(row.mulheres_pop),
-          )
-        : null,
-    };
-  });
+export const ordenarFaixas = (
+  rows: FaixaRow[],
+  faixas: readonly FaixaEtaria[],
+): TaxaFaixa[] =>
+  faixas.map(({ faixa, idades }) => ({
+    faixa,
+    ...(somaFaixas(rows, idades) ?? { homens: null, mulheres: null }),
+  }));
 
 // PERF: o mapa recebe todos os municípios com a população do painel, sem
 // recorte: os valores só mudam com o ano, e a malha não é refeita a cada filtro.
@@ -249,7 +267,9 @@ const loadMapa = async (query: SqlQuery, rows: string, ano: number) => {
     code: row.cd_mun,
     name: row.nm_mun,
     uf: row.sigla_uf,
-    taxa: taxaAlfabetizacao(toNumber(row.alf), toNumber(row.pop)) ?? 0,
+    taxa:
+      taxaAlfabetizacao(toNumber(row.alf), toNumber(row.pop), CASAS_DO_MAPA) ??
+      0,
   }));
 };
 
@@ -307,7 +327,7 @@ export const loadAlfabetizacaoPanel = async (
   const [totais, estados, faixas, mapa, serie] = await Promise.all([
     loadTotais(query, rows, filters),
     loadEstados(query, rows, filters),
-    loadFaixas(query, rows, filters),
+    loadFaixas(query, rows, filters, grupo.faixas),
     loadMapa(query, rows, filters.ano),
     temSerieHistorica(grupo) ? loadSerie(query, rows, filters) : [],
   ]);

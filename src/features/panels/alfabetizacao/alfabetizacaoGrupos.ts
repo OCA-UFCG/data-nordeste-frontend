@@ -22,6 +22,27 @@ type ColunasContagem = Record<
   string
 >;
 
+/**
+ * Uma barra do card "Faixa etária e sexo": o rótulo e as faixas do banco que
+ * ela soma. Ex.: `{ faixa: "15 a 24 anos", idades: ["20 a 24 anos", "15 a 19 anos"] }`.
+ */
+export type FaixaEtaria = { faixa: string; idades: readonly string[] };
+
+const faixaDoBanco = (idade: string): FaixaEtaria => ({
+  faixa: idade,
+  idades: [idade],
+});
+
+// As faixas do banco a partir de 25 anos, da mais velha para a mais nova (de
+// cima para baixo no card, como no Figma). As duas views têm as mesmas.
+const FAIXAS_25_MAIS: readonly FaixaEtaria[] = [
+  "65 anos ou mais",
+  "55 a 64 anos",
+  "45 a 54 anos",
+  "35 a 44 anos",
+  "25 a 34 anos",
+].map(faixaDoBanco);
+
 export type AlfabetizacaoGrupo = {
   id: AlfabetizacaoGrupoId;
 
@@ -36,6 +57,9 @@ export type AlfabetizacaoGrupo = {
   // Coluna da Caatinga: a view indígena já usa a delimitação de 2025.
   caatinga: string;
   colunas: ColunasContagem;
+
+  // Barras do card de faixa etária, de cima para baixo.
+  faixas: readonly FaixaEtaria[];
 };
 
 const QUILOMBOLA: AlfabetizacaoGrupo = {
@@ -59,6 +83,14 @@ const QUILOMBOLA: AlfabetizacaoGrupo = {
     geral_alf: "populacao_geral_alfabetizados",
     geral_nalf: "populacao_geral_nao_alfabetizados",
   },
+
+  // WARNING: o Figma quilombola separa "15 a 17" e "18 e 19 anos", mas o banco
+  // só tem "15 a 19 anos". O card mostra o que o banco tem.
+  faixas: [
+    ...FAIXAS_25_MAIS,
+    faixaDoBanco("20 a 24 anos"),
+    faixaDoBanco("15 a 19 anos"),
+  ],
 };
 
 const INDIGENA: AlfabetizacaoGrupo = {
@@ -82,6 +114,13 @@ const INDIGENA: AlfabetizacaoGrupo = {
     geral_alf: "total_geral_alfabetizados_15_mais",
     geral_nalf: "total_geral_nao_alfabetizados_15_mais",
   },
+
+  // O Figma e o Power BI indígenas juntam "15 a 24 anos"; o banco tem as duas
+  // faixas, e o card soma as contagens antes de calcular a taxa.
+  faixas: [
+    ...FAIXAS_25_MAIS,
+    { faixa: "15 a 24 anos", idades: ["20 a 24 anos", "15 a 19 anos"] },
+  ],
 };
 
 export const ALFABETIZACAO_GRUPOS: Record<

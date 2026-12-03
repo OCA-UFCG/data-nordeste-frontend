@@ -1,4 +1,6 @@
 import type { AlfabetizacaoGrupoId } from "@/features/panels/alfabetizacao/alfabetizacaoGrupos";
+import { ALFABETIZACAO_MAP_CLASSES } from "@/features/panels/alfabetizacao/alfabetizacaoMapClasses";
+import type { QgisClass } from "@/features/panelMap/geodataTypes";
 
 // Textos dos painéis de alfabetização (Figma "Alfabetização quilombola ·
 // desktop", "Alfabetização indígena · desktop" e a aba Alfabetização do
@@ -38,6 +40,9 @@ export type AlfabetizacaoTexts = {
   // da equipe, 30/11/2026); na tela, a fonte aparece no "Censo" dos big numbers.
   cardSource: string;
   mapLabel: string;
+
+  // Classes do mapa: cada população segue a legenda do seu Figma/QGIS.
+  mapClasses: readonly QgisClass[];
   posterSubtitle: string;
   info: Record<
     | "alfabetizados"
@@ -100,6 +105,7 @@ const QUILOMBOLA_TEXTS: AlfabetizacaoTexts = {
   semPopulacao: "população quilombola",
   cardSource: "Fonte: IBGE, Censo 2022 · Data Nordeste",
   mapLabel: "Mapa da taxa de alfabetização quilombola por município",
+  mapClasses: ALFABETIZACAO_MAP_CLASSES.quilombola,
   posterSubtitle:
     "Municípios por taxa de alfabetização da população quilombola",
   info: QUILOMBOLA_INFO,
@@ -118,6 +124,7 @@ const INDIGENA_TEXTS: AlfabetizacaoTexts = {
   semPopulacao: "população indígena",
   cardSource: "Fonte: IBGE, Censos 2010 e 2022 · Data Nordeste",
   mapLabel: "Mapa da taxa de alfabetização indígena por município",
+  mapClasses: ALFABETIZACAO_MAP_CLASSES.indigena,
   posterSubtitle: "Municípios por taxa de alfabetização da população indígena",
   info: INDIGENA_INFO,
   saibaMaisTitle: "Saiba mais sobre a alfabetização indígena",
