@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chooseComboboxOption } from "@/components/Panel/filters/comboboxTestHelpers";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
@@ -189,5 +189,7 @@ describe("MortalidadeDashboard", () => {
     expect(screen.getByText(/não há dados para/)).toBeTruthy();
     expect(screen.getByTestId("panel-map")).toBeTruthy();
     expect(screen.queryByText(MORTALIDADE_CARD_TITLES.estados)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+    expect(screen.getByText(/Não há texto disponível/)).toBeTruthy();
   });
 });

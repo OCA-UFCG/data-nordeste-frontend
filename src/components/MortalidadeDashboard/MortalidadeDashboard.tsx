@@ -128,9 +128,10 @@ export const MortalidadeDashboard = ({
         style={protoToneStyle("saude")}
         className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
       >
-        {showEmpty ? null : (
-          <ProtoVejaMais analysis={analysis} state={panel.states.bigNumbers} />
-        )}
+        <ProtoVejaMais
+          analysis={showEmpty ? null : analysis}
+          state={panel.states.bigNumbers}
+        />
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {showEmpty ? (
             <MortalidadeEmptyLayout {...layout} onReset={panel.reset} />

@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import {
@@ -163,10 +163,10 @@ describe("QuilombolaDashboard", () => {
   it("shows the no-data notice and only the map without quilombola people", () => {
     renderPanel({ ...PANEL, resumo: null });
 
-    expect(screen.queryByRole("button", { name: /Veja análise/ })).toBeNull();
-
     expect(screen.getByText(/não há dados para/)).toBeTruthy();
     expect(screen.getByTestId("panel-map")).toBeTruthy();
     expect(screen.queryByText(QUILOMBOLA_CARD_TITLES.territorio)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+    expect(screen.getByText(/Não há texto disponível/)).toBeTruthy();
   });
 });

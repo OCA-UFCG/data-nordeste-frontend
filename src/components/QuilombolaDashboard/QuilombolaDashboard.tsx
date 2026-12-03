@@ -132,11 +132,12 @@ export const QuilombolaDashboard = ({
         style={protoToneStyle("perfil")}
         className={`${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`}
       >
-        {showEmpty ? null : (
-          <div className="mb-6 max-[700px]:mb-4">
-            <ProtoVejaMais analysis={analysis} state={panel.states.bigNumber} />
-          </div>
-        )}
+        <div className="mb-6 max-[700px]:mb-4">
+          <ProtoVejaMais
+            analysis={showEmpty ? null : analysis}
+            state={panel.states.bigNumber}
+          />
+        </div>
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {showEmpty ? (
             <QuilombolaEmptyLayout {...layout} onReset={panel.reset} />

@@ -129,13 +129,11 @@ export const EsgotamentoDashboard = ({
       >
         {/* Botão flutuante (fixed), mas dentro do tom: a cor vem das variáveis
             CSS deste elemento. */}
-        {showEmpty ? null : (
-          <ProtoVejaMais
-            analysis={null}
-            state={panel.states.bigNumbers}
-            emptyText={ESGOTAMENTO_VEJA_ANALISE_EMPTY}
-          />
-        )}
+        <ProtoVejaMais
+          analysis={null}
+          state={panel.states.bigNumbers}
+          emptyText={ESGOTAMENTO_VEJA_ANALISE_EMPTY}
+        />
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {showEmpty ? (
             <EsgotamentoEmptyLayout {...layout} onReset={panel.reset} />
