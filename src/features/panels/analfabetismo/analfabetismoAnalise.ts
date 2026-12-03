@@ -1,13 +1,11 @@
 import { formatMediaNacional } from "@/features/panels/analfabetismo/analfabetismoClasses";
-import {
-  formatPessoasExtenso,
-  formatTaxa,
-} from "@/features/panels/analfabetismo/analfabetismoFormat";
-import { ANALFABETISMO_CORES } from "@/features/panels/analfabetismo/analfabetismoGroups";
+import { formatTaxa } from "@/features/panels/analfabetismo/analfabetismoFormat";
 import type {
+  AnalfabetismoAno,
   AnalfabetismoPanelData,
   AnalfabetismoResumo,
 } from "@/features/panels/analfabetismo/analfabetismoPanel";
+import { formatPessoas } from "@/features/panels/format";
 import type {
   PanelAnalysis,
   PanelAnalysisBlock,
@@ -20,82 +18,60 @@ type AnalfabetismoAnaliseInput = {
   placeFull: string;
 };
 
-const ANALFABETA =
-  "pessoas de 15 anos ou mais não sabiam ler ou escrever um bilhete simples";
+// INTENTIONAL: o modelo do time de dados (03/12/2026) foi escrito para um
+// município ("de Fortaleza (CE)"). Em recortes maiores, "do recorte
+// selecionado (Nordeste)" evita errar o artigo de cada área e estado, como
+// nos outros painéis. Mudança registrada em ~/oca/vejaanalise_mudancas.md.
+const describeLugar = ({ data, place }: AnalfabetismoAnaliseInput) =>
+  data.filters.mun?.length === 1
+    ? `de ${place}`
+    : `do recorte selecionado (${place})`;
 
-// O primeiro censo da série, quando é anterior ao ano escolhido.
-const firstCensus = ({ serie, filters }: AnalfabetismoPanelData) =>
-  serie.find((point) => point.ano < filters.ano) ?? null;
+// Uma casa, como nos cards do painel.
+const taxaDoCenso = ({ naoAlfabetizadas, total }: AnalfabetismoAno) =>
+  total > 0 ? formatTaxa((100 * naoAlfabetizadas) / total) : null;
+
+const mediaNacionalClause = ({ mediaNacional }: AnalfabetismoPanelData) =>
+  mediaNacional === null
+    ? ""
+    : `, ante uma média nacional de ${formatMediaNacional(mediaNacional)} no mesmo ano`;
 
 const panoramaBlock = (
-  { data, place }: AnalfabetismoAnaliseInput,
+  input: AnalfabetismoAnaliseInput,
   resumo: AnalfabetismoResumo,
-): PanelAnalysisBlock => {
-  const { mediaNacional, filters } = data;
-  const first = firstCensus(data);
-  const before = first
-    ? ` Eram ${formatPessoasExtenso(first.naoAlfabetizadas)} em ${first.ano}.`
-    : "";
-  const media =
-    mediaNacional === null
-      ? ""
-      : `, contra a média nacional de ${formatMediaNacional(mediaNacional)}`;
+): PanelAnalysisBlock => ({
+  title: "Panorama",
+  text:
+    `No Censo de ${input.data.filters.ano}, a população de 15 anos ou mais ${describeLugar(input)} foi de ${formatPessoas(resumo.total)}. ` +
+    `O número de pessoas alfabetizadas foi de ${formatPessoas(resumo.alfabetizadas)}, e o de não alfabetizadas, de ${formatPessoas(resumo.naoAlfabetizadas)}. ` +
+    `A taxa de analfabetismo correspondente foi de ${formatTaxa(resumo.taxa)}${mediaNacionalClause(input.data)}.`,
+});
+
+// Decisão da Rayane (03/12/2026, como no PIB): comparar com a edição
+// anterior ao ano do filtro (2022 → 2010 → 2000). Em 2000 não há anterior, e
+// o bloco some.
+const censoAnterior = ({ serie, filters }: AnalfabetismoPanelData) =>
+  serie.filter((point) => point.ano < filters.ano).at(-1);
+
+const comparacaoBlock = (
+  data: AnalfabetismoPanelData,
+): PanelAnalysisBlock | null => {
+  const anterior = censoAnterior(data);
+  const taxa = anterior && taxaDoCenso(anterior);
+
+  if (!anterior || !taxa) return null;
 
   return {
-    title: "Panorama",
-    text: `Em ${filters.ano}, no recorte selecionado (${place}), ${formatPessoasExtenso(resumo.naoAlfabetizadas)} de ${ANALFABETA}.${before} A taxa de analfabetismo é de ${formatTaxa(resumo.taxa)}${media}.`,
+    title: "Censo anterior",
+    text: `No Censo de ${anterior.ano} (edição anterior), a taxa de analfabetismo havia sido de ${taxa}.`,
   };
 };
 
-// `porte` vem da menor taxa para a maior.
-const porteSentence = ({ porte }: AnalfabetismoPanelData): string | null => {
-  if (porte.length < 2) return null;
-  const lowest = porte[0];
-  const highest = porte[porte.length - 1];
-
-  return `A taxa é maior nos municípios de ${highest.porte.toLowerCase()} habitantes (${formatTaxa(highest.taxa)}) e menor nos de ${lowest.porte.toLowerCase()} habitantes (${formatTaxa(lowest.taxa)}).`;
-};
-
-const highestCorIdade = ({ corIdade }: AnalfabetismoPanelData) =>
-  corIdade
-    .flatMap((row) =>
-      row.taxas.map((taxa, index) => ({
-        faixa: row.faixa,
-        cor: ANALFABETISMO_CORES[index].value,
-        taxa,
-      })),
-    )
-    .filter(
-      (cell): cell is typeof cell & { taxa: number } => cell.taxa !== null,
-    )
-    .sort((a, b) => b.taxa - a.taxa)[0];
-
-const corIdadeSentence = (data: AnalfabetismoPanelData): string | null => {
-  const highest = highestCorIdade(data);
-
-  if (!highest) return null;
-
-  return `A maior taxa por idade e cor ou raça está entre as pessoas de cor ou raça ${highest.cor.toLowerCase()} com ${highest.faixa} (${formatTaxa(highest.taxa)}).`;
-};
-
-const desigualdadesBlock = (
-  input: AnalfabetismoAnaliseInput,
-): PanelAnalysisBlock | null => {
-  const sentences = [
-    porteSentence(input.data),
-    corIdadeSentence(input.data),
-  ].filter((sentence): sentence is string => sentence !== null);
-
-  return sentences.length
-    ? { title: "Desigualdades", text: sentences.join(" ") }
-    : null;
-};
-
 /**
- * Texto do "Veja mais" do painel de analfabetismo (`anText` do protótipo):
- * panorama do recorte no ano, com o primeiro censo para comparar, e as
- * desigualdades por porte municipal e por idade × cor ou raça. Null sem
- * ninguém de 15 anos ou mais no recorte, quando o painel mostra o aviso.
+ * Texto do "Veja análise" do analfabetismo (modelo do time de dados,
+ * 03/12/2026): a população de 15 anos ou mais, alfabetizadas e não
+ * alfabetizadas, a taxa com a média nacional e a taxa do censo anterior. Null
+ * sem ninguém de 15 anos ou mais no recorte, quando o painel mostra o aviso.
  *
  * @example buildAnalfabetismoAnalise({ data, place: "Nordeste", placeFull: "Nordeste" })?.blocks[0].title // "Panorama"
  */
@@ -105,11 +81,10 @@ export const buildAnalfabetismoAnalise = (
   const { resumo } = input.data;
 
   if (!resumo) return null;
-  const panorama = panoramaBlock(input, resumo);
-  const desigualdades = desigualdadesBlock(input);
+  const comparacao = comparacaoBlock(input.data);
 
   return {
-    blocks: desigualdades ? [panorama, desigualdades] : [panorama],
+    blocks: [panoramaBlock(input, resumo), ...(comparacao ? [comparacao] : [])],
     footnote: `Texto gerado conforme os filtros aplicados: ${input.placeFull} · ${input.data.filters.ano}.`,
   };
 };
