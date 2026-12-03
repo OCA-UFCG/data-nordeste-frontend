@@ -2,6 +2,7 @@ import {
   buildCategoryAxis,
   type CategoryAxis,
   highestPlottedValue,
+  lowestPlottedValue,
   visibleSeriesIndexes,
 } from "@/features/panels/categoryAxis";
 import { textWidth } from "@/features/panels/mapPosterText";
@@ -79,12 +80,19 @@ export type ColumnRect = {
   width: number;
   height: number;
   value: number;
+
+  // Coluna abaixo da linha do zero: o rótulo do valor vai embaixo dela.
+  negative: boolean;
 };
 
 export type ColumnChartGeometry = {
   width: number;
   height: number;
   base: number;
+
+  // Borda de baixo do desenho (rótulos das categorias); igual à `base` sem
+  // valores negativos.
+  bottom: number;
   plot: { x1: number; x2: number };
   ticks: { y: number; value: number }[];
   groups: { x: number; label: string }[];
@@ -102,11 +110,8 @@ const COLUMN_GAP = 1;
 const visibleSeries = (input: ColumnChartInput): number[] =>
   visibleSeriesIndexes(input.groups[0]?.values.length ?? 0, input.visible);
 
-const highestValue = (input: ColumnChartInput, series: number[]): number =>
-  highestPlottedValue(
-    input.groups.flatMap((group) => series.map((index) => group.values[index])),
-    input.minMax,
-  );
+const plottedValues = (input: ColumnChartInput, series: number[]) =>
+  input.groups.flatMap((group) => series.map((index) => group.values[index]));
 
 type ColumnScale = {
   columnWidth: number;
@@ -136,17 +141,18 @@ const columnRect = (
   value: number,
   scale: ColumnScale,
 ): ColumnRect => {
-  const y = scale.y(value);
+  const top = scale.y(Math.max(0, value));
   const offset = slot.position * (scale.columnWidth + COLUMN_GAP);
 
   return {
     group: slot.group,
     series: slot.series,
     x: scale.groupLeft(slot.group) + offset,
-    y,
+    y: top,
     width: scale.columnWidth,
-    height: scale.y(0) - y,
+    height: scale.y(Math.min(0, value)) - top,
     value,
+    negative: value < 0,
   };
 };
 
@@ -171,8 +177,8 @@ const groupLabel = (group: ColumnGroup, narrow: boolean): string =>
 
 /**
  * Geometria SVG de um gráfico de colunas, agrupadas ou de série única, com
- * eixo a partir de zero (`buildZeroAxis`). Séries escondidas saem do desenho
- * e do eixo.
+ * eixo que passa pelo zero (`buildSignedAxis`): coluna negativa desce da
+ * linha do zero. Séries escondidas saem do desenho e do eixo.
  *
  * @example buildColumnGeometry({ width: 600, height: 240, groups: [{ label: "2022", values: [6.1] }] }).columns[0].value // 6.1
  */
@@ -180,11 +186,13 @@ export const buildColumnGeometry = (
   input: ColumnChartInput,
 ): ColumnChartGeometry => {
   const series = visibleSeries(input);
+  const values = plottedValues(input, series);
   const axis = buildCategoryAxis({
     width: input.width,
     height: input.height,
     count: input.groups.length,
-    highest: highestValue(input, series),
+    highest: highestPlottedValue(values, input.minMax),
+    lowest: lowestPlottedValue(values),
     hideValueAxis: input.hideValueAxis,
   });
   const narrow = input.width < COLUMN_NARROW_WIDTH;
@@ -193,6 +201,7 @@ export const buildColumnGeometry = (
     width: input.width,
     height: input.height,
     base: axis.base,
+    bottom: axis.bottom,
     plot: axis.plot,
     ticks: axis.ticks,
     groups: input.groups.map((group, index) => ({

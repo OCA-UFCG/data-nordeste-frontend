@@ -99,3 +99,31 @@ describe("ProtoColumnChart grid", () => {
     expect(screen.getByText("0")).toBeInTheDocument();
   });
 });
+
+describe("ProtoColumnChart negative values", () => {
+  it("writes the value of a negative column below it", () => {
+    stubChartWidth(640);
+
+    const { container } = render(
+      <ProtoColumnChart
+        label="Saldo"
+        groups={[
+          { label: "Nov", values: [300] },
+          { label: "Dez", values: [-100], color: "#A3400F" },
+        ]}
+        series={[{ key: "saldo", label: "Saldo", color: "#F5791A" }]}
+        valueLabel="Saldo"
+        formatValue={(value) => `${value} vagas`}
+        formatTick={(value) => String(value)}
+        showValues
+        height={220}
+      />,
+    );
+    const rect = container.querySelector('rect[fill="#A3400F"]');
+    const label = screen.getByText("-100 vagas");
+
+    expect(Number(label.getAttribute("y"))).toBeGreaterThan(
+      Number(rect?.getAttribute("y")) + Number(rect?.getAttribute("height")),
+    );
+  });
+});

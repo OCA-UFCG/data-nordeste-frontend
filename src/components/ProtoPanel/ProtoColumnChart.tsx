@@ -83,10 +83,15 @@ const ColumnValue = ({
   if (grouped && !columnLabelFits(text, column.width)) return null;
   const font = grouped ? GROUPED_COLUMN_LABEL : SINGLE_COLUMN_LABEL;
 
+  // Coluna negativa: o valor vai abaixo dela, longe da linha do zero.
+  const y = column.negative
+    ? column.y + column.height + 14
+    : column.y - (grouped ? 5 : 7);
+
   return (
     <text
       x={column.x + column.width / 2}
-      y={column.y - (grouped ? 5 : 7)}
+      y={y}
       textAnchor="middle"
       fontSize={fontSize ?? font.size}
       fontWeight={font.weight}
