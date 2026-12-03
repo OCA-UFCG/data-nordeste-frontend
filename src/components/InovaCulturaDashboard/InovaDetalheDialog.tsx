@@ -36,8 +36,6 @@ const CONTAGENS: readonly { chave: Contagem; cor: string }[] = [
 
 // WHY max(4px, …): um valor pequeno pode ser 1 de 60 e, sem o piso, a barra
 // some; o zero fica zerado de propósito, para não parecer um valor.
-// WHY max(4px, …): um valor pequeno pode ser 1 de 60 e, sem o piso, a barra
-// some; o zero fica zerado de propósito, para não parecer um valor.
 /**
  * Largura CSS da barra de uma contagem, proporcional ao maior inscritos.
  *

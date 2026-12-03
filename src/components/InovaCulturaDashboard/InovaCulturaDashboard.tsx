@@ -5,6 +5,7 @@ import {
   INOVA_CULTURA_CARD_TITLES,
   INOVA_CULTURA_DETALHE,
   INOVA_CULTURA_INFO,
+  INOVA_CULTURA_INFO_MAPA,
   INOVA_CULTURA_LEGENDA_BOLHAS,
 } from "@/components/InovaCulturaDashboard/inovaCulturaTexts";
 import {
@@ -72,7 +73,7 @@ const InovaCulturaMaps = ({
       <InovaMapCard
         titulo={INOVA_CULTURA_CARD_TITLES.inscritos}
         subtitulo={place}
-        info={INOVA_CULTURA_INFO.mapaInscritos}
+        info={INOVA_CULTURA_INFO_MAPA[mapa.modo].inscritos}
         geometry={geometry}
         modo={mapa.modo}
         valores={mapa.inscritos}
@@ -86,7 +87,7 @@ const InovaCulturaMaps = ({
       <InovaMapCard
         titulo={INOVA_CULTURA_CARD_TITLES.selecionados}
         subtitulo={place}
-        info={INOVA_CULTURA_INFO.mapaSelecionados}
+        info={INOVA_CULTURA_INFO_MAPA[mapa.modo].selecionados}
         geometry={geometry}
         modo={mapa.modo}
         valores={mapa.selecionados}

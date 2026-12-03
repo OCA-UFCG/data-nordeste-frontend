@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { InovaCulturaDashboard } from "@/components/InovaCulturaDashboard/InovaCulturaDashboard";
+import { INOVA_CULTURA_INFO_MAPA } from "@/components/InovaCulturaDashboard/inovaCulturaTexts";
 import {
   stubChartWidth,
   stubPanelBrowserApis,
@@ -135,6 +136,22 @@ describe("InovaCulturaDashboard", () => {
 
     expect(
       screen.getAllByRole("button", { name: "Tentar de novo" }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("descreve o círculo, e não a cor, no ⓘ do mapa da aba categoria", () => {
+    renderDashboard();
+
+    fireEvent.click(
+      screen.getByRole("tab", { name: "Projetos por categoria" }),
+    );
+    const infoButtons = screen.getAllByRole("button", {
+      name: "Sobre este gráfico",
+    });
+    infoButtons.forEach((button) => fireEvent.mouseEnter(button));
+
+    expect(
+      screen.getAllByText(INOVA_CULTURA_INFO_MAPA.bolhas.inscritos).length,
     ).toBeGreaterThan(0);
   });
 });

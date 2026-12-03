@@ -1,7 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useInovaCulturaDashboard } from "@/components/InovaCulturaDashboard/useInovaCulturaDashboard";
-import { DEFAULT_INOVA_FILTERS } from "@/features/panels/inovaCultura/inovaCulturaFilters";
+import {
+  DEFAULT_INOVA_FILTERS,
+  type InovaFilters,
+} from "@/features/panels/inovaCultura/inovaCulturaFilters";
 import type { InovaCulturaPanelData } from "@/features/panels/inovaCultura/inovaCulturaPanel";
 
 vi.mock("next/navigation", () => ({
@@ -235,5 +238,58 @@ describe("useInovaCulturaDashboard", () => {
     );
 
     expect(result.current.cardMenu.share.chips).toEqual(["Categoria: Teatro"]);
+  });
+
+  it("acompanha os filtros do servidor quando a URL muda sem trocar de página", () => {
+    const { result, rerender } = renderHook(
+      ({ filters }) => useInovaCulturaDashboard(FIXTURE, filters, PANEL),
+      {
+        initialProps: {
+          filters: {
+            visao: "estados",
+            uf: "XX",
+            categoria: null,
+          } as InovaFilters,
+        },
+      },
+    );
+
+    rerender({
+      filters: { visao: "estados", uf: null, categoria: null },
+    });
+
+    expect(result.current.filters).toEqual({
+      visao: "estados",
+      uf: null,
+      categoria: null,
+    });
+  });
+
+  it("mantém a escolha local quando o servidor manda o mesmo recorte em outro objeto", () => {
+    const { result, rerender } = renderHook(
+      ({ filters }) => useInovaCulturaDashboard(FIXTURE, filters, PANEL),
+      {
+        initialProps: {
+          filters: {
+            visao: "estados",
+            uf: null,
+            categoria: null,
+          } as InovaFilters,
+        },
+      },
+    );
+    act(() =>
+      result.current.changeFilters({
+        visao: "estados",
+        uf: "BA",
+        categoria: null,
+      }),
+    );
+
+    rerender({
+      filters: { visao: "estados", uf: null, categoria: null },
+    });
+
+    expect(result.current.filters.uf).toBe("BA");
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { type Ref, useState } from "react";
+import { type ReactNode, type Ref, useState } from "react";
 import {
   type InovaUfMapModo,
   InovaUfMap,
@@ -61,6 +61,95 @@ const legendaDoMapa = (
   return [{ max: Infinity, label: legendaBolhas, color: BOLHA_COLOR }];
 };
 
+type MapCardChart = ReturnType<typeof useSvgChart>;
+
+// Mapa do card: o `InovaUfMap` com o rótulo e a cor do card. Usado no corpo e
+// na tela cheia; só o corpo recebe o `ref` do `<svg>` para o "Baixar imagem".
+const renderInovaMapa = (
+  card: InovaMapCardProps,
+  svgRef?: Ref<SVGSVGElement>,
+) =>
+  card.geometry ? (
+    <InovaUfMap
+      geometry={card.geometry}
+      modo={card.modo}
+      valores={card.valores}
+      classes={card.classes}
+      destaque={card.destaque}
+      rotuloValor={card.rotuloValor}
+      label={`Mapa: ${card.titulo}`}
+      svgRef={svgRef}
+      className="h-full w-full"
+    />
+  ) : null;
+
+const MapCardActions = ({
+  card,
+  chart,
+  onFullscreen,
+}: {
+  card: InovaMapCardProps;
+  chart: MapCardChart;
+  onFullscreen: () => void;
+}) => (
+  <>
+    <ProtoFullscreenButton
+      disabled={card.state !== "ok" || card.geometry === null}
+      onClick={onFullscreen}
+    />
+    <ProtoCardInfo title={card.titulo} text={card.info} />
+    <ProtoCardMenu title={card.titulo} chart={chart} />
+  </>
+);
+
+const MapCardBody = ({
+  card,
+  chart,
+  legenda,
+}: {
+  card: InovaMapCardProps;
+  chart: MapCardChart;
+  legenda: ReactNode;
+}) => {
+  if (!card.geometry) {
+    return (
+      <ProtoCardNotice tone="error">
+        Mapa indisponível no momento.
+      </ProtoCardNotice>
+    );
+  }
+
+  return (
+    <>
+      <div className={MAP_BOX_CLASS}>{renderInovaMapa(card, chart.ref)}</div>
+      {legenda}
+    </>
+  );
+};
+
+const MapCardFullscreen = ({
+  card,
+  open,
+  onOpenChange,
+  legenda,
+}: {
+  card: InovaMapCardProps;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  legenda: ReactNode;
+}) => (
+  <ProtoMapFullscreen
+    open={open}
+    onOpenChange={onOpenChange}
+    title={card.titulo}
+    subtitle={card.subtitulo}
+    legend={legenda}
+    renderStage={(frame) => (
+      <div className={`${frame} bg-[#CFD3D4]`}>{renderInovaMapa(card)}</div>
+    )}
+  />
+);
+
 /**
  * Card de mapa do Inova Cultura: o mapa dos estados (faixas ou bolhas), a
  * legenda, a tela cheia e o "Baixar imagem" pelo `<svg>` do mapa.
@@ -68,7 +157,6 @@ const legendaDoMapa = (
  * @example <InovaMapCard titulo="Inscritos por estado" subtitulo="Nordeste" info="…" geometry={geo} modo="bolhas" valores={valores} classes={[]} destaque={null} rotuloValor="Projetos inscritos" legendaBolhas="Quanto maior o círculo, mais projetos" state="ok" onRetry={retry} />
  */
 export const InovaMapCard = (props: InovaMapCardProps) => {
-  const { titulo, subtitulo, info, geometry, state, onRetry } = props;
   const chart = useSvgChart();
   const [fullscreen, setFullscreen] = useState(false);
   const legenda = (
@@ -81,62 +169,32 @@ export const InovaMapCard = (props: InovaMapCardProps) => {
       )}
     />
   );
-  const mapa = (svgRef?: Ref<SVGSVGElement>) =>
-    geometry ? (
-      <InovaUfMap
-        geometry={geometry}
-        modo={props.modo}
-        valores={props.valores}
-        classes={props.classes}
-        destaque={props.destaque}
-        rotuloValor={props.rotuloValor}
-        label={`Mapa: ${titulo}`}
-        svgRef={svgRef}
-        className="h-full w-full"
-      />
-    ) : null;
 
   return (
     <ProtoCard
-      state={state}
-      onRetry={onRetry}
-      title={titulo}
-      subtitle={subtitulo}
+      state={props.state}
+      onRetry={props.onRetry}
+      title={props.titulo}
+      subtitle={props.subtitulo}
       kind="map"
       bodyClassName="flex flex-col"
       overlay={
-        <ProtoMapFullscreen
+        <MapCardFullscreen
+          card={props}
           open={fullscreen}
           onOpenChange={setFullscreen}
-          title={titulo}
-          subtitle={subtitulo}
-          legend={legenda}
-          renderStage={(frame) => (
-            <div className={`${frame} bg-[#CFD3D4]`}>{mapa()}</div>
-          )}
+          legenda={legenda}
         />
       }
       actions={
-        <>
-          <ProtoFullscreenButton
-            disabled={state !== "ok" || geometry === null}
-            onClick={() => setFullscreen(true)}
-          />
-          <ProtoCardInfo title={titulo} text={info} />
-          <ProtoCardMenu title={titulo} chart={chart} />
-        </>
+        <MapCardActions
+          card={props}
+          chart={chart}
+          onFullscreen={() => setFullscreen(true)}
+        />
       }
     >
-      {geometry ? (
-        <>
-          <div className={MAP_BOX_CLASS}>{mapa(chart.ref)}</div>
-          {legenda}
-        </>
-      ) : (
-        <ProtoCardNotice tone="error">
-          Mapa indisponível no momento.
-        </ProtoCardNotice>
-      )}
+      <MapCardBody card={props} chart={chart} legenda={legenda} />
     </ProtoCard>
   );
 };

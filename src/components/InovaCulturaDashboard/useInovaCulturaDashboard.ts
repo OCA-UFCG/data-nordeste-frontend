@@ -59,8 +59,20 @@ export type InovaPanelInfo = {
 
 // WARNING: o painel é tão pequeno que os dados completos já vêm da página; por
 // isso filtrar só troca o estado local e a URL, sem navegar nem ir ao servidor.
+// WHY a chave: `useState` só lê `initialFilters` no primeiro render. Sem isto,
+// `?uf=XX` com o banco fora do ar e um "Tentar de novo" que descarta a UF
+// deixariam a UF antiga na tela. Comparar pela chave (e não pelo objeto) evita
+// que um RSC novo com o mesmo valor apague a escolha local.
 const useInovaFilters = (initialFilters: InovaFilters, pathname: string) => {
+  const serverKey = buildInovaSearch(initialFilters);
   const [filters, setFilters] = useState(initialFilters);
+  const [lastServerKey, setLastServerKey] = useState(serverKey);
+
+  if (serverKey !== lastServerKey) {
+    setLastServerKey(serverKey);
+    setFilters(initialFilters);
+  }
+
   const commit = (next: InovaFilters) => {
     setFilters(next);
     window.history.replaceState(

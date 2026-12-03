@@ -10,8 +10,6 @@ export const INOVA_CULTURA_BRAND = "Inova Cultura";
 export const INOVA_CULTURA_LEAD =
   "Veja quantos projetos se inscreveram no edital, quantos foram habilitados e selecionados e quanto o edital soma.";
 
-export const INOVA_CULTURA_SOURCE = "Sudene";
-
 export const INOVA_CULTURA_IMAGE_SOURCE = "Fonte: Sudene · Data Nordeste";
 
 export const INOVA_CULTURA_CARD_TITLES = {
@@ -32,11 +30,25 @@ export const INOVA_CULTURA_INFO = {
   habilitados: "Projetos inscritos que atenderam às exigências do edital.",
   selecao:
     "Projetos selecionados dividido pelos projetos habilitados, em porcentagem.",
-  mapaInscritos: "A cor indica a faixa de projetos inscritos em cada estado.",
-  mapaSelecionados:
-    "A cor indica a faixa de projetos selecionados em cada estado.",
   funil:
     "Quantos projetos passaram por cada etapa do edital: inscrição, habilitação e seleção.",
+} as const;
+
+// WHY chaveado pelo modo do mapa: a aba categoria desenha bolhas (o valor está
+// no tamanho do círculo), e a aba estados pinta faixas de cor. O ⓘ tem de
+// descrever o que o leitor vê na tela.
+export const INOVA_CULTURA_INFO_MAPA = {
+  classes: {
+    inscritos: "A cor indica a faixa de projetos inscritos em cada estado.",
+    selecionados:
+      "A cor indica a faixa de projetos selecionados em cada estado.",
+  },
+  bolhas: {
+    inscritos:
+      "O tamanho do círculo indica quantos projetos da categoria se inscreveram em cada estado.",
+    selecionados:
+      "O tamanho do círculo indica quantos projetos da categoria foram selecionados em cada estado.",
+  },
 } as const;
 
 export const INOVA_CULTURA_LEGENDA_BOLHAS = {

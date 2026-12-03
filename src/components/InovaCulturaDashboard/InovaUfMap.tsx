@@ -268,6 +268,71 @@ const UfTooltip = ({
   );
 };
 
+type UfMarksProps = Pick<
+  InovaUfMapProps,
+  "geometry" | "modo" | "valores" | "classes" | "destaque"
+> & { onHover: UfHoverHandler };
+
+const UfMarks = ({
+  geometry,
+  modo,
+  valores,
+  classes,
+  destaque,
+  onHover,
+}: UfMarksProps) => {
+  const max = maiorValor(valores);
+
+  return (
+    <>
+      {comDestaqueNoFim(geometry.ufs, destaque).map((shape) => (
+        <UfMark
+          key={shape.uf}
+          shape={shape}
+          modo={modo}
+          valor={valorDe(valores, shape.uf)}
+          max={max}
+          classes={classes}
+          destaque={destaque}
+          onHover={onHover}
+        />
+      ))}
+    </>
+  );
+};
+
+// O `<svg>` do mapa: fundo, moldura e as UFs. O hover fica com o pai, que
+// também desenha a caixa do ponteiro.
+type UfMapSvgProps = UfMarksProps & {
+  label: string;
+  svgRef?: Ref<SVGSVGElement>;
+  className?: string;
+};
+
+const UfMapSvg = ({ label, svgRef, className, ...marks }: UfMapSvgProps) => (
+  <svg
+    ref={svgRef}
+    viewBox={`0 0 ${marks.geometry.width} ${marks.geometry.height}`}
+    preserveAspectRatio="xMidYMid meet"
+    role="img"
+    aria-label={label}
+    className={`block h-full w-full ${className ?? ""}`}
+  >
+    <rect
+      width={marks.geometry.width}
+      height={marks.geometry.height}
+      fill="#CFD3D4"
+    />
+    <path
+      d={marks.geometry.backdrop}
+      fill="#F2F2F2"
+      stroke="#C8C6C4"
+      strokeWidth={1}
+    />
+    <UfMarks {...marks} />
+  </svg>
+);
+
 /**
  * Mapa dos estados da Sudene do Inova Cultura: pinta cada UF pela faixa do
  * valor (modo "classes") ou desenha uma bolha proporcional (modo "bolhas").
@@ -287,39 +352,21 @@ export const InovaUfMap = ({
   svgRef,
   className,
 }: InovaUfMapProps) => {
-  const max = maiorValor(valores);
   const [hover, setHover] = useState<UfHover | null>(null);
 
   return (
     <>
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${geometry.width} ${geometry.height}`}
-        preserveAspectRatio="xMidYMid meet"
-        role="img"
-        aria-label={label}
-        className={`block h-full w-full ${className ?? ""}`}
-      >
-        <rect width={geometry.width} height={geometry.height} fill="#CFD3D4" />
-        <path
-          d={geometry.backdrop}
-          fill="#F2F2F2"
-          stroke="#C8C6C4"
-          strokeWidth={1}
-        />
-        {comDestaqueNoFim(geometry.ufs, destaque).map((shape) => (
-          <UfMark
-            key={shape.uf}
-            shape={shape}
-            modo={modo}
-            valor={valorDe(valores, shape.uf)}
-            max={max}
-            classes={classes}
-            destaque={destaque}
-            onHover={setHover}
-          />
-        ))}
-      </svg>
+      <UfMapSvg
+        geometry={geometry}
+        modo={modo}
+        valores={valores}
+        classes={classes}
+        destaque={destaque}
+        label={label}
+        svgRef={svgRef}
+        className={className}
+        onHover={setHover}
+      />
       {hover ? (
         <UfTooltip
           hover={hover}
