@@ -18,8 +18,14 @@ import {
 } from "@/components/ProtoPanel/protoStyles";
 import { protoScrollBehavior } from "@/components/ProtoPanel/useProtoSticky";
 
-// Uma aba: `key` vai para a URL (`?visao=`) e para os ids.
-export type ProtoVisao<Key extends string> = { key: Key; label: string };
+// Uma aba: `key` vai para a URL (`?visao=`) e para os ids. `disabled`: a
+// aba aparece, mas não abre (visão ainda não feita, como a "Visão por
+// Unidade de Conservação"); o clique e as setas a pulam.
+export type ProtoVisao<Key extends string> = {
+  key: Key;
+  label: string;
+  disabled?: boolean;
+};
 
 const NEXT_KEYS: Record<string, number> = {
   ArrowDown: 1,
@@ -29,20 +35,22 @@ const NEXT_KEYS: Record<string, number> = {
 };
 
 // Como no protótipo, as quatro setas andam na lista com volta; Home e End vão
-// às pontas.
+// às pontas. Abas desabilitadas ficam fora da conta.
 const nextVisao = <Key extends string>(
   visoes: readonly ProtoVisao<Key>[],
   key: string,
   current: Key,
 ): Key | null => {
-  const index = visoes.findIndex((item) => item.key === current);
-  const total = visoes.length;
+  const enabled = visoes.filter((item) => !item.disabled);
+  const index = enabled.findIndex((item) => item.key === current);
+  const total = enabled.length;
 
-  if (key === "Home") return visoes[0].key;
-  if (key === "End") return visoes[total - 1].key;
+  if (!total) return null;
+  if (key === "Home") return enabled[0].key;
+  if (key === "End") return enabled[total - 1].key;
   if (!(key in NEXT_KEYS)) return null;
 
-  return visoes[(index + NEXT_KEYS[key] + total) % total].key;
+  return enabled[(index + NEXT_KEYS[key] + total) % total].key;
 };
 
 export type ProtoViewBarProps<Key extends string> = {
@@ -85,8 +93,11 @@ const Tabs = <Key extends string>({
       id={`${idPrefix}-${visao.key}`}
       aria-selected={visao.key === active}
       aria-controls={panelId}
+      aria-disabled={visao.disabled || undefined}
       tabIndex={visao.key === active ? 0 : -1}
-      onClick={() => onSelect(visao.key)}
+      onClick={() => {
+        if (!visao.disabled) onSelect(visao.key);
+      }}
       className={`${className} ${FOCUS_RING}`}
     >
       {visao.label}
@@ -229,7 +240,7 @@ export const ProtoViewBar = <Key extends string>({
         >
           <Tabs
             {...props}
-            className="flex-none snap-center rounded-none border-b-[3px] border-transparent px-3.5 pt-3.5 pb-[11px] text-sm leading-5 font-medium whitespace-nowrap text-grey-800 hover:bg-grey-100 hover:text-grey-1100 aria-selected:border-green-800 aria-selected:font-bold aria-selected:text-grey-1100 max-[700px]:px-3 max-[700px]:text-[15px]"
+            className="flex-none snap-center rounded-none border-b-[3px] border-transparent px-3.5 pt-3.5 pb-[11px] text-sm leading-5 font-medium whitespace-nowrap text-grey-800 hover:bg-grey-100 hover:text-grey-1100 aria-selected:border-green-800 aria-selected:font-bold aria-selected:text-grey-1100 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:bg-transparent max-[700px]:px-3 max-[700px]:text-[15px]"
           />
         </div>
         <ScrollArrow
