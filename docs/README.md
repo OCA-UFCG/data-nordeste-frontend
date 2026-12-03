@@ -1229,7 +1229,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   "mil" and hide when the column is too narrow, instead of the prototype's
   "em milhares" subtitle; Centros POP without data shows the shared "—" /
   "sem dado neste ano" of `ProtoStatCards`; the map box has a fixed height
-  (560 px) rather than stretching to the stacked cards. No "Veja mais".
+  (560 px) rather than stretching to the stacked cards.
+- **"Veja análise" (02/12/2026):** the prototype had none; the data team sent
+  a template built on `dem_rua.vw_pop` (`ruaAnalise.ts`). The text uses the
+  numbers the panel already loads from the raw table, so a sentence without
+  data in the year is dropped instead of saying 0 (children only in 2022 and
+  2025, Centros POP from 2023, BPC partial). 2026 reads "Em 2026 (dados de
+  março)". Beyond one municipality it reads "o recorte selecionado
+  (Nordeste)". Changes from the template are logged in
+  `~/oca/vejaanalise_mudancas.md`.
 
 ## Quilombola Population Panel Demo (`/demo/populacao-quilombola`)
 
