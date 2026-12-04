@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { balancaBigNumbers } from "@/components/BalancaDashboard/BalancaBigNumbers";
 import { BalancaDashboard } from "@/components/BalancaDashboard/BalancaDashboard";
@@ -96,6 +96,15 @@ describe("BalancaDashboard", () => {
       screen.getAllByText("Nordeste · 2025 a 2026 (2026 até agosto)").length,
     ).toBe(2);
     expect(panelMapRenders.at(-1)?.values?.get("2927408")).toBe(5e8);
+  });
+
+  it("abre o Veja análise com o texto do ano escolhido", () => {
+    render(<BalancaDashboard data={PANEL} catalogHref="/catalog" />);
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+
+    expect(
+      screen.getByText(/Em 2026 \(até agosto\), o recorte selecionado/),
+    ).toBeInTheDocument();
   });
 
   it("sem exportação nem importação, avisa e deixa só o mapa", () => {

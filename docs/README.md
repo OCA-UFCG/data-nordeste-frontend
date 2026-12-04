@@ -1716,6 +1716,12 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (`exportacao_importacao`) and the `/data-panel/exportacao_importacao` link
   in `EXPERIMENTAL_PANELS` are placeholders; without the entry the page uses
   the prototype texts and shows no related panels.
+- "Veja análise": the data team's template (`impexp_completa`, 04/12/2026)
+  in `balancaAnalise.ts`: exports, imports and saldo of the **selected year**
+  (the template sums `co_ano`; the Mês filter does not change it), the
+  current year as "Em 2026 (até agosto)", "o recorte selecionado (X)" outside
+  a single municipality, and "um déficit"/"um superávit" after the saldo.
+  Differences recorded in `~/oca/vejaanalise_mudancas.md` (item 18).
 - "i" texts: the PDF "Texto base (i) painéis 2.0" has none for this panel;
   card texts come from the prototype (`BL_INFO`), the big number ones follow
   the same wording.

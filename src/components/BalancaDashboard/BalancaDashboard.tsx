@@ -26,7 +26,9 @@ import {
 } from "@/components/ProtoPanel/protoStyles";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { useProtoCardMenuValue } from "@/components/ProtoPanel/useProtoCardMenuValue";
+import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
+import { buildBalancaAnalise } from "@/features/panels/balanca/balancaAnalise";
 import {
   correnteComercial,
   type BalancaPanelData,
@@ -35,6 +37,8 @@ import {
   exportacaoYearRange,
   MESES,
 } from "@/features/panels/exportacao/exportacaoFilters";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
+import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
 import { cn } from "@/lib/utils";
 
 const LAYOUT_CLASS = `${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`;
@@ -62,9 +66,37 @@ const useCardMenu = (
   });
 };
 
+// Texto do "Veja análise": o lugar curto vai na frase, o completo no rodapé.
+// Sem comércio exterior no recorte, o botão fica e diz que não há texto.
+const Analise = ({
+  data,
+  dashboard,
+  empty,
+}: {
+  data: BalancaPanelData;
+  dashboard: BalancaDashboardModel;
+  empty: boolean;
+}) => (
+  <div className="mb-6 max-[700px]:mb-4">
+    <ProtoVejaMais
+      analysis={
+        empty
+          ? null
+          : buildBalancaAnalise({
+              data,
+              place: describeSelectedTerritory(data),
+              placeFull: describeTerritorialPlace(data),
+            })
+      }
+      state={dashboard.states.numeros}
+      icon={BALANCA_ICON}
+    />
+  </div>
+);
+
 /**
  * Painel Exportação vs. Importação no formato dos painéis nativos: barra de
- * filtros com o Mês, os números do mês (saldo e corrente comercial), o mapa
+ * filtros com o Mês, o "Veja análise", os números do mês (saldo e corrente comercial), o mapa
  * da corrente por município e as séries mensal e anual do saldo e da
  * corrente. `failed`: a consulta falhou e os cards mostram "Tentar de novo";
  * `loading`: o `loading.tsx` da rota, com os cards em esqueleto.
@@ -98,6 +130,7 @@ export const BalancaDashboard = ({
         barRef={sticky.filterRef}
       />
       <div style={protoToneStyle("pib")} className={LAYOUT_CLASS}>
+        <Analise {...view} empty={empty} />
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {empty ? (
             <BalancaEmptyLayout {...view} />
