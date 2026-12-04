@@ -1687,6 +1687,39 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   2.938.269.285 in the Power BI, which has data up to October). That is the
   data load, not the panel.
 
+## Trade Balance Panel Demo (`/demo/exportacao-importacao`)
+
+- "Exportação vs. Importação": section `balanca` of the navigable prototype
+  ("Painéis · Protótipo navegável · Data Nordeste", 09/11/2026). Code:
+  `features/panels/balanca/` and `components/BalancaDashboard/`. Tone `pib`,
+  icon `usd`. No Power BI panel to replace.
+- Data: the same matview as the export panel
+  (`relatorios_auto.mv_comex_municipal_mensal`, which already has
+  `tipo_operacao = 'Importação'` rows), one row per group with
+  `SUM(fob) FILTER (WHERE tipo = …)`. `COMEX_MATVIEW` and `COMEX_ANO_MES` are
+  exported from `exportacaoRows.ts` so the index expression lives in one
+  place. Year and month options come from `loadExportacaoPeriodos` (both
+  operations share the load). Checked on gamma 04/12/2026: Nordeste annual
+  totals match the prototype (2010: 14,41 / 17,60 bi; 2025: 24,78 / 27,28 bi).
+- Filters: Ano, Mês, Área, Estado, Município (`BalancaFilters` = export
+  filters without Seção and tabs; parse/URL reuse the export functions).
+  `ComexMesField` is the shared Mês field.
+- Cards: saldo and corrente comercial of the month (big numbers), municipal
+  map of corrente (exp + imp, whole Sudene area, export map classes), and in
+  pairs saldo and corrente by month (selected year) and by year (all years,
+  the last one "até <mês>"). Charts use `ProtoStackedColumnChart`
+  (`stackedColumnChart.ts`): negative bars below zero, stacked series.
+- The annual series scans the whole matview; cold it can pass gamma's 15 s
+  `statement_timeout`, so it goes through `loadOptionalCard` (shared with the
+  export panel): only the annual cards show "Tentar de novo".
+- Contentful: no "panels" entry yet. `BALANCA_PANEL_ID`
+  (`exportacao_importacao`) and the `/data-panel/exportacao_importacao` link
+  in `EXPERIMENTAL_PANELS` are placeholders; without the entry the page uses
+  the prototype texts and shows no related panels.
+- "i" texts: the PDF "Texto base (i) painéis 2.0" has none for this panel;
+  card texts come from the prototype (`BL_INFO`), the big number ones follow
+  the same wording.
+
 ## Protected Areas Panel Demo (`/demo/unidades-de-conservacao`)
 
 - Replaces the Power BI `unidades_conservacao` panel ("Unidades de
