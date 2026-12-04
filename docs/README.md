@@ -1722,9 +1722,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   current year as "Em 2026 (até agosto)", "o recorte selecionado (X)" outside
   a single municipality, and "um déficit"/"um superávit" after the saldo.
   Differences recorded in `~/oca/vejaanalise_mudancas.md` (item 18).
-- "i" texts: the PDF "Texto base (i) painéis 2.0" has none for this panel;
-  card texts come from the prototype (`BL_INFO`), the big number ones follow
-  the same wording.
+- "i" texts: section "17) Exportação vs. Importação" of the "Texto base (i)
+  painéis 2.0" Google Doc (version of 04/12/2026), in `BALANCA_INFO`.
 
 ## Protected Areas Panel Demo (`/demo/unidades-de-conservacao`)
 

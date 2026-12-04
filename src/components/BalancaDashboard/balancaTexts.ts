@@ -40,20 +40,23 @@ export const BALANCA_CARD_TITLES = {
   correnteAnual: "Corrente comercial anual (US$): Exportação + Importação",
 } as const;
 
-// Textos dos ⓘ: os dos gráficos e do mapa são os do protótipo (o PDF "Texto
-// base (i) painéis 2.0" não tem este painel); os dos números seguem a mesma
-// redação.
+// Textos dos ⓘ: seção "17) Exportação vs. Importação" do "Texto base (i)
+// painéis 2.0" (versão de 04/12/2026). O ponto final que faltava em "corrente"
+// e "mapa" no documento foi acrescentado.
 export const BALANCA_INFO = {
   saldo:
-    "Exportações menos importações no mês, em valor FOB (US$). Valor negativo indica déficit.",
-  corrente: "Exportações somadas às importações no mês, em valor FOB (US$).",
-  mapa: "Soma das exportações e importações de cada município, em dólares.",
+    "Diferença entre o valor das exportações e o das importações no território e no período selecionados. O saldo é positivo (superávit) quando as exportações superam as importações e negativo (déficit) quando as importações superam as exportações.",
+  corrente:
+    "Soma dos valores das exportações e das importações no território e no período selecionados. Indica o valor total das trocas comerciais com o exterior, representando a inserção da economia no comércio internacional.",
+  mapa: "Soma dos valores das exportações e das importações de cada município no período selecionado, em dólares dos Estados Unidos. As operações são atribuídas ao município de domicílio fiscal da empresa exportadora ou importadora. Indica a inserção da economia no comércio internacional.",
   saldoMensal:
-    "Exportações menos importações em cada mês do ano. Barras abaixo de zero indicam déficit.",
+    "Diferença, mês a mês, entre os valores das exportações e das importações do território selecionado. O mês registra superávit quando as exportações superam as importações, déficit quando ocorre o inverso e saldo zero quando os valores são iguais.",
   saldoAnual:
-    "Exportações menos importações em cada ano. Barras abaixo de zero indicam déficit.",
-  correnteMensal: "Exportações somadas às importações em cada mês do ano.",
-  correnteAnual: "Exportações somadas às importações em cada ano.",
+    "Diferença entre o valor das exportações e o das importações do território selecionado em cada ano. Valores positivos indicam superávit e valores negativos indicam déficit.",
+  correnteMensal:
+    "Soma dos valores das exportações e das importações em cada mês do período selecionado, em dólares dos Estados Unidos. Os valores de exportação e importação são apresentados separadamente para mostrar quanto cada operação representa no total mensal das trocas comerciais com o exterior.",
+  correnteAnual:
+    "Soma dos valores das exportações e das importações do território selecionado em cada ano apresentado, em dólares dos Estados Unidos. Os dois valores são apresentados separadamente para mostrar quanto cada um representa no total anual.",
 } as const;
 
 export const BALANCA_SAIBA_MAIS_TITLE = "Saiba mais sobre a balança comercial";
