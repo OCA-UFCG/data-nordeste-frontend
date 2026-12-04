@@ -17,6 +17,7 @@ import {
   EXPORTACAO_ROWS,
   type ExportacaoScope,
 } from "@/features/panels/exportacao/exportacaoRows";
+import { loadOptionalCard } from "@/features/panels/optionalCardQuery";
 import {
   resolveTerritorialSelection,
   type TerritorialSelection,
@@ -307,24 +308,8 @@ const loadFatias = async (
 // Sem esse dado, só o card fica com erro e "Tentar de novo"; a consulta
 // cancelada já deixou boa parte das páginas no cache do Postgres. A correção
 // é no banco: ordenar a matview por ano e mês.
-const semDerrubarOPainel = async <Result>(
-  card: string,
-  load: Promise<Result>,
-): Promise<Result | null> => {
-  try {
-    return await load;
-  } catch (error) {
-    console.error(
-      JSON.stringify({
-        event: "exportacao_card_query_failed",
-        card,
-        message: error instanceof Error ? error.message : String(error),
-      }),
-    );
-
-    return null;
-  }
-};
+const semDerrubarOPainel = <Result>(card: string, load: Promise<Result>) =>
+  loadOptionalCard("exportacao", card, load);
 
 // Anos com o mês escolhido, do mais antigo ao mais recente (eixo das séries).
 const anosComMes = (periodos: ExportacaoPeriodos, mes: number): number[] =>

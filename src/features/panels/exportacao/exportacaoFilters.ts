@@ -192,6 +192,25 @@ export const describeMesAno = (mes: number, ano: number): string =>
   `${MESES[mes - 1]} de ${ano}`;
 
 /**
+ * Meses de uma série mensal: "janeiro a agosto de 2026" (do primeiro ao
+ * último com dado); um mês só, "agosto de 2026".
+ *
+ * @example describeMesesDoAno([1, 2, 8], 2026) // "janeiro a agosto de 2026"
+ */
+export const describeMesesDoAno = (
+  meses: readonly number[],
+  ano: number,
+): string => {
+  if (!meses.length) return String(ano);
+  const primeiro = MESES[meses[0] - 1];
+  const ultimo = MESES[meses[meses.length - 1] - 1];
+
+  return meses.length === 1
+    ? `${primeiro} de ${ano}`
+    : `${primeiro} a ${ultimo} de ${ano}`;
+};
+
+/**
  * Nome do mês com inicial maiúscula, como nas opções do filtro.
  *
  * @example mesLabel(8) // "Agosto"

@@ -4,12 +4,17 @@ import {
   type SqlWhere,
 } from "@/features/panels/territorialSql";
 
-const MATVIEW = "relatorios_auto.mv_comex_municipal_mensal";
+// Também lida pela balança comercial (`balancaRows.ts`), com as importações.
+export const COMEX_MATVIEW = "relatorios_auto.mv_comex_municipal_mensal";
+
+const MATVIEW = COMEX_MATVIEW;
 
 // Expressão do índice `idx_mv_comex_ano_mes` da matview. DO NOT CHANGE: o
 // texto tem de ser idêntico ao do índice para o Postgres usá-lo; fora dele, o
 // filtro por mês varre os 482 MB da matview (disco do gamma a ~22 MB/s).
-const ANO_MES = "(m.co_ano * 100 + btrim(m.co_mes)::int)";
+export const COMEX_ANO_MES = "(m.co_ano * 100 + btrim(m.co_mes)::int)";
+
+const ANO_MES = COMEX_ANO_MES;
 
 /**
  * Exportações por município, mês, país, seção e produto (SH4), com UF e as

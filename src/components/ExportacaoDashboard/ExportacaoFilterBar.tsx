@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { ComexMesField } from "@/components/ExportacaoDashboard/ComexMesField";
 import { EXPORTACAO_TITLE } from "@/components/ExportacaoDashboard/exportacaoTexts";
 import { EXPORTACAO_ICON } from "@/components/ExportacaoDashboard/exportacaoTheme";
 import type { ExportacaoDashboardModel } from "@/components/ExportacaoDashboard/useExportacaoDashboard";
@@ -13,43 +14,9 @@ import {
   describeMesAno,
   exportacaoYears,
   isDefaultExportacaoFilters,
-  mesesDoAno,
-  mesLabel,
 } from "@/features/panels/exportacao/exportacaoFilters";
 import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
-
-const MesField = ({
-  data,
-  dashboard,
-  look,
-}: {
-  data: ExportacaoPanelData;
-  dashboard: ExportacaoDashboardModel;
-  look: ComboboxLook;
-}) => {
-  const id = useId();
-  const { selection } = dashboard;
-
-  return (
-    <MultiSelectCombobox
-      id={`${id}-mes`}
-      label="Mês"
-      plural="meses"
-      single
-      required
-      values={[String(selection.mes)]}
-      options={mesesDoAno(data.periodos, selection.ano).map((mes) => ({
-        value: String(mes),
-        label: mesLabel(mes),
-      }))}
-      onChange={([mes]) =>
-        dashboard.changeFilters({ ...selection, mes: Number(mes) })
-      }
-      {...look}
-    />
-  );
-};
 
 // INTENTIONAL: a Seção só existe nas abas Produto e Mercado, como no Power BI;
 // a aba Geral a ignora (e por isso não a mostra), mas ela continua na URL.
@@ -127,7 +94,13 @@ export const ExportacaoFilterBar = ({
                 <SecaoField data={data} dashboard={dashboard} look={look} />
               ),
         afterYear: (look) => (
-          <MesField data={data} dashboard={dashboard} look={look} />
+          <ComexMesField
+            periodos={data.periodos}
+            ano={selection.ano}
+            mes={selection.mes}
+            onChange={(mes) => dashboard.changeFilters({ ...selection, mes })}
+            look={look}
+          />
         ),
       }}
       top={top}

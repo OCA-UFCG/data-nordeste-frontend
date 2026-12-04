@@ -16,6 +16,7 @@ import {
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
 import { ProtoLineChart } from "@/components/ProtoPanel/ProtoLineChart";
 import {
+  describeMesesDoAno,
   MESES,
   type ExportacaoFilters,
 } from "@/features/panels/exportacao/exportacaoFilters";
@@ -104,22 +105,11 @@ const MES_CURTO = MESES.map(
   (nome) => nome.charAt(0).toUpperCase() + nome.slice(1, 3),
 );
 
-// "janeiro a agosto de 2026": do primeiro ao último mês com dado.
-const describeMeses = (meses: readonly number[], ano: number) => {
-  if (!meses.length) return String(ano);
-  const primeiro = MESES[meses[0] - 1];
-  const ultimo = MESES[meses[meses.length - 1] - 1];
-
-  return meses.length === 1
-    ? `${primeiro} de ${ano}`
-    : `${primeiro} a ${ultimo} de ${ano}`;
-};
-
 const serieMensalSubtitle = (
   place: string,
   filters: ExportacaoFilters,
   meses: number[],
-) => `${place} · ${describeMeses(meses, filters.ano)}`;
+) => `${place} · ${describeMesesDoAno(meses, filters.ano)}`;
 
 /**
  * Card "Dinâmica mensal" (aba Produto): os meses do ano escolhido, com a
