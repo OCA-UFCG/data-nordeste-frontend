@@ -71,9 +71,13 @@ const stickFilterBar = () => {
 
 // Ponto e brilho: o que mudou desde a última vez que o texto foi aberto ou
 // fechado, e se já houve alguma troca desde o carregamento.
+// INTENTIONAL: nada foi lido ao carregar, então o ponto aparece assim que
+// houver texto, até a primeira abertura. Antes `seen` começava no texto
+// inicial: painéis com dados do servidor abriam sem ponto e os que carregam
+// no cliente abriam com ponto (pedido da Rayane, 04/12/2026: em todos).
 const useAnalysisNews = (analysis: PanelAnalysis | null) => {
   const current = analysisKey(analysis);
-  const [seen, setSeen] = useState(current);
+  const [seen, setSeen] = useState<string | null>(null);
   const [first] = useState(current);
 
   return {
@@ -155,8 +159,8 @@ const AnalysisCard = ({
 /**
  * "Veja análise" de um painel: botão flutuante no canto inferior direito que
  * abre o texto gerado a partir dos filtros, num cartão (computador) ou na folha
- * inferior (celular). O botão ganha um ponto quando o texto mudou desde a
- * última leitura.
+ * inferior (celular). O botão ganha um ponto enquanto há texto ainda não
+ * lido: ao carregar a página e quando o texto muda depois da última leitura.
  *
  * INTENTIONAL: até 24/11/2026 era a barra expansível no topo do painel
  * (`.anl` do protótipo). O time preferiu a versão em botão flutuante, que o
