@@ -21,7 +21,6 @@ import { usePanelMapCard } from "@/components/PanelMap/usePanelMapCard";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoMapFullscreen } from "@/components/ProtoPanel/ProtoMapFullscreen";
-import { ALFABETIZACAO_MAP_CLASSES } from "@/features/panels/alfabetizacao/alfabetizacaoMapClasses";
 import type { AlfabetizacaoPanelData } from "@/features/panels/alfabetizacao/alfabetizacaoPanel";
 import { formatPercent } from "@/features/panels/format";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
@@ -41,7 +40,10 @@ const posterTexts = (texts: AlfabetizacaoTexts): PanelMapPosterTexts => ({
 const MAP_BOX_CLASS =
   "h-[560px] rounded-[8px] max-[1000px]:h-[480px] max-[700px]:h-[360px]";
 
-const formatTaxa = (value: number) => formatPercent(value);
+// INTENTIONAL: duas casas, a precisão com que o mapa classifica. Com uma,
+// Quiterianópolis-CE (65,04%) aparecia "65,0%" na classe "65,01% a 80%". O
+// Figma não desenha o tooltip; os cards seguem com uma casa.
+const formatTaxa = (value: number) => formatPercent(value, 2);
 
 // PERF: Maps memorizados — o PanelMap refaz a malha quando os `values` mudam de
 // identidade, e os municípios só mudam numa nova carga.
@@ -51,7 +53,7 @@ const useMapValues = (data: AlfabetizacaoPanelData) => {
     [data.mapa],
   );
   const stateValues = useMemo(
-    () => new Map(data.estados.map((item) => [item.sigla, item.taxa])),
+    () => new Map(data.estados.map((item) => [item.sigla, item.taxaMapa])),
     [data.estados],
   );
 
@@ -67,7 +69,7 @@ const useAlfabetizacaoMapProps = (
   ...usePanelMapFilters(selection, onFiltersChange),
   ...useMapValues(data),
   indicator: "valores",
-  classes: ALFABETIZACAO_MAP_CLASSES,
+  classes: texts.mapClasses,
   deepest: "municipio",
   label: texts.mapLabel,
   formatValue: formatTaxa,

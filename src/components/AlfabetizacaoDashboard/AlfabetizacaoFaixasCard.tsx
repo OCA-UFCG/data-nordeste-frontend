@@ -85,7 +85,7 @@ const FaixaRow = ({ item }: { item: TaxaFaixa }) => (
 /**
  * Card "Alfabetização por faixa etária e sexo" (`.al-fx` do protótipo): por
  * faixa, a taxa dos homens à esquerda e a das mulheres à direita do eixo. As
- * faixas são as do banco (ver `ALFABETIZACAO_FAIXAS`).
+ * faixas são as de cada população (ver `faixas` em `ALFABETIZACAO_GRUPOS`).
  *
  * @example <AlfabetizacaoFaixasCard data={panel} place="Nordeste" texts={texts} state="ok" onRetry={retry} />
  */
