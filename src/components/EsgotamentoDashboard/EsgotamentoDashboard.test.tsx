@@ -9,7 +9,6 @@ import { EsgotamentoDashboard } from "@/components/EsgotamentoDashboard/Esgotame
 import {
   ESGOTAMENTO_CARD_TITLES,
   ESGOTAMENTO_NOTA_2000,
-  ESGOTAMENTO_VEJA_ANALISE_EMPTY,
 } from "@/components/EsgotamentoDashboard/esgotamentoTexts";
 import { ESGOTAMENTO_MAP_CLASSES } from "@/features/panels/esgotamento/esgotamentoClasses";
 import type { EsgotamentoPanelData } from "@/features/panels/esgotamento/esgotamentoPanel";
@@ -105,16 +104,16 @@ describe("EsgotamentoDashboard", () => {
     expect(screen.getByTestId("panel-map")).toBeInTheDocument();
     expect(screen.queryByText(ESGOTAMENTO_CARD_TITLES.tipos)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
-    expect(screen.getByText(ESGOTAMENTO_VEJA_ANALISE_EMPTY)).toBeTruthy();
+    expect(screen.queryByText(/Texto gerado conforme/)).toBeNull();
   });
 
-  it("opens Veja análise with the in-preparation message", () => {
+  it("opens Veja análise with the text of the selection", () => {
     renderPanel();
 
     fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
 
     expect(
-      screen.getByText(ESGOTAMENTO_VEJA_ANALISE_EMPTY),
+      screen.getByText(/rede geral ou pluvial foi de 7\.553\.855 \(40,2%\)/),
     ).toBeInTheDocument();
   });
 

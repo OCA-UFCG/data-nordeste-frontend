@@ -4,10 +4,7 @@ import {
   EsgotamentoEmptyLayout,
   EsgotamentoGrids,
 } from "@/components/EsgotamentoDashboard/EsgotamentoLayout";
-import {
-  ESGOTAMENTO_CARD_SOURCE,
-  ESGOTAMENTO_VEJA_ANALISE_EMPTY,
-} from "@/components/EsgotamentoDashboard/esgotamentoTexts";
+import { ESGOTAMENTO_CARD_SOURCE } from "@/components/EsgotamentoDashboard/esgotamentoTexts";
 import {
   ESGOTAMENTO_ICON,
   ESGOTAMENTO_MACROTHEME,
@@ -28,6 +25,7 @@ import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { useProtoCardMenuValue } from "@/components/ProtoPanel/useProtoCardMenuValue";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
 import { useTerritorialPanel } from "@/components/ProtoPanel/useTerritorialPanel";
+import { buildEsgotamentoAnalise } from "@/features/panels/esgotamento/esgotamentoAnalise";
 import {
   resolveEsgotamentoCardStates,
   type EsgotamentoCardStates,
@@ -37,12 +35,20 @@ import {
   type EsgotamentoPanelData,
 } from "@/features/panels/esgotamento/esgotamentoPanel";
 import { listYears } from "@/features/panels/territorialFilters";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import {
   describeTerritorialPlace,
   isDefaultTerritorialFilters,
 } from "@/features/panels/territorialPlace";
 
 const YEARS = listYears(ESGOTAMENTO_YEAR_RANGE);
+
+const buildAnalise = (data: EsgotamentoPanelData) =>
+  buildEsgotamentoAnalise({
+    data,
+    place: describeSelectedTerritory(data),
+    placeFull: describeTerritorialPlace(data),
+  });
 
 // `loading.tsx`: a página ainda carrega e todos os cards mostram o esqueleto.
 const LOADING_STATES: EsgotamentoCardStates = {
@@ -55,14 +61,11 @@ const LOADING_STATES: EsgotamentoCardStates = {
 
 /**
  * Painel de esgotamento sanitário no formato do Figma: barra de filtros,
- * grade de cards, "Veja análise" e a fonte com o catálogo. `failed`: a
+ * grade de cards, "Veja análise" (modelo do time de dados, 04/12/2026) e a
+ * fonte com o catálogo. `failed`: a
  * consulta falhou e os cards mostram o erro com "Tentar de novo". Sem
  * domicílio no território e ano, mostra o aviso e o mapa. `loading`: a página
  * ainda carrega (`loading.tsx`) e todos os cards mostram o esqueleto.
- *
- * INTENTIONAL: o "Veja análise" entra sem texto (decisão de 01/12/2026) e
- * abre com "em preparação"; quando a redação existir, troque o `null` por um
- * `buildEsgotamentoAnalise`.
  *
  * @example <EsgotamentoDashboard data={panel} catalogHref="/catalog?category=infraestrutura" macroTheme="Infraestrutura e Saneamento" updatedAt="05/2025" />
  */
@@ -130,9 +133,8 @@ export const EsgotamentoDashboard = ({
         {/* Botão flutuante (fixed), mas dentro do tom: a cor vem das variáveis
             CSS deste elemento. */}
         <ProtoVejaMais
-          analysis={null}
+          analysis={showEmpty ? null : buildAnalise(data)}
           state={panel.states.bigNumbers}
-          emptyText={ESGOTAMENTO_VEJA_ANALISE_EMPTY}
         />
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {showEmpty ? (
