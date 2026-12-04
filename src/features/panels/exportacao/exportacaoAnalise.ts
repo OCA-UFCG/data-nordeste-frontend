@@ -1,101 +1,74 @@
-import {
-  formatDolares,
-  formatQuilos,
-} from "@/features/panels/exportacao/exportacaoFormat";
-import type {
-  ExportacaoAnoValor,
-  ExportacaoPais,
-  ExportacaoPanelData,
-} from "@/features/panels/exportacao/exportacaoPanel";
-import { formatPercent } from "@/features/panels/format";
+import { describeMesAno } from "@/features/panels/exportacao/exportacaoFilters";
+import { formatUsdExtenso } from "@/features/panels/exportacao/exportacaoFormat";
+import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
 import type { PanelAnalysis } from "@/features/panels/panelAnalysis";
 
-const parte = (valor: number, total: number) =>
-  formatPercent((100 * valor) / total, 1);
-
-/**
- * Parágrafo "Panorama": valor e peso exportados no mês. Sem exportação, não
- * há texto.
- *
- * @example describeExportacaoPanorama({ fob: 3.01e9, kg: 4.75e9 }, "Nordeste · agosto de 2026") // "Em Nordeste · agosto de 2026, foram exportados $3,01 Bi em valor FOB, ou 4,75 Bi de quilos líquidos."
- */
-export const describeExportacaoPanorama = (
-  { fob, kg }: { fob: number; kg: number },
-  recorte: string,
-): string | null =>
-  fob > 0
-    ? `Em ${recorte}, foram exportados ${formatDolares(fob)} em valor FOB, ou ${formatQuilos(kg)} de quilos líquidos.`
-    : null;
-
-/**
- * Parágrafo "Destinos": os três países que mais receberam e a parte deles.
- *
- * @example describeExportacaoDestinos([{ nome: "China", iso: "156", fob: 50 }, { nome: "Espanha", iso: "724", fob: 50 }]) // "China (50,0%) e Espanha (50,0%) foram os principais destinos."
- */
-export const describeExportacaoDestinos = (
-  paises: readonly ExportacaoPais[],
-): string | null => {
-  const total = paises.reduce((soma, pais) => soma + pais.fob, 0);
-
-  if (!total) return null;
-  const nomes = paises
-    .slice(0, 3)
-    .map((pais) => `${pais.nome} (${parte(pais.fob, total)})`);
-  const lista =
-    nomes.length > 1
-      ? `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`
-      : nomes[0];
-
-  return `${lista} ${nomes.length > 1 ? "foram os principais destinos" : "foi o principal destino"}.`;
+// O que o texto precisa saber: os dados do recorte, o nome curto do lugar (no
+// meio da frase) e o completo (no rodapé).
+type ExportacaoAnaliseInput = {
+  data: ExportacaoPanelData;
+  place: string;
+  placeFull: string;
 };
 
-/**
- * Parágrafo "Comparação": o mês escolhido contra o mesmo mês do ano anterior
- * na série. Sem o ano anterior, não há texto.
- *
- * @example describeExportacaoComparacao([{ ano: 2025, fob: 100 }, { ano: 2026, fob: 150 }], 2026, "agosto") // "Em relação a agosto de 2025, o valor exportado subiu 50,0%."
- */
-export const describeExportacaoComparacao = (
-  serie: readonly ExportacaoAnoValor[],
-  ano: number,
-  mes: string,
-): string | null => {
-  const atual = serie.find((item) => item.ano === ano);
-  const anterior = serie.find((item) => item.ano === ano - 1);
+type MaiorValor = { nome: string; fob: number };
 
-  if (!atual || !anterior?.fob) return null;
-  const variacao = (100 * (atual.fob - anterior.fob)) / anterior.fob;
-  const verbo = variacao >= 0 ? "subiu" : "caiu";
+// INTENTIONAL: o modelo do time de dados (04/12/2026) foi escrito para um
+// município ("$desc_municipio ($sg_uf_mun) registrou"). Em recortes maiores,
+// "o recorte selecionado (Nordeste)", como nos outros painéis. Mudança
+// registrada em ~/oca/vejaanalise_mudancas.md.
+const describeSujeito = ({ data, place }: ExportacaoAnaliseInput): string =>
+  data.filters.mun?.length === 1 ? place : `o recorte selecionado (${place})`;
 
-  return `Em relação a ${mes} de ${ano - 1}, o valor exportado ${verbo} ${formatPercent(Math.abs(variacao), 1)}.`;
+// INTENTIONAL: o modelo soma o ano (`co_ano`), mas o painel é mensal e todos
+// os cards mostram o mês do filtro. Decisão da Rayane (04/12/2026): o texto
+// segue o mês, para não contradizer os cards.
+const panoramaText = (input: ExportacaoAnaliseInput): string => {
+  const { mes, ano } = input.data.filters;
+  const fob = formatUsdExtenso(input.data.geral.totais.fob);
+
+  return `Em ${describeMesAno(mes, ano)}, ${describeSujeito(input)} registrou ${fob} FOB em exportações.`;
 };
 
+// Sem artigo, depois de dois-pontos: a view não diz o artigo de cada nome
+// ("a China", "os Estados Unidos"). Nota do modelo.
+const maiorSentence = (rotulo: string, maior?: MaiorValor) =>
+  maior ? `${rotulo}: ${maior.nome} (${formatUsdExtenso(maior.fob)}).` : null;
+
+// `paises` e `secoesFob` já vêm do maior para o menor valor FOB.
+const destinoText = ({ geral }: ExportacaoPanelData): string =>
+  [
+    maiorSentence("País de destino com maior valor exportado", geral.paises[0]),
+    maiorSentence(
+      "Seção de produtos com maior valor exportado",
+      geral.secoesFob[0],
+    ),
+  ]
+    .filter(Boolean)
+    .join(" ");
+
 /**
- * Texto do "Veja análise": panorama do mês, comparação com o ano anterior e
- * principais destinos. Sem exportação no recorte, só a nota.
+ * Texto do "Veja análise" da exportação (modelo do time de dados, view
+ * `eco_comercio_exterior.impexp_completa`): o valor exportado no mês, o país
+ * de destino e a seção de produtos de maior valor. Null sem exportação no
+ * recorte.
  *
- * @example buildExportacaoAnalise(panel, "Nordeste · agosto de 2026", "agosto").blocks[0].title // "Panorama"
+ * @example buildExportacaoAnalise({ data, place: "Camaçari (BA)", placeFull: "Nordeste · Bahia · Camaçari (BA)" })?.blocks[0].title // "Panorama"
  */
 export const buildExportacaoAnalise = (
-  data: ExportacaoPanelData,
-  recorte: string,
-  mes: string,
-): PanelAnalysis => {
-  const panorama = describeExportacaoPanorama(data.geral.totais, recorte);
-  const comparacao = describeExportacaoComparacao(
-    data.geral.serieAnual ?? [],
-    data.filters.ano,
-    mes,
-  );
-  const destinos = describeExportacaoDestinos(data.geral.paises);
-  const blocks = [
-    { title: "Panorama", text: panorama },
-    { title: "Comparação", text: comparacao },
-    { title: "Destinos", text: destinos },
-  ].flatMap(({ title, text }) => (text ? [{ title, text }] : []));
+  input: ExportacaoAnaliseInput,
+): PanelAnalysis | null => {
+  const { data, placeFull } = input;
+
+  if (data.geral.totais.fob <= 0) return null;
+  const destino = destinoText(data);
+  const { mes, ano } = data.filters;
 
   return {
-    blocks,
-    footnote: `Análise gerada a partir dos filtros: ${recorte}. A seção escolhida nas abas Produto e Mercado não muda este texto.`,
+    blocks: [
+      { title: "Panorama", text: panoramaText(input) },
+      ...(destino ? [{ title: "Destino e produtos", text: destino }] : []),
+    ],
+    footnote: `Texto gerado conforme os filtros aplicados: ${placeFull} · ${describeMesAno(mes, ano)}. A seção escolhida nas abas Produto e Mercado não muda este texto.`,
   };
 };

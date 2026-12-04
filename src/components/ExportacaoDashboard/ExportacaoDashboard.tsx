@@ -44,6 +44,7 @@ import {
   MESES,
 } from "@/features/panels/exportacao/exportacaoFilters";
 import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
 import { cn } from "@/lib/utils";
 
@@ -136,21 +137,22 @@ const Analise = ({
   data,
   dashboard,
   empty,
-}: ExportacaoViewProps & { empty: boolean }) => {
-  const { mes, ano } = data.filters;
-  const recorte = `${describeTerritorialPlace(data)} · ${describeMesAno(mes, ano)}`;
-
-  return (
-    <div className="mb-6 max-[700px]:mb-4">
-      <ProtoVejaMais
-        analysis={
-          empty ? null : buildExportacaoAnalise(data, recorte, MESES[mes - 1])
-        }
-        state={dashboard.states.geralNumeros}
-      />
-    </div>
-  );
-};
+}: ExportacaoViewProps & { empty: boolean }) => (
+  <div className="mb-6 max-[700px]:mb-4">
+    <ProtoVejaMais
+      analysis={
+        empty
+          ? null
+          : buildExportacaoAnalise({
+              data,
+              place: describeSelectedTerritory(data),
+              placeFull: describeTerritorialPlace(data),
+            })
+      }
+      state={dashboard.states.geralNumeros}
+    />
+  </div>
+);
 
 /**
  * Painel de exportação no formato dos painéis nativos: abas Geral, Produto e
