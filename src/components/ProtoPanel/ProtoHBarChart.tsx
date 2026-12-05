@@ -6,6 +6,8 @@ import {
   type TooltipAt,
 } from "@/components/ProtoPanel/ProtoTooltip";
 import { PROTO_CHART_FONT } from "@/components/ProtoPanel/protoStyles";
+import { selectableMarkProps } from "@/components/ProtoPanel/selectableMark";
+import { AXIS_COLOR } from "@/features/panels/chartBase";
 import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildHBarGeometry,
@@ -69,6 +71,11 @@ export type ProtoHBarChartProps = {
   // barra a partir da borda (`HBarChartInput.labelsAbove`, que ignora `size`).
   labelsAboveNarrow?: boolean;
   svgRef?: Ref<SVGSVGElement>;
+
+  // Clicar (ou Enter) numa barra escolhe a linha dela, pelo `label`: o
+  // detalhamento do setor no CAGED. Sem ele, as barras não são botões.
+  onSelectRow?: (label: string) => void;
+  describeSelect?: (row: HBarRow) => string;
 };
 
 // Entrelinha do nome em duas linhas (fonte de 12 px).
@@ -155,6 +162,7 @@ const HBarRows = ({
   narrow,
   wrap,
   onHover,
+  select,
 }: {
   rows: HBarGeometry[];
   labelWidth: number;
@@ -163,11 +171,13 @@ const HBarRows = ({
   narrow: boolean;
   wrap: boolean;
   onHover: (hover: HBarHover | null) => void;
+  select?: Pick<ProtoHBarChartProps, "onSelectRow" | "describeSelect">;
 }) => (
   <>
     {rows.map((row) => (
       <g
         key={row.label}
+        {...rowSelect(row, select)}
         onPointerEnter={(event) =>
           onHover({ row, x: event.clientX, y: event.clientY })
         }
@@ -197,6 +207,7 @@ const HBarRows = ({
         <text
           x={row.valueX}
           y={row.centerY + 4}
+          textAnchor={row.valueAnchor}
           fontSize={12}
           fontWeight={600}
           fill={INK}
@@ -210,12 +221,45 @@ const HBarRows = ({
   </>
 );
 
+// Linha clicável só quando o gráfico tem `onSelectRow`.
+const rowSelect = (
+  row: HBarRow,
+  select?: Pick<ProtoHBarChartProps, "onSelectRow" | "describeSelect">,
+) => {
+  const onSelectRow = select?.onSelectRow;
+
+  return selectableMarkProps(
+    select?.describeSelect?.(row) ?? row.label,
+    onSelectRow ? () => onSelectRow(row.label) : undefined,
+  );
+};
+
 // Na mesma linha do valor, sem negrito e em cinza.
 const ValueNote = ({ text }: { text: string | null }) =>
   text ? (
     <tspan fontWeight={400} fill={MUTED}>
       {` ${text}`}
     </tspan>
+  ) : null;
+
+// Linha do zero, só quando alguma barra é negativa: sem ela, as barras
+// partem todas da mesma borda e o desenho fica o de sempre.
+const ZeroLine = ({
+  rows,
+  height,
+}: {
+  rows: HBarGeometry[];
+  height: number;
+}) =>
+  rows.some((row) => row.value < 0) ? (
+    <line
+      x1={rows[0].zeroX}
+      x2={rows[0].zeroX}
+      y1={0}
+      y2={height}
+      stroke={AXIS_COLOR}
+      strokeWidth={1}
+    />
   ) : null;
 
 // A frase da referência fica abaixo das barras, dentro do SVG.
@@ -333,6 +377,7 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
               caption={props.reference.caption}
             />
           ) : null}
+          <ZeroLine rows={geometry.rows} height={geometry.height} />
           <HBarRows
             rows={geometry.rows}
             labelWidth={labelWidth}
@@ -341,6 +386,7 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
             narrow={narrow}
             wrap={wrapsLabels(props.wrapLabels, narrow)}
             onHover={setHover}
+            select={props}
           />
         </svg>
       ) : null}

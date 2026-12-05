@@ -1,4 +1,4 @@
-import { buildZeroAxis } from "@/features/panels/zeroAxis";
+import { buildSignedAxis, buildZeroAxis } from "@/features/panels/zeroAxis";
 
 // `shortLabel`: o nome no gráfico estreito (celular), quando o inteiro não cabe.
 export type HBarRow = {
@@ -51,6 +51,11 @@ export type HBarGeometry = HBarRow & {
   labelX: number;
   valueX: number;
   centerY: number;
+
+  // x do zero, de onde a barra parte. Barra negativa vai para a esquerda e
+  // termina nele; o valor fica à esquerda dela, alinhado pelo fim ("end").
+  zeroX: number;
+  valueAnchor: "start" | "end";
 };
 
 export type HBarChartGeometry = {
@@ -67,6 +72,7 @@ const LABEL_GAP = 10;
 const VALUE_ROOM = 52;
 const TOP = 4;
 
+// `barX`: o x do zero, de onde as barras partem.
 type HBarScale = {
   barX: number;
   labelX: number;
@@ -94,12 +100,30 @@ const trackFraction = (
   return (value) => (value <= floor ? 0 : Math.log10(value / floor) / span);
 };
 
+const highestOf = (input: HBarChartInput): number =>
+  Math.max(input.reference ?? 0, ...input.rows.map((row) => row.value));
+
+const lowestOf = (input: HBarChartInput): number =>
+  Math.min(0, ...input.rows.map((row) => row.value));
+
+// Com valor negativo (escala linear), o eixo passa pelo zero
+// (`buildSignedAxis`) e o espaço do valor fica dos dois lados do trilho: o da
+// barra negativa vai à esquerda dela.
+const signedScale = (input: HBarChartInput, lowest: number): HBarScale => {
+  const axis = buildSignedAxis(lowest, highestOf(input));
+  const room = input.valueRoom ?? VALUE_ROOM;
+  const start = (input.labelsAbove ? 0 : input.labelWidth + LABEL_GAP) + room;
+  const track = Math.max(1, input.width - start - room);
+  const xOf = (value: number) =>
+    start + (track * (value - axis.min)) / (axis.max - axis.min);
+
+  return { barX: xOf(0), labelX: input.labelWidth, xOf };
+};
+
 const hbarScale = (input: HBarChartInput): HBarScale => {
-  const highest = Math.max(
-    input.reference ?? 0,
-    ...input.rows.map((row) => row.value),
-  );
-  const fraction = trackFraction(input, highest);
+  const lowest = lowestOf(input);
+  if (lowest < 0 && input.scale !== "log") return signedScale(input, lowest);
+  const fraction = trackFraction(input, highestOf(input));
   const barX = input.labelsAbove ? 0 : input.labelWidth + LABEL_GAP;
   const track = Math.max(
     1,
@@ -113,6 +137,36 @@ const hbarScale = (input: HBarChartInput): HBarScale => {
   };
 };
 
+type HBarSpan = Pick<
+  HBarGeometry,
+  "barX" | "barWidth" | "valueX" | "zeroX" | "valueAnchor"
+>;
+
+// Onde a barra começa e termina e onde vai o valor: a partir do zero para a
+// direita, ou, negativa, do valor até o zero, com o valor à esquerda.
+const barSpan = (value: number, scale: HBarScale): HBarSpan => {
+  const zeroX = scale.barX;
+  const end = scale.xOf(value);
+
+  if (value >= 0 || end >= zeroX) {
+    return {
+      barX: zeroX,
+      barWidth: end - zeroX,
+      valueX: end + 6,
+      zeroX,
+      valueAnchor: "start",
+    };
+  }
+
+  return {
+    barX: end,
+    barWidth: zeroX - end,
+    valueX: end - 6,
+    zeroX,
+    valueAnchor: "end",
+  };
+};
+
 const hbarRow = (
   row: HBarRow,
   index: number,
@@ -120,16 +174,13 @@ const hbarRow = (
   size: HBarSize,
 ): HBarGeometry => {
   const y = TOP + size.row * index + (size.row - size.bar) / 2;
-  const end = scale.xOf(row.value);
 
   return {
     ...row,
     y,
-    barX: scale.barX,
-    barWidth: end - scale.barX,
+    ...barSpan(row.value, scale),
     barHeight: size.bar,
     labelX: scale.labelX,
-    valueX: end + 6,
     centerY: y + size.bar / 2,
   };
 };
@@ -137,7 +188,8 @@ const hbarRow = (
 /**
  * Geometria SVG de barras horizontais, uma por linha, com o valor depois da
  * barra e uma linha de referência opcional. O eixo começa em zero e cobre o
- * maior valor e a referência (`buildZeroAxis`).
+ * maior valor e a referência (`buildZeroAxis`); com valor negativo, passa pelo
+ * zero (`buildSignedAxis`) e a barra negativa vai para a esquerda.
  *
  * @example buildHBarGeometry({ width: 500, labelWidth: 120, rows: [{ label: "Mais de 500 mil", value: 5.6, color: "#FFD65A" }], reference: 7 }).reference?.x
  */
@@ -246,17 +298,14 @@ const aboveRow = (
 ): HBarGeometry => {
   const lines = wrapHBarLabel(row.label, width);
   const y = top + lines.length * ABOVE.line + ABOVE.gap;
-  const end = scale.xOf(row.value);
 
   return {
     ...row,
     above: { lines, y: top + ABOVE.baseline },
     y,
-    barX: 0,
-    barWidth: end,
+    ...barSpan(row.value, scale),
     barHeight: ABOVE.bar,
     labelX: 0,
-    valueX: end + 6,
     centerY: y + ABOVE.bar / 2,
   };
 };

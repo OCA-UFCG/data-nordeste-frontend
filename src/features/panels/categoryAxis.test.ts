@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildCategoryAxis,
   highestPlottedValue,
+  lowestPlottedValue,
   visibleSeriesIndexes,
 } from "@/features/panels/categoryAxis";
 
@@ -19,6 +20,33 @@ describe("buildCategoryAxis", () => {
     ]);
     expect(axis.y(0)).toBe(axis.base);
     expect(axis.y(1600)).toBeLessThan(axis.base);
+  });
+
+  it("keeps the positive-only geometry of before", () => {
+    expect(axis.base).toBe(212);
+    expect(axis.bottom).toBe(212);
+    expect(axis.ticks).toEqual([
+      { y: 212, value: 0 },
+      { y: 164.5, value: 400 },
+      { y: 117, value: 800 },
+      { y: 69.5, value: 1200 },
+      { y: 22, value: 1600 },
+    ]);
+  });
+
+  it("lifts the zero line above the bottom edge with a negative value", () => {
+    const signed = buildCategoryAxis({
+      width: 600,
+      height: 240,
+      count: 5,
+      highest: 1513,
+      lowest: -500,
+    });
+
+    expect(signed.base).toBe(signed.y(0));
+    expect(signed.base).toBeLessThan(signed.bottom);
+    expect(signed.y(-500)).toBeLessThanOrEqual(signed.bottom);
+    expect(signed.ticks[0].value).toBeLessThan(0);
   });
 
   it("centers each category in an equal slot of the plot", () => {
@@ -60,5 +88,12 @@ describe("highestPlottedValue", () => {
   it("never goes below the axis floor", () => {
     expect(highestPlottedValue([1, null], 4)).toBe(4);
     expect(highestPlottedValue([], 4)).toBe(4);
+  });
+});
+
+describe("lowestPlottedValue", () => {
+  it("never goes above zero and treats a missing value as zero", () => {
+    expect(lowestPlottedValue([3, null, -2])).toBe(-2);
+    expect(lowestPlottedValue([3, null])).toBe(0);
   });
 });

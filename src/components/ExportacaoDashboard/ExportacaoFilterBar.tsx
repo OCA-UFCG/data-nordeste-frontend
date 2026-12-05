@@ -8,48 +8,16 @@ import {
   type ComboboxLook,
   MultiSelectCombobox,
 } from "@/components/Panel/filters/MultiSelectCombobox";
+import { ProtoMesField } from "@/components/ProtoPanel/ProtoMesField";
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
+import { isDefaultExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
+import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
 import {
   describeMesAno,
-  exportacaoYears,
-  isDefaultExportacaoFilters,
-  mesesDoAno,
-  mesLabel,
-} from "@/features/panels/exportacao/exportacaoFilters";
-import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
+  periodosYearRange,
+} from "@/features/panels/periodoMensal";
+import { listYears } from "@/features/panels/territorialFilters";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
-
-const MesField = ({
-  data,
-  dashboard,
-  look,
-}: {
-  data: ExportacaoPanelData;
-  dashboard: ExportacaoDashboardModel;
-  look: ComboboxLook;
-}) => {
-  const id = useId();
-  const { selection } = dashboard;
-
-  return (
-    <MultiSelectCombobox
-      id={`${id}-mes`}
-      label="Mês"
-      plural="meses"
-      single
-      required
-      values={[String(selection.mes)]}
-      options={mesesDoAno(data.periodos, selection.ano).map((mes) => ({
-        value: String(mes),
-        label: mesLabel(mes),
-      }))}
-      onChange={([mes]) =>
-        dashboard.changeFilters({ ...selection, mes: Number(mes) })
-      }
-      {...look}
-    />
-  );
-};
 
 // INTENTIONAL: a Seção só existe nas abas Produto e Mercado, como no Power BI;
 // a aba Geral a ignora (e por isso não a mostra), mas ela continua na URL.
@@ -114,7 +82,7 @@ export const ExportacaoFilterBar = ({
       brand={{ icon: EXPORTACAO_ICON, title: EXPORTACAO_TITLE }}
       brandInBar
       data={selectionData}
-      years={exportacaoYears(data.periodos)}
+      years={listYears(periodosYearRange(data.periodos))}
       onChange={dashboard.changeTerritorial}
       onClear={dashboard.reset}
       isDefault={isDefaultExportacaoFilters(selection, data.periodos)}
@@ -127,7 +95,13 @@ export const ExportacaoFilterBar = ({
                 <SecaoField data={data} dashboard={dashboard} look={look} />
               ),
         afterYear: (look) => (
-          <MesField data={data} dashboard={dashboard} look={look} />
+          <ProtoMesField
+            periodos={data.periodos}
+            ano={selection.ano}
+            mes={selection.mes}
+            onChange={(mes) => dashboard.changeFilters({ ...selection, mes })}
+            look={look}
+          />
         ),
       }}
       top={top}

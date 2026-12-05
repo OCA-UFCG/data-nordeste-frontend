@@ -1,16 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import type {
-  ExportacaoFilters,
-  ExportacaoPeriodos,
-} from "@/features/panels/exportacao/exportacaoFilters";
+import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import {
   emptyExportacaoPanel,
   loadExportacaoPanel,
 } from "@/features/panels/exportacao/exportacaoPanel";
+import type { PeriodosMensais } from "@/features/panels/periodoMensal";
 
 type RecordedQuery = { sql: string; params: unknown[] };
 
-const PERIODOS: ExportacaoPeriodos = {
+const PERIODOS: PeriodosMensais = {
   anos: [2026, 2025, 2010],
   meses: { 2026: [7, 8], 2025: [8, 9], 2010: [1] },
 };

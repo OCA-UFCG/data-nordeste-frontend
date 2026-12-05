@@ -305,6 +305,45 @@ describe("ProtoHBarChart", () => {
   });
 });
 
+describe("ProtoHBarChart com valores negativos", () => {
+  it("anchors the negative value at its end and draws the zero line", () => {
+    const { container } = render(
+      <ProtoHBarChart
+        label="Saldo por estado"
+        rows={[
+          { label: "PE", value: 13428, color: "#F79339" },
+          { label: "BA", value: -5825, color: "#A3400F" },
+        ]}
+        valueLabel="Saldo"
+        formatValue={(value) => `${value} vagas`}
+      />,
+    );
+
+    expect(screen.getByText("-5825 vagas")).toHaveAttribute(
+      "text-anchor",
+      "end",
+    );
+    expect(screen.getByText("13428 vagas")).toHaveAttribute(
+      "text-anchor",
+      "start",
+    );
+    expect(container.querySelector('line[stroke="#dcdbdc"]')).not.toBeNull();
+  });
+
+  it("draws no zero line when every value is positive", () => {
+    const { container } = render(
+      <ProtoHBarChart
+        label="Saldo por estado"
+        rows={[{ label: "PE", value: 13428, color: "#F79339" }]}
+        valueLabel="Saldo"
+        formatValue={(value) => String(value)}
+      />,
+    );
+
+    expect(container.querySelector('line[stroke="#dcdbdc"]')).toBeNull();
+  });
+});
+
 describe("ProtoHBarChart no celular", () => {
   const larguraDaBarra = (
     valueRoom: number | { wide: number; narrow: number },

@@ -3,7 +3,6 @@ import {
   escalaDe,
   formatDolares,
   formatDolaresAxis,
-  formatEscala,
   formatQuilos,
   formatValorMedio,
 } from "@/features/panels/exportacao/exportacaoFormat";
@@ -28,9 +27,7 @@ describe("formatos da exportação", () => {
     expect(formatDolaresAxis(1.5e9)).toBe("$1,5 Bi");
   });
 
-  it("escreve o número sobre o ponto na escala do maior mês", () => {
-    expect(formatEscala(2_938_269_285, 3_010_264_161)).toBe("2,94");
-    expect(formatEscala(5e8, 3e9)).toBe("0,50");
+  it("dá o nome da escala do maior mês", () => {
     expect(escalaDe(3e9)).toBe("bilhões");
     expect(escalaDe(2e6)).toBe("milhões");
     expect(escalaDe(5e3)).toBe("mil");

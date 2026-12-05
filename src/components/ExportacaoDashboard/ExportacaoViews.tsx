@@ -22,7 +22,6 @@ import {
 import { withSecaoSubtitle } from "@/components/ExportacaoDashboard/exportacaoCardProps";
 import type { ExportacaoDashboardModel } from "@/components/ExportacaoDashboard/useExportacaoDashboard";
 import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
-import { describeMesAno } from "@/features/panels/exportacao/exportacaoFilters";
 import {
   formatDolares,
   formatQuilos,
@@ -31,6 +30,7 @@ import {
 import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
 import type { ExportacaoGrupo } from "@/features/panels/exportacao/exportacaoRanking";
 import type { HBarRow } from "@/features/panels/hbarChart";
+import { describeMesAno } from "@/features/panels/periodoMensal";
 import { areaLabel } from "@/features/panels/territorialOptions";
 import {
   describeTerritorialPlace,

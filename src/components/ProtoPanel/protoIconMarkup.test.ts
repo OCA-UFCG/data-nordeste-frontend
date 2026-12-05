@@ -31,6 +31,16 @@ describe("protoIconMarkup", () => {
     expect(() => protoIconMarkup(name)).not.toThrow();
   });
 
+  it.each([
+    "cagedAdmissoes",
+    "cagedDesligamentos",
+    "cagedSaldo",
+    "cagedParticipacao",
+    "cagedVariacao",
+  ] as const)("writes the CAGED icon %s as one path", (name) => {
+    expect(protoIconMarkup(name)).toMatch(/^<path d="[^"]+"\/>$/);
+  });
+
   it("throws with the unknown name", () => {
     expect(() => protoIconMarkup("nope")).toThrow('"nope"');
   });

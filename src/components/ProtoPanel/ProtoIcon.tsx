@@ -333,6 +333,18 @@ const PATHS_24: Record<string, ReactNode> = {
   star: (
     <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
   ),
+
+  // Números do painel do CAGED, com os traços do protótipo navegável
+  // (`IC.cgbag`, `cgdoc`, `cgbal`, `cgbox`, `cgcal`; zeros à direita limpos).
+  cagedAdmissoes: <path d="M3 8h18v12H3zM8 8V5h8v3" />,
+  cagedDesligamentos: (
+    <path d="M13 3H6v18h6M13 3l5 5v3M13 3v5h5M14 20l.6-2.6 4.9-4.9 2 2-4.9 4.9z" />
+  ),
+  cagedSaldo: <path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z" />,
+  cagedParticipacao: <path d="M8.5 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
+  cagedVariacao: (
+    <path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 18v-3M12 18v-5M16 18v-2" />
+  ),
 };
 
 export type ProtoIconName = keyof typeof PATHS_24;

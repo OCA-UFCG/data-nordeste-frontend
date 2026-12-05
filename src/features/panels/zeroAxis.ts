@@ -25,6 +25,40 @@ export const buildZeroAxis = (highest: number): ZeroAxis => {
   };
 };
 
+export type SignedAxis = ZeroAxis & { min: number };
+
+// Passos inteiros que cobrem `value` (ceil sem o ruído de ponto flutuante).
+const stepsToCover = (value: number, step: number): number =>
+  Math.ceil(dropFloatNoise(value / step));
+
+/**
+ * Eixo que passa pelo zero e cobre do menor ao maior valor em passos
+ * redondos: o saldo de empregos tem meses negativos. Sem negativo, é o eixo
+ * de `buildZeroAxis` (os painéis só com positivos não mudam). Com negativo, o
+ * passo divide a amplitude em quatro e cada lado arredonda para um passo
+ * inteiro (podem sair cinco intervalos); acima do zero fica pelo menos um.
+ *
+ * @example buildSignedAxis(-63345, 59356).ticks // [-80000, -40000, 0, 40000, 80000]
+ */
+export const buildSignedAxis = (
+  lowest: number,
+  highest: number,
+): SignedAxis => {
+  if (lowest >= 0) return { ...buildZeroAxis(highest), min: 0 };
+  const step = roundStep((Math.max(0, highest) - lowest) / INTERVALS);
+  const below = stepsToCover(-lowest, step);
+  const above = Math.max(1, stepsToCover(highest, step));
+
+  return {
+    step,
+    min: dropFloatNoise(-below * step),
+    max: dropFloatNoise(above * step),
+    ticks: Array.from({ length: below + above + 1 }, (_, index) =>
+      dropFloatNoise((index - below) * step),
+    ),
+  };
+};
+
 // O 0,9999 aceita o passo quando o valor cai exatamente em cima dele.
 const roundStep = (raw: number): number => {
   const magnitude = 10 ** Math.floor(Math.log10(raw));

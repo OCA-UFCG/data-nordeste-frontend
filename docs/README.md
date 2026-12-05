@@ -1687,6 +1687,77 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   2.938.269.285 in the Power BI, which has data up to October). That is the
   data load, not the panel.
 
+## CAGED Panel Demo (`/demo/caged`)
+
+- Replaces the Power BI `caged` panel (Contentful entry `caged`, "Painel de
+  Economia e Renda"). Reference: the navigable prototype (`renderCg`,
+  `cgContent`, `CG_*`). Code: `features/panels/caged/` and
+  `components/CagedDashboard/`, in the Exportação mold. Tone `pib`, icon
+  `usd`. Source: Ministério do Trabalho e Emprego (MTE), Novo CAGED.
+- Three tabs (Visão Geral, Setor, Demografia; `?visao=`). Setor and
+  Demografia follow the Figma (file `ayYSD6xaYqaIzbuxmqFS8P`, node
+  `19432:217624`), built on 05/12/2026. One load per filter brings every tab
+  (the three tabs query in parallel); switching tabs is local state
+  (`replaceState`). A selection without movement shows the same "não há
+  movimentação" notice on any tab. Filters: Ano,
+  **Mês** (`ProtoMesField`, shared with Exportação), Área, Estado, Município.
+  Month logic lives in `features/panels/periodoMensal.ts` (`PeriodosMensais`,
+  `pickMes`, `describeMeses`…), extracted from Exportação.
+- Data: aggregated views in schema `eco_caged`, **gamma only for now**
+  (decision of 03/12/2026): on beta and prod the page and its `/demo` card
+  show, but the cards show the error with "Tentar de novo" until the views
+  exist there. `eco_caged.vw_caged_setor` (year × month × municipality ×
+  CNAE section, with `nm_setor`) feeds Visão Geral, the Setor columns and the
+  Demografia map; `vw_caged_perfil` (`dimensao` sexo / escolaridade /
+  faixa_etaria / raca_cor) feeds the Demografia numbers and bars;
+  `vw_caged_ocupacao` (CBO) feeds the occupations ranking. Each view is a
+  `UNION ALL` of one materialized view per year. Never read the microdata
+  (`tb_caged_catalogo`, `mvw_caged_<ano>`): they pass the 15 s
+  `statement_timeout`. Warm queries take 30–300 ms.
+- PERF trap (measured 05/12/2026): the gamma disk reads cold pages at ~4 MB/s.
+  The occupations ranking over a **whole year** of the Nordeste read ~115 MB
+  and took 31 s cold (300 ms warm), so the card queries **the month only**
+  (~2 s cold). Keep any new `vw_caged_ocupacao` query to one month.
+- Setor tab: "Saldo de empregos por setor econômico" (columns on desktop,
+  bars on phone) — clicking or pressing Enter on a sector swaps the chart for
+  its CNAE sections, with "Todos os setores" to go back (`onSelectGroup` on
+  `ProtoColumnChart`, `onSelectRow` on `ProtoHBarChart`; without them the
+  marks are not buttons, so other panels are unchanged). "Admissões e
+  desligamentos por setor" draws separations as negative columns. Sectors are
+  ordered by balance with "Não identificado" last; occupations are the top 10
+  by balance (`nm_cbo` comes without accents from the source).
+- Demografia tab: two numbers (balance of women and men), the municipal map
+  (`CAGED_MAP_CLASSES`, six Figma classes from "Menos de -50" to "Mais de
+  500"; like the Exportação map it brings the whole Sudene area, so only year
+  and month change it), and bars for education and age (highest code on top,
+  as in the Figma) and race/colour (IBGE order). The view's "Não
+  Identificado" is shown as "Não identificado".
+- Traps: the Sudene area column is **`ass_21`** (two "s"), not the `aas_21`
+  of other views; `cd_mun` is an integer in the view and is cast to text
+  (`cd_mun::text`) to match `?mun=`. The areas are aliased to
+  `nordeste`/`semiarido`/`caatinga`/`sudene` in a subquery
+  (`CAGED_ROWS`, `CAGED_MUNICIPIOS`), and state names come from
+  `eco_comercio_exterior.estados`.
+- Rule for divisors ≤ 0 (decision of 03/12/2026): a percentage over a
+  negative total flips the sign (in December 2025 all nine Nordeste states
+  closed negative). The state percentage ranking shows a notice instead of
+  bars when the area's balance is ≤ 0; "participação no acumulado do ano" is
+  "—" when the year-to-date sum is ≤ 0; "variação mensal" divides by the
+  absolute previous month and is "—" when it is 0 or missing (January 2025).
+  January compares with December of the previous year.
+- Shared pieces: `ProtoColumnChart` and `ProtoHBarChart` draw negative
+  values (`buildSignedAxis`; with no negative value the geometry is the same
+  as before, tests guard it); `useServerTab` in `ProtoPanel`;
+  `formatEscala` moved from Exportação to `features/panels/format.ts`. The
+  monthly balance columns write whole numbers; only below
+  `COLUMN_NARROW_WIDTH` (phone) they switch to the scale of the largest month
+  ("45,7" + "Valores sobre as colunas em milhares."), because the twelve
+  whole labels of 2025 touched at 393 px. A month without movement in the
+  selection is a zero, not a missing category (`GROUP BY mes` skips it).
+- Checked against the prototype/Power BI on 03/12/2026 (Nordeste, August
+  2026): 352.116 admissions, 292.760 separations, balance 59.356, 28,01%,
+  211,09%; PE 13.428 … PI 1.883.
+
 ## Protected Areas Panel Demo (`/demo/unidades-de-conservacao`)
 
 - Replaces the Power BI `unidades_conservacao` panel ("Unidades de

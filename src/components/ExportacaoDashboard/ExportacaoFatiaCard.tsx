@@ -16,7 +16,7 @@ import {
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoStackedHBarChart } from "@/components/ProtoPanel/ProtoStackedHBarChart";
-import { MESES } from "@/features/panels/exportacao/exportacaoFilters";
+import { MESES } from "@/features/panels/periodoMensal";
 import { formatPercent } from "@/features/panels/format";
 import { describeYearSpans } from "@/features/panels/yearSpans";
 
