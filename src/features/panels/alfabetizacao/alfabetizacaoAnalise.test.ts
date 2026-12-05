@@ -91,9 +91,9 @@ describe("describeEvolucao", () => {
 describe("describeEstados", () => {
   it("names the highest and the lowest rate", () => {
     const estados = [
-      { sigla: "AL", nome: "Alagoas", taxa: 70.2 },
-      { sigla: "BA", nome: "Bahia", taxa: 81.7 },
-      { sigla: "CE", nome: "Ceará", taxa: 73.6 },
+      { sigla: "AL", nome: "Alagoas", taxa: 70.2, taxaMapa: 70.2 },
+      { sigla: "BA", nome: "Bahia", taxa: 81.7, taxaMapa: 81.7 },
+      { sigla: "CE", nome: "Ceará", taxa: 73.6, taxaMapa: 73.6 },
     ];
 
     expect(describeEstados(estados)).toBe(
@@ -103,7 +103,9 @@ describe("describeEstados", () => {
 
   it("has nothing to compare with one state", () => {
     expect(
-      describeEstados([{ sigla: "PE", nome: "Pernambuco", taxa: 74.1 }]),
+      describeEstados([
+        { sigla: "PE", nome: "Pernambuco", taxa: 74.1, taxaMapa: 74.1 },
+      ]),
     ).toBeNull();
   });
 });

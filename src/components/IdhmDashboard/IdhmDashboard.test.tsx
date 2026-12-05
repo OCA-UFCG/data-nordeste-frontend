@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { idhmBigNumbers } from "@/components/IdhmDashboard/IdhmBigNumbers";
 import { IdhmDashboard } from "@/components/IdhmDashboard/IdhmDashboard";
@@ -180,5 +180,28 @@ describe("IdhmDashboard", () => {
     expect(screen.getByText(/não há dados para/)).toBeTruthy();
     expect(screen.getByTestId("panel-map")).toBeTruthy();
     expect(screen.queryByText(IDHM_CARD_TITLES.serie)).toBeNull();
+  });
+
+  it("opens the Veja análise with the IDHM of the municipality", () => {
+    renderPanel();
+
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+
+    const dialog = screen.getByRole("dialog", { name: "Veja análise" });
+
+    expect(dialog.textContent).toContain(
+      "O Índice de Desenvolvimento Humano Municipal (IDHM) de Recife (PE) foi de 0,772 em 2010.",
+    );
+    expect(dialog.textContent).toContain("Recife (PE) · 2010");
+  });
+
+  it("keeps the Veja análise without text when there is no IDHM", () => {
+    renderPanel({ ...PANEL, indicadores: null });
+
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+
+    expect(
+      screen.getByRole("dialog", { name: "Veja análise" }).textContent,
+    ).toContain("Não há texto disponível para a combinação de filtros");
   });
 });

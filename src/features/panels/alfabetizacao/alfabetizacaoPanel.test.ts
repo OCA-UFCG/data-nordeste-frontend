@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALFABETIZACAO_GRUPOS } from "@/features/panels/alfabetizacao/alfabetizacaoGrupos";
 import {
-  ALFABETIZACAO_FAIXAS,
   emptyAlfabetizacaoPanel,
   loadAlfabetizacaoPanel,
   ordenarFaixas,
@@ -54,8 +53,8 @@ class AlfabetizacaoDatabaseFake {
     }
     if (sql.includes("GROUP BY sigla_uf")) {
       return [
-        { sigla_uf: "AL", estado_uf: "Alagoas", alf: "702", pop: "1000" },
-        { sigla_uf: "BA", estado_uf: "Bahia", alf: "817", pop: "1000" },
+        { sigla_uf: "AL", estado_uf: "Alagoas", alf: "7017", pop: "10000" },
+        { sigla_uf: "BA", estado_uf: "Bahia", alf: "8166", pop: "10000" },
       ];
     }
     if (sql.includes("GROUP BY idade")) {
@@ -108,6 +107,11 @@ describe("taxaAlfabetizacao", () => {
     expect(taxaAlfabetizacao(541_313, 690_459)).toBe(78.4);
   });
 
+  it("keeps two decimals for the map, like the Drive QGIS", () => {
+    expect(taxaAlfabetizacao(6_504, 10_000)).toBe(65);
+    expect(taxaAlfabetizacao(6_504, 10_000, 2)).toBe(65.04);
+  });
+
   it("has no rate without population", () => {
     expect(taxaAlfabetizacao(0, 0)).toBeNull();
   });
@@ -115,17 +119,22 @@ describe("taxaAlfabetizacao", () => {
 
 describe("ordenarFaixas", () => {
   it("keeps the card order and leaves missing groups empty", () => {
-    const faixas = ordenarFaixas([
-      {
-        idade: "15 a 19 anos",
-        homens_alf: 95,
-        homens_pop: 100,
-        mulheres_alf: 0,
-        mulheres_pop: 0,
-      },
-    ]);
+    const faixas = ordenarFaixas(
+      [
+        {
+          idade: "15 a 19 anos",
+          homens_alf: 95,
+          homens_pop: 100,
+          mulheres_alf: 0,
+          mulheres_pop: 0,
+        },
+      ],
+      QUILOMBOLA.faixas,
+    );
 
-    expect(faixas.map(({ faixa }) => faixa)).toEqual([...ALFABETIZACAO_FAIXAS]);
+    expect(faixas.map(({ faixa }) => faixa)).toEqual(
+      QUILOMBOLA.faixas.map(({ faixa }) => faixa),
+    );
     expect(faixas[0]).toEqual({
       faixa: "65 anos ou mais",
       homens: null,
@@ -135,6 +144,35 @@ describe("ordenarFaixas", () => {
       faixa: "15 a 19 anos",
       homens: 95,
       mulheres: null,
+    });
+  });
+
+  it("sums 15 to 24 into one indigenous bar, like the Figma", () => {
+    const faixas = ordenarFaixas(
+      [
+        {
+          idade: "15 a 19 anos",
+          homens_alf: 90,
+          homens_pop: 100,
+          mulheres_alf: 45,
+          mulheres_pop: 50,
+        },
+        {
+          idade: "20 a 24 anos",
+          homens_alf: 70,
+          homens_pop: 100,
+          mulheres_alf: 0,
+          mulheres_pop: 0,
+        },
+      ],
+      INDIGENA.faixas,
+    );
+
+    expect(faixas.map(({ faixa }) => faixa)).not.toContain("15 a 19 anos");
+    expect(faixas.at(-1)).toEqual({
+      faixa: "15 a 24 anos",
+      homens: 80,
+      mulheres: 90,
     });
   });
 });
@@ -163,7 +201,7 @@ describe("loadAlfabetizacaoPanel", () => {
       mulheres: 40.8,
     });
     expect(panel.mapa).toEqual([
-      { code: "2611606", name: "Recife", uf: "PE", taxa: 96.9 },
+      { code: "2611606", name: "Recife", uf: "PE", taxa: 96.91 },
     ]);
   });
 
@@ -175,8 +213,8 @@ describe("loadAlfabetizacaoPanel", () => {
     });
 
     expect(panel.estados).toEqual([
-      { sigla: "BA", nome: "Bahia", taxa: 81.7 },
-      { sigla: "AL", nome: "Alagoas", taxa: 70.2 },
+      { sigla: "BA", nome: "Bahia", taxa: 81.7, taxaMapa: 81.66 },
+      { sigla: "AL", nome: "Alagoas", taxa: 70.2, taxaMapa: 70.17 },
     ]);
   });
 

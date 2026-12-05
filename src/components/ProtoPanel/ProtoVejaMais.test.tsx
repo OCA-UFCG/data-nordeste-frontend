@@ -97,11 +97,40 @@ describe("ProtoVejaMais", () => {
     bar.remove();
   });
 
+  it("marca o texto ao abrir a página e limpa ao abrir o cartão", () => {
+    render(<ProtoVejaMais analysis={analysis("Semiárido.")} state="ok" />);
+
+    expect(screen.getByTitle("Texto atualizado")).toBeTruthy();
+    fireEvent.click(toggle());
+    fireEvent.click(toggle());
+
+    expect(screen.queryByTitle("Texto atualizado")).toBeNull();
+  });
+
+  it("marca o texto que chega depois de carregar no cliente", () => {
+    const { rerender } = render(
+      <ProtoVejaMais analysis={null} state="loading" />,
+    );
+
+    expect(screen.queryByTitle("Texto atualizado")).toBeNull();
+    rerender(<ProtoVejaMais analysis={analysis("Semiárido.")} state="ok" />);
+
+    expect(screen.getByTitle("Texto atualizado")).toBeTruthy();
+  });
+
+  it("não marca quando não há texto para os filtros", () => {
+    render(<ProtoVejaMais analysis={null} state="ok" />);
+
+    expect(screen.queryByTitle("Texto atualizado")).toBeNull();
+  });
+
   it("marca o texto que mudou com o cartão fechado e limpa ao abrir", () => {
     const { rerender } = render(
       <ProtoVejaMais analysis={analysis("Semiárido.")} state="ok" />,
     );
 
+    fireEvent.click(toggle());
+    fireEvent.click(toggle());
     expect(screen.queryByTitle("Texto atualizado")).toBeNull();
     rerender(<ProtoVejaMais analysis={analysis("Úmido.")} state="ok" />);
     expect(screen.getByTitle("Texto atualizado")).toBeTruthy();
