@@ -1694,21 +1694,44 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `cgContent`, `CG_*`). Code: `features/panels/caged/` and
   `components/CagedDashboard/`, in the Exportação mold. Tone `pib`, icon
   `usd`. Source: Ministério do Trabalho e Emprego (MTE), Novo CAGED.
-- Three tabs (Visão Geral, Setor, Demografia; `?visao=`). Only Visão Geral
-  has content (decision of 03/12/2026); Setor and Demografia show an
-  "em preparação" notice until their own design. One load per filter brings
-  every tab; switching tabs is local state (`replaceState`). Filters: Ano,
+- Three tabs (Visão Geral, Setor, Demografia; `?visao=`). Setor and
+  Demografia follow the Figma (file `ayYSD6xaYqaIzbuxmqFS8P`, node
+  `19432:217624`), built on 05/12/2026. One load per filter brings every tab
+  (the three tabs query in parallel); switching tabs is local state
+  (`replaceState`). A selection without movement shows the same "não há
+  movimentação" notice on any tab. Filters: Ano,
   **Mês** (`ProtoMesField`, shared with Exportação), Área, Estado, Município.
   Month logic lives in `features/panels/periodoMensal.ts` (`PeriodosMensais`,
   `pickMes`, `describeMeses`…), extracted from Exportação.
 - Data: aggregated views in schema `eco_caged`, **gamma only for now**
   (decision of 03/12/2026): on beta and prod the page and its `/demo` card
   show, but the cards show the error with "Tentar de novo" until the views
-  exist there. Visão Geral reads only `eco_caged.vw_caged_setor` (year ×
-  month × municipality × CNAE section, `admissoes`, `desligamentos`,
-  `saldo`); `vw_caged_perfil` and `vw_caged_ocupacao` are for the next tabs.
-  Never read the microdata (`tb_caged_catalogo`, `mvw_caged_<ano>`): they
-  pass the 15 s `statement_timeout`. Visão Geral queries take 40–340 ms.
+  exist there. `eco_caged.vw_caged_setor` (year × month × municipality ×
+  CNAE section, with `nm_setor`) feeds Visão Geral, the Setor columns and the
+  Demografia map; `vw_caged_perfil` (`dimensao` sexo / escolaridade /
+  faixa_etaria / raca_cor) feeds the Demografia numbers and bars;
+  `vw_caged_ocupacao` (CBO) feeds the occupations ranking. Each view is a
+  `UNION ALL` of one materialized view per year. Never read the microdata
+  (`tb_caged_catalogo`, `mvw_caged_<ano>`): they pass the 15 s
+  `statement_timeout`. Warm queries take 30–300 ms.
+- PERF trap (measured 05/12/2026): the gamma disk reads cold pages at ~4 MB/s.
+  The occupations ranking over a **whole year** of the Nordeste read ~115 MB
+  and took 31 s cold (300 ms warm), so the card queries **the month only**
+  (~2 s cold). Keep any new `vw_caged_ocupacao` query to one month.
+- Setor tab: "Saldo de empregos por setor econômico" (columns on desktop,
+  bars on phone) — clicking or pressing Enter on a sector swaps the chart for
+  its CNAE sections, with "Todos os setores" to go back (`onSelectGroup` on
+  `ProtoColumnChart`, `onSelectRow` on `ProtoHBarChart`; without them the
+  marks are not buttons, so other panels are unchanged). "Admissões e
+  desligamentos por setor" draws separations as negative columns. Sectors are
+  ordered by balance with "Não identificado" last; occupations are the top 10
+  by balance (`nm_cbo` comes without accents from the source).
+- Demografia tab: two numbers (balance of women and men), the municipal map
+  (`CAGED_MAP_CLASSES`, six Figma classes from "Menos de -50" to "Mais de
+  500"; like the Exportação map it brings the whole Sudene area, so only year
+  and month change it), and bars for education and age (highest code on top,
+  as in the Figma) and race/colour (IBGE order). The view's "Não
+  Identificado" is shown as "Não identificado".
 - Traps: the Sudene area column is **`ass_21`** (two "s"), not the `aas_21`
   of other views; `cd_mun` is an integer in the view and is cast to text
   (`cd_mun::text`) to match `?mun=`. The areas are aliased to

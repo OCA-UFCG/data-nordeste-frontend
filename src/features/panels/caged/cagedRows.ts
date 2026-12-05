@@ -12,6 +12,15 @@ const VIEW = "eco_caged.vw_caged_setor";
 const AREAS = `s.ne AS nordeste, s.semi_21 AS semiarido,
     s.caat_25 AS caatinga, s.ass_21 AS sudene`;
 
+// As três views agregadas têm as mesmas colunas de tempo, lugar e contagem;
+// muda só o recorte (`columns`: seção CNAE, categoria do perfil, ocupação).
+const cagedRowsFrom = (view: string, columns: string) => `(SELECT s.ano,
+    s.co_mes AS mes, s.cd_mun::text AS cd_mun, s.sigla_uf,
+    e.no_uf AS estado_uf, ${AREAS}, ${columns},
+    s.admissoes, s.desligamentos, s.saldo
+  FROM ${view} s
+  JOIN eco_comercio_exterior.estados e ON e.sg_uf_mun = s.sigla_uf) AS caged`;
+
 /**
  * Admissões, desligamentos e saldo por ano, mês, município e seção CNAE, da
  * view agregada (nunca os microdados `mvw_caged_<ano>`, que passam do
@@ -20,11 +29,31 @@ const AREAS = `s.ne AS nordeste, s.semi_21 AS semiarido,
  *
  * @example `SELECT SUM(saldo) FROM ${CAGED_ROWS} WHERE ano = 2026 AND mes = 8`
  */
-export const CAGED_ROWS = `(SELECT s.ano, s.co_mes AS mes,
-    s.cd_mun::text AS cd_mun, s.sigla_uf, e.no_uf AS estado_uf,
-    ${AREAS}, s.admissoes, s.desligamentos, s.saldo
-  FROM ${VIEW} s
-  JOIN eco_comercio_exterior.estados e ON e.sg_uf_mun = s.sigla_uf) AS caged`;
+export const CAGED_ROWS = cagedRowsFrom(
+  VIEW,
+  "s.nm_setor, s.cd_secao, s.nm_secao",
+);
+
+/**
+ * As mesmas contagens por categoria do perfil do trabalhador (`dimensao`:
+ * sexo, escolaridade, faixa_etaria, raca_cor), da `vw_caged_perfil`.
+ *
+ * @example `SELECT nm_categoria, SUM(saldo) FROM ${CAGED_PERFIL_ROWS} WHERE dimensao = 'sexo' GROUP BY 1`
+ */
+export const CAGED_PERFIL_ROWS = cagedRowsFrom(
+  "eco_caged.vw_caged_perfil",
+  "s.dimensao, s.cd_categoria, s.nm_categoria",
+);
+
+/**
+ * As mesmas contagens por ocupação (CBO), da `vw_caged_ocupacao`.
+ *
+ * @example `SELECT nm_cbo, SUM(saldo) FROM ${CAGED_OCUPACAO_ROWS} GROUP BY 1`
+ */
+export const CAGED_OCUPACAO_ROWS = cagedRowsFrom(
+  "eco_caged.vw_caged_ocupacao",
+  "s.cd_cbo, s.nm_cbo",
+);
 
 // INTENTIONAL: as opções de Estado e Município são os que tiveram
 // movimentação no ano (`DISTINCT` na view: 182 ms para 2026 no Nordeste);

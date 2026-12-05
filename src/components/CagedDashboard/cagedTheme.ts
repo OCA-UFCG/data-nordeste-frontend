@@ -12,6 +12,9 @@ export const CAGED_COLORS = {
   saldo: "#F5791A",
   admissoes: "#758F21",
   desligamentos: "#BE4610",
+
+  // Barras de faixa etária e raça ou cor no Figma da Demografia.
+  perfil: "#BE4610",
 } as const;
 
 /**

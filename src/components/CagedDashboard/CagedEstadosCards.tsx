@@ -1,6 +1,9 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import {
+  CagedBarras,
+  CagedChartCard,
+} from "@/components/CagedDashboard/CagedChartCard";
 import {
   areaComPreposicao,
   avisoSaldoNegativo,
@@ -11,21 +14,13 @@ import {
 } from "@/components/CagedDashboard/cagedTexts";
 import { corDoSaldo } from "@/components/CagedDashboard/cagedTheme";
 import {
-  ProtoCard,
   ProtoCardNotice,
   type ProtoCardState,
 } from "@/components/ProtoPanel/ProtoCard";
-import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
-import {
-  ProtoCardMenu,
-  useSvgChart,
-} from "@/components/ProtoPanel/ProtoCardMenu";
-import { ProtoHBarChart } from "@/components/ProtoPanel/ProtoHBarChart";
 import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
 import { percentuaisDosEstados } from "@/features/panels/caged/cagedIndicadores";
 import type { CagedPanelData } from "@/features/panels/caged/cagedPanel";
 import { formatNumber, formatPercent } from "@/features/panels/format";
-import type { HBarRow } from "@/features/panels/hbarChart";
 import { describeMesAno } from "@/features/panels/periodoMensal";
 import {
   describeTerritorialPlace,
@@ -45,69 +40,6 @@ const formatPercentual = (value: number) => formatPercent(value, 2);
 
 const formatSaldo = (value: number) => formatNumber(value);
 
-type RankingProps = {
-  title: string;
-  subtitle: string;
-  info: string;
-  state: ProtoCardState;
-  onRetry: () => void;
-  children: (svgRef: Ref<SVGSVGElement>) => ReactNode;
-};
-
-const RankingCard = ({ title, info, children, ...card }: RankingProps) => {
-  const chart = useSvgChart();
-
-  return (
-    <div className="flex min-w-0 flex-col [&>*]:flex-1">
-      <ProtoCard
-        {...card}
-        title={title}
-        kind="rank"
-        actions={
-          <>
-            <ProtoCardInfo title={title} text={info} />
-            <ProtoCardMenu title={title} chart={chart} />
-          </>
-        }
-      >
-        {children(chart.ref)}
-      </ProtoCard>
-    </div>
-  );
-};
-
-const SemMovimentacao = () => (
-  <p className="py-6 text-center text-sm text-grey-800">
-    Sem movimentação neste recorte.
-  </p>
-);
-
-const Barras = ({
-  title,
-  rows,
-  valueLabel,
-  formatValue,
-  svgRef,
-}: {
-  title: string;
-  rows: HBarRow[];
-  valueLabel: string;
-  formatValue: (value: number) => string;
-  svgRef: Ref<SVGSVGElement>;
-}) =>
-  rows.length ? (
-    <ProtoHBarChart
-      label={title}
-      rows={rows}
-      valueLabel={valueLabel}
-      formatValue={formatValue}
-      wrapLabels="narrow"
-      svgRef={svgRef}
-    />
-  ) : (
-    <SemMovimentacao />
-  );
-
 // O ranking ignora o município: o subtítulo não o nomeia.
 const rankingSubtitle = (data: CagedPanelData) =>
   `${describeTerritorialPlace(dropSelectedMunicipios(data))} · ${describeMesAno(data.filters.mes, data.filters.ano)}`;
@@ -121,22 +53,22 @@ const AbsolutoCard = ({ data, ...status }: CagedEstadosCardsProps) => {
   }));
 
   return (
-    <RankingCard
+    <CagedChartCard
       {...status}
       title={title}
       subtitle={rankingSubtitle(data)}
       info={CAGED_INFO.estadosAbsoluto}
     >
       {(svgRef) => (
-        <Barras
-          title={title}
+        <CagedBarras
+          label={title}
           rows={rows}
           valueLabel={CAGED_VALUE_LABEL}
           formatValue={formatSaldo}
           svgRef={svgRef}
         />
       )}
-    </RankingCard>
+    </CagedChartCard>
   );
 };
 
@@ -157,7 +89,7 @@ const PercentualCard = ({ data, ...status }: CagedEstadosCardsProps) => {
   }));
 
   return (
-    <RankingCard
+    <CagedChartCard
       {...status}
       title={title}
       subtitle={`${rankingSubtitle(data)} · % do saldo ${areaComPreposicao(area)}`}
@@ -169,8 +101,8 @@ const PercentualCard = ({ data, ...status }: CagedEstadosCardsProps) => {
             {avisoSaldoNegativo(area, describeMesAno(mes, ano))}
           </ProtoCardNotice>
         ) : (
-          <Barras
-            title={title}
+          <CagedBarras
+            label={title}
             rows={rows}
             valueLabel={CAGED_SERIES_LABELS.participacao}
             formatValue={formatPercentual}
@@ -178,7 +110,7 @@ const PercentualCard = ({ data, ...status }: CagedEstadosCardsProps) => {
           />
         )
       }
-    </RankingCard>
+    </CagedChartCard>
   );
 };
 

@@ -1,10 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CagedDashboard } from "@/components/CagedDashboard/CagedDashboard";
-import {
-  CAGED_CARD_TITLES,
-  CAGED_EM_PREPARACAO,
-} from "@/components/CagedDashboard/cagedTexts";
+import { CAGED_CARD_TITLES } from "@/components/CagedDashboard/cagedTexts";
 import {
   stubChartWidth,
   stubPanelBrowserApis,
@@ -72,7 +69,9 @@ describe("CagedDashboard", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("tab", { name: "Setor" }));
 
-    expect(screen.getByText(CAGED_EM_PREPARACAO)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: CAGED_CARD_TITLES.setores }),
+    ).toBeInTheDocument();
     expect(replaceState).toHaveBeenCalledWith(
       null,
       "",

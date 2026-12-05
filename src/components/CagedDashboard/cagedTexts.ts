@@ -55,6 +55,15 @@ export const CAGED_CARD_TITLES = {
   estadosPercentual: "Ranking dos estados por saldo percentual de emprego",
   fluxo: "Evolução mensal das admissões e desligamentos",
   saldoMensal: "Evolução mensal do saldo de empregos",
+  setores: "Saldo de empregos por setor econômico",
+  fluxoSetores: "Admissões e desligamentos por setor econômico",
+  ocupacoes: "Ranking das ocupações com maior saldo de empregos",
+  feminino: "Saldo de empregos formais – Feminino",
+  masculino: "Saldo de empregos formais – Masculino",
+  mapa: "Saldo por município",
+  escolaridade: "Saldo de emprego por grau de escolaridade",
+  faixaEtaria: "Saldo de emprego por faixa etária",
+  racaCor: "Saldo de emprego por raça ou cor",
 } as const;
 
 // Textos dos ⓘ: os do protótipo nos gráficos; nos números, a conta de cada um
@@ -73,11 +82,50 @@ export const CAGED_INFO = {
     "Quanto cada estado representa no saldo da área. O filtro de município não muda este card.",
   fluxo: "Admissões e desligamentos em cada mês do ano filtrado.",
   saldoMensal: "Saldo de empregos em cada mês do ano filtrado.",
+  setores:
+    "Admissões menos desligamentos em cada setor da economia no mês. Clique em um setor para ver o saldo das atividades (seções da CNAE) que o compõem.",
+  fluxoSetores:
+    "Admissões (para cima) e desligamentos (para baixo) em cada setor da economia no mês.",
+  ocupacoes:
+    "As dez ocupações (CBO) com maior saldo de empregos no mês, no recorte filtrado.",
+  feminino: "Admissões menos desligamentos de mulheres no mês.",
+  masculino: "Admissões menos desligamentos de homens no mês.",
+  mapa: "Cada município na cor da faixa do seu saldo de empregos no mês. Clique em um município para filtrar os dados do painel.",
+  escolaridade:
+    "Admissões menos desligamentos no mês, pelo grau de instrução de quem foi admitido ou desligado.",
+  faixaEtaria:
+    "Admissões menos desligamentos no mês, pela idade de quem foi admitido ou desligado.",
+  racaCor:
+    "Admissões menos desligamentos no mês, pela raça ou cor declarada de quem foi admitido ou desligado.",
 } as const;
 
-// Aviso das abas Setor e Demografia, que ganham o conteúdo na próxima entrega.
-export const CAGED_EM_PREPARACAO =
-  "Os gráficos desta aba ainda estão em preparação.";
+// Aviso acima das colunas dos setores; no celular o setor é uma barra.
+export const CAGED_SETOR_HINT = {
+  wide: "Clique em uma coluna para ver as atividades do setor",
+  narrow: "Toque em um setor para ver as atividades",
+} as const;
+
+// Nomes dos setores no eixo do gráfico estreito (celular), onde os seis
+// nomes inteiros se tocam.
+const SETOR_ABREVIADO: Record<string, string> = {
+  "Serviços": "Serv.",
+  "Indústria": "Ind.",
+  "Agricultura": "Agro.",
+  "Construção": "Const.",
+  "Comércio": "Com.",
+  "Não identificado": "N/I",
+};
+
+/**
+ * Nome curto do setor para o eixo no celular; o próprio nome quando não há.
+ *
+ * @example setorAbreviado("Construção") // "Const."
+ */
+export const setorAbreviado = (setor: string): string =>
+  SETOR_ABREVIADO[setor] ?? setor;
+
+// Botão que volta do detalhamento de um setor para todos.
+export const CAGED_SETOR_VOLTAR = "Todos os setores";
 
 // A área com a preposição certa ("do Nordeste", "da Caatinga"), para o
 // subtítulo e o aviso do ranking percentual.

@@ -8,11 +8,17 @@ import {
 // De quais filtros o dado de cada card depende, pelas consultas de
 // `loadCagedPanel`. IMPORTANT: as séries mensais cobrem o ano inteiro (trocar
 // só o mês não as esmaece); os rankings dos estados não recortam pelo
-// município. A aba não entra em nenhum: trocar de aba não consulta o banco.
+// município. O mapa da Demografia traz a área da Sudene inteira (só ano e
+// mês mudam os valores, como no mapa da Exportação). A aba não entra em
+// nenhum: trocar de aba não consulta o banco.
 export const CAGED_CARD_DEPENDENCIES = {
   geralNumeros: ["ano", "mes", "area", "uf", "mun"],
   geralEstados: ["ano", "mes", "area", "uf"],
   geralSerie: ["ano", "area", "uf", "mun"],
+  setorSetores: ["ano", "mes", "area", "uf", "mun"],
+  setorOcupacoes: ["ano", "mes", "area", "uf", "mun"],
+  demografiaPerfil: ["ano", "mes", "area", "uf", "mun"],
+  demografiaMapa: ["ano", "mes"],
 } as const satisfies Record<string, readonly (keyof CagedFilters)[]>;
 
 export type CagedCardKey = keyof typeof CAGED_CARD_DEPENDENCIES;

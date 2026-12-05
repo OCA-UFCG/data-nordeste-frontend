@@ -1,13 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  CagedEmPreparacaoView,
-  CagedGeralView,
-} from "@/components/CagedDashboard/CagedViews";
-import {
-  CAGED_CARD_TITLES,
-  CAGED_EM_PREPARACAO,
-} from "@/components/CagedDashboard/cagedTexts";
+import { CagedGeralView } from "@/components/CagedDashboard/CagedViews";
+import { CAGED_CARD_TITLES } from "@/components/CagedDashboard/cagedTexts";
 import {
   stubChartWidth,
   stubPanelBrowserApis,
@@ -160,13 +154,5 @@ describe("CagedFluxoCard", () => {
 
     expect(screen.getByRole("tooltip")).toHaveTextContent("292.760");
     expect(screen.getByRole("tooltip")).not.toHaveTextContent("Admissões");
-  });
-});
-
-describe("CagedEmPreparacaoView", () => {
-  it("avisa que a aba está em preparação", () => {
-    render(<CagedEmPreparacaoView />);
-
-    expect(screen.getByText(CAGED_EM_PREPARACAO)).toBeInTheDocument();
   });
 });

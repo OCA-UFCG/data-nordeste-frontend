@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stubChartWidth } from "@/components/ProtoPanel/protoBrowserFakes";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
@@ -151,5 +151,41 @@ describe("ProtoColumnChart negative values", () => {
     const month = Number(screen.getByText("Fev").getAttribute("y"));
 
     expect(month - value).toBeGreaterThanOrEqual(12);
+  });
+});
+
+describe("ProtoColumnChart group selection", () => {
+  // Os outros painéis não passam `onSelectGroup`: as colunas seguem sem ser
+  // botões, como antes do detalhamento do setor no CAGED.
+  it("keeps columns as plain marks without onSelectGroup", () => {
+    stubChartWidth(640);
+
+    renderEvolucao();
+
+    expect(screen.queryAllByRole("button")).toEqual([]);
+  });
+
+  it("turns each column into a button that selects its group", () => {
+    stubChartWidth(640);
+    const onSelectGroup = vi.fn();
+
+    render(
+      <ProtoColumnChart
+        label="Setores"
+        groups={[
+          { label: "Serviços", values: [24931] },
+          { label: "Indústria", values: [12540] },
+        ]}
+        series={[{ key: "saldo", label: "Saldo", color: "#F79339" }]}
+        valueLabel="Saldo"
+        formatValue={String}
+        formatTick={String}
+        height={220}
+        onSelectGroup={onSelectGroup}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Indústria" }));
+
+    expect(onSelectGroup).toHaveBeenCalledWith(1);
   });
 });

@@ -9,8 +9,9 @@ import {
 } from "@/components/CagedDashboard/cagedTexts";
 import { CAGED_ICON } from "@/components/CagedDashboard/cagedTheme";
 import {
-  CagedEmPreparacaoView,
+  CagedDemografiaView,
   CagedGeralView,
+  CagedSetorView,
 } from "@/components/CagedDashboard/CagedViews";
 import {
   type CagedDashboardModel,
@@ -110,22 +111,27 @@ const useTabIds = () => {
 
 type TabIds = ReturnType<typeof useTabIds>;
 
-const GeralOrEmpty = ({
-  empty,
-  ...props
-}: CagedViewProps & { empty: boolean }) =>
-  empty ? (
-    <EmptyNotice {...props} />
-  ) : (
-    <CagedGeralView
-      data={props.data}
-      states={props.dashboard.states}
-      onRetry={props.dashboard.retry}
-    />
-  );
+// A aba aberta, com o estado e as ações de que os cards dela precisam.
+const AbaAberta = ({ data, dashboard }: CagedViewProps) => {
+  const comum = { data, states: dashboard.states, onRetry: dashboard.retry };
+  if (dashboard.tab === "setor") return <CagedSetorView {...comum} />;
+  if (dashboard.tab === "demografia") {
+    return (
+      <CagedDemografiaView
+        {...comum}
+        selection={dashboard.selection}
+        onFiltersChange={dashboard.changeTerritorial}
+      />
+    );
+  }
 
+  return <CagedGeralView {...comum} />;
+};
+
+// Recorte sem movimentação: o mesmo aviso em qualquer aba.
 const TabPanel = ({
   ids,
+  empty,
   ...props
 }: CagedViewProps & { ids: TabIds; empty: boolean }) => (
   <div
@@ -133,11 +139,7 @@ const TabPanel = ({
     role="tabpanel"
     aria-labelledby={`${ids.bar}-${props.dashboard.tab}`}
   >
-    {props.dashboard.tab === "geral" ? (
-      <GeralOrEmpty {...props} />
-    ) : (
-      <CagedEmPreparacaoView />
-    )}
+    {empty ? <EmptyNotice {...props} /> : <AbaAberta {...props} />}
   </div>
 );
 

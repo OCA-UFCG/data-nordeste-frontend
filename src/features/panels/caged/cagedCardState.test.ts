@@ -35,7 +35,16 @@ describe("resolveCagedCardStates", () => {
   it("trocar de aba não esmaece nada", () => {
     const states = pedir({ ...ATUAL, visao: "setor" });
 
-    expect(Object.values(states)).toEqual(["ok", "ok", "ok"]);
+    expect(new Set(Object.values(states))).toEqual(new Set(["ok"]));
+  });
+
+  // O mapa traz a área da Sudene inteira: só ano e mês mudam os valores.
+  it("o filtro de lugar não esmaece o mapa da Demografia", () => {
+    const states = pedir({ ...ATUAL, area: "semiarido", uf: ["PE"] });
+
+    expect(states.demografiaMapa).toBe("ok");
+    expect(states.demografiaPerfil).toBe("stale");
+    expect(states.setorSetores).toBe("stale");
   });
 });
 
@@ -45,6 +54,10 @@ describe("allCagedCards", () => {
       geralNumeros: "loading",
       geralEstados: "loading",
       geralSerie: "loading",
+      setorSetores: "loading",
+      setorOcupacoes: "loading",
+      demografiaPerfil: "loading",
+      demografiaMapa: "loading",
     });
   });
 });

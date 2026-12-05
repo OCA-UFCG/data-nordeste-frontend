@@ -1,9 +1,17 @@
+import {
+  type CagedDemografia,
+  loadCagedDemografia,
+} from "@/features/panels/caged/cagedDemografia";
 import type { CagedFilters } from "@/features/panels/caged/cagedFilters";
 import {
   buildCagedWhere,
   CAGED_MUNICIPIOS,
   CAGED_ROWS,
 } from "@/features/panels/caged/cagedRows";
+import {
+  type CagedSetorData,
+  loadCagedSetor,
+} from "@/features/panels/caged/cagedSetor";
 import {
   mesesDoAno,
   type PeriodosMensais,
@@ -43,6 +51,8 @@ export type CagedPanelData = Omit<TerritorialSelection, "filters"> & {
   filters: CagedFilters;
   periodos: PeriodosMensais;
   geral: CagedGeral;
+  setor: CagedSetorData;
+  demografia: CagedDemografia;
 };
 
 type CagedMesRow = {
@@ -182,10 +192,24 @@ const loadGeral = async (
   };
 };
 
+// As três abas consultam em paralelo: cada uma lê a sua view agregada.
+const loadAbas = async (
+  query: SqlQuery,
+  filters: CagedFilters,
+  periodos: PeriodosMensais,
+) => {
+  const [geral, setor, demografia] = await Promise.all([
+    loadGeral(query, filters, periodos),
+    loadCagedSetor(query, filters),
+    loadCagedDemografia(query, filters),
+  ]);
+
+  return { geral, setor, demografia };
+};
+
 /**
  * Painel do CAGED: a carga de um filtro traz os dados de todas as abas
- * (trocar de aba não consulta o banco, como na Exportação). Nesta entrega,
- * só a Visão Geral.
+ * (trocar de aba não consulta o banco, como na Exportação).
  *
  * @example await loadCagedPanel(queryDataDb, filters, periodos) // { geral: { serie: [{ mes: 1, saldo: 11013, … }, …], saldoArea: 59356, … }, … }
  */
@@ -205,7 +229,7 @@ export const loadCagedPanel = async (
     ...selection,
     filters,
     periodos,
-    geral: await loadGeral(query, filters, periodos),
+    ...(await loadAbas(query, filters, periodos)),
   };
 };
 
@@ -224,4 +248,14 @@ export const emptyCagedPanel = (
   ufs: [],
   municipios: [],
   geral: { serie: [], dezembroAnterior: null, estados: [], saldoArea: 0 },
+  setor: { setores: [], ocupacoes: [] },
+  demografia: {
+    perfil: {
+      sexo: { feminino: null, masculino: null },
+      escolaridade: [],
+      faixaEtaria: [],
+      racaCor: [],
+    },
+    municipios: [],
+  },
 });
