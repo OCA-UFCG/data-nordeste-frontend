@@ -1,7 +1,27 @@
 import { unstable_cache } from "next/cache";
-import { Pool } from "pg";
+import { Pool, type PoolConfig } from "pg";
 import { DATA_DB_CACHE_SECONDS } from "@/config/revalidation";
 import type { SqlQuery } from "@/features/panels/territorialSql";
+
+// Nome com que o site aparece no banco (`pg_stat_activity` e log de consultas
+// lentas). Sem ele, o node-postgres conecta como `[unknown]` e só dá para
+// saber que é o site cruzando o IP com os containers da VM.
+export const DATA_DB_APPLICATION_NAME = "data-nordeste-frontend";
+
+/**
+ * Configuração do pool do banco dos painéis: somente leitura, no máximo 4
+ * conexões e consultas cortadas em 15 s.
+ *
+ * @example new Pool(dataDbPoolConfig(process.env.DATA_DB_URL))
+ */
+export const dataDbPoolConfig = (connectionString: string): PoolConfig => ({
+  connectionString,
+  application_name: DATA_DB_APPLICATION_NAME,
+  max: 4,
+  connectionTimeoutMillis: 5000,
+  statement_timeout: 15000,
+  options: "-c default_transaction_read_only=on",
+});
 
 let pool: Pool | undefined;
 
@@ -14,13 +34,7 @@ const getPool = (connectionString: string | undefined): Pool => {
 
   if (pool) return pool;
 
-  pool = new Pool({
-    connectionString,
-    max: 4,
-    connectionTimeoutMillis: 5000,
-    statement_timeout: 15000,
-    options: "-c default_transaction_read_only=on",
-  });
+  pool = new Pool(dataDbPoolConfig(connectionString));
 
   // Sem este listener, um cliente ocioso que cai derruba o processo do Next.
   pool.on("error", (error) => {
