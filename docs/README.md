@@ -226,12 +226,15 @@ linux/arm64/v8`. Consequence: `package-lock.json` must keep its
   container and opens the default view of every route whose `page.tsx` uses
   `queryDataDb`, one at a time, so the first visitor no longer pays the cold
   queries (CAGED took 12 s cold). It always exits 0. Failed queries are not
-  cached, so a panel whose cold queries pass the 15 s `statement_timeout`
-  (Exportação on 05/12/2026) stays slow and failing after the warm-up too.
-- The pool (`dataDbPoolConfig`) has 4 connections and `connectionTimeoutMillis`
-  5 s, which in `pg-pool` also bounds the wait for a free connection: when 4
-  slow queries hold the pool, the queued ones fail with "timeout exceeded when
-  trying to connect".
+  cached, so a query that passes its `statement_timeout` cold stays failing
+  after the warm-up too.
+- The pool (`dataDbPoolConfig`) has 4 connections. `pg-pool` uses one
+  `connectionTimeoutMillis` both to open a connection and to wait for a free
+  one; with 5 s for both, 4 slow queries made the queued ones fail with
+  "timeout exceeded when trying to connect" (PIB and mortalidade, 05/12/2026).
+  A `Client` subclass now splits them: 5 s to open a connection
+  (`DATA_DB_CONNECT_TIMEOUT_MS`, a dead database still fails fast) and 20 s in
+  the queue (`DATA_DB_QUEUE_TIMEOUT_MS`, longer than one 15 s query ahead).
 - The site connects as `application_name = data-nordeste-frontend`, so it shows
   by name in `pg_stat_activity` and in the Gamma slow-query log
   (`log_min_duration_statement = 2s`, `/var/log/postgresql/postgresql-18-main.log`).
