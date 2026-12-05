@@ -5,8 +5,13 @@ import {
   loadExportacaoPanel,
 } from "@/features/panels/exportacao/exportacaoPanel";
 import type { PeriodosMensais } from "@/features/panels/periodoMensal";
+import type { SqlQueryOptions } from "@/features/panels/territorialSql";
 
-type RecordedQuery = { sql: string; params: unknown[] };
+type RecordedQuery = {
+  sql: string;
+  params: unknown[];
+  options?: SqlQueryOptions;
+};
 
 const PERIODOS: PeriodosMensais = {
   anos: [2026, 2025, 2010],
@@ -87,8 +92,12 @@ class ExportacaoDatabaseFake {
   // Trecho do SQL que o "banco" cancela por tempo (o gamma a frio).
   constructor(private readonly timesOut?: string) {}
 
-  readonly query = async <Row>(sql: string, params: unknown[]) => {
-    this.calls.push({ sql, params });
+  readonly query = async <Row>(
+    sql: string,
+    params: unknown[],
+    options?: SqlQueryOptions,
+  ) => {
+    this.calls.push({ sql, params, options });
     if (this.timesOut && sql.includes(this.timesOut))
       throw new Error("canceling statement due to statement timeout");
     const resposta = RESPOSTAS.find(([trecho]) => sql.includes(trecho));
@@ -192,6 +201,19 @@ describe("loadExportacaoPanel", () => {
 });
 
 describe("consulta de vários anos lenta", () => {
+  // As duas leem ~5 mil páginas soltas a frio: 12 a 23 s no gamma.
+  it("só a série anual e a fatia ganham tempo além dos 15 s", async () => {
+    const fake = new ExportacaoDatabaseFake();
+    await load(fake);
+    const comTempoProprio = fake.calls.filter(({ options }) => options);
+
+    expect(comTempoProprio.map(({ sql }) => sql)).toEqual([
+      expect.stringContaining("GROUP BY ano ORDER BY ano"),
+      expect.stringContaining("GROUP BY sigla_uf, estado_uf, ano"),
+    ]);
+    expect(comTempoProprio[0].options).toEqual({ statementTimeoutMs: 40000 });
+  });
+
   // Regressão (02/12/2026): março a frio levou 23 s na série anual e na fatia
   // e o painel inteiro caiu no erro.
   it("sem a série anual, só ela fica null", async () => {

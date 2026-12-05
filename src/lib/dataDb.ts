@@ -1,7 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { Client, type ClientConfig, Pool, type PoolConfig } from "pg";
 import { DATA_DB_CACHE_SECONDS } from "@/config/revalidation";
-import type { SqlQuery } from "@/features/panels/territorialSql";
+import type {
+  SqlQuery,
+  SqlQueryOptions,
+} from "@/features/panels/territorialSql";
 
 // Nome com que o site aparece no banco (`pg_stat_activity` e log de consultas
 // lentas). Sem ele, o node-postgres conecta como `[unknown]` e só dá para
@@ -78,16 +81,115 @@ const getPool = (connectionString: string | undefined): Pool => {
   return pool;
 };
 
-const runDataDbQuery: SqlQuery = async (sql, params) => {
-  const result = await getPool(process.env.DATA_DB_URL).query(sql, params);
+type QueryResultRows = { rows: unknown[] };
 
-  return result.rows;
+// O pedaço do `pg` que as consultas usam; os testes passam um falso.
+export type DataDbConnection = {
+  query: (sql: string, params?: unknown[]) => Promise<QueryResultRows>;
 };
+
+export type DataDbPool = DataDbConnection & {
+  connect: () => Promise<
+    DataDbConnection & { release: (discard?: boolean) => void }
+  >;
+};
+
+const runWithStatementTimeout = async (
+  dbPool: DataDbPool,
+  sql: string,
+  params: unknown[],
+  timeoutMs: number,
+): Promise<unknown[]> => {
+  const client = await dbPool.connect();
+  let broken = false;
+
+  try {
+    await client.query("BEGIN");
+
+    // SET LOCAL não aceita parâmetro; set_config(..., true) vale só até o COMMIT.
+    await client.query("SELECT set_config('statement_timeout', $1, true)", [
+      String(timeoutMs),
+    ]);
+    const result = await client.query(sql, params);
+    await client.query("COMMIT");
+
+    return result.rows;
+  } catch (error) {
+    broken = await client.query("ROLLBACK").then(
+      () => false,
+      () => true,
+    );
+    throw error;
+  } finally {
+    client.release(broken);
+  }
+};
+
+/**
+ * Roda uma consulta no pool. Com `statementTimeoutMs`, ela ganha um
+ * `statement_timeout` próprio, numa transação, sem mudar o das outras.
+ *
+ * @example await runDataDbStatement(pool, "SELECT 1", [], { statementTimeoutMs: 40000 })
+ */
+export const runDataDbStatement = async (
+  dbPool: DataDbPool,
+  sql: string,
+  params: unknown[],
+  options?: SqlQueryOptions,
+): Promise<unknown[]> => {
+  if (!options?.statementTimeoutMs)
+    return (await dbPool.query(sql, params)).rows;
+
+  return runWithStatementTimeout(
+    dbPool,
+    sql,
+    params,
+    options.statementTimeoutMs,
+  );
+};
+
+type InFlightLoad = () => Promise<unknown[]>;
+
+/**
+ * Junta consultas iguais que chegam enquanto a primeira ainda roda: uma ida
+ * ao banco, e cada quem recebe a própria cópia das linhas.
+ *
+ * @example const share = createInFlightSharing(); await share("SELECT 1|[]", () => pool.query(...))
+ */
+export const createInFlightSharing = () => {
+  const running = new Map<string, Promise<unknown[]>>();
+
+  return async (key: string, load: InFlightLoad): Promise<unknown[]> => {
+    let pending = running.get(key);
+
+    if (!pending) {
+      pending = load().finally(() => running.delete(key));
+      running.set(key, pending);
+    }
+
+    return structuredClone(await pending);
+  };
+};
+
+// PERF: o `unstable_cache` não junta quem erra o cache ao mesmo tempo: cada
+// requisição roda a consulta de novo. Com o cache frio (todo deploy), dois
+// visitantes da Exportação seguravam as 4 conexões com as mesmas consultas
+// de ~25 s, e os outros painéis esperavam na fila.
+const shareInFlight = createInFlightSharing();
+
+const runDataDbQuery = (async (
+  sql: string,
+  params: unknown[],
+  options?: SqlQueryOptions,
+) =>
+  shareInFlight(JSON.stringify([sql, params, options ?? null]), () =>
+    runDataDbStatement(getPool(process.env.DATA_DB_URL), sql, params, options),
+  )) as SqlQuery;
 
 export const DATA_DB_CACHE_TAG = "data-db";
 
 // PERF: cada visualização de painel roda ~14 consultas; sem cache, todas iam ao banco.
-// A chave inclui os argumentos (SQL e parâmetros); a tag permite revalidateTag.
+// A chave inclui os argumentos (SQL, parâmetros e opções); a tag permite revalidateTag.
 export const queryDataDb = unstable_cache(runDataDbQuery, ["data-db-query"], {
   revalidate: DATA_DB_CACHE_SECONDS,
   tags: [DATA_DB_CACHE_TAG],

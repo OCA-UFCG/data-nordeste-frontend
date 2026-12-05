@@ -235,6 +235,19 @@ linux/arm64/v8`. Consequence: `package-lock.json` must keep its
   A `Client` subclass now splits them: 5 s to open a connection
   (`DATA_DB_CONNECT_TIMEOUT_MS`, a dead database still fails fast) and 20 s in
   the queue (`DATA_DB_QUEUE_TIMEOUT_MS`, longer than one 15 s query ahead).
+- `unstable_cache` does not join concurrent misses: every request that misses
+  runs the query again. `queryDataDb` shares a query that is still running
+  with identical callers (same SQL, parameters and options), each getting its
+  own copy of the rows. Two cold visits to Exportação on 05/12/2026 ran each
+  heavy query once.
+- A query can pass `{ statementTimeoutMs }` as the third `SqlQuery` argument to
+  get its own `statement_timeout` (a transaction with `set_config(..., true)`).
+  Only Exportação's annual series and market share use it (40 s): they read
+  the same month across years from a matview not ordered by date, ~5k random
+  pages cold (12–23 s on Gamma, ~140 ms warm). The page waits for them and the
+  Gamma Nginx cuts at 60 s (default `proxy_read_timeout`). The real fix is in
+  the database: build `relatorios_auto.mv_comex_municipal_mensal` ordered by
+  year and month.
 - The site connects as `application_name = data-nordeste-frontend`, so it shows
   by name in `pg_stat_activity` and in the Gamma slow-query log
   (`log_min_duration_statement = 2s`, `/var/log/postgresql/postgresql-18-main.log`).

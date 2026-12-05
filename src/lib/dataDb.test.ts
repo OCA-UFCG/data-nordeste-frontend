@@ -67,3 +67,127 @@ describe("queryDataDb", () => {
     vi.unstubAllEnvs();
   });
 });
+
+type StatementCall = { sql: string; params?: unknown[] };
+
+class DataDbPoolFake {
+  readonly calls: StatementCall[] = [];
+  released: boolean | undefined = undefined;
+
+  // Trecho do SQL que o "banco" recusa, e se o ROLLBACK também falha.
+  constructor(
+    private readonly fails?: string,
+    private readonly rollbackFails = false,
+  ) {}
+
+  readonly query = async (sql: string, params?: unknown[]) => {
+    this.calls.push({ sql, params });
+    if (this.fails && sql.includes(this.fails))
+      throw new Error("canceling statement due to statement timeout");
+    if (sql === "ROLLBACK" && this.rollbackFails)
+      throw new Error("Connection terminated");
+
+    return { rows: [{ total: "1" }] };
+  };
+
+  readonly connect = async () => ({
+    query: this.query,
+    release: (discard?: boolean) => {
+      this.released = discard;
+    },
+  });
+
+  sqls(): string[] {
+    return this.calls.map(({ sql }) => sql);
+  }
+}
+
+describe("runDataDbStatement", () => {
+  it("runs a plain query on the pool without a transaction", async () => {
+    const { runDataDbStatement } = await import("@/lib/dataDb");
+    const fake = new DataDbPoolFake();
+
+    await expect(runDataDbStatement(fake, "SELECT 1", [])).resolves.toEqual([
+      { total: "1" },
+    ]);
+    expect(fake.sqls()).toEqual(["SELECT 1"]);
+  });
+
+  it("gives one query its own statement_timeout inside a transaction", async () => {
+    const { runDataDbStatement } = await import("@/lib/dataDb");
+    const fake = new DataDbPoolFake();
+
+    await runDataDbStatement(fake, "SELECT 2", [7], {
+      statementTimeoutMs: 40000,
+    });
+
+    expect(fake.sqls()).toEqual([
+      "BEGIN",
+      "SELECT set_config('statement_timeout', $1, true)",
+      "SELECT 2",
+      "COMMIT",
+    ]);
+    expect(fake.calls[1].params).toEqual(["40000"]);
+    expect(fake.released).toBe(false);
+  });
+
+  it("rolls back and keeps the connection when the query is cancelled", async () => {
+    const { runDataDbStatement } = await import("@/lib/dataDb");
+    const fake = new DataDbPoolFake("SELECT 3");
+
+    await expect(
+      runDataDbStatement(fake, "SELECT 3", [], { statementTimeoutMs: 40000 }),
+    ).rejects.toThrow("statement timeout");
+    expect(fake.sqls().at(-1)).toBe("ROLLBACK");
+    expect(fake.released).toBe(false);
+  });
+
+  it("discards the connection when even the rollback fails", async () => {
+    const { runDataDbStatement } = await import("@/lib/dataDb");
+    const fake = new DataDbPoolFake("SELECT 4", true);
+
+    await expect(
+      runDataDbStatement(fake, "SELECT 4", [], { statementTimeoutMs: 40000 }),
+    ).rejects.toThrow("statement timeout");
+    expect(fake.released).toBe(true);
+  });
+});
+
+describe("createInFlightSharing", () => {
+  it("runs a query once while it is in flight and gives each caller a copy", async () => {
+    const { createInFlightSharing } = await import("@/lib/dataDb");
+    const share = createInFlightSharing();
+    const load = vi.fn(async () => [{ uf: "PE" }]);
+
+    const [first, second] = await Promise.all([
+      share("q", load),
+      share("q", load),
+    ]);
+
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(first).toEqual([{ uf: "PE" }]);
+    expect(first).not.toBe(second);
+  });
+
+  it("runs again once the previous call finished, even after a failure", async () => {
+    const { createInFlightSharing } = await import("@/lib/dataDb");
+    const share = createInFlightSharing();
+    const failing = vi.fn(async () => {
+      throw new Error("timeout");
+    });
+
+    await expect(share("q", failing)).rejects.toThrow("timeout");
+    await expect(share("q", async () => [1])).resolves.toEqual([1]);
+    expect(failing).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps different queries apart", async () => {
+    const { createInFlightSharing } = await import("@/lib/dataDb");
+    const share = createInFlightSharing();
+    const load = vi.fn(async () => []);
+
+    await Promise.all([share("a", load), share("b", load)]);
+
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+});

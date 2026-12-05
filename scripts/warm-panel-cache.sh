@@ -20,9 +20,9 @@ BASE_URL="${1:?uso: scripts/warm-panel-cache.sh <url-base> [src/app]}"
 APP_DIR="${2:-src/app}"
 READY_TRIES="${READY_TRIES:-60}"
 # WARNING: um painel por vez. Cada painel já dispara ~14 consultas no pool de
-# 4 conexões (src/lib/dataDb.ts), e quem espera mais de 5 s na fila do pool
-# falha com "timeout exceeded when trying to connect". Com 3 em paralelo, o
-# PIB falhou assim no gamma (05/12/2026).
+# 4 conexões (src/lib/dataDb.ts), e quem espera mais de 20 s na fila do pool
+# falha com "timeout exceeded when trying to connect". Com 3 em paralelo e a
+# fila ainda em 5 s, o PIB falhou assim no gamma (05/12/2026).
 PARALLEL="${PARALLEL:-1}"
 
 wait_until_ready() {
@@ -48,8 +48,10 @@ wait_until_ready || exit 0
 
 routes=$(list_panel_routes)
 echo "warm-panel-cache: $(echo "$routes" | grep -c .) rotas em $BASE_URL"
+# 90 s: a Exportação fria leva ~45 s (consultas de até 40 s, ver
+# exportacaoPanel.ts), e o script fala direto com o container, sem o Nginx.
 echo "$routes" |
   xargs -P "$PARALLEL" -I{} \
-    curl -s -o /dev/null --max-time 60 -w "%{http_code} %{time_total}s {}\n" "$BASE_URL{}"
+    curl -s -o /dev/null --max-time 90 -w "%{http_code} %{time_total}s {}\n" "$BASE_URL{}"
 
 exit 0
