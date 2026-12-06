@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   capitalizeScale,
+  formatEscala,
   formatNumber,
   formatPercent,
   formatReais,
@@ -102,5 +103,17 @@ describe("formatNumberForStep", () => {
   it("switches scale per value and keeps zero bare", () => {
     expect(formatNumberForStep(800_000, 400_000)).toBe("800 mil");
     expect(formatNumberForStep(0, 400_000)).toBe("0");
+  });
+});
+
+describe("formatEscala", () => {
+  it("escreve o número na escala do maior valor, sem a unidade", () => {
+    expect(formatEscala(2_938_269_285, 3_010_264_161)).toBe("2,94");
+    expect(formatEscala(5e8, 3e9)).toBe("0,50");
+  });
+
+  it("aceita outras casas e valores negativos", () => {
+    expect(formatEscala(45_732, 75_293, 1)).toBe("45,7");
+    expect(formatEscala(-63_345, 75_293, 1)).toBe("-63,3");
   });
 });

@@ -3,7 +3,6 @@ import {
   candidatosAnoMes,
   loadExportacaoPeriodos,
   loadExportacaoSecoes,
-  periodosDe,
 } from "@/features/panels/exportacao/exportacaoPeriodos";
 
 type RecordedQuery = { sql: string; params: unknown[] };
@@ -28,15 +27,6 @@ describe("candidatosAnoMes", () => {
     expect(candidatos).toHaveLength(36);
     expect(candidatos.slice(0, 2)).toEqual([201001, 201002]);
     expect(candidatos.at(-1)).toBe(202112);
-  });
-});
-
-describe("periodosDe", () => {
-  it("agrupa os meses por ano, do ano mais recente ao mais antigo", () => {
-    expect(periodosDe([202608, 201001, 202607])).toEqual({
-      anos: [2026, 2010],
-      meses: { 2010: [1], 2026: [7, 8] },
-    });
   });
 });
 

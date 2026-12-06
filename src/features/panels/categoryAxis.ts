@@ -1,4 +1,4 @@
-import { buildZeroAxis } from "@/features/panels/zeroAxis";
+import { buildSignedAxis } from "@/features/panels/zeroAxis";
 
 export type CategoryAxisInput = {
   width: number;
@@ -10,6 +10,10 @@ export type CategoryAxisInput = {
   // Maior valor desenhado; o eixo y vai de zero até um passo redondo acima dele.
   highest: number;
 
+  // Menor valor desenhado (padrão 0). Negativo, o eixo desce abaixo do zero e
+  // a linha do zero sobe (`buildSignedAxis`).
+  lowest?: number;
+
   // Sem os valores do eixo y à esquerda (o valor vai escrito em cada coluna):
   // o desenho começa na borda e cada vão ganha a margem do eixo.
   hideValueAxis?: boolean;
@@ -17,6 +21,11 @@ export type CategoryAxisInput = {
 
 export type CategoryAxis = {
   base: number;
+
+  // `base` é a linha do zero, de onde as colunas partem; `bottom`, a borda de
+  // baixo do desenho, onde ficam os rótulos das categorias. Sem negativo, as
+  // duas coincidem.
+  bottom: number;
   plot: { x1: number; x2: number };
   ticks: { y: number; value: number }[];
 
@@ -54,28 +63,47 @@ export const highestPlottedValue = (
   minMax = 0,
 ): number => Math.max(minMax, ...values.map((value) => value ?? 0));
 
+/**
+ * O menor valor desenhado, para o `lowest` do eixo: null conta como zero, e
+ * nunca passa de zero (sem negativo, o eixo começa no zero).
+ *
+ * @example lowestPlottedValue([3, null, -2]) // -2
+ */
+export const lowestPlottedValue = (
+  values: readonly (number | null)[],
+): number => Math.min(0, ...values.map((value) => value ?? 0));
+
 // Margens do desenho: o eixo à esquerda, o rótulo do valor acima do dado e o
 // da categoria abaixo da base.
 export const CATEGORY_PAD = { left: 44, right: 8, top: 22, bottom: 28 };
 
+// Com negativo, o rótulo do valor vai abaixo da coluna: o desenho sobe e o
+// rótulo da categoria fica na borda de baixo (`bottom`), para os dois não se
+// tocarem nem quando o mínimo cai num tick (antes, 4 px de folga).
+const NEGATIVE_LABEL_ROOM = 16;
+
 /**
  * Moldura comum aos gráficos por categoria dos painéis (colunas e linhas):
- * vãos iguais no x e eixo y a partir de zero com ticks redondos
- * (`buildZeroAxis`), para os dois tipos alinharem quando ficam lado a lado.
+ * vãos iguais no x e eixo y com ticks redondos que passam pelo zero
+ * (`buildSignedAxis`), para os dois tipos alinharem quando ficam lado a lado.
  *
  * @example buildCategoryAxis({ width: 600, height: 240, count: 5, highest: 1513 }).ticks.at(-1)?.value // 1600
  */
 export const buildCategoryAxis = (input: CategoryAxisInput): CategoryAxis => {
-  const axis = buildZeroAxis(input.highest);
+  const axis = buildSignedAxis(input.lowest ?? 0, input.highest);
   const left = input.hideValueAxis ? 0 : CATEGORY_PAD.left;
   const plotWidth = input.width - left - CATEGORY_PAD.right;
-  const plotHeight = input.height - CATEGORY_PAD.top - CATEGORY_PAD.bottom;
+  const labelRoom = axis.min < 0 ? NEGATIVE_LABEL_ROOM : 0;
+  const plotHeight =
+    input.height - CATEGORY_PAD.top - CATEGORY_PAD.bottom - labelRoom;
   const slot = plotWidth / Math.max(1, input.count);
+  const span = axis.max - axis.min;
   const y = (value: number) =>
-    CATEGORY_PAD.top + plotHeight * (1 - value / axis.max);
+    CATEGORY_PAD.top + plotHeight * (1 - (value - axis.min) / span);
 
   return {
     base: y(0),
+    bottom: y(axis.min) + labelRoom,
     plot: { x1: left, x2: input.width - CATEGORY_PAD.right },
     ticks: axis.ticks.map((value) => ({ y: y(value), value })),
     slot,

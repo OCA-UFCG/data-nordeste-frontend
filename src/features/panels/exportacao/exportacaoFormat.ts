@@ -51,15 +51,6 @@ export const formatDolaresAxis = (value: number): string =>
   `$${capitalizeScale(formatNumberAxis(value))}`;
 
 /**
- * Número sobre o ponto da série mensal, em bilhões com duas casas ("2,94"),
- * na escala do maior mês: a nota abaixo do gráfico diz a unidade.
- *
- * @example formatEscala(2_938_269_285, 3_010_264_161) // "2,94"
- */
-export const formatEscala = (value: number, reference: number): string =>
-  formatNumberCompact(value, 2, reference).replace(/ .*$/, "");
-
-/**
  * Nome da escala do maior valor ("bilhões"), para a nota da série mensal.
  *
  * @example escalaDe(2_938_269_285) // "bilhões"

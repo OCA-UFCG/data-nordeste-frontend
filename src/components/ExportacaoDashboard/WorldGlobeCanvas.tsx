@@ -20,7 +20,6 @@ import {
   worldProjection,
   zoomWorldView,
   type WorldFeature,
-  type WorldMode,
   type WorldPoint,
   type WorldSize,
   type WorldView,
@@ -71,8 +70,9 @@ type GestureContext = {
   view: WorldView;
 };
 
-// Dois dedos: a razão entre as distâncias vira zoom, no meio deles.
-const pinchZoom = (
+// Dois dedos: a razão entre as distâncias vira zoom (o globo aproxima pelo
+// centro).
+const pinchFactor = (
   pointers: Map<number, WorldPoint>,
   id: number,
   next: WorldPoint,
@@ -81,16 +81,15 @@ const pinchZoom = (
     key === id ? next : point,
   );
   const [oldA, oldB] = [...pointers.values()];
-  const factor =
-    Math.hypot(a[0] - b[0], a[1] - b[1]) /
-    Math.max(1, Math.hypot(oldA[0] - oldB[0], oldA[1] - oldB[1]));
-  const middle: WorldPoint = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
-  return { factor, middle };
+  return (
+    Math.hypot(a[0] - b[0], a[1] - b[1]) /
+    Math.max(1, Math.hypot(oldA[0] - oldB[0], oldA[1] - oldB[1]))
+  );
 };
 
 /**
- * Arrastar (gira/desloca), pinçar e rolar a roda (zoom), passar o mouse ou
+ * Arrastar (gira), pinçar e rolar a roda (zoom), passar o mouse ou
  * tocar (tooltip) e duplo clique (volta à vista inicial).
  */
 const useWorldGestures = (
@@ -114,7 +113,7 @@ const useWorldGestures = (
     setHover(feature ? { iso: feature.properties.name, point } : null);
   };
 
-  useWheelZoom(canvasRef, latest, setView);
+  useWheelZoom(canvasRef, setView);
 
   const move = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const point = localPoint(event, event.currentTarget);
@@ -125,23 +124,19 @@ const useWorldGestures = (
 
       return;
     }
-    const { size, features } = latest.current;
+    const { size } = latest.current;
 
     if (pointers.current.size === 2) {
-      const { factor, middle } = pinchZoom(
-        pointers.current,
-        event.pointerId,
-        point,
-      );
+      const factor = pinchFactor(pointers.current, event.pointerId, point);
 
-      setView((view) => zoomWorldView(view, factor, middle, size, features));
+      setView((view) => zoomWorldView(view, factor));
     } else {
       // INTENTIONAL: no toque, o vertical é da página (touch-action: pan-y).
       const dy = event.pointerType === "touch" ? 0 : point[1] - previous[1];
       const dx = point[0] - previous[0];
 
       travel.current += Math.abs(dx) + Math.abs(dy);
-      setView((view) => dragWorldView(view, dx, dy, size, features));
+      setView((view) => dragWorldView(view, dx, dy, size));
       setHover(null);
     }
     pointers.current.set(event.pointerId, point);
@@ -173,7 +168,6 @@ const useWorldGestures = (
 // A roda precisa de ouvinte não passivo para não rolar a página junto.
 const useWheelZoom = (
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  latest: { current: GestureContext },
   setView: (update: (view: WorldView) => WorldView) => void,
 ) => {
   useEffect(() => {
@@ -182,17 +176,15 @@ const useWheelZoom = (
     if (!canvas) return;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      const { size, features } = latest.current;
-      const point = localPoint(event, canvas);
       const factor = Math.exp(-event.deltaY * WHEEL_ZOOM_RATE);
 
-      setView((view) => zoomWorldView(view, factor, point, size, features));
+      setView((view) => zoomWorldView(view, factor));
     };
 
     canvas.addEventListener("wheel", onWheel, { passive: false });
 
     return () => canvas.removeEventListener("wheel", onWheel);
-  }, [canvasRef, latest, setView]);
+  }, [canvasRef, setView]);
 };
 
 const useWorldDrawing = (
@@ -211,11 +203,10 @@ const useWorldDrawing = (
     canvas.width = Math.round(size.width * pixelRatio);
     canvas.height = Math.round(size.height * pixelRatio);
     drawWorld(ctx, {
-      projection: worldProjection(view, size, features),
+      projection: worldProjection(view, size),
       features,
       colorOf: paint.colorOf,
       hoveredIso,
-      mode: view.mode,
       size,
       pixelRatio,
     });
@@ -252,33 +243,31 @@ const WorldTooltipBox = ({
   );
 };
 
-export type WorldMapCanvasProps = {
+export type WorldGlobeCanvasProps = {
   features: readonly WorldFeature[];
   paint: WorldMapPaint;
   tooltipOf: (iso: string) => WorldTooltip | null;
-  mode: WorldMode;
   label: string;
   className?: string;
 };
 
 /**
- * Mapa-múndi em canvas com o d3-geo, em plano (Equal Earth) ou globo. Montar
- * com `key={mode}`: trocar o modo começa da vista inicial dele.
+ * Globo em canvas com o d3-geo (projeção ortográfica). O mapa plano do card
+ * é o WorldMapChart, do ECharts.
  *
- * @example <WorldMapCanvas key={mode} mode={mode} features={features} paint={paint} tooltipOf={tooltipOf} label="Mapa-múndi" />
+ * @example <WorldGlobeCanvas features={features} paint={paint} tooltipOf={tooltipOf} label="Mapa-múndi" />
  */
-export const WorldMapCanvas = ({
+export const WorldGlobeCanvas = ({
   features,
   paint,
   tooltipOf,
-  mode,
   label,
   className,
-}: WorldMapCanvasProps) => {
+}: WorldGlobeCanvasProps) => {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useBoxSize(boxRef);
-  const [view, setView] = useState(() => initialWorldView(mode));
+  const [view, setView] = useState(initialWorldView);
   const [hover, setHover] = useState<Hover | null>(null);
   const gestures = useWorldGestures(
     canvasRef,
@@ -310,7 +299,7 @@ export const WorldMapCanvas = ({
         onPointerLeave={(event) => {
           if (event.pointerType === "mouse") setHover(null);
         }}
-        onDoubleClick={() => setView(() => initialWorldView(mode))}
+        onDoubleClick={() => setView(initialWorldView())}
       />
       {tooltip && hover ? (
         <WorldTooltipBox tooltip={tooltip} point={hover.point} size={size} />

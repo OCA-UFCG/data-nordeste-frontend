@@ -1,8 +1,4 @@
-import {
-  type ExportacaoFilters,
-  type ExportacaoPeriodos,
-  mesesDoAno,
-} from "@/features/panels/exportacao/exportacaoFilters";
+import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import {
   type ExportacaoFatiaEstado,
   type ExportacaoGrupo,
@@ -17,6 +13,11 @@ import {
   EXPORTACAO_ROWS,
   type ExportacaoScope,
 } from "@/features/panels/exportacao/exportacaoRows";
+import { loadOptionalCard } from "@/features/panels/optionalCardQuery";
+import {
+  mesesDoAno,
+  type PeriodosMensais,
+} from "@/features/panels/periodoMensal";
 import {
   resolveTerritorialSelection,
   type TerritorialSelection,
@@ -82,7 +83,7 @@ export type ExportacaoMercado = {
 
 export type ExportacaoPanelData = Omit<TerritorialSelection, "filters"> & {
   filters: ExportacaoFilters;
-  periodos: ExportacaoPeriodos;
+  periodos: PeriodosMensais;
   secoes: ExportacaoSecaoOpcao[];
   geral: ExportacaoGeral;
   produto: ExportacaoProduto;
@@ -120,6 +121,17 @@ const loadTotais = async (
   return toTotais(row);
 };
 
+// IMPORTANT: a série anual e a fatia leem o mesmo mês em todos os anos, e as
+// linhas de cada mês estão espalhadas pelos 459 MB da matview (ela não é
+// ordenada por data). A frio, cada uma lê ~5 mil páginas soltas do disco e
+// passa dos 15 s do pool (02/12/2026: 23 s para maio; 05/12/2026: 12,7 s para
+// agosto com metade das páginas na memória); quente, leva ~140 ms. Com 40 s
+// ela termina e entra no cache por 24 h, e o pré-carregamento do deploy já a
+// faz no mês padrão. WARNING: a página espera por ela, e o Nginx do gamma
+// corta em 60 s (`proxy_read_timeout` padrão); não suba sem medir. A correção
+// de fato é no banco: gerar a matview ordenada por ano e mês.
+const MES_DE_CADA_ANO = { statementTimeoutMs: 40000 };
+
 // O mês escolhido em cada ano da série ("outubro de cada ano"); ano sem o
 // mês no banco fica sem coluna.
 const loadSerieAnual = async (
@@ -135,6 +147,7 @@ const loadSerieAnual = async (
     `SELECT ano, SUM(fob) AS fob FROM ${EXPORTACAO_ROWS}
      WHERE ${where.sql} GROUP BY ano ORDER BY ano`,
     where.params,
+    MES_DE_CADA_ANO,
   );
 
   return rows.map((row) => ({
@@ -287,6 +300,7 @@ const loadFatias = async (
     `SELECT sigla_uf, estado_uf, ano, SUM(fob) AS fob FROM ${EXPORTACAO_ROWS}
      WHERE ${where.sql} GROUP BY sigla_uf, estado_uf, ano`,
     where.params,
+    MES_DE_CADA_ANO,
   );
 
   return fatiasDeMercado(
@@ -300,34 +314,14 @@ const loadFatias = async (
   );
 };
 
-// IMPORTANT: a série anual e a fatia leem o mesmo mês em todos os anos, e as
-// linhas de cada mês estão espalhadas pelos 482 MB da matview (ela não é
-// ordenada por data). A frio, passam do statement_timeout de 15 s do gamma
-// (medido em 02/12/2026: 23 s para maio; ~5 mil leituras aleatórias a ~7 ms).
-// Sem esse dado, só o card fica com erro e "Tentar de novo"; a consulta
-// cancelada já deixou boa parte das páginas no cache do Postgres. A correção
-// é no banco: ordenar a matview por ano e mês.
-const semDerrubarOPainel = async <Result>(
-  card: string,
-  load: Promise<Result>,
-): Promise<Result | null> => {
-  try {
-    return await load;
-  } catch (error) {
-    console.error(
-      JSON.stringify({
-        event: "exportacao_card_query_failed",
-        card,
-        message: error instanceof Error ? error.message : String(error),
-      }),
-    );
-
-    return null;
-  }
-};
+// Rede de segurança das consultas de `MES_DE_CADA_ANO`: se nem os 40 s
+// bastarem, só o card fica com erro e "Tentar de novo"; a consulta cancelada
+// já deixou boa parte das páginas no cache do Postgres.
+const semDerrubarOPainel = <Result>(card: string, load: Promise<Result>) =>
+  loadOptionalCard("exportacao", card, load);
 
 // Anos com o mês escolhido, do mais antigo ao mais recente (eixo das séries).
-const anosComMes = (periodos: ExportacaoPeriodos, mes: number): number[] =>
+const anosComMes = (periodos: PeriodosMensais, mes: number): number[] =>
   [...periodos.anos]
     .filter((ano) => mesesDoAno(periodos, ano).includes(mes))
     .sort((a, b) => a - b);
@@ -413,7 +407,7 @@ const resolveSecao = (
 export const loadExportacaoPanel = async (
   query: SqlQuery,
   requested: ExportacaoFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
   secoes: ExportacaoSecaoOpcao[],
 ): Promise<ExportacaoPanelData> => {
   const selection = await resolveTerritorialSelection(
@@ -457,7 +451,7 @@ const ZERO: ExportacaoTotais = { fob: 0, kg: 0 };
  */
 export const emptyExportacaoPanel = (
   filters: ExportacaoFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): ExportacaoPanelData => ({
   filters,
   periodos,

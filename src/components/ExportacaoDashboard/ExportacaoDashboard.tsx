@@ -38,12 +38,14 @@ import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
 import { buildExportacaoAnalise } from "@/features/panels/exportacao/exportacaoAnalise";
 import {
   defaultExportacaoFilters,
-  describeMesAno,
   EXPORTACAO_VISOES,
-  exportacaoYearRange,
-  MESES,
 } from "@/features/panels/exportacao/exportacaoFilters";
 import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
+import {
+  describeMesAno,
+  MESES,
+  periodosYearRange,
+} from "@/features/panels/periodoMensal";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
 import { cn } from "@/lib/utils";
@@ -72,7 +74,7 @@ const useCardMenu = (
   { macroTheme = EXPORTACAO_MACROTHEME, updatedAt }: PosterPanelInfo,
 ) =>
   useProtoCardMenuValue(data, dashboard.pathname, catalogHref, {
-    range: exportacaoYearRange(data.periodos),
+    range: periodosYearRange(data.periodos),
     icon: EXPORTACAO_ICON,
     tone: "pib",
     imageSource: EXPORTACAO_SOURCE,

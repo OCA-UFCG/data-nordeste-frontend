@@ -1,7 +1,7 @@
-import { describeMesAno } from "@/features/panels/exportacao/exportacaoFilters";
 import { formatUsdExtenso } from "@/features/panels/exportacao/exportacaoFormat";
 import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
 import type { PanelAnalysis } from "@/features/panels/panelAnalysis";
+import { describeMesAno } from "@/features/panels/periodoMensal";
 
 // O que o texto precisa saber: os dados do recorte, o nome curto do lugar (no
 // meio da frase) e o completo (no rodapé).

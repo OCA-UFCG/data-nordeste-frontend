@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import {
-  anoMes,
   buildExportacaoWhere,
   EXPORTACAO_PERIODOS_SQL,
   EXPORTACAO_ROWS,
@@ -63,6 +62,5 @@ describe("SQL da matview", () => {
 
   it("só lê exportações", () => {
     expect(EXPORTACAO_ROWS).toContain("m.tipo_operacao = 'Exportação'");
-    expect(anoMes(2010, 1)).toBe(201001);
   });
 });

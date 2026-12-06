@@ -7,8 +7,8 @@ import {
   EXPORTACAO_INFO,
   EXPORTACAO_VALUE_LABELS,
 } from "@/components/ExportacaoDashboard/exportacaoTexts";
-import { WorldMapCanvas } from "@/components/ExportacaoDashboard/WorldMapCanvas";
-import { WorldMapLegacyChart } from "@/components/ExportacaoDashboard/WorldMapLegacyChart";
+import { WorldGlobeCanvas } from "@/components/ExportacaoDashboard/WorldGlobeCanvas";
+import { WorldMapChart } from "@/components/ExportacaoDashboard/WorldMapChart";
 import {
   MapLegend,
   MeshFallback,
@@ -30,10 +30,7 @@ import {
   worldMapPaint,
   worldMapTooltip,
 } from "@/features/panels/exportacao/worldMapItems";
-import type {
-  WorldFeature,
-  WorldMode,
-} from "@/features/panels/exportacao/worldProjection";
+import type { WorldFeature } from "@/features/panels/exportacao/worldProjection";
 
 // Altura do mapa no Figma (~520 px no desktop); no celular, o mundo é largo e
 // baixo, então a caixa segue a proporção dele.
@@ -46,23 +43,21 @@ const LEGEND = EXPORTACAO_MAP_CLASSES.map((item) => ({
   color: item.color,
 }));
 
-// LEGACY: "antigo" é o mapa do ECharts, mantido só para a equipe comparar
-// com os do d3-geo (ver worldMapEchartsOption.ts).
-type WorldMapChoice = WorldMode | "antigo";
+// "mapa": plano lon/lat no ECharts; "globo": ortográfica no d3-geo.
+type WorldMapChoice = "mapa" | "globo";
 
 const WORLD_MODES: { mode: WorldMapChoice; label: string }[] = [
   { mode: "mapa", label: "Mapa" },
   { mode: "globo", label: "Globo" },
-  { mode: "antigo", label: "Antigo mapa" },
 ];
 
-export const WORLD_MAP_HINT =
-  "Arraste para girar o mundo, use a roda do mouse ou dois dedos para aproximar e dê dois cliques para voltar ao início";
+const WORLD_HINTS: Record<WorldMapChoice, string> = {
+  mapa: "Arraste para mover o mapa e use a roda do mouse ou dois dedos para aproximar",
+  globo:
+    "Arraste para girar o globo, use a roda do mouse ou dois dedos para aproximar e dê dois cliques para voltar ao início",
+};
 
-const LEGACY_MAP_HINT =
-  "Arraste para mover o mapa e use a roda do mouse ou dois dedos para aproximar";
-
-// Plano (Equal Earth), globo ou o mapa antigo, sobre o canto do mapa.
+// Mapa plano ou globo, sobre o canto do mapa.
 const WorldModeSwitch = ({
   mode,
   onChange,
@@ -129,8 +124,8 @@ export const ExportacaoMundoCard = ({
   const renderMap = (className: string) =>
     status === "ready" ? (
       <div className={`relative ${className}`}>
-        {mode === "antigo" ? (
-          <WorldMapLegacyChart
+        {mode === "mapa" ? (
+          <WorldMapChart
             features={features}
             items={items}
             formatValue={formatDolares}
@@ -139,9 +134,7 @@ export const ExportacaoMundoCard = ({
             className="h-full w-full"
           />
         ) : (
-          <WorldMapCanvas
-            key={mode}
-            mode={mode}
+          <WorldGlobeCanvas
             features={features as unknown as readonly WorldFeature[]}
             paint={paint}
             tooltipOf={tooltipOf}
@@ -170,7 +163,7 @@ export const ExportacaoMundoCard = ({
           title={title}
           subtitle={subtitle}
           legend={<MapLegend buckets={LEGEND} />}
-          hint={mode === "antigo" ? LEGACY_MAP_HINT : WORLD_MAP_HINT}
+          hint={WORLD_HINTS[mode]}
           renderStage={renderMap}
         />
       }

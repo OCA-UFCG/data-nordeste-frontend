@@ -1,10 +1,13 @@
-import type { ExportacaoPeriodos } from "@/features/panels/exportacao/exportacaoFilters";
 import type { ExportacaoSecaoOpcao } from "@/features/panels/exportacao/exportacaoPanel";
 import {
-  anoMes,
   EXPORTACAO_PERIODOS_SQL,
   EXPORTACAO_SECOES_SQL,
 } from "@/features/panels/exportacao/exportacaoRows";
+import {
+  anoMes,
+  type PeriodosMensais,
+  periodosDe,
+} from "@/features/panels/periodoMensal";
 import {
   type NumericCell,
   type SqlQuery,
@@ -34,27 +37,6 @@ export const candidatosAnoMes = (hoje: Date): number[] => {
 };
 
 /**
- * Anos (do mais recente ao mais antigo) e meses com exportação, a partir dos
- * AAAAMM que o banco confirmou.
- *
- * @example periodosDe([202607, 202608, 201001]) // { anos: [2026, 2010], meses: { 2010: [1], 2026: [7, 8] } }
- */
-export const periodosDe = (anoMeses: readonly number[]): ExportacaoPeriodos => {
-  const meses: Record<number, number[]> = {};
-
-  for (const valor of [...anoMeses].sort((a, b) => a - b)) {
-    const ano = Math.floor(valor / 100);
-
-    (meses[ano] ??= []).push(valor % 100);
-  }
-  const anos = Object.keys(meses)
-    .map(Number)
-    .sort((a, b) => b - a);
-
-  return { anos, meses };
-};
-
-/**
  * Anos e meses com exportação no banco. O mês corrente costuma faltar: a
  * SECEX publica com atraso, e a carga do banco não é diária.
  *
@@ -63,7 +45,7 @@ export const periodosDe = (anoMeses: readonly number[]): ExportacaoPeriodos => {
 export const loadExportacaoPeriodos = async (
   query: SqlQuery,
   hoje: Date,
-): Promise<ExportacaoPeriodos> => {
+): Promise<PeriodosMensais> => {
   const rows = await query<{ ano_mes: NumericCell }>(EXPORTACAO_PERIODOS_SQL, [
     candidatosAnoMes(hoje),
   ]);

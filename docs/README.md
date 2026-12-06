@@ -222,6 +222,35 @@ linux/arm64/v8`. Consequence: `package-lock.json` must keep its
   the database round trips are cached.
 - `unstable_cache` is superseded by `"use cache"` in Next 16; moving to it
   needs `cacheComponents`, so migrate the three uses together.
+- Gamma deploys end with `scripts/warm-panel-cache.sh`: it waits for the new
+  container and opens the default view of every route whose `page.tsx` uses
+  `queryDataDb`, one at a time, so the first visitor no longer pays the cold
+  queries (CAGED took 12 s cold). It always exits 0. Failed queries are not
+  cached, so a query that passes its `statement_timeout` cold stays failing
+  after the warm-up too.
+- The pool (`dataDbPoolConfig`) has 4 connections. `pg-pool` uses one
+  `connectionTimeoutMillis` both to open a connection and to wait for a free
+  one; with 5 s for both, 4 slow queries made the queued ones fail with
+  "timeout exceeded when trying to connect" (PIB and mortalidade, 05/12/2026).
+  A `Client` subclass now splits them: 5 s to open a connection
+  (`DATA_DB_CONNECT_TIMEOUT_MS`, a dead database still fails fast) and 20 s in
+  the queue (`DATA_DB_QUEUE_TIMEOUT_MS`, longer than one 15 s query ahead).
+- `unstable_cache` does not join concurrent misses: every request that misses
+  runs the query again. `queryDataDb` shares a query that is still running
+  with identical callers (same SQL, parameters and options), each getting its
+  own copy of the rows. Two cold visits to Exportação on 05/12/2026 ran each
+  heavy query once.
+- A query can pass `{ statementTimeoutMs }` as the third `SqlQuery` argument to
+  get its own `statement_timeout` (a transaction with `set_config(..., true)`).
+  Only Exportação's annual series and market share use it (40 s): they read
+  the same month across years from a matview not ordered by date, ~5k random
+  pages cold (12–23 s on Gamma, ~140 ms warm). The page waits for them and the
+  Gamma Nginx cuts at 60 s (default `proxy_read_timeout`). The real fix is in
+  the database: build `relatorios_auto.mv_comex_municipal_mensal` ordered by
+  year and month.
+- The site connects as `application_name = data-nordeste-frontend`, so it shows
+  by name in `pg_stat_activity` and in the Gamma slow-query log
+  (`log_min_duration_statement = 2s`, `/var/log/postgresql/postgresql-18-main.log`).
 
 ## Native Panel Maps
 
@@ -1648,9 +1677,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   matview by `co_ano, co_mes` (or `CLUSTER` it on `idx_mv_comex_ano_mes`
   after each refresh).
 - Cards. Geral: two big numbers (FOB "considerando o domicílio fiscal da
-  empresa" and kg), the world map (`public/maps/mundo-110m.json`, Natural
-  Earth 110m via world-atlas, ISC; no Antarctica; microstates such as
-  Singapore have no shape; see the world map note below), the selected month in
+  empresa" and kg), the world map (`public/maps/mundo-50m.json`, Natural
+  Earth 50m via world-atlas, ISC, built by `scripts/build_world_mesh.py`; no
+  Antarctica; see the world map note below), the selected month in
   each year (labels in the scale of the largest column plus a note), states
   (ignores Município) and top 6 sections by FOB and by kg. Produto: big
   numbers with the section, the months of the year (line with area), average
@@ -1659,16 +1688,20 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (`ProtoValuesMapCard`, whole Sudene area, follows Ano, Mês and Seção), market
   share of each state per year (`ProtoStackedHBarChart` with `normalize`;
   scrolls sideways on phones, as in the Figma) and top 10 destinations.
-- World map: three forms in a switch over the map, kept side by side so the
-  team can compare. "Mapa" and "Globo" are canvas drawings with `d3-geo`
-  (`WorldMapCanvas`, `worldProjection.ts`): Equal Earth (equal-area; at zoom 1
-  the whole world fits, so a drag only turns it sideways, and when zoomed the
-  vertical drag stops at the land edge) and an orthographic globe (drag turns
-  it both ways with the mouse; on touch only sideways, the vertical belongs to
-  the page). "Antigo mapa" is the first ECharts version (`LEGACY:`
-  `worldMapEchartsOption.ts`, `WorldMapLegacyChart`); delete it and its switch
-  entry once the team picks. d3 crashes on rings with fewer than 4 points: the
+- World map: two forms in a switch over the map (06/12/2026, after the team
+  compared three). "Mapa" is the flat lon/lat ECharts map
+  (`worldMapEchartsOption.ts`, `WorldMapChart`); "Globo" is an orthographic
+  globe drawn on canvas with `d3-geo` (`WorldGlobeCanvas`,
+  `worldProjection.ts`): drag turns it both ways with the mouse; on touch only
+  sideways, the vertical belongs to the page. An Equal Earth flat map in d3
+  was dropped. d3 crashes on rings with fewer than 4 points: the
   mesh had one in North Korea ("408"), removed, and a test guards the file.
+- World mesh scale (06/12/2026): the 110m mesh (~10k points, 48 KB gzip)
+  looked jagged at the 8x zoom, each border a few long straight lines. The 50m
+  (~94k points, ~390 KB gzip) fixes it and gives shape to 61 small countries
+  (Singapore, Malta, Bahrain…); drag stayed at ~18 ms/frame on desktop. The
+  script unwraps rings that cross the antimeridian past 180° (Russia, Fiji):
+  ECharts draws a flat lon/lat plane and would streak them across the map.
   Russia and Fiji are shifted past 180° only for the ECharts flat drawing; d3
   works on the sphere and accepts both.
 - Shared pieces: `ProtoHBarChart` `scale="log"` and a `valueRoom` object
@@ -1686,6 +1719,116 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   its August is an older SECEX revision (FOB Nordeste 3.010.264.161 vs
   2.938.269.285 in the Power BI, which has data up to October). That is the
   data load, not the panel.
+
+## Trade Balance Panel Demo (`/demo/exportacao-importacao`)
+
+- "Exportação vs. Importação": section `balanca` of the navigable prototype
+  ("Painéis · Protótipo navegável · Data Nordeste", 09/11/2026). Code:
+  `features/panels/balanca/` and `components/BalancaDashboard/`. Tone `pib`,
+  icon `usd`. No Power BI panel to replace.
+- Data: the same matview as the export panel
+  (`relatorios_auto.mv_comex_municipal_mensal`, which already has
+  `tipo_operacao = 'Importação'` rows), one row per group with
+  `SUM(fob) FILTER (WHERE tipo = …)`. `COMEX_MATVIEW` and `COMEX_ANO_MES` are
+  exported from `exportacaoRows.ts` so the index expression lives in one
+  place. Year and month options come from `loadExportacaoPeriodos` (both
+  operations share the load). Checked on gamma 04/12/2026: Nordeste annual
+  totals match the prototype (2010: 14,41 / 17,60 bi; 2025: 24,78 / 27,28 bi).
+- Filters: Ano, Mês, Área, Estado, Município (`BalancaFilters` = export
+  filters without Seção and tabs; parse/URL reuse the export functions).
+  `ProtoMesField` is the shared Mês field (month helpers in
+  `features/panels/periodoMensal.ts`).
+- Cards: saldo and corrente comercial of the month (big numbers), municipal
+  map of corrente (exp + imp, whole Sudene area, export map classes), and in
+  pairs saldo and corrente by month (selected year) and by year (all years,
+  the last one "até <mês>"). Charts use `ProtoStackedColumnChart`
+  (`stackedColumnChart.ts`): negative bars below zero, stacked series.
+- The annual series scans the whole matview; cold it can pass gamma's 15 s
+  `statement_timeout`, so it goes through `loadOptionalCard` (shared with the
+  export panel): only the annual cards show "Tentar de novo".
+- Contentful: no "panels" entry yet. `BALANCA_PANEL_ID`
+  (`exportacao_importacao`) and the `/data-panel/exportacao_importacao` link
+  in `EXPERIMENTAL_PANELS` are placeholders; without the entry the page uses
+  the prototype texts and shows no related panels.
+- "Veja análise": the data team's template (`impexp_completa`, 04/12/2026)
+  in `balancaAnalise.ts`: exports, imports and saldo of the **selected year**
+  (the template sums `co_ano`; the Mês filter does not change it), the
+  current year as "Em 2026 (até agosto)", "o recorte selecionado (X)" outside
+  a single municipality, and "um déficit"/"um superávit" after the saldo.
+  Differences recorded in `~/oca/vejaanalise_mudancas.md` (item 18).
+- "i" texts: section "17) Exportação vs. Importação" of the "Texto base (i)
+  painéis 2.0" Google Doc (version of 04/12/2026), in `BALANCA_INFO`.
+
+## CAGED Panel Demo (`/demo/caged`)
+
+- Replaces the Power BI `caged` panel (Contentful entry `caged`, "Painel de
+  Economia e Renda"). Reference: the navigable prototype (`renderCg`,
+  `cgContent`, `CG_*`). Code: `features/panels/caged/` and
+  `components/CagedDashboard/`, in the Exportação mold. Tone `pib`, icon
+  `usd`. Source: Ministério do Trabalho e Emprego (MTE), Novo CAGED.
+- Three tabs (Visão Geral, Setor, Demografia; `?visao=`). Setor and
+  Demografia follow the Figma (file `ayYSD6xaYqaIzbuxmqFS8P`, node
+  `19432:217624`), built on 05/12/2026. One load per filter brings every tab
+  (the three tabs query in parallel); switching tabs is local state
+  (`replaceState`). A selection without movement shows the same "não há
+  movimentação" notice on any tab. Filters: Ano,
+  **Mês** (`ProtoMesField`, shared with Exportação), Área, Estado, Município.
+  Month logic lives in `features/panels/periodoMensal.ts` (`PeriodosMensais`,
+  `pickMes`, `describeMeses`…), extracted from Exportação.
+- Data: aggregated views in schema `eco_caged`, **gamma only for now**
+  (decision of 03/12/2026): on beta and prod the page and its `/demo` card
+  show, but the cards show the error with "Tentar de novo" until the views
+  exist there. `eco_caged.vw_caged_setor` (year × month × municipality ×
+  CNAE section, with `nm_setor`) feeds Visão Geral, the Setor columns and the
+  Demografia map; `vw_caged_perfil` (`dimensao` sexo / escolaridade /
+  faixa*etaria / raca_cor) feeds the Demografia numbers and bars;
+  `vw_caged_ocupacao` (CBO) feeds the occupations ranking. Each view is a
+  `UNION ALL` of one materialized view per year. Never read the microdata
+  (`tb_caged_catalogo`, `mvw_caged*<ano>`): they pass the 15 s
+`statement_timeout`. Warm queries take 30–300 ms.
+- PERF trap (measured 05/12/2026): the gamma disk reads cold pages at ~4 MB/s.
+  The occupations ranking over a **whole year** of the Nordeste read ~115 MB
+  and took 31 s cold (300 ms warm), so the card queries **the month only**
+  (~2 s cold). Keep any new `vw_caged_ocupacao` query to one month.
+- Setor tab: "Saldo de empregos por setor econômico" (columns on desktop,
+  bars on phone) — clicking or pressing Enter on a sector swaps the chart for
+  its CNAE sections, with "Todos os setores" to go back (`onSelectGroup` on
+  `ProtoColumnChart`, `onSelectRow` on `ProtoHBarChart`; without them the
+  marks are not buttons, so other panels are unchanged). "Admissões e
+  desligamentos por setor" draws separations as negative columns. Sectors are
+  ordered by balance with "Não identificado" last; occupations are the top 10
+  by balance (`nm_cbo` comes without accents from the source).
+- Demografia tab: two numbers (balance of women and men), the municipal map
+  (`CAGED_MAP_CLASSES`, six Figma classes from "Menos de -50" to "Mais de
+  500"; like the Exportação map it brings the whole Sudene area, so only year
+  and month change it), and bars for education and age (highest code on top,
+  as in the Figma) and race/colour (IBGE order). The view's "Não
+  Identificado" is shown as "Não identificado".
+- Traps: the Sudene area column is **`ass_21`** (two "s"), not the `aas_21`
+  of other views; `cd_mun` is an integer in the view and is cast to text
+  (`cd_mun::text`) to match `?mun=`. The areas are aliased to
+  `nordeste`/`semiarido`/`caatinga`/`sudene` in a subquery
+  (`CAGED_ROWS`, `CAGED_MUNICIPIOS`), and state names come from
+  `eco_comercio_exterior.estados`.
+- Rule for divisors ≤ 0 (decision of 03/12/2026): a percentage over a
+  negative total flips the sign (in December 2025 all nine Nordeste states
+  closed negative). The state percentage ranking shows a notice instead of
+  bars when the area's balance is ≤ 0; "participação no acumulado do ano" is
+  "—" when the year-to-date sum is ≤ 0; "variação mensal" divides by the
+  absolute previous month and is "—" when it is 0 or missing (January 2025).
+  January compares with December of the previous year.
+- Shared pieces: `ProtoColumnChart` and `ProtoHBarChart` draw negative
+  values (`buildSignedAxis`; with no negative value the geometry is the same
+  as before, tests guard it); `useServerTab` in `ProtoPanel`;
+  `formatEscala` moved from Exportação to `features/panels/format.ts`. The
+  monthly balance columns write whole numbers; only below
+  `COLUMN_NARROW_WIDTH` (phone) they switch to the scale of the largest month
+  ("45,7" + "Valores sobre as colunas em milhares."), because the twelve
+  whole labels of 2025 touched at 393 px. A month without movement in the
+  selection is a zero, not a missing category (`GROUP BY mes` skips it).
+- Checked against the prototype/Power BI on 03/12/2026 (Nordeste, August
+  2026): 352.116 admissions, 292.760 separations, balance 59.356, 28,01%,
+  211,09%; PE 13.428 … PI 1.883.
 
 ## Protected Areas Panel Demo (`/demo/unidades-de-conservacao`)
 

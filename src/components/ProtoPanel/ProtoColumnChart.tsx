@@ -15,6 +15,7 @@ import {
   type TooltipAt,
 } from "@/components/ProtoPanel/ProtoTooltip";
 import { PROTO_CHART_FONT } from "@/components/ProtoPanel/protoStyles";
+import { selectableMarkProps } from "@/components/ProtoPanel/selectableMark";
 import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import {
   buildColumnGeometry,
@@ -60,6 +61,11 @@ export type ProtoColumnChartProps = {
   height: number;
   svgRef?: Ref<SVGSVGElement>;
   look?: ColumnChartLook;
+
+  // Clicar (ou Enter) numa coluna escolhe o grupo dela: o detalhamento do
+  // setor no CAGED. Sem ele, as colunas não são botões.
+  onSelectGroup?: (index: number) => void;
+  describeSelect?: (group: ColumnGroup) => string;
 };
 
 // `look`: opções de legibilidade de um gráfico com muitas colunas, com
@@ -83,10 +89,15 @@ const ColumnValue = ({
   if (grouped && !columnLabelFits(text, column.width)) return null;
   const font = grouped ? GROUPED_COLUMN_LABEL : SINGLE_COLUMN_LABEL;
 
+  // Coluna negativa: o valor vai abaixo dela, longe da linha do zero.
+  const y = column.negative
+    ? column.y + column.height + 14
+    : column.y - (grouped ? 5 : 7);
+
   return (
     <text
       x={column.x + column.width / 2}
-      y={column.y - (grouped ? 5 : 7)}
+      y={y}
       textAnchor="middle"
       fontSize={fontSize ?? font.size}
       fontWeight={font.weight}
@@ -118,6 +129,18 @@ const tooltipTitle = (
   return group.hint ? `${title} · ${group.hint}` : title;
 };
 
+// Coluna clicável só quando o gráfico tem `onSelectGroup`.
+const columnSelect = (column: ColumnRect, select: ColumnSelect | undefined) =>
+  selectableMarkProps(
+    select?.describe(column.group) ?? "",
+    select ? () => select.onSelect(column.group) : undefined,
+  );
+
+type ColumnSelect = {
+  onSelect: (index: number) => void;
+  describe: (index: number) => string;
+};
+
 const Columns = ({
   geometry,
   colorOf,
@@ -126,6 +149,7 @@ const Columns = ({
   formatValue,
   onHover,
   look,
+  select,
 }: {
   geometry: ColumnChartGeometry;
   colorOf: (column: ColumnRect) => string;
@@ -136,6 +160,7 @@ const Columns = ({
   formatValue: (value: number) => string;
   onHover: (hover: ColumnHover | null) => void;
   look: ColumnLookBase;
+  select?: ColumnSelect;
 }) => (
   <>
     {geometry.columns.map((column) => (
@@ -146,6 +171,7 @@ const Columns = ({
           width={column.width}
           height={Math.max(1, column.height)}
           fill={colorOf(column)}
+          {...columnSelect(column, select)}
           onPointerEnter={(event) =>
             onHover({ column, x: event.clientX, y: event.clientY })
           }
@@ -166,6 +192,19 @@ const Columns = ({
     ))}
   </>
 );
+
+const columnSelectFor = ({
+  onSelectGroup,
+  describeSelect,
+  groups,
+}: ProtoColumnChartProps): ColumnSelect | undefined =>
+  onSelectGroup
+    ? {
+        onSelect: onSelectGroup,
+        describe: (index) =>
+          describeSelect?.(groups[index]) ?? groups[index].label,
+      }
+    : undefined;
 
 /**
  * Gráfico de colunas em SVG dos painéis, de série única (os censos) ou
@@ -194,6 +233,7 @@ export const ProtoColumnChart = ({
       })
     : null;
   const hovered = hover ? props.series[hover.column.series] : null;
+  const select = columnSelectFor(props);
 
   return (
     <div className="flex min-w-0 flex-col">
@@ -232,6 +272,7 @@ export const ProtoColumnChart = ({
               formatValue={props.formatLabel ?? props.formatValue}
               onHover={setHover}
               look={look}
+              select={select}
             />
           </svg>
         ) : null}

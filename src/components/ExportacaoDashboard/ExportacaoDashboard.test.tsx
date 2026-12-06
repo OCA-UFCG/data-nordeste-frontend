@@ -136,7 +136,7 @@ describe("ExportacaoDashboard", () => {
     ].forEach((title) =>
       expect(screen.getAllByText(title).length).toBeGreaterThan(0),
     );
-    expect(mesh.urls).toContain("/maps/mundo-110m.json");
+    expect(mesh.urls).toContain("/maps/mundo-50m.json");
     expect(screen.queryByText(EXPORTACAO_CARD_TITLES.fatia)).toBeNull();
   });
 
