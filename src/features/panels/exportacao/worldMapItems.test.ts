@@ -60,28 +60,57 @@ describe("worldMapTooltip", () => {
   });
 });
 
-// Regressão (02/12/2026): um anel de 1 ponto na Coreia do Norte ("408"), sobra
-// da conversão do topojson, derrubava o d3-geo (o ECharts o ignorava).
-describe("malha mundial", () => {
-  it("não tem anel com menos de 4 pontos", () => {
-    const mesh = JSON.parse(
-      readFileSync(`public${WORLD_MESH_URL}`, "utf8"),
-    ) as {
-      features: {
-        properties: { name: string };
-        geometry: { type: string; coordinates: number[][][][] | number[][][] };
-      }[];
-    };
-    const curtos = mesh.features.filter(({ geometry }) => {
-      const polygons = (
-        geometry.type === "Polygon"
-          ? [geometry.coordinates]
-          : geometry.coordinates
-      ) as number[][][][];
+type MeshRing = number[][];
 
-      return polygons.some((rings) => rings.some((ring) => ring.length < 4));
-    });
+type WorldMeshFile = {
+  features: {
+    properties: { name: string };
+    geometry: { type: string; coordinates: MeshRing[][] | MeshRing[] };
+  }[];
+};
+
+const readWorldMesh = () =>
+  JSON.parse(readFileSync(`public${WORLD_MESH_URL}`, "utf8")) as WorldMeshFile;
+
+const ringsOf = ({ geometry }: WorldMeshFile["features"][number]) =>
+  (geometry.type === "Polygon"
+    ? [geometry.coordinates]
+    : geometry.coordinates
+  ).flat() as MeshRing[];
+
+const crossesAntimeridian = (ring: MeshRing) =>
+  ring.some(
+    ([lon], index) => index > 0 && Math.abs(lon - ring[index - 1][0]) > 180,
+  );
+
+describe("malha mundial", () => {
+  // Regressão (02/12/2026): um anel de 1 ponto na Coreia do Norte ("408"),
+  // sobra da conversão do topojson, derrubava o d3-geo (o ECharts o ignorava).
+  it("não tem anel com menos de 4 pontos", () => {
+    const curtos = readWorldMesh().features.filter((feature) =>
+      ringsOf(feature).some((ring) => ring.length < 4),
+    );
 
     expect(curtos.map((feature) => feature.properties.name)).toEqual([]);
+  });
+
+  // O mapa plano do ECharts liga os pontos em lon/lat: um salto de 179° para
+  // -179° vira um risco de lado a lado. O script passa esses anéis de 180°.
+  it("não tem anel que salte o antimeridiano", () => {
+    const riscam = readWorldMesh().features.filter((feature) =>
+      ringsOf(feature).some(crossesAntimeridian),
+    );
+
+    expect(riscam.map((feature) => feature.properties.name)).toEqual([]);
+  });
+
+  // Regressão (06/12/2026): a malha 110m ficava serrilhada no zoom e não tinha
+  // microestados. Singapura ("702") só tem forma da 50m para cima.
+  it("tem a escala da 50m, com forma para Singapura", () => {
+    const isos = readWorldMesh().features.map(
+      (feature) => feature.properties.name,
+    );
+
+    expect(isos).toContain("702");
   });
 });
