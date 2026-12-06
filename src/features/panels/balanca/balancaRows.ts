@@ -1,9 +1,9 @@
 import type { BalancaFilters } from "@/features/panels/balanca/balancaFilters";
 import {
-  anoMes,
   COMEX_ANO_MES,
   COMEX_MATVIEW,
 } from "@/features/panels/exportacao/exportacaoRows";
+import { anoMes } from "@/features/panels/periodoMensal";
 import {
   buildTerritorialWhere,
   type SqlWhere,

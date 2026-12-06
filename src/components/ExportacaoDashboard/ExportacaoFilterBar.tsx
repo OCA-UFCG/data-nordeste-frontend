@@ -1,7 +1,6 @@
 "use client";
 
 import { useId } from "react";
-import { ComexMesField } from "@/components/ExportacaoDashboard/ComexMesField";
 import { EXPORTACAO_TITLE } from "@/components/ExportacaoDashboard/exportacaoTexts";
 import { EXPORTACAO_ICON } from "@/components/ExportacaoDashboard/exportacaoTheme";
 import type { ExportacaoDashboardModel } from "@/components/ExportacaoDashboard/useExportacaoDashboard";
@@ -9,13 +8,15 @@ import {
   type ComboboxLook,
   MultiSelectCombobox,
 } from "@/components/Panel/filters/MultiSelectCombobox";
+import { ProtoMesField } from "@/components/ProtoPanel/ProtoMesField";
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
+import { isDefaultExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
+import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
 import {
   describeMesAno,
-  exportacaoYears,
-  isDefaultExportacaoFilters,
-} from "@/features/panels/exportacao/exportacaoFilters";
-import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
+  periodosYearRange,
+} from "@/features/panels/periodoMensal";
+import { listYears } from "@/features/panels/territorialFilters";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 
 // INTENTIONAL: a Seção só existe nas abas Produto e Mercado, como no Power BI;
@@ -81,7 +82,7 @@ export const ExportacaoFilterBar = ({
       brand={{ icon: EXPORTACAO_ICON, title: EXPORTACAO_TITLE }}
       brandInBar
       data={selectionData}
-      years={exportacaoYears(data.periodos)}
+      years={listYears(periodosYearRange(data.periodos))}
       onChange={dashboard.changeTerritorial}
       onClear={dashboard.reset}
       isDefault={isDefaultExportacaoFilters(selection, data.periodos)}
@@ -94,7 +95,7 @@ export const ExportacaoFilterBar = ({
                 <SecaoField data={data} dashboard={dashboard} look={look} />
               ),
         afterYear: (look) => (
-          <ComexMesField
+          <ProtoMesField
             periodos={data.periodos}
             ano={selection.ano}
             mes={selection.mes}

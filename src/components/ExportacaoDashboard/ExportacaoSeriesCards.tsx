@@ -15,17 +15,18 @@ import {
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
 import { ProtoLineChart } from "@/components/ProtoPanel/ProtoLineChart";
-import {
-  describeMesesDoAno,
-  MESES,
-  type ExportacaoFilters,
-} from "@/features/panels/exportacao/exportacaoFilters";
+import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import {
   escalaDe,
   formatDolares,
   formatDolaresAxis,
-  formatEscala,
 } from "@/features/panels/exportacao/exportacaoFormat";
+import { formatEscala } from "@/features/panels/format";
+import {
+  describeMeses,
+  MESES,
+  mesCurto,
+} from "@/features/panels/periodoMensal";
 
 // Altura do miolo no Figma (colunas e rótulos), com as margens do SVG.
 const CHART_HEIGHT = 240;
@@ -101,15 +102,12 @@ export const ExportacaoSerieAnualCard = ({
   );
 };
 
-const MES_CURTO = MESES.map(
-  (nome) => nome.charAt(0).toUpperCase() + nome.slice(1, 3),
-);
-
+// "janeiro a agosto de 2026": do primeiro ao último mês com dado.
 const serieMensalSubtitle = (
   place: string,
   filters: ExportacaoFilters,
   meses: number[],
-) => `${place} · ${describeMesesDoAno(meses, filters.ano)}`;
+) => `${place} · ${describeMeses(meses, filters.ano)}`;
 
 /**
  * Card "Dinâmica mensal" (aba Produto): os meses do ano escolhido, com a
@@ -146,7 +144,7 @@ export const ExportacaoSerieMensalCard = ({
     >
       <ProtoLineChart
         label={title}
-        categories={meses.map((mes) => MES_CURTO[mes - 1])}
+        categories={meses.map((mes) => mesCurto(mes))}
         series={[
           {
             key: "fob",

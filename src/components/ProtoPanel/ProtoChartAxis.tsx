@@ -6,6 +6,10 @@ export const PROTO_CHART_INK = "#292829";
 
 export type ProtoChartAxisGeometry = {
   base: number;
+
+  // Borda de baixo, quando fica abaixo da linha do zero (colunas negativas):
+  // os rótulos das categorias vão embaixo dela. Sem ela, embaixo da base.
+  bottom?: number;
   plot: { x1: number; x2: number };
   ticks: readonly { y: number; value: number }[];
 
@@ -67,7 +71,7 @@ export const ProtoChartAxis = ({
       <text
         key={category.label}
         x={category.x}
-        y={geometry.base + 18}
+        y={(geometry.bottom ?? geometry.base) + 18}
         textAnchor="middle"
         fontSize={labelFontSize}
         fill={PROTO_CHART_INK}

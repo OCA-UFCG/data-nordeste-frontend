@@ -58,6 +58,14 @@ jobs:
     runs-on: [self-hosted, datane-gamma-lsd-runner]
 
     steps:
+      # Só o que o "Warm panel query cache" lê: o script e as páginas, de onde
+      # ele tira as rotas dos painéis.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            src/app
+
       - name: Pull the latest image
         run: sudo docker pull ${{ vars.DOCKER_IMAGE_GAMMA }}:latest
 
@@ -94,3 +102,11 @@ jobs:
 
       - name: Prune unused Docker images
         run: sudo docker system prune -f
+
+      # PERF: o container novo começa com o cache das consultas vazio; o script
+      # abre cada painel uma vez para o primeiro visitante não esperar as
+      # consultas frias. Nunca derruba o deploy (ver o script).
+      - name: Warm panel query cache
+        continue-on-error: true
+        timeout-minutes: 10
+        run: bash scripts/warm-panel-cache.sh "http://localhost:${{ vars.HOST_PORT_GAMMA }}"

@@ -47,7 +47,7 @@ export const useMousePointer = () => {
 /**
  * Baixa uma malha GeoJSON de `public/maps` (municípios, estados, países).
  *
- * @example const { status, features } = useMesh("/maps/mundo-110m.json");
+ * @example const { status, features } = useMesh("/maps/mundo-50m.json");
  */
 export const useMesh = (meshUrl: string) => {
   const [status, setStatus] = useState<MeshStatus>("loading");

@@ -19,10 +19,7 @@ import {
   pontosMensais,
 } from "@/features/panels/balanca/balancaPeriodos";
 import { defaultBalancaFilters } from "@/features/panels/balanca/balancaFilters";
-import {
-  describeMesAno,
-  describeMesesDoAno,
-} from "@/features/panels/exportacao/exportacaoFilters";
+import { describeMesAno, describeMeses } from "@/features/panels/periodoMensal";
 import { areaLabel } from "@/features/panels/territorialOptions";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
 
@@ -51,7 +48,7 @@ const SeriesCards = ({ data, dashboard }: BalancaViewProps) => {
   const anual = data.serieAnual ?? [];
   const mensal = {
     pontos: pontosMensais(data.serieMensal, data.filters.ano),
-    subtitle: `${place} · ${describeMesesDoAno(
+    subtitle: `${place} · ${describeMeses(
       data.serieMensal.map((item) => item.mes),
       data.filters.ano,
     )}`,

@@ -4,9 +4,9 @@ import {
   saldoComercial,
 } from "@/features/panels/balanca/balancaPanel";
 import { mesParcial } from "@/features/panels/balanca/balancaPeriodos";
-import { MESES } from "@/features/panels/exportacao/exportacaoFilters";
 import { capitalizeScale, formatNumberCompact } from "@/features/panels/format";
 import type { PanelAnalysis } from "@/features/panels/panelAnalysis";
+import { MESES } from "@/features/panels/periodoMensal";
 
 // O que o texto precisa saber: os dados do recorte, o nome curto do lugar (no
 // meio da frase) e o completo (no rodapé).

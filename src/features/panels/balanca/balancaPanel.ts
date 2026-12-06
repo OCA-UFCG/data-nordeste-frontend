@@ -5,7 +5,7 @@ import {
   type BalancaScope,
   buildBalancaWhere,
 } from "@/features/panels/balanca/balancaRows";
-import type { ExportacaoPeriodos } from "@/features/panels/exportacao/exportacaoFilters";
+import type { PeriodosMensais } from "@/features/panels/periodoMensal";
 import { loadOptionalCard } from "@/features/panels/optionalCardQuery";
 import {
   resolveTerritorialSelection,
@@ -29,7 +29,7 @@ export type BalancaMunicipio = { code: string; uf: string; corrente: number };
 
 export type BalancaPanelData = Omit<TerritorialSelection, "filters"> & {
   filters: BalancaFilters;
-  periodos: ExportacaoPeriodos;
+  periodos: PeriodosMensais;
   totais: BalancaValores;
   serieMensal: BalancaMes[];
 
@@ -156,7 +156,7 @@ const loadMunicipios = async (
 export const loadBalancaPanel = async (
   query: SqlQuery,
   requested: BalancaFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): Promise<BalancaPanelData> => {
   const selection = await resolveTerritorialSelection(
     query,
@@ -190,7 +190,7 @@ export const loadBalancaPanel = async (
  */
 export const emptyBalancaPanel = (
   filters: BalancaFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): BalancaPanelData => ({
   filters,
   periodos,

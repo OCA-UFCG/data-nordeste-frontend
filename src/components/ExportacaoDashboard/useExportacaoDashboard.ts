@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { usePanelNavigation } from "@/components/Panel/filters/useTerritorialNavigation";
 import { usePendingFilters } from "@/components/ProtoPanel/usePendingFilters";
 import { useProtoRetry } from "@/components/ProtoPanel/useProtoRetry";
+import { useServerTab } from "@/components/ProtoPanel/useServerTab";
 import {
   allExportacaoCards,
   resolveExportacaoCardStates,
@@ -17,22 +18,6 @@ import {
 } from "@/features/panels/exportacao/exportacaoFilters";
 import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
-
-// A aba é estado local (trocar de aba só usa replaceState), mas acompanha a
-// `visao` do servidor quando um link muda ?visao= sem trocar de página. Mesma
-// regra do IDH (`useIdhTab`): comparar com a visão anterior, sem `key`, para
-// não remontar o painel nem fechar a folha de filtros do celular.
-const useServerTab = (serverVisao: ExportacaoVisao) => {
-  const [tab, setTab] = useState(serverVisao);
-  const [lastServerVisao, setLastServerVisao] = useState(serverVisao);
-
-  if (serverVisao !== lastServerVisao) {
-    setLastServerVisao(serverVisao);
-    setTab(serverVisao);
-  }
-
-  return [tab, setTab] as const;
-};
 
 const useExportacaoNavigation = (data: ExportacaoPanelData) => {
   const { periodos } = data;

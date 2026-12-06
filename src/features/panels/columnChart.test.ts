@@ -17,6 +17,35 @@ const IDADES = [
 ];
 
 describe("buildColumnGeometry", () => {
+  it("draws a negative column down from the zero line", () => {
+    const geometry = buildColumnGeometry({
+      width: 600,
+      height: 240,
+      groups: [
+        { label: "Nov", values: [300] },
+        { label: "Dez", values: [-100] },
+      ],
+    });
+    const [positive, negative] = geometry.columns;
+
+    expect(negative.y).toBeCloseTo(geometry.base);
+    expect(negative.height).toBeGreaterThan(0);
+    expect(negative.negative).toBe(true);
+    expect(positive.negative).toBe(false);
+    expect(positive.y + positive.height).toBeCloseTo(geometry.base);
+  });
+
+  it("measures the negative side only with the visible series", () => {
+    const geometry = buildColumnGeometry({
+      width: 600,
+      height: 240,
+      groups: [{ label: "Dez", values: [50, -100] }],
+      visible: [true, false],
+    });
+
+    expect(geometry.base).toBe(geometry.bottom);
+  });
+
   it("draws one column per value, from the zero base up", () => {
     const geometry = buildColumnGeometry({
       width: 600,

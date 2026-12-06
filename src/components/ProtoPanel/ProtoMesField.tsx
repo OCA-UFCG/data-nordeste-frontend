@@ -6,25 +6,25 @@ import {
   MultiSelectCombobox,
 } from "@/components/Panel/filters/MultiSelectCombobox";
 import {
-  type ExportacaoPeriodos,
   mesesDoAno,
   mesLabel,
-} from "@/features/panels/exportacao/exportacaoFilters";
+  type PeriodosMensais,
+} from "@/features/panels/periodoMensal";
 
 /**
- * Campo "Mês" dos painéis de comércio exterior (exportação e balança): um mês
- * só, entre os que têm dado no ano escolhido.
+ * Campo "Mês" dos painéis mensais: um mês só, entre os que o ano tem dado.
+ * Entra depois do Ano (`extraFields.afterYear` do `ProtoTerritorialFilters`).
  *
- * @example <ComexMesField periodos={panel.periodos} ano={2026} mes={8} onChange={(mes) => change({ ...selection, mes })} look={look} />
+ * @example <ProtoMesField periodos={data.periodos} ano={2026} mes={8} onChange={(mes) => change({ ...selection, mes })} look={look} />
  */
-export const ComexMesField = ({
+export const ProtoMesField = ({
   periodos,
   ano,
   mes,
   onChange,
   look,
 }: {
-  periodos: ExportacaoPeriodos;
+  periodos: PeriodosMensais;
   ano: number;
   mes: number;
   onChange: (mes: number) => void;
@@ -40,9 +40,9 @@ export const ComexMesField = ({
       single
       required
       values={[String(mes)]}
-      options={mesesDoAno(periodos, ano).map((item) => ({
-        value: String(item),
-        label: mesLabel(item),
+      options={mesesDoAno(periodos, ano).map((value) => ({
+        value: String(value),
+        label: mesLabel(value),
       }))}
       onChange={([value]) => onChange(Number(value))}
       {...look}

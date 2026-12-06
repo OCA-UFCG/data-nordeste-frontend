@@ -2,15 +2,17 @@ import type { QgisClass } from "@/features/panelMap/geodataTypes";
 import { classForValue } from "@/features/panelMap/qgisPaint";
 import type { ExportacaoPais } from "@/features/panels/exportacao/exportacaoPanel";
 
-// Malha mundial (Natural Earth 110m, via world-atlas), `properties.name` = ISO
-// numérico com três dígitos ("076"). Sem a Antártida. Países pequenos demais
-// para essa escala (Singapura, Malta, Bahrein…) não têm forma: aparecem só no
-// ranking de destinos. IMPORTANT: os polígonos da Rússia e de Fiji cruzam o
-// antimeridiano; no arquivo, as longitudes negativas deles levam +360° (passam
-// de 180°). O d3-geo desenha na esfera e aceita os dois jeitos, mas um desenho
-// plano lon/lat (o ECharts, antes do d3) risca o mapa de lado a lado sem esse
-// ajuste. Ao regenerar a malha, refaça-o.
-export const WORLD_MESH_URL = "/maps/mundo-110m.json";
+// Malha mundial (Natural Earth 50m, via world-atlas), `properties.name` = ISO
+// numérico com três dígitos ("076"). Sem a Antártida. Gerada por
+// scripts/build_world_mesh.py. PERF: a 110m (48 KB gzip) ficava serrilhada no
+// zoom 8× (fronteiras em poucas retas longas); a 50m pesa ~390 KB gzip, baixados
+// quando o card monta. Ela também dá forma a microestados (Singapura, Malta,
+// Bahrein…), que na 110m apareciam só no ranking de destinos.
+// IMPORTANT: os polígonos que cruzam o antimeridiano (Rússia, Fiji) passam de
+// 180° no arquivo. O globo (d3-geo) desenha na esfera e aceita os dois jeitos,
+// mas o mapa plano lon/lat do ECharts risca o mundo de lado a lado sem esse
+// ajuste. O script o faz; não edite a malha à mão.
+export const WORLD_MESH_URL = "/maps/mundo-50m.json";
 
 // Cinza dos países sem exportação no recorte (o "Mapa-múndi" do Figma).
 export const WORLD_NO_DATA_COLOR = "#d9d9d9";

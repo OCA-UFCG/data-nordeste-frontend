@@ -1,11 +1,14 @@
 import {
+  type PeriodosMensais,
+  periodosYearRange,
+  pickMes,
+} from "@/features/panels/periodoMensal";
+import {
   buildTerritorialSearch,
   firstValue,
-  listYears,
   parseTerritorialFilters,
   type SearchParams,
   type TerritorialFilters,
-  type YearRange,
 } from "@/features/panels/territorialFilters";
 
 // As três páginas do Power BI ("Exportação", "por produtos" e "por mercado"),
@@ -27,32 +30,10 @@ export type ExportacaoFilters = TerritorialFilters & {
   visao: ExportacaoVisao;
 };
 
-// Meses com dado em cada ano, do banco (`loadExportacaoPeriodos`). `anos` vai
-// do mais recente ao mais antigo, como `listYears`.
-export type ExportacaoPeriodos = {
-  anos: number[];
-  meses: Record<number, number[]>;
-};
-
-export const MESES = [
-  "janeiro",
-  "fevereiro",
-  "março",
-  "abril",
-  "maio",
-  "junho",
-  "julho",
-  "agosto",
-  "setembro",
-  "outubro",
-  "novembro",
-  "dezembro",
-] as const;
-
 // Os anos que a matview traz (2010 e 2020 em diante), conferidos no gamma em
 // 02/12/2026. Só valem quando a consulta dos períodos falha: a página então
 // mostra o erro nos cards, e os filtros precisam de algum ano.
-export const EXPORTACAO_FALLBACK_PERIODOS: ExportacaoPeriodos = {
+export const EXPORTACAO_FALLBACK_PERIODOS: PeriodosMensais = {
   anos: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2010],
   meses: {},
 };
@@ -60,46 +41,12 @@ export const EXPORTACAO_FALLBACK_PERIODOS: ExportacaoPeriodos = {
 const SECAO_PATTERN = /^[IVX]{1,5}$/;
 
 /**
- * Faixa de anos dos filtros territoriais a partir dos períodos do banco.
- *
- * @example exportacaoYearRange({ anos: [2026, 2010], meses: {} }) // { first: 2010, last: 2026, available: [2026, 2010] }
- */
-export const exportacaoYearRange = ({
-  anos,
-}: ExportacaoPeriodos): YearRange => ({
-  first: anos[anos.length - 1],
-  last: anos[0],
-  available: anos,
-});
-
-/**
- * Meses com dado no ano; sem a lista do banco, os doze.
- *
- * @example mesesDoAno({ anos: [2026], meses: { 2026: [1, 2] } }, 2026) // [1, 2]
- */
-export const mesesDoAno = (
-  periodos: ExportacaoPeriodos,
-  ano: number,
-): number[] =>
-  periodos.meses[ano]?.length
-    ? periodos.meses[ano]
-    : MESES.map((_, index) => index + 1);
-
-// O mês pedido, se o ano o tem; senão, o último mês com dado (o Power BI abre
-// no mês mais recente).
-const pickMes = (periodos: ExportacaoPeriodos, ano: number, mes: number) => {
-  const meses = mesesDoAno(periodos, ano);
-
-  return meses.includes(mes) ? mes : meses[meses.length - 1];
-};
-
-/**
  * Filtros padrão: Nordeste, o ano mais recente e o último mês dele, aba Geral.
  *
  * @example defaultExportacaoFilters({ anos: [2026], meses: { 2026: [1, 8] } }) // { ano: 2026, area: "nordeste", mes: 8, visao: "geral" }
  */
 export const defaultExportacaoFilters = (
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): ExportacaoFilters => {
   const ano = periodos.anos[0];
 
@@ -122,11 +69,11 @@ const parseVisao = (value?: string): ExportacaoVisao =>
  */
 export const parseExportacaoFilters = (
   params: SearchParams,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): ExportacaoFilters => {
   const territorial = parseTerritorialFilters(
     params,
-    exportacaoYearRange(periodos),
+    periodosYearRange(periodos),
   );
   const secao = firstValue(params.secao)?.toUpperCase();
 
@@ -145,11 +92,11 @@ export const parseExportacaoFilters = (
  */
 export const buildExportacaoSearch = (
   filters: ExportacaoFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): string => {
   const defaults = defaultExportacaoFilters(periodos);
   const params = new URLSearchParams(
-    buildTerritorialSearch(filters, exportacaoYearRange(periodos)),
+    buildTerritorialSearch(filters, periodosYearRange(periodos)),
   );
 
   // O mês padrão muda com o ano: só o do ano padrão sai da URL.
@@ -169,7 +116,7 @@ export const buildExportacaoSearch = (
  */
 export const isDefaultExportacaoFilters = (
   filters: ExportacaoFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): boolean => {
   const defaults = defaultExportacaoFilters(periodos);
 
@@ -182,49 +129,3 @@ export const isDefaultExportacaoFilters = (
     !filters.secao
   );
 };
-
-/**
- * Nome do mês com o ano, como nos subtítulos do Figma.
- *
- * @example describeMesAno(10, 2026) // "outubro de 2026"
- */
-export const describeMesAno = (mes: number, ano: number): string =>
-  `${MESES[mes - 1]} de ${ano}`;
-
-/**
- * Meses de uma série mensal: "janeiro a agosto de 2026" (do primeiro ao
- * último com dado); um mês só, "agosto de 2026".
- *
- * @example describeMesesDoAno([1, 2, 8], 2026) // "janeiro a agosto de 2026"
- */
-export const describeMesesDoAno = (
-  meses: readonly number[],
-  ano: number,
-): string => {
-  if (!meses.length) return String(ano);
-  const primeiro = MESES[meses[0] - 1];
-  const ultimo = MESES[meses[meses.length - 1] - 1];
-
-  return meses.length === 1
-    ? `${primeiro} de ${ano}`
-    : `${primeiro} a ${ultimo} de ${ano}`;
-};
-
-/**
- * Nome do mês com inicial maiúscula, como nas opções do filtro.
- *
- * @example mesLabel(8) // "Agosto"
- */
-export const mesLabel = (mes: number): string => {
-  const nome = MESES[mes - 1];
-
-  return nome.charAt(0).toUpperCase() + nome.slice(1);
-};
-
-/**
- * Anos do filtro, do mais recente ao mais antigo.
- *
- * @example exportacaoYears({ anos: [2026, 2010], meses: {} }) // [2026, 2010]
- */
-export const exportacaoYears = (periodos: ExportacaoPeriodos): number[] =>
-  listYears(exportacaoYearRange(periodos));

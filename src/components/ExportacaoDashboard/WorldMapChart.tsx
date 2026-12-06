@@ -8,11 +8,10 @@ import { buildWorldMapOption } from "@/features/panels/exportacao/worldMapEchart
 import type { WorldMapItem } from "@/features/panels/exportacao/worldMapItems";
 import { registerChartMapFeatures } from "@/lib/echarts";
 
-// LEGACY: "Antigo mapa", só para a equipe comparar com o d3-geo. Ver
-// worldMapEchartsOption.ts.
+// O "Mapa" do card (plano lon/lat); o "Globo" é o WorldGlobeCanvas (d3-geo).
 const MAP_NAME = "exportacao-mundo";
 
-export type WorldMapLegacyChartProps = {
+export type WorldMapChartProps = {
   features: object[];
   items: readonly WorldMapItem[];
   formatValue: (value: number) => string;
@@ -22,18 +21,18 @@ export type WorldMapLegacyChartProps = {
 };
 
 /**
- * O mapa-múndi antigo, no ECharts (plano lon/lat, arrasta e aproxima).
+ * O mapa-múndi plano, no ECharts (lon/lat, arrasta e aproxima).
  *
- * @example <WorldMapLegacyChart features={features} items={items} formatValue={formatDolares} valueLabel="Valor FOB" label="Mapa-múndi" />
+ * @example <WorldMapChart features={features} items={items} formatValue={formatDolares} valueLabel="Valor FOB" label="Mapa-múndi" />
  */
-export const WorldMapLegacyChart = ({
+export const WorldMapChart = ({
   features,
   items,
   formatValue,
   valueLabel,
   label,
   className,
-}: WorldMapLegacyChartProps) => {
+}: WorldMapChartProps) => {
   const canPan = useMousePointer();
   const option = useMemo(
     () =>

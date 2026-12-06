@@ -3,14 +3,15 @@
 import { BALANCA_TITLE } from "@/components/BalancaDashboard/balancaTexts";
 import { BALANCA_ICON } from "@/components/BalancaDashboard/balancaTheme";
 import type { BalancaDashboardModel } from "@/components/BalancaDashboard/useBalancaDashboard";
-import { ComexMesField } from "@/components/ExportacaoDashboard/ComexMesField";
+import { ProtoMesField } from "@/components/ProtoPanel/ProtoMesField";
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
 import { isDefaultBalancaFilters } from "@/features/panels/balanca/balancaFilters";
 import type { BalancaPanelData } from "@/features/panels/balanca/balancaPanel";
 import {
   describeMesAno,
-  exportacaoYears,
-} from "@/features/panels/exportacao/exportacaoFilters";
+  periodosYearRange,
+} from "@/features/panels/periodoMensal";
+import { listYears } from "@/features/panels/territorialFilters";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 
 /**
@@ -41,14 +42,14 @@ export const BalancaFilterBar = ({
       brand={{ icon: BALANCA_ICON, title: BALANCA_TITLE }}
       brandInBar
       data={selectionData}
-      years={exportacaoYears(data.periodos)}
+      years={listYears(periodosYearRange(data.periodos))}
       onChange={dashboard.changeTerritorial}
       onClear={dashboard.reset}
       isDefault={isDefaultBalancaFilters(selection, data.periodos)}
       summaryTitle={resumo}
       extraFields={{
         afterYear: (look) => (
-          <ComexMesField
+          <ProtoMesField
             periodos={data.periodos}
             ano={selection.ano}
             mes={selection.mes}

@@ -49,6 +49,19 @@ export const formatReaisCompact = (
   reference = value,
 ): string => `R$ ${formatNumberCompact(value, digits, reference)}`;
 
+/**
+ * Número sobre a coluna ou o ponto na escala do maior valor da série, sem a
+ * unidade ("2,94" para bilhões): os rótulos cabem no celular, e uma nota
+ * abaixo do gráfico diz a escala. Abaixo de mil, o número inteiro.
+ *
+ * @example formatEscala(2_938_269_285, 3_010_264_161) // "2,94"
+ */
+export const formatEscala = (
+  value: number,
+  reference: number,
+  digits = 2,
+): string => formatNumberCompact(value, digits, reference).replace(/ .*$/, "");
+
 // Unidade com inicial maiúscula, como nos rótulos do Power BI ("R$ 1,51 Tri").
 export const capitalizeScale = (text: string): string =>
   text.replace(/ (tri|bi|mi|mil)$/, (match) =>

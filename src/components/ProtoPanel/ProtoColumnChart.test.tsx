@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stubChartWidth } from "@/components/ProtoPanel/protoBrowserFakes";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
@@ -97,5 +97,95 @@ describe("ProtoColumnChart grid", () => {
 
     expect(strokes).toEqual([BASELINE_STROKE]);
     expect(screen.getByText("0")).toBeInTheDocument();
+  });
+});
+
+describe("ProtoColumnChart negative values", () => {
+  it("writes the value of a negative column below it", () => {
+    stubChartWidth(640);
+
+    const { container } = render(
+      <ProtoColumnChart
+        label="Saldo"
+        groups={[
+          { label: "Nov", values: [300] },
+          { label: "Dez", values: [-100], color: "#A3400F" },
+        ]}
+        series={[{ key: "saldo", label: "Saldo", color: "#F5791A" }]}
+        valueLabel="Saldo"
+        formatValue={(value) => `${value} vagas`}
+        formatTick={(value) => String(value)}
+        showValues
+        height={220}
+      />,
+    );
+    const rect = container.querySelector('rect[fill="#A3400F"]');
+    const label = screen.getByText("-100 vagas");
+
+    expect(Number(label.getAttribute("y"))).toBeGreaterThan(
+      Number(rect?.getAttribute("y")) + Number(rect?.getAttribute("height")),
+    );
+  });
+
+  // Revisão final: com o mínimo caindo num tick do eixo, o rótulo "-2" ficava
+  // 4 px acima do nome do mês.
+  it("keeps the negative value clear of the category label", () => {
+    stubChartWidth(600);
+
+    render(
+      <ProtoColumnChart
+        label="Saldo"
+        groups={["Jan", "Fev", "Mar", "Abr"].map((label, index) => ({
+          label,
+          values: [[3, -2, 5, 1][index]],
+        }))}
+        series={[{ key: "saldo", label: "Saldo", color: "#F5791A" }]}
+        valueLabel="Saldo"
+        formatValue={(value) => `${value} vagas`}
+        formatTick={(value) => `${value} t`}
+        showValues
+        height={240}
+      />,
+    );
+    const value = Number(screen.getByText("-2 vagas").getAttribute("y"));
+    const month = Number(screen.getByText("Fev").getAttribute("y"));
+
+    expect(month - value).toBeGreaterThanOrEqual(12);
+  });
+});
+
+describe("ProtoColumnChart group selection", () => {
+  // Os outros painéis não passam `onSelectGroup`: as colunas seguem sem ser
+  // botões, como antes do detalhamento do setor no CAGED.
+  it("keeps columns as plain marks without onSelectGroup", () => {
+    stubChartWidth(640);
+
+    renderEvolucao();
+
+    expect(screen.queryAllByRole("button")).toEqual([]);
+  });
+
+  it("turns each column into a button that selects its group", () => {
+    stubChartWidth(640);
+    const onSelectGroup = vi.fn();
+
+    render(
+      <ProtoColumnChart
+        label="Setores"
+        groups={[
+          { label: "Serviços", values: [24931] },
+          { label: "Indústria", values: [12540] },
+        ]}
+        series={[{ key: "saldo", label: "Saldo", color: "#F79339" }]}
+        valueLabel="Saldo"
+        formatValue={String}
+        formatTick={String}
+        height={220}
+        onSelectGroup={onSelectGroup}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Indústria" }));
+
+    expect(onSelectGroup).toHaveBeenCalledWith(1);
   });
 });

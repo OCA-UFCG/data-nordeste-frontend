@@ -33,10 +33,7 @@ import {
   correnteComercial,
   type BalancaPanelData,
 } from "@/features/panels/balanca/balancaPanel";
-import {
-  exportacaoYearRange,
-  MESES,
-} from "@/features/panels/exportacao/exportacaoFilters";
+import { MESES, periodosYearRange } from "@/features/panels/periodoMensal";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
 import { cn } from "@/lib/utils";
@@ -55,7 +52,7 @@ const useCardMenu = (
   const extraChips = useMemo(() => [`Mês: ${MESES[mes - 1]}`], [mes]);
 
   return useProtoCardMenuValue(data, dashboard.pathname, catalogHref, {
-    range: exportacaoYearRange(data.periodos),
+    range: periodosYearRange(data.periodos),
     icon: BALANCA_ICON,
     tone: "pib",
     imageSource: BALANCA_SOURCE,

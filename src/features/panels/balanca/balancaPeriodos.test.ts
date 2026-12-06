@@ -5,7 +5,6 @@ import {
   pontosAnuais,
   pontosMensais,
 } from "@/features/panels/balanca/balancaPeriodos";
-import { describeMesesDoAno } from "@/features/panels/exportacao/exportacaoFilters";
 
 const PERIODOS = {
   anos: [2026, 2025, 2020, 2010],
@@ -16,14 +15,6 @@ const PERIODOS = {
 };
 
 describe("períodos da balança", () => {
-  it("descreve os meses da série mensal", () => {
-    expect(describeMesesDoAno([1, 2, 8], 2026)).toBe(
-      "janeiro a agosto de 2026",
-    );
-    expect(describeMesesDoAno([8], 2026)).toBe("agosto de 2026");
-    expect(describeMesesDoAno([], 2026)).toBe("2026");
-  });
-
   it("descreve os anos com o último incompleto, como no protótipo", () => {
     expect(describeAnosDaSerie([2010, 2020, 2025, 2026], PERIODOS)).toBe(
       "2010, 2020 e 2025 a 2026 (2026 até agosto)",

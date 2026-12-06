@@ -2,10 +2,10 @@ import {
   buildExportacaoSearch,
   defaultExportacaoFilters,
   type ExportacaoFilters,
-  type ExportacaoPeriodos,
   isDefaultExportacaoFilters,
   parseExportacaoFilters,
 } from "@/features/panels/exportacao/exportacaoFilters";
+import type { PeriodosMensais } from "@/features/panels/periodoMensal";
 import type { SearchParams } from "@/features/panels/territorialFilters";
 
 // INTENTIONAL: os filtros da balança são os da exportação sem a Seção e sem
@@ -38,7 +38,7 @@ const semAba = ({
  * @example defaultBalancaFilters({ anos: [2026], meses: { 2026: [1, 8] } }) // { ano: 2026, area: "nordeste", mes: 8 }
  */
 export const defaultBalancaFilters = (
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): BalancaFilters => semAba(defaultExportacaoFilters(periodos));
 
 /**
@@ -49,7 +49,7 @@ export const defaultBalancaFilters = (
  */
 export const parseBalancaFilters = (
   params: SearchParams,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): BalancaFilters => semAba(parseExportacaoFilters(params, periodos));
 
 /**
@@ -59,7 +59,7 @@ export const parseBalancaFilters = (
  */
 export const buildBalancaSearch = (
   filters: BalancaFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): string => buildExportacaoSearch(comoExportacao(filters), periodos);
 
 /**
@@ -69,5 +69,5 @@ export const buildBalancaSearch = (
  */
 export const isDefaultBalancaFilters = (
   filters: BalancaFilters,
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): boolean => isDefaultExportacaoFilters(comoExportacao(filters), periodos);

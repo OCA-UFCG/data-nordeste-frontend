@@ -3,10 +3,7 @@ import type {
   BalancaMes,
   BalancaValores,
 } from "@/features/panels/balanca/balancaPanel";
-import {
-  type ExportacaoPeriodos,
-  MESES,
-} from "@/features/panels/exportacao/exportacaoFilters";
+import { MESES, type PeriodosMensais } from "@/features/panels/periodoMensal";
 
 // Anos seguidos viram "2020 a 2026"; os soltos ficam como estão.
 const trechos = (anos: readonly number[]): string[] =>
@@ -30,7 +27,7 @@ const trechos = (anos: readonly number[]): string[] =>
  * @example mesParcial({ anos: [2026], meses: { 2026: [1, 8] } }, 2026) // 8
  */
 export const mesParcial = (
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
   ano: number,
 ): number | null => {
   const meses = periodos.meses[ano] ?? [];
@@ -46,7 +43,7 @@ export const mesParcial = (
  */
 export const describeAnosDaSerie = (
   anos: readonly number[],
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): string => {
   const partes = trechos(anos);
   const lista =
@@ -98,7 +95,7 @@ export const pontosMensais = (
  */
 export const pontosAnuais = (
   serie: readonly BalancaAno[],
-  periodos: ExportacaoPeriodos,
+  periodos: PeriodosMensais,
 ): BalancaPonto[] =>
   serie.map(({ ano, exportacao, importacao }) => {
     const mes = mesParcial(periodos, ano);

@@ -3,7 +3,15 @@ import type {
   TerritorialFilters,
 } from "@/features/panels/territorialFilters";
 
-export type SqlQuery = <Row>(sql: string, params: unknown[]) => Promise<Row[]>;
+// `statementTimeoutMs`: tempo próprio para uma consulta sabidamente lenta a
+// frio, no lugar dos 15 s do pool (src/lib/dataDb.ts).
+export type SqlQueryOptions = { statementTimeoutMs?: number };
+
+export type SqlQuery = <Row>(
+  sql: string,
+  params: unknown[],
+  options?: SqlQueryOptions,
+) => Promise<Row[]>;
 export type NumericCell = string | number | null;
 export type SqlWhere = { sql: string; params: unknown[] };
 export type WhereScope = { byYear: boolean; byMunicipality: boolean };

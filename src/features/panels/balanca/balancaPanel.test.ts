@@ -6,11 +6,11 @@ import {
   loadBalancaPanel,
   saldoComercial,
 } from "@/features/panels/balanca/balancaPanel";
-import type { ExportacaoPeriodos } from "@/features/panels/exportacao/exportacaoFilters";
+import type { PeriodosMensais } from "@/features/panels/periodoMensal";
 
 type RecordedQuery = { sql: string; params: unknown[] };
 
-const PERIODOS: ExportacaoPeriodos = {
+const PERIODOS: PeriodosMensais = {
   anos: [2026, 2025],
   meses: { 2026: [7, 8], 2025: [8, 9] },
 };
