@@ -1688,15 +1688,13 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (`ProtoValuesMapCard`, whole Sudene area, follows Ano, Mês and Seção), market
   share of each state per year (`ProtoStackedHBarChart` with `normalize`;
   scrolls sideways on phones, as in the Figma) and top 10 destinations.
-- World map: three forms in a switch over the map, kept side by side so the
-  team can compare. "Mapa" and "Globo" are canvas drawings with `d3-geo`
-  (`WorldMapCanvas`, `worldProjection.ts`): Equal Earth (equal-area; at zoom 1
-  the whole world fits, so a drag only turns it sideways, and when zoomed the
-  vertical drag stops at the land edge) and an orthographic globe (drag turns
-  it both ways with the mouse; on touch only sideways, the vertical belongs to
-  the page). "Antigo mapa" is the first ECharts version (`LEGACY:`
-  `worldMapEchartsOption.ts`, `WorldMapLegacyChart`); delete it and its switch
-  entry once the team picks. d3 crashes on rings with fewer than 4 points: the
+- World map: two forms in a switch over the map (06/12/2026, after the team
+  compared three). "Mapa" is the flat lon/lat ECharts map
+  (`worldMapEchartsOption.ts`, `WorldMapChart`); "Globo" is an orthographic
+  globe drawn on canvas with `d3-geo` (`WorldGlobeCanvas`,
+  `worldProjection.ts`): drag turns it both ways with the mouse; on touch only
+  sideways, the vertical belongs to the page. An Equal Earth flat map in d3
+  was dropped. d3 crashes on rings with fewer than 4 points: the
   mesh had one in North Korea ("408"), removed, and a test guards the file.
 - World mesh scale (06/12/2026): the 110m mesh (~10k points, 48 KB gzip)
   looked jagged at the 8x zoom, each border a few long straight lines. The 50m
