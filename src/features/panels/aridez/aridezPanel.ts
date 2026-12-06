@@ -38,6 +38,15 @@ export type AridezMunicipio = {
   areas: AridezAreas;
 };
 
+// Área do território (com a parte sem classe, `dn_uni` nulo) e quantos
+// municípios estão na ASD do PAB. Os dois são do município e iguais em todas
+// as linhas e anos (gamma, 04/12/2026); no recorte, somas por município.
+export type AridezTerritorio = {
+  areaKm2: number;
+  municipios: number;
+  municipiosPab: number;
+};
+
 // `areas` e `baseAreas` são null quando o território não tem área classificada
 // no ano (escolhido e de comparação, respectivamente). `porMunicipio` segue o
 // Estado e o Município do filtro; `mapa` não: são todos os municípios da área,
@@ -47,6 +56,7 @@ export type AridezPanelData = TerritorialSelection & {
   baseAreas: AridezAreas | null;
   porMunicipio: AridezMunicipio[];
   mapa: AridezMunicipio[];
+  territorio: AridezTerritorio | null;
 };
 
 /**
@@ -65,6 +75,7 @@ export const emptyAridezPanel = (
   baseAreas: null,
   porMunicipio: [],
   mapa: [],
+  territorio: null,
 });
 
 // Uma linha por município, ano e classe, com as colunas que
@@ -74,7 +85,8 @@ export const emptyAridezPanel = (
 const ARIDEZ_VIEW = `(SELECT TRIM(cd_mun::text) AS cd_mun, sigla_uf,
     uf AS estado_uf, nm_mun || ' (' || sigla_uf || ')' AS municipio_uf,
     ne AS nordeste, semi_21 AS semiarido, caat_24 AS caatinga, aas_21 AS sudene,
-    ano_consolidacao AS ano, dn_uni::text AS classe, area_km2_classe AS area
+    ano_consolidacao AS ano, dn_uni::text AS classe, area_km2_classe AS area,
+    area_km2_territorio AS territorio, asd_pab
   FROM meio_aridez.vw_aridez) aridez`;
 
 // `resolveTerritorialSelection` lista municípios linha a linha: aqui, uma por
@@ -118,6 +130,38 @@ const loadAreasByYear = async (
   );
 
   return new Map(rows.map((row) => [Number(row.ano), toAreas(row)]));
+};
+
+// INTENTIONAL: `asd_pab` é "Sim" ou vazio (não "Não") na view (gamma,
+// 04/12/2026); só "Sim" conta.
+const loadTerritorio = async (
+  query: SqlQuery,
+  filters: TerritorialFilters,
+): Promise<AridezTerritorio | null> => {
+  const where = buildTerritorialWhere(filters, {
+    byYear: true,
+    byMunicipality: true,
+  });
+  const [row] = await query<{
+    area: NumericCell;
+    municipios: NumericCell;
+    pab: NumericCell;
+  }>(
+    `SELECT SUM(territorio) AS area, COUNT(*) AS municipios,
+       COUNT(*) FILTER (WHERE asd_pab = 'Sim') AS pab
+     FROM (SELECT DISTINCT cd_mun, territorio, asd_pab
+       FROM ${ARIDEZ_VIEW} WHERE ${where.sql}) territorios`,
+    where.params,
+  );
+  const municipios = toNumber(row?.municipios ?? null);
+
+  if (!municipios) return null;
+
+  return {
+    areaKm2: toNumber(row.area),
+    municipios,
+    municipiosPab: toNumber(row.pab),
+  };
 };
 
 const areasOrNull = (byYear: Map<number, AridezAreas>, ano: number) => {
@@ -188,10 +232,11 @@ export const loadAridezPanel = async (
   );
   const { filters } = selection;
   const byTerritory = loadMunicipios(query, filters);
-  const [byYear, porMunicipio, mapa] = await Promise.all([
+  const [byYear, porMunicipio, mapa, territorio] = await Promise.all([
     loadAreasByYear(query, filters),
     byTerritory,
     loadMapa(query, filters, byTerritory),
+    loadTerritorio(query, filters),
   ]);
 
   return {
@@ -200,5 +245,6 @@ export const loadAridezPanel = async (
     baseAreas: areasOrNull(byYear, ARIDEZ_BASE_YEAR),
     porMunicipio,
     mapa,
+    territorio,
   };
 };

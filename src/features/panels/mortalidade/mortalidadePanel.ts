@@ -29,7 +29,9 @@ export type MortalidadeResumo = {
   taxa: number | null;
 };
 
-export type MortalidadeAno = { ano: number; taxa: number | null };
+// As contagens de cada ano vão junto da taxa: o "Veja análise" cita as de
+// 2010, o início da série.
+export type MortalidadeAno = MortalidadeResumo & { ano: number };
 export type MortalidadeEstado = { uf: string; obitos: number };
 
 // As contagens ficam junto da taxa: a taxa de um estado sai da soma delas
@@ -119,10 +121,17 @@ const loadSerie = async (query: SqlQuery, filters: TerritorialFilters) => {
     where.params,
   );
 
-  return rows.map((row) => ({
-    ano: Number(row.ano),
-    taxa: taxaMortalidadeInfantil(toNumber(row.obitos), toNumber(row.nascidos)),
-  }));
+  return rows.map((row) => {
+    const nascidos = toNumber(row.nascidos);
+    const obitos = toNumber(row.obitos);
+
+    return {
+      ano: Number(row.ano),
+      nascidos,
+      obitos,
+      taxa: taxaMortalidadeInfantil(obitos, nascidos),
+    };
+  });
 };
 
 // Do maior para o menor número de óbitos, como no Figma (BA, PE, MA...).

@@ -58,8 +58,8 @@ const PANEL: MortalidadePanelData = {
   municipios: [{ cdMun: "2510659", nome: "Parari (PB)" }],
   resumo: { nascidos: 679235, obitos: 8907, taxa: 8907 / 679.235 },
   serie: [
-    { ano: 2010, taxa: 13098 / 841.14 },
-    { ano: 2025, taxa: 8907 / 679.235 },
+    { ano: 2010, nascidos: 841140, obitos: 13098, taxa: 13098 / 841.14 },
+    { ano: 2025, nascidos: 679235, obitos: 8907, taxa: 8907 / 679.235 },
   ],
   estados: [
     { uf: "BA", obitos: 2335 },

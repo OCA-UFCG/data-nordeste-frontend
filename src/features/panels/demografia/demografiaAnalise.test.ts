@@ -70,50 +70,93 @@ describe("formatShare", () => {
 });
 
 describe("buildDemografiaAnalise", () => {
-  const region = (code: string, value: number) => ({
-    code,
-    name: code,
-    uf: "PB",
-    value,
-  });
-  const panel = {
-    filters: { ano: 2022, area: "nordeste" as const },
-    corRaca: NORDESTE_2022,
-    corRacaAnterior: { ano: 2010, corRaca: NORDESTE_2010 },
-    mapa: [region("a", 419_379), region("b", 67_259), region("c", 3_000)],
+  // Gamma, 04/12/2026 (vw_demografia_geral = final_demografia, 0 diferenças).
+  const serie = (values: [number, number, number]) =>
+    ["2000", "2010", "2022"].map((label, index) => ({
+      label,
+      value: values[index],
+    }));
+  const PERNAMBUCO = {
+    serie: serie([7_918_344, 8_796_448, 9_058_931]),
+    censosIncompletos: [],
+    filters: { ano: 2022, area: "nordeste" as const, uf: ["PE"] },
   };
 
-  it("joins the race reading and lists the municipalities by size", () => {
-    const analise = buildDemografiaAnalise(panel, "Nordeste");
+  it("follows the model for one municipality", () => {
+    const analise = buildDemografiaAnalise({
+      data: {
+        serie: serie([88_320, 104_047, 106_550]),
+        censosIncompletos: [],
+        filters: { ano: 2010, area: "nordeste", mun: ["2100055"] },
+      },
+      place: "Açailândia (MA)",
+      placeFull: "Nordeste · Açailândia (MA)",
+    });
 
-    expect(analise?.blocks[0].text).toBe(
-      describeCorRaca(NORDESTE_2022, panel.corRacaAnterior).join(" "),
-    );
-    expect(analise?.blocks[1].items).toEqual([
-      "Pequeno porte (até 50 mil hab.): 1 município.",
-      "Médio porte (50 mil - 100 mil hab.): 1 município.",
-      "Grande porte (acima de 100 mil hab.): 1 município.",
+    expect(analise?.blocks).toEqual([
+      {
+        title: "Panorama",
+        text: "No Censo de 2022, a população residente de Açailândia (MA) foi de 106.550. Nos censos anteriores, o total registrado foi de 104.047 em 2010 e de 88.320 em 2000.",
+      },
+      {
+        title: "Trajetória da população",
+        text: "Os três censos permitem acompanhar a trajetória da população residente ao longo de duas décadas, informação de base para o planejamento de serviços e políticas públicas.",
+      },
     ]);
     expect(analise?.footnote).toBe(
-      "Texto gerado conforme os filtros: Nordeste · 2022.",
+      "Texto gerado conforme os filtros aplicados: Nordeste · Açailândia (MA).",
     );
   });
 
-  it("has no text without declared race", () => {
-    expect(buildDemografiaAnalise({ ...panel, corRaca: [] }, "Nordeste")).toBe(
-      null,
+  it("names a larger selection as the selected area", () => {
+    const analise = buildDemografiaAnalise({
+      data: PERNAMBUCO,
+      place: "Pernambuco",
+      placeFull: "Nordeste · Pernambuco",
+    });
+
+    expect(analise?.blocks[0].text).toBe(
+      "No Censo de 2022, a população residente do recorte selecionado (Pernambuco) foi de 9.058.931. Nos censos anteriores, o total registrado foi de 8.796.448 em 2010 e de 7.918.344 em 2000.",
     );
   });
 
-  it("filters by mun and omits sizes with no municipality", () => {
-    const panelWithMun = {
-      ...panel,
-      filters: { ano: 2022, area: "nordeste" as const, mun: ["a"] },
-    };
-    const analise = buildDemografiaAnalise(panelWithMun, "Campina Grande (PB)");
+  it("drops 2000 when municipalities of the selection were created later", () => {
+    const analise = buildDemografiaAnalise({
+      data: {
+        serie: serie([47_741_711, 53_081_950, 54_658_515]),
+        censosIncompletos: [2000],
+        filters: { ano: 2022, area: "nordeste" },
+      },
+      place: "Nordeste",
+      placeFull: "Nordeste",
+    });
 
-    expect(analise?.blocks[1].items).toEqual([
-      "Grande porte (acima de 100 mil hab.): 1 município.",
+    expect(analise?.blocks.map((block) => block.text)).toEqual([
+      "No Censo de 2022, a população residente do recorte selecionado (Nordeste) foi de 54.658.515. No censo anterior, o total registrado foi de 53.081.950 em 2010.",
+      "Os dois censos permitem acompanhar a trajetória da população residente ao longo de pouco mais de uma década, informação de base para o planejamento de serviços e políticas públicas.",
     ]);
+  });
+
+  it("keeps only 2022 for a municipality without earlier censuses", () => {
+    const analise = buildDemografiaAnalise({
+      data: { ...PERNAMBUCO, serie: [{ label: "2022", value: 9_058_931 }] },
+      place: "Pernambuco",
+      placeFull: "Nordeste · Pernambuco",
+    });
+
+    expect(analise?.blocks).toHaveLength(1);
+    expect(analise?.blocks[0].text).toBe(
+      "No Censo de 2022, a população residente do recorte selecionado (Pernambuco) foi de 9.058.931.",
+    );
+  });
+
+  it("has no text without the 2022 census", () => {
+    const analise = buildDemografiaAnalise({
+      data: { ...PERNAMBUCO, serie: [] },
+      place: "Pernambuco",
+      placeFull: "Nordeste · Pernambuco",
+    });
+
+    expect(analise).toBeNull();
   });
 });

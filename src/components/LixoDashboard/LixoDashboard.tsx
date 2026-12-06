@@ -30,7 +30,8 @@ import {
 } from "@/features/panels/lixo/lixoCardState";
 import type { LixoPanelData } from "@/features/panels/lixo/lixoPanel";
 import { LIXO_YEARS } from "@/features/panels/lixo/lixoRows";
-import { listYears, withYear } from "@/features/panels/territorialFilters";
+import { listYears } from "@/features/panels/territorialFilters";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import {
   describeDefaultPlaceLabel,
   describeTerritorialPlace,
@@ -105,7 +106,6 @@ export const LixoDashboard = ({
     updatedAt,
   });
   const showEmpty = !failed && !loading && data.totais.total === 0;
-  const placeWithYear = withYear(grids.place, data.filters.ano);
 
   return (
     <ProtoToneContext.Provider value="infra">
@@ -127,7 +127,15 @@ export const LixoDashboard = ({
       >
         <div className="mb-6 max-[700px]:mb-4">
           <ProtoVejaMais
-            analysis={showEmpty ? null : buildLixoAnalise(data, placeWithYear)}
+            analysis={
+              showEmpty
+                ? null
+                : buildLixoAnalise({
+                    data,
+                    place: describeSelectedTerritory(data),
+                    placeFull: grids.place,
+                  })
+            }
             state={grids.states.bigNumbers}
           />
         </div>

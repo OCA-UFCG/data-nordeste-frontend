@@ -29,6 +29,7 @@ const FIXTURE: DemografiaPanelData = {
   corRacaAnterior: null,
   piramide: PIRAMIDE,
   mapa: [],
+  censosIncompletos: [],
 };
 
 const props: PerfilCardProps = {
