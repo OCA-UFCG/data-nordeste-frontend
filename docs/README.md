@@ -1720,6 +1720,45 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   2.938.269.285 in the Power BI, which has data up to October). That is the
   data load, not the panel.
 
+## Trade Balance Panel Demo (`/demo/exportacao-importacao`)
+
+- "Exportação vs. Importação": section `balanca` of the navigable prototype
+  ("Painéis · Protótipo navegável · Data Nordeste", 09/11/2026). Code:
+  `features/panels/balanca/` and `components/BalancaDashboard/`. Tone `pib`,
+  icon `usd`. No Power BI panel to replace.
+- Data: the same matview as the export panel
+  (`relatorios_auto.mv_comex_municipal_mensal`, which already has
+  `tipo_operacao = 'Importação'` rows), one row per group with
+  `SUM(fob) FILTER (WHERE tipo = …)`. `COMEX_MATVIEW` and `COMEX_ANO_MES` are
+  exported from `exportacaoRows.ts` so the index expression lives in one
+  place. Year and month options come from `loadExportacaoPeriodos` (both
+  operations share the load). Checked on gamma 04/12/2026: Nordeste annual
+  totals match the prototype (2010: 14,41 / 17,60 bi; 2025: 24,78 / 27,28 bi).
+- Filters: Ano, Mês, Área, Estado, Município (`BalancaFilters` = export
+  filters without Seção and tabs; parse/URL reuse the export functions).
+  `ProtoMesField` is the shared Mês field (month helpers in
+  `features/panels/periodoMensal.ts`).
+- Cards: saldo and corrente comercial of the month (big numbers), municipal
+  map of corrente (exp + imp, whole Sudene area, export map classes), and in
+  pairs saldo and corrente by month (selected year) and by year (all years,
+  the last one "até <mês>"). Charts use `ProtoStackedColumnChart`
+  (`stackedColumnChart.ts`): negative bars below zero, stacked series.
+- The annual series scans the whole matview; cold it can pass gamma's 15 s
+  `statement_timeout`, so it goes through `loadOptionalCard` (shared with the
+  export panel): only the annual cards show "Tentar de novo".
+- Contentful: no "panels" entry yet. `BALANCA_PANEL_ID`
+  (`exportacao_importacao`) and the `/data-panel/exportacao_importacao` link
+  in `EXPERIMENTAL_PANELS` are placeholders; without the entry the page uses
+  the prototype texts and shows no related panels.
+- "Veja análise": the data team's template (`impexp_completa`, 04/12/2026)
+  in `balancaAnalise.ts`: exports, imports and saldo of the **selected year**
+  (the template sums `co_ano`; the Mês filter does not change it), the
+  current year as "Em 2026 (até agosto)", "o recorte selecionado (X)" outside
+  a single municipality, and "um déficit"/"um superávit" after the saldo.
+  Differences recorded in `~/oca/vejaanalise_mudancas.md` (item 18).
+- "i" texts: section "17) Exportação vs. Importação" of the "Texto base (i)
+  painéis 2.0" Google Doc (version of 04/12/2026), in `BALANCA_INFO`.
+
 ## CAGED Panel Demo (`/demo/caged`)
 
 - Replaces the Power BI `caged` panel (Contentful entry `caged`, "Painel de
@@ -1742,11 +1781,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   exist there. `eco_caged.vw_caged_setor` (year × month × municipality ×
   CNAE section, with `nm_setor`) feeds Visão Geral, the Setor columns and the
   Demografia map; `vw_caged_perfil` (`dimensao` sexo / escolaridade /
-  faixa_etaria / raca_cor) feeds the Demografia numbers and bars;
+  faixa*etaria / raca_cor) feeds the Demografia numbers and bars;
   `vw_caged_ocupacao` (CBO) feeds the occupations ranking. Each view is a
   `UNION ALL` of one materialized view per year. Never read the microdata
-  (`tb_caged_catalogo`, `mvw_caged_<ano>`): they pass the 15 s
-  `statement_timeout`. Warm queries take 30–300 ms.
+  (`tb_caged_catalogo`, `mvw_caged*<ano>`): they pass the 15 s
+`statement_timeout`. Warm queries take 30–300 ms.
 - PERF trap (measured 05/12/2026): the gamma disk reads cold pages at ~4 MB/s.
   The occupations ranking over a **whole year** of the Nordeste read ~115 MB
   and took 31 s cold (300 ms warm), so the card queries **the month only**

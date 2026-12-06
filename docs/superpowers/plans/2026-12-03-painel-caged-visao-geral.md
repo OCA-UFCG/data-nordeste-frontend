@@ -39,7 +39,7 @@ Library, `pg` via `queryDataDb`.
 - Percentuais com duas casas (`formatPercent(v, 2)` → "28,01%"); contagens
   com `formatNumber` → "352.116".
 - "Veja análise": `analysis={null}`, `emptyText="A análise deste painel ainda
-  está em preparação."`.
+está em preparação."`.
 - Sem a linha "Fonte dos dados" na página; fonte só no cartaz
   (`CAGED_SOURCE`) e no "Saiba mais".
 - Código: funções de 4–20 linhas, arquivos < 500 linhas, imports `@/`,
@@ -68,12 +68,14 @@ Library, `pg` via `queryDataDb`.
 Move, sem mudar comportamento, o que é de mês e não de exportação.
 
 **Files:**
+
 - Create: `src/features/panels/periodoMensal.ts`, `src/features/panels/periodoMensal.test.ts`
 - Create: `src/components/ProtoPanel/ProtoMesField.tsx`
 - Modify: `src/features/panels/exportacao/exportacaoFilters.ts`, `exportacaoPeriodos.ts`, `exportacaoRows.ts` (`anoMes`), seus testes
 - Modify: `src/components/ExportacaoDashboard/ExportacaoFilterBar.tsx` (troca o `MesField` local), `ExportacaoSeriesCards.tsx` (`MES_CURTO`, `describeMeses`), e os demais importadores (`grep -rln "ExportacaoPeriodos\|mesesDoAno\|describeMesAno\|mesLabel\|\bMESES\b\|periodosDe\|anoMes" src`)
 
 **Interfaces:**
+
 - Produces (`periodoMensal.ts`):
   - `type PeriodosMensais = { anos: number[]; meses: Record<number, number[]> }` (substitui `ExportacaoPeriodos` em todos os usos; sem alias)
   - `MESES` (os doze, minúsculos), `mesLabel(mes): string` ("Agosto"), `mesCurto(mes): string` ("Ago"), `describeMesAno(mes, ano): string` ("agosto de 2026"), `describeMeses(meses: readonly number[], ano): string` ("janeiro a agosto de 2026")
@@ -90,9 +92,11 @@ Move, sem mudar comportamento, o que é de mês e não de exportação.
 ### Task 2: Colunas e eixo com valores negativos
 
 **Files:**
+
 - Modify: `src/features/panels/zeroAxis.ts` (+ teste), `src/features/panels/categoryAxis.ts` (+ teste), `src/features/panels/columnChart.ts` (+ teste), `src/components/ProtoPanel/ProtoColumnChart.tsx` (+ teste)
 
 **Interfaces:**
+
 - Produces: `buildSignedAxis(lowest: number, highest: number): ZeroAxis & { min: number }` em `zeroAxis.ts`. Com `lowest >= 0`, devolve `{ ...buildZeroAxis(highest), min: 0 }` (mesmos ticks). Com negativo: passo `roundStep((highest - lowest) / 4)`, `min = -ceil(-lowest / passo) * passo`, `max = ceil(highest / passo) * passo` (mínimo um passo acima de zero), ticks de `min` a `max` por passo (pode dar 5 intervalos), com `dropFloatNoise`.
 - Produces: `CategoryAxisInput.lowest?: number` (padrão 0) e `lowestPlottedValue(values: readonly (number | null)[]): number` (min com 0) em `categoryAxis.ts`; `y` mapeia `[min, max]`; `base = y(0)`.
 - Produces: `ColumnRect` de valor negativo começa em `y(0)` e desce (`y = y(0)`, `height = y(v) - y(0)`); `ColumnRect` ganha `negative: boolean`.
@@ -112,9 +116,11 @@ Move, sem mudar comportamento, o que é de mês e não de exportação.
 ### Task 3: Barras horizontais com valores negativos
 
 **Files:**
+
 - Modify: `src/features/panels/hbarChart.ts` (+ teste), `src/components/ProtoPanel/ProtoHBarChart.tsx` (+ teste em `ProtoCharts.test.tsx`)
 
 **Interfaces:**
+
 - Consumes: `buildSignedAxis` (Task 2).
 - Produces: com algum `value < 0` e escala linear, `hbarScale` usa `buildSignedAxis(lowest, highest)`, reserva `valueRoom` também à esquerda do trilho, e cada linha vai de `xOf(0)` a `xOf(value)`. `HBarGeometry` ganha `zeroX: number` e `valueAnchor: "start" | "end"`; negativa: `barX = xOf(value)`, `barWidth = xOf(0) - xOf(value)`, `valueX = barX - 6`, `valueAnchor = "end"`. Sem negativos (ou com `scale: "log"`), geometria idêntica à de hoje, com `zeroX = barX` e `valueAnchor = "start"`.
 - Produces: `ProtoHBarChart` usa `textAnchor={row.valueAnchor}` no valor e, havendo negativo, desenha uma linha vertical em `zeroX` (cor `AXIS_COLOR` de `chartBase.ts`).
@@ -129,9 +135,11 @@ Move, sem mudar comportamento, o que é de mês e não de exportação.
 ### Task 4: Filtros e períodos do CAGED
 
 **Files:**
+
 - Create: `src/features/panels/caged/cagedFilters.ts` (+ teste), `src/features/panels/caged/cagedPeriodos.ts` (+ teste)
 
 **Interfaces:**
+
 - Consumes: `periodoMensal.ts` (Task 1), `parseTerritorialFilters`, `buildTerritorialSearch`, `firstValue` de `territorialFilters.ts`.
 - Produces (`cagedFilters.ts`):
   - `CAGED_VISOES = [{ key: "geral", label: "Visão Geral" }, { key: "setor", label: "Setor" }, { key: "demografia", label: "Demografia" }] as const`; `type CagedVisao`
@@ -152,9 +160,11 @@ Move, sem mudar comportamento, o que é de mês e não de exportação.
 ### Task 5: SQL e carga da Visão Geral
 
 **Files:**
+
 - Create: `src/features/panels/caged/cagedRows.ts` (+ teste), `src/features/panels/caged/cagedPanel.ts` (+ teste)
 
 **Interfaces:**
+
 - Consumes: Task 4; `buildTerritorialWhere`, `resolveTerritorialSelection`, `toNumber`, `SqlQuery`.
 - Produces (`cagedRows.ts`):
   - `CAGED_ROWS`: subconsulta `(SELECT s.ano, s.co_mes AS mes, s.cd_mun::text AS cd_mun, s.sigla_uf, e.no_uf AS estado_uf, s.ne AS nordeste, s.semi_21 AS semiarido, s.caat_25 AS caatinga, s.ass_21 AS sudene, s.admissoes, s.desligamentos, s.saldo FROM eco_caged.vw_caged_setor s JOIN eco_comercio_exterior.estados e ON e.sg_uf_mun = s.sigla_uf) AS caged`, com o comentário `IMPORTANT:` sobre `ass_21`.
@@ -167,6 +177,7 @@ Move, sem mudar comportamento, o que é de mês e não de exportação.
   - `type CagedPanelData = Omit<TerritorialSelection, "filters"> & { filters: CagedFilters; periodos: PeriodosMensais; geral: CagedGeral }`
   - `loadCagedPanel(query, requested: CagedFilters, periodos): Promise<CagedPanelData>` e `emptyCagedPanel(filters, periodos): CagedPanelData`.
 - Três consultas, em paralelo depois do `resolveTerritorialSelection`:
+
   1. série: `GROUP BY mes` no ano, com UF e município;
   2. dezembro anterior: `SUM(saldo)` em `anoMes(ano - 1, 12)` com UF e município, só se `periodos.meses[ano - 1]` tem 12 (senão `null`, sem consulta);
   3. estados: `GROUP BY sigla_uf, estado_uf` no mês, **sem** UF e sem município (a soma vira `saldoArea`; depois filtra pelas UFs pedidas).
@@ -184,9 +195,11 @@ Move, sem mudar comportamento, o que é de mês e não de exportação.
 ### Task 6: Números, percentuais e estado dos cards
 
 **Files:**
+
 - Create: `src/features/panels/caged/cagedIndicadores.ts` (+ teste), `src/features/panels/caged/cagedCardState.ts` (+ teste)
 
 **Interfaces:**
+
 - Consumes: `CagedGeral`, `CagedEstado`, `CagedFilters` (Tasks 4–5); `resolveDependentCardStates`, `PanelCardState`.
 - Produces (`cagedIndicadores.ts`):
   - `type CagedNumeros = { admissoes: number; desligamentos: number; saldo: number; participacao: number | null; variacao: number | null }`
@@ -211,12 +224,15 @@ Move, sem mudar comportamento, o que é de mês e não de exportação.
 ### Task 7: Cards da Visão Geral
 
 **Files:**
+
 - Create: `src/components/CagedDashboard/cagedTexts.ts`, `cagedTheme.ts`, `CagedBigNumbers.tsx`, `CagedEstadosCards.tsx`, `CagedSeriesCards.tsx`, `CagedViews.tsx`, `CagedViews.test.tsx`
 - Modify: `src/components/ProtoPanel/ProtoIcon.tsx` (cinco ícones)
 
 **Interfaces:**
+
 - Consumes: Tasks 1–6; `ProtoStatCards` (`variant="row"`), `ProtoCard`, `ProtoCardInfo`, `ProtoCardMenu`, `ProtoHBarChart`, `ProtoLineChart`, `ProtoColumnChart`, `ProtoCardNotice`, `useSvgChart`.
 - Produces:
+
   - `cagedTexts.ts`: `CAGED_PANEL_ID = "caged"`, `CAGED_TITLE = "Cadastro Geral de Empregados e Desempregados (CAGED)"`, `CAGED_LEAD`, `CAGED_MACROTHEME = "Economia e Renda"`, `CAGED_SOURCE = "Fonte: Ministério do Trabalho e Emprego (MTE) · Data Nordeste"`, `CAGED_SAIBA_MAIS_TITLE = "Saiba mais sobre o CAGED"`, `CAGED_SAIBA_MAIS_SUMMARY`, `CAGED_SAIBA_MAIS_PARAGRAPHS`, `CAGED_CARD_TITLES`, `CAGED_INFO`, `CAGED_VALUE_LABEL = "Saldo de empregos"`, `CAGED_EM_PREPARACAO`. Textos literais do protótipo (`cgContent`, `CG_BN`, `renderCg`; ver a spec).
   - `cagedTheme.ts`: `CAGED_ICON: ProtoIconName = "usd"`, `CAGED_COLORS = { positivo, negativo, saldo, admissoes, desligamentos }` (Global Constraints), `corDoSaldo(value): string`.
   - Ícones novos no `PATHS_24`, com os traços do protótipo (números com zeros à direita limpos, `2.600` → `2.6`): `cagedAdmissoes` (`cgbag`), `cagedDesligamentos` (`cgdoc`), `cagedSaldo` (`cgbal`), `cagedParticipacao` (`cgbox`), `cagedVariacao` (`cgcal`). O `protoIconMarkup.test.ts` precisa continuar verde.
@@ -237,9 +253,11 @@ Move, sem mudar comportamento, o que é de mês e não de exportação.
 ### Task 8: Dashboard, barra de filtros e abas
 
 **Files:**
+
 - Create: `src/components/CagedDashboard/useCagedDashboard.ts`, `CagedFilterBar.tsx`, `CagedDashboard.tsx`, `CagedDashboard.test.tsx`
 
 **Interfaces:**
+
 - Consumes: Tasks 1–7; `ProtoViewBar`, `ProtoTerritorialFilters` (`extraFields.afterYear` com `ProtoMesField`), `usePanelNavigation`, `usePendingFilters`, `useProtoRetry`, `useProtoSticky`, `useProtoCardMenuValue`, `ProtoVejaMais`.
 - Produces: `useCagedDashboard(data, failed, loading)` → `{ tab, selectTab, selection, states, retry, pathname, share, changeFilters, changeTerritorial, reset }` (mesma forma do `useExportacaoDashboard`, sem seção); `type CagedDashboardModel`; `<CagedFilterBar data dashboard top stuck barRef />`; `<CagedDashboard data failed? loading? catalogHref macroTheme? updatedAt? />` com `ProtoToneContext` `pib`, `ProtoViewBar` com `CAGED_VISOES`, a barra, "Veja análise" (`analysis={null}` + `emptyText`), o painel da aba (`geral` → `CagedGeralView`; recorte vazio → aviso com "Ver Nordeste · agosto de 2026" que chama `reset`; `setor`/`demografia` → `CagedEmPreparacaoView`) e o botão do catálogo. Chips extras do menu: `["Mês: <mês>"]`.
 
@@ -254,10 +272,12 @@ Move, sem mudar comportamento, o que é de mês e não de exportação.
 ### Task 9: Rota, lista de demos, documentação e conferência
 
 **Files:**
+
 - Create: `src/app/demo/caged/page.tsx`, `src/app/demo/caged/loading.tsx`
 - Modify: `src/features/experimental/panels.ts` (+ `panels.test.ts` se ele listar as entradas), `docs/README.md`
 
 **Interfaces:**
+
 - Consumes: tudo acima; `ProtoCover` (`tone="pib"`, `icon={CAGED_ICON}`), `ProtoSaibaMais`, `RelatedPanelsSection`, `loadDemoPanelContent`, `queryDataDb`.
 - Produces: página no formato de `src/app/demo/exportacao/page.tsx` (`force-dynamic`, `robots: { index: false, follow: false }`, `loadCagedPeriodos` → `parseCagedFilters` → `loadCagedPanel`; erro → `console.error` com `event: "caged_demo_query_failed"` e `emptyCagedPanel` com `CAGED_FALLBACK_PERIODOS`); `loading.tsx` com `allCagedCards("loading")`; entrada `{ link: "/data-panel/caged", href: "/demo/caged" }` depois da Exportação.
 

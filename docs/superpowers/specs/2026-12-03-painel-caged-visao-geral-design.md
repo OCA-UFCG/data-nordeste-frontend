@@ -123,7 +123,7 @@ com índice único começando por `(ano, co_mes)`).
   `nordeste`/`semiarido`/`caatinga`/`sudene` e compara `cd_mun` com texto,
   então as consultas leem de uma subconsulta com alias, como o painel de
   Saúde: `ne AS nordeste, semi_21 AS semiarido, caat_25 AS caatinga,
-  ass_21 AS sudene, cd_mun::text AS cd_mun`. IMPORTANT: é `ass_21` (com dois
+ass_21 AS sudene, cd_mun::text AS cd_mun`. IMPORTANT: é `ass_21` (com dois
   "s"), não o `aas_21` de outras views.
 - **Município:** `cd_mun` é o código IBGE de 7 dígitos (2100055 a 3205176,
   conferido em 03/12), o mesmo que os outros painéis põem em `?mun=`.
@@ -148,11 +148,11 @@ com índice único começando por `(ano, co_mes)`).
 
 Todas filtram pelo recorte territorial (`buildTerritorialWhere`).
 
-| Consulta | Recorte de tempo | Usa |
-|---|---|---|
-| Série mensal: `SUM(admissoes)`, `SUM(desligamentos)`, `SUM(saldo)` por `co_mes` | ano filtrado, todos os meses com dado | linhas, colunas e números |
-| Saldo de dezembro do ano anterior | `ano - 1`, `co_mes = 12` | variação de janeiro |
-| Saldo por UF | ano e mês filtrados, **sem** o filtro de município | os dois rankings |
+| Consulta                                                                        | Recorte de tempo                                   | Usa                       |
+| ------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------- |
+| Série mensal: `SUM(admissoes)`, `SUM(desligamentos)`, `SUM(saldo)` por `co_mes` | ano filtrado, todos os meses com dado              | linhas, colunas e números |
+| Saldo de dezembro do ano anterior                                               | `ano - 1`, `co_mes = 12`                           | variação de janeiro       |
+| Saldo por UF                                                                    | ano e mês filtrados, **sem** o filtro de município | os dois rankings          |
 
 Os cinco números saem da série mensal, sem consulta própria.
 
@@ -207,7 +207,7 @@ Textos de título e "i" de cada card: os do protótipo (`renderCg`).
   - participação no acumulado do ano: "—" quando o acumulado é ≤ 0;
   - variação mensal: "—" quando o mês anterior é 0 ou não existe (janeiro de
     2025). Com mês anterior negativo, o divisor é o valor absoluto.
-  Vira teste de regressão com os números de dezembro de 2025.
+    Vira teste de regressão com os números de dezembro de 2025.
 - **Recorte sem movimentação** (município pequeno num mês parado): o aviso
   com atalho para o padrão no lugar dos cards, como o `EmptyNotice` da
   Exportação.
