@@ -15,6 +15,15 @@ export const formatDolares = (value: number, reference = value): string =>
   `$${capitalizeScale(formatNumberCompact(value, 2, reference))}`;
 
 /**
+ * Valor FOB por extenso, em dólares inteiros, como no exemplo do modelo do
+ * "Veja análise".
+ *
+ * @example formatUsdExtenso(33_224_293.4) // "US$ 33.224.293"
+ */
+export const formatUsdExtenso = (value: number): string =>
+  `US$ ${formatNumber(Math.round(value))}`;
+
+/**
  * Peso líquido compacto, sem unidade (o título do card diz "Kg").
  *
  * @example formatQuilos(3_850_275_751) // "3,85 Bi"
