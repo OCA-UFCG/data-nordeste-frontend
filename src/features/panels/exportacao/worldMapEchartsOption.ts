@@ -12,9 +12,11 @@ import {
 } from "@/features/panels/exportacao/worldMapItems";
 import type { ChartOption } from "@/lib/echarts";
 
-// LEGACY: o primeiro mapa-múndi do painel (ECharts, plano lon/lat). Fica como
-// "Antigo mapa" ao lado de "Mapa" e "Globo" (d3-geo) só para a equipe
-// comparar; quando escolherem, apague este arquivo e a opção no card.
+// O "Mapa" do card de destino das exportações: plano lon/lat no ECharts. A
+// equipe comparou com um Equal Earth no d3-geo (06/12/2026) e ficou com este,
+// ao lado do "Globo" (worldProjection.ts). O plano lon/lat liga os pontos em
+// linha reta: a malha não pode ter anel que salte o antimeridiano (ver
+// WORLD_MESH_URL).
 
 export type WorldMapConfig = {
   mapName: string;
