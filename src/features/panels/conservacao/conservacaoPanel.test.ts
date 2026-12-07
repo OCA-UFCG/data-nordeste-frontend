@@ -78,6 +78,11 @@ class ConservacaoDatabaseFake {
       ],
       plano: [{ sim: "140", nao: "473", sem_info: "125" }],
       grupos: GRUPOS,
+      manejo: [{ integral: "168", sustentavel: "570" }],
+      nomes: [
+        { nm_uc: "Parque Natural Municipal do Recife" },
+        { nm_uc: "Área de Proteção Ambiental de Guadalupe" },
+      ],
       anos: [{ ano: 2025 }, { ano: 1947 }, { ano: 1946 }],
     };
     const tag = Object.keys(rows).find((key) =>
@@ -236,6 +241,30 @@ describe("loadConservacaoPanel", () => {
     });
     expect(panel.ufs).toEqual([{ sigla: "PE", nome: "Pernambuco" }]);
     expect(db.callFor("resumo").params).toContain("PE");
+  });
+
+  it("conta as UCs distintas de cada grupo de manejo", async () => {
+    const { db, panel } = await load();
+
+    expect(panel.manejo).toEqual({ integral: 168, sustentavel: 570 });
+    expect(db.callFor("manejo").sql).toContain("FROM ucs");
+  });
+
+  it("lista os nomes das UCs em ordem alfabética com um município", async () => {
+    const { db, panel } = await load({ ...NORDESTE, mun: ["2611606"] });
+
+    expect(panel.nomes).toEqual([
+      "Área de Proteção Ambiental de Guadalupe",
+      "Parque Natural Municipal do Recife",
+    ]);
+    expect(db.callFor("nomes").sql).toContain("FROM ucs");
+  });
+
+  it("não busca os nomes sem um município só", async () => {
+    const { db, panel } = await load();
+
+    expect(panel.nomes).toEqual([]);
+    expect(() => db.callFor("nomes")).toThrow();
   });
 });
 

@@ -4,7 +4,6 @@ import { ConservacaoDashboard } from "@/components/ConservacaoDashboard/Conserva
 import {
   CONSERVACAO_CARD_INFO,
   CONSERVACAO_CARD_TITLES,
-  CONSERVACAO_VEJA_ANALISE_EMPTY,
 } from "@/components/ConservacaoDashboard/conservacaoTexts";
 import {
   stubChartWidth,
@@ -44,6 +43,8 @@ const PANEL: ConservacaoPanelData = {
   plano: { sim: 140, nao: 473, semInfo: 125 },
   integral: [{ label: "Parque", areaHa: 3782170.88 }],
   sustentavel: [{ label: "Área de Proteção Ambiental", areaHa: 18265765.63 }],
+  manejo: { integral: 168, sustentavel: 570 },
+  nomes: [],
 };
 
 const renderPanel = (data: ConservacaoPanelData = PANEL, failed = false) =>
@@ -116,13 +117,13 @@ describe("ConservacaoDashboard", () => {
     expect(screen.queryByText(CONSERVACAO_CARD_TITLES.plano.title)).toBeNull();
   });
 
-  it("Veja análise abre com o texto em preparação", () => {
+  it("Veja análise abre com o texto do recorte", () => {
     renderPanel();
 
     fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
 
     expect(
-      screen.getByText(CONSERVACAO_VEJA_ANALISE_EMPTY),
+      screen.getByText(/no recorte selecionado \(Nordeste\): 738\./),
     ).toBeInTheDocument();
   });
 

@@ -74,7 +74,3 @@ export const CONSERVACAO_PLANO_LABELS = {
   nao: "Não",
   semInfo: "Sem informação",
 } as const;
-
-// INTENTIONAL: o "Veja análise" entra sem texto (decisão de 02/12/2026).
-export const CONSERVACAO_VEJA_ANALISE_EMPTY =
-  "A análise deste painel ainda está em preparação.";
