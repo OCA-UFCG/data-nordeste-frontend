@@ -57,7 +57,11 @@ const loadMapa = async (
   query: SqlQuery,
   filters: FneFilters,
 ): Promise<FneMapRegion[]> => {
-  const where = buildFneWhere(filters, { byUf: true, byMunicipality: false });
+  // INTENTIONAL: sem o Estado. O PanelMap cobre de cinza o que está fora do
+  // estado escolhido; com os números de todos, afastar o zoom mostra a área
+  // inteira pintada, como nos outros painéis. Semiárido e Bioma continuam: o
+  // município fora deles fica "sem dado".
+  const where = buildFneWhere(filters, { byUf: false, byMunicipality: false });
   const rows = await query<{
     cd_mun: number;
     nm_mun: string;

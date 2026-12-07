@@ -9,7 +9,8 @@ import {
   FneRideCard,
 } from "@/components/FneDashboard/FneCharts";
 import { FneHighlights } from "@/components/FneDashboard/FneHighlights";
-import { FneMap, useFneMapHighlight } from "@/components/FneDashboard/FneMap";
+import { useFneMapHighlight } from "@/components/FneDashboard/FneMap";
+import { FneMapaCard } from "@/components/FneDashboard/FneMapaCard";
 import { HighlightCard } from "@/components/Panel/cards/HighlightCards";
 import type { KpiItem } from "@/components/Panel/cards/KpiCards";
 import { PanelCarousel } from "@/components/Panel/layout/PanelCarousel";
@@ -119,12 +120,13 @@ export const FneOverview = ({
       </PanelCarousel>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[minmax(20rem,auto)_minmax(20rem,auto)]">
         <Cell className="lg:row-span-2 lg:h-0 lg:min-h-full">
-          <FneMap
-            data={data}
+          <FneMapaCard
+            mapa={data.mapa}
             visao={visao}
-            highlight={highlight}
-            onSelectAno={(ano) => onChange({ ...filters, ano })}
-            onSelectMunicipality={toggleMunicipality}
+            selection={filters}
+            onFiltersChange={onChange}
+            state="ok"
+            onRetry={() => onChange(filters)}
           />
         </Cell>
         <Cell>
