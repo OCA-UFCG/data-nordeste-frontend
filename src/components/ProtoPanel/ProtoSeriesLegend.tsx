@@ -37,12 +37,19 @@ export const ProtoSeriesLegend = <Key extends string>({
   series,
   hidden,
   onToggle,
+  centered = false,
 }: {
   series: readonly ProtoLegendSeries<Key>[];
   hidden: Set<Key>;
   onToggle: (key: Key) => void;
+
+  // Centralizada (legenda embaixo do gráfico, como no Figma do Nível de
+  // Instrução). Sem ela, alinhada à esquerda, como nos outros painéis.
+  centered?: boolean;
 }) => (
-  <div className="mb-1.5 flex flex-wrap gap-x-4 gap-y-2">
+  <div
+    className={`mb-1.5 flex flex-wrap gap-x-4 gap-y-2${centered ? " justify-center" : ""}`}
+  >
     {series.map((item) => {
       const visible = !hidden.has(item.key);
 

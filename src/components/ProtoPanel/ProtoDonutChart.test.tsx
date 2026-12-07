@@ -64,3 +64,64 @@ describe("ProtoDonutChart legend side", () => {
     ).toBeInTheDocument();
   });
 });
+
+// Nordeste em 2022 (Figma do nível de instrução): número e % de cada nível.
+const NIVEL_SLICES = [
+  {
+    key: "sem",
+    label: "Fundamental incompleto",
+    value: 15_410_166,
+    color: "#943D0C",
+  },
+  {
+    key: "sup",
+    label: "Superior completo",
+    value: 4_494_747,
+    color: "#5BC6E8",
+  },
+];
+
+const NIVEL_CHART = {
+  variant: "center",
+  label: "Adultos por nível de instrução",
+  slices: NIVEL_SLICES,
+  centerValue: "19,9 Mi",
+  centerCaption: "adultos",
+  valueLabel: "Adultos",
+  formatValue: (value: number) => value.toLocaleString("pt-BR"),
+  formatShare: (share: number) => `${share.toFixed(2).replace(".", ",")}%`,
+} as const;
+
+const renderAmountTable = () =>
+  render(<ProtoDonutChart {...NIVEL_CHART} legend="table" tableAmounts />);
+
+const renderShareTable = () =>
+  render(<ProtoDonutChart {...NIVEL_CHART} legend="table" />);
+
+describe("ProtoDonutChart legend table with tableAmounts", () => {
+  beforeEach(() => stubChartWidth(1232));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("writes the amount and the two-decimal share in the svg table", () => {
+    const { container } = renderAmountTable();
+    const svg = container.querySelector("svg");
+
+    expect(svg).toHaveTextContent("15.410.166");
+    expect(svg).toHaveTextContent("77,42%");
+    expect(svg).toHaveAttribute("viewBox", "0 0 1232 346");
+  });
+
+  it("draws a divider between rows but not after the last one", () => {
+    const { container } = renderAmountTable();
+
+    expect(container.querySelectorAll("svg line")).toHaveLength(1);
+  });
+
+  it("keeps the share-only table without amounts when not opted in", () => {
+    const { container } = renderShareTable();
+
+    expect(container.querySelector("svg")).not.toHaveTextContent("15.410.166");
+    expect(screen.getByText("77,4%")).toBeInTheDocument();
+    expect(container.querySelectorAll("svg line")).toHaveLength(0);
+  });
+});

@@ -1,11 +1,18 @@
 import { buildSignedAxis, buildZeroAxis } from "@/features/panels/zeroAxis";
 
 // `shortLabel`: o nome no gráfico estreito (celular), quando o inteiro não cabe.
+// `group`: linhas seguidas com o mesmo grupo dividem um só nome, o do grupo
+// (`HBarChartGeometry.groups`), no lugar do nome de cada linha, e ganham um
+// espaço a mais antes do grupo seguinte. Opcional: sem ele, nada muda.
+// INTENTIONAL: o card de sexo × nível do Nível de Instrução (Figma
+// `19429:209438`) mostra "Homens" e "Mulheres" com quatro barras cada; num
+// SVG só, o "Baixar imagem" leva os dois grupos juntos.
 export type HBarRow = {
   label: string;
   shortLabel?: string;
   value: number;
   color: string;
+  group?: string;
 };
 
 export type HBarChartInput = {
@@ -58,10 +65,17 @@ export type HBarGeometry = HBarRow & {
   valueAnchor: "start" | "end";
 };
 
+// Nome de um grupo de linhas (`HBarRow.group`) na coluna dos nomes, alinhado
+// pelo fim em `x` e centrado na altura do grupo.
+export type HBarGroupLabel = { label: string; x: number; centerY: number };
+
+// `groups` fica vazio sem `HBarRow.group` e com `labelsAbove`: nele, o nome
+// do grupo vai em cima da primeira barra do grupo (`above`).
 export type HBarChartGeometry = {
   width: number;
   height: number;
   rows: HBarGeometry[];
+  groups: HBarGroupLabel[];
   reference: { x: number; y1: number; y2: number } | null;
 };
 
@@ -71,6 +85,9 @@ const LABEL_GAP = 10;
 // Espaço à direita para o rótulo do valor depois da barra mais longa.
 const VALUE_ROOM = 52;
 const TOP = 4;
+
+// Espaço a mais entre dois grupos de linhas (`HBarRow.group`).
+const GROUP_GAP = 16;
 
 // `barX`: o x do zero, de onde as barras partem.
 type HBarScale = {
@@ -167,13 +184,51 @@ const barSpan = (value: number, scale: HBarScale): HBarSpan => {
   };
 };
 
+// Deslocamento de cada linha pelos grupos que começaram antes dela: cada
+// troca de `group` empurra as seguintes `GROUP_GAP` para baixo. Sem `group`
+// (undefined === undefined), tudo zero e a geometria de sempre.
+const groupOffsets = (rows: readonly HBarRow[]): number[] => {
+  let offset = 0;
+
+  return rows.map((row, index) => {
+    if (index > 0 && row.group !== rows[index - 1].group) offset += GROUP_GAP;
+
+    return offset;
+  });
+};
+
+// A última linha do grupo que começa em `start`.
+const groupEnd = (rows: HBarGeometry[], start: number): HBarGeometry => {
+  let end = start;
+
+  while (rows[end + 1]?.group === rows[start].group) end += 1;
+
+  return rows[end];
+};
+
+// Um nome por grupo, centrado entre o topo da primeira barra e o pé da última.
+const groupLabels = (rows: HBarGeometry[]): HBarGroupLabel[] =>
+  rows.flatMap((row, index) => {
+    if (!row.group || rows[index - 1]?.group === row.group) return [];
+    const last = groupEnd(rows, index);
+
+    return [
+      {
+        label: row.group,
+        x: row.labelX,
+        centerY: (row.y + last.y + last.barHeight) / 2,
+      },
+    ];
+  });
+
 const hbarRow = (
   row: HBarRow,
   index: number,
   scale: HBarScale,
   size: HBarSize,
+  offset: number,
 ): HBarGeometry => {
-  const y = TOP + size.row * index + (size.row - size.bar) / 2;
+  const y = TOP + offset + size.row * index + (size.row - size.bar) / 2;
 
   return {
     ...row,
@@ -197,13 +252,18 @@ export const buildHBarGeometry = (input: HBarChartInput): HBarChartGeometry => {
   if (input.labelsAbove) return buildLabelsAboveGeometry(input);
   const scale = hbarScale(input);
   const size = input.size ?? DEFAULT_SIZE;
-  const height = TOP * 2 + size.row * input.rows.length;
+  const offsets = groupOffsets(input.rows);
+  const height = TOP * 2 + size.row * input.rows.length + (offsets.at(-1) ?? 0);
   const { reference } = input;
+  const rows = input.rows.map((row, index) =>
+    hbarRow(row, index, scale, size, offsets[index]),
+  );
 
   return {
     width: input.width,
     height,
-    rows: input.rows.map((row, index) => hbarRow(row, index, scale, size)),
+    rows,
+    groups: groupLabels(rows),
     reference:
       reference === undefined
         ? null
@@ -290,18 +350,29 @@ const ABOVE = {
   baseline: 12,
 } as const;
 
+// Linhas do nome em cima da barra. Em grupo (`HBarRow.group`), só a primeira
+// barra do grupo leva nome, o do grupo; as outras ficam sem.
+const aboveLines = (
+  row: HBarRow,
+  previous: HBarRow | undefined,
+  width: number,
+): string[] => {
+  if (!row.group) return wrapHBarLabel(row.label, width);
+
+  return previous?.group === row.group ? [] : wrapHBarLabel(row.group, width);
+};
+
 const aboveRow = (
   row: HBarRow,
+  lines: string[],
   top: number,
   scale: HBarScale,
-  width: number,
 ): HBarGeometry => {
-  const lines = wrapHBarLabel(row.label, width);
-  const y = top + lines.length * ABOVE.line + ABOVE.gap;
+  const y = lines.length ? top + lines.length * ABOVE.line + ABOVE.gap : top;
 
   return {
     ...row,
-    above: { lines, y: top + ABOVE.baseline },
+    ...(lines.length ? { above: { lines, y: top + ABOVE.baseline } } : {}),
     y,
     ...barSpan(row.value, scale),
     barHeight: ABOVE.bar,
@@ -313,8 +384,9 @@ const aboveRow = (
 const buildLabelsAboveGeometry = (input: HBarChartInput): HBarChartGeometry => {
   const scale = hbarScale(input);
   let top = TOP;
-  const rows = input.rows.map((row) => {
-    const geometry = aboveRow(row, top, scale, input.width);
+  const rows = input.rows.map((row, index) => {
+    const lines = aboveLines(row, input.rows[index - 1], input.width);
+    const geometry = aboveRow(row, lines, top, scale);
     top = geometry.y + ABOVE.bar + ABOVE.rowGap;
 
     return geometry;
@@ -325,6 +397,7 @@ const buildLabelsAboveGeometry = (input: HBarChartInput): HBarChartGeometry => {
     width: input.width,
     height,
     rows,
+    groups: [],
     reference:
       input.reference === undefined
         ? null
