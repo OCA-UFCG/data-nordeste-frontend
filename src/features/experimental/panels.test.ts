@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BALANCA_PANEL_ID } from "@/components/BalancaDashboard/balancaTexts";
 import type { IPublication } from "@/utils/interfaces";
 import { EXPERIMENTAL_PANELS_QUERY } from "@/utils/queries";
 import { EXPERIMENTAL_PANELS, pickExperimentalPanels } from "./panels";
@@ -52,5 +53,18 @@ describe("EXPERIMENTAL_PANELS_QUERY", () => {
     const limit = Number(/limit: (\d+)/.exec(EXPERIMENTAL_PANELS_QUERY)?.[1]);
 
     expect(limit).toBeGreaterThanOrEqual(EXPERIMENTAL_PANELS.length);
+  });
+});
+
+describe("painel Exportação vs. Importação", () => {
+  // Regressão (07/12/2026): o código usava "exportacao_importacao" e o
+  // Contentful, "importacao_exportacao"; o card sumia de /demo sem erro.
+  it("usa no card o mesmo id da entrada de textos do Contentful", () => {
+    const panel = EXPERIMENTAL_PANELS.find(
+      ({ href }) => href === "/demo/exportacao-importacao",
+    );
+
+    expect(BALANCA_PANEL_ID).toBe("importacao_exportacao");
+    expect(panel?.link).toBe(`/data-panel/${BALANCA_PANEL_ID}`);
   });
 });
