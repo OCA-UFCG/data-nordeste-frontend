@@ -1759,6 +1759,47 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - "i" texts: section "17) Exportação vs. Importação" of the "Texto base (i)
   painéis 2.0" Google Doc (version of 04/12/2026), in `BALANCA_INFO`.
 
+## Import Panel Demo (`/demo/importacao`)
+
+- "Importação": section `importacao` of the navigable prototype (two pages).
+  Code: `features/panels/importacao/` and `components/ImportacaoDashboard/`.
+  Tone `pib`, icon `usd`.
+- Two tabs, Geral and "Por produto", with the export filters (Ano, Mês,
+  Área, Estado, Município and, on "Por produto" only, Seção).
+  `ImportacaoFilters` is `ExportacaoFilters` with only those two tabs
+  (`?visao=mercado` falls back to Geral), so URL, filter bar
+  (`ExportacaoFilterBar` with `title`) and dashboard state
+  (`useComexDashboard`, the generic core of `useExportacaoDashboard`) are
+  shared.
+- Data: the export matview with `tipo_operacao = 'Importação'`
+  (`comexRows`/`comexMunicipios`/`comexPeriodosSql` in `exportacaoRows.ts`,
+  parametrized by operation). The queries both panels use live in
+  `exportacao/comexQueries.ts` and take the operation's subquery (`rows`).
+  `pais` is the country of origin. The month list comes from
+  `loadImportacaoPeriodos` (import rows only).
+- Cards. Geral: FOB ("considerando o domicílio fiscal da empresa") and kg,
+  the selected month in each year (columns, optional card like the export
+  one), the municipal map (whole Sudene area, follows Ano and Mês only), and
+  next to it **all** origin countries and **all** sections by FOB in
+  scrolling lists (`ExportacaoRankingCard` `scroll`). Por produto: FOB and kg
+  with the section, average value US$/kg per month (sum of FOB ÷ sum of kg;
+  months without weight left out), average value per product (top 13), top 6
+  importing municipalities (new query, names from `carac_mun.novos_nomes`),
+  products by FOB and by kg (top 7 each). Limits from the prototype.
+- Contentful: entry id `importacao` and link `/data-panel/importacao` (the
+  prototype's) are not confirmed; without the entry the page uses the
+  prototype texts and shows no related panels.
+- "Veja análise": data team template (item 19,
+  `eco_importacao.vw_importacao_completa`) in `importacaoAnalise.ts`, from the
+  panel data (no extra query): value imported, top origin country and top
+  section. Follows the **selected month** like the export text (the template
+  sums `co_ano`), and "do recorte selecionado (X)" outside a single
+  municipality. Differences recorded in `~/oca/vejaanalise_mudancas.md`.
+- "i" texts: sections "18) Importação página 1" and "19) Importação página 2"
+  of the "Texto base (i) painéis 2.0" Doc (04/12/2026), in `IMPORTACAO_INFO`.
+  Card titles follow that Doc where it differs from the prototype ("Dinâmica
+  temporal…", "Quilograma líquido importado (Kg)").
+
 ## CAGED Panel Demo (`/demo/caged`)
 
 - Replaces the Power BI `caged` panel (Contentful entry `caged`, "Painel de

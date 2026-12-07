@@ -32,7 +32,7 @@ const panoramaText = (input: ExportacaoAnaliseInput): string => {
 
 // Sem artigo, depois de dois-pontos: a view não diz o artigo de cada nome
 // ("a China", "os Estados Unidos"). Nota do modelo.
-const maiorSentence = (rotulo: string, maior?: MaiorValor) =>
+export const maiorSentence = (rotulo: string, maior?: MaiorValor) =>
   maior ? `${rotulo}: ${maior.nome} (${formatUsdExtenso(maior.fob)}).` : null;
 
 // `paises` e `secoesFob` já vêm do maior para o menor valor FOB.

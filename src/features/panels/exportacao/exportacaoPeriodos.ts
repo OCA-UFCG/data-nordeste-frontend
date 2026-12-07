@@ -1,6 +1,7 @@
 import type { ExportacaoSecaoOpcao } from "@/features/panels/exportacao/exportacaoPanel";
 import {
-  EXPORTACAO_PERIODOS_SQL,
+  type ComexOperacao,
+  comexPeriodosSql,
   EXPORTACAO_SECOES_SQL,
 } from "@/features/panels/exportacao/exportacaoRows";
 import {
@@ -37,21 +38,33 @@ export const candidatosAnoMes = (hoje: Date): number[] => {
 };
 
 /**
- * Anos e meses com exportação no banco. O mês corrente costuma faltar: a
+ * Anos e meses com a operação no banco. O mês corrente costuma faltar: a
  * SECEX publica com atraso, e a carga do banco não é diária.
  *
- * @example await loadExportacaoPeriodos(queryDataDb, new Date()) // { anos: [2026, 2025, …, 2010], meses: { 2026: [1, …, 8], … } }
+ * @example await loadComexPeriodos(queryDataDb, new Date(), "Importação") // { anos: [2026, 2025, …, 2010], meses: { 2026: [1, …, 8], … } }
  */
-export const loadExportacaoPeriodos = async (
+export const loadComexPeriodos = async (
   query: SqlQuery,
   hoje: Date,
+  operacao: ComexOperacao,
 ): Promise<PeriodosMensais> => {
-  const rows = await query<{ ano_mes: NumericCell }>(EXPORTACAO_PERIODOS_SQL, [
-    candidatosAnoMes(hoje),
-  ]);
+  const rows = await query<{ ano_mes: NumericCell }>(
+    comexPeriodosSql(operacao),
+    [candidatosAnoMes(hoje)],
+  );
 
   return periodosDe(rows.map((row) => toNumber(row.ano_mes)));
 };
+
+/**
+ * Anos e meses com exportação no banco (ver `loadComexPeriodos`).
+ *
+ * @example await loadExportacaoPeriodos(queryDataDb, new Date()) // { anos: [2026, 2025, …, 2010], meses: { 2026: [1, …, 8], … } }
+ */
+export const loadExportacaoPeriodos = (
+  query: SqlQuery,
+  hoje: Date,
+): Promise<PeriodosMensais> => loadComexPeriodos(query, hoje, "Exportação");
 
 /**
  * As seções do Sistema Harmonizado para o filtro "Seção".

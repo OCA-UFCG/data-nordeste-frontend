@@ -34,12 +34,19 @@ const somaPorUf = (municipios: readonly ExportacaoMunicipio[]) =>
     new Map<string, number>(),
   );
 
-// PERF: Maps memorizados — o PanelMap refaz a malha quando os `values` mudam
-// de identidade, e os municípios só mudam numa nova carga.
-const useExportacaoMapProps = (
+/**
+ * Props do mapa municipal de valor FOB (exportação ou importação), com as
+ * faixas do Power BI. PERF: Maps memorizados — o PanelMap refaz a malha
+ * quando os `values` mudam de identidade, e os municípios só mudam numa nova
+ * carga.
+ *
+ * @example const mapProps = useComexMapProps(panel.geral.municipios, selection, request, "Mapa do valor FOB importado por município");
+ */
+export const useComexMapProps = (
   municipios: readonly ExportacaoMunicipio[],
   selection: ExportacaoFilters,
   onFiltersChange: (filters: TerritorialFilters) => void,
+  label: string,
 ): PanelMapProps => {
   const values = useMemo(
     () => new Map(municipios.map((item) => [item.code, item.fob])),
@@ -53,7 +60,7 @@ const useExportacaoMapProps = (
     deepest: "municipio",
     formatValue,
     valueLabel: EXPORTACAO_VALUE_LABELS.fob,
-    label: MAP_LABEL,
+    label,
     values,
     stateValues,
     classes: EXPORTACAO_MAP_CLASSES,
@@ -78,10 +85,11 @@ export const ExportacaoMapaCard = ({
   selection: ExportacaoFilters;
   onFiltersChange: (filters: TerritorialFilters) => void;
 }) => {
-  const mapProps = useExportacaoMapProps(
+  const mapProps = useComexMapProps(
     data.mercado.municipios,
     selection,
     onFiltersChange,
+    MAP_LABEL,
   );
 
   return (

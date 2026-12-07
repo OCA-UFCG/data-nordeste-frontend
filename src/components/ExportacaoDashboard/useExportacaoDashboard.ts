@@ -14,19 +14,21 @@ import {
   buildExportacaoSearch,
   defaultExportacaoFilters,
   type ExportacaoFilters,
-  type ExportacaoVisao,
 } from "@/features/panels/exportacao/exportacaoFilters";
 import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
+import type { PanelLoadRequest } from "@/features/panels/panelCardState";
+import type { PeriodosMensais } from "@/features/panels/periodoMensal";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 
-const useExportacaoNavigation = (data: ExportacaoPanelData) => {
-  const { periodos } = data;
+const useComexNavigation = <Filters extends ExportacaoFilters>(
+  periodos: PeriodosMensais,
+) => {
   const buildSearch = useCallback(
-    (filters: ExportacaoFilters) => buildExportacaoSearch(filters, periodos),
+    (filters: Filters) => buildExportacaoSearch(filters, periodos),
     [periodos],
   );
   const navigation = usePanelNavigation(buildSearch);
-  const showVisao = (filters: ExportacaoFilters) =>
+  const showVisao = (filters: Filters) =>
     window.history.replaceState(
       null,
       "",
@@ -36,44 +38,49 @@ const useExportacaoNavigation = (data: ExportacaoPanelData) => {
   return { ...navigation, buildSearch, showVisao };
 };
 
+// Estado de cada card: o esqueleto do `loading.tsx` ou o que os filtros
+// pedidos esmaecem (cada painel sabe de quais filtros os cards dele dependem).
+export type ComexCardStates<Filters, States> = {
+  all: (state: "loading") => States;
+  resolve: (status: PanelLoadRequest<Filters>) => States;
+};
+
 /**
- * Estado do painel de exportação: aba aberta, filtros pedidos, estado de cada
- * card e as ações. Filtrar leva a aba aberta para a URL; trocar de aba não
- * consulta o banco (as três vêm na mesma carga). `loading`: o `loading.tsx`,
- * com todos os cards em esqueleto.
+ * Estado de um painel de comércio exterior (exportação ou importação): aba
+ * aberta, filtros pedidos, estado de cada card e as ações. Filtrar leva a aba
+ * aberta para a URL; trocar de aba não consulta o banco (as abas vêm na mesma
+ * carga). `loading`: o `loading.tsx`, com todos os cards em esqueleto.
  *
- * @example const dashboard = useExportacaoDashboard(panel, false, false);
+ * @example const dashboard = useComexDashboard(panel, false, false, { all: allImportacaoCards, resolve: (status) => resolveImportacaoCardStates(status, panel.filters) });
  */
-export const useExportacaoDashboard = (
-  data: ExportacaoPanelData,
+export const useComexDashboard = <Filters extends ExportacaoFilters, States>(
+  data: { filters: Filters; periodos: PeriodosMensais },
   failed: boolean,
   loading: boolean,
+  cardStates: ComexCardStates<Filters, States>,
 ) => {
-  const navigation = useExportacaoNavigation(data);
+  const navigation = useComexNavigation<Filters>(data.periodos);
   const { retrying, retry } = useProtoRetry();
   const filters = usePendingFilters(
     data.filters,
     navigation.applyFilters,
     navigation.isPending,
   );
-  const [tab, setTab] = useServerTab(data.filters.visao);
+  const [tab, setTab] = useServerTab<Filters["visao"]>(data.filters.visao);
   const { selection } = filters;
+
+  // A aba aberta vai junto. O cast só junta de volta o que o tipo genérico
+  // separa: os filtros comuns e a aba do próprio painel.
   const changeFilters = (next: ExportacaoFilters) =>
-    filters.request({ ...next, visao: tab });
-  const selectTab = (visao: ExportacaoVisao) => {
+    filters.request({ ...next, visao: tab } as Filters);
+  const selectTab = (visao: Filters["visao"]) => {
     if (visao === tab) return;
     setTab(visao);
     navigation.showVisao({ ...selection, visao });
   };
   const states = loading
-    ? allExportacaoCards("loading")
-    : withMissingExportacaoCards(
-        resolveExportacaoCardStates(
-          { failed, retrying, pending: filters.pending },
-          data.filters,
-        ),
-        data,
-      );
+    ? cardStates.all("loading")
+    : cardStates.resolve({ failed, retrying, pending: filters.pending });
 
   return {
     tab,
@@ -92,6 +99,34 @@ export const useExportacaoDashboard = (
   };
 };
 
+/**
+ * Estado do painel de exportação (ver `useComexDashboard`).
+ *
+ * @example const dashboard = useExportacaoDashboard(panel, false, false);
+ */
+export const useExportacaoDashboard = (
+  data: ExportacaoPanelData,
+  failed: boolean,
+  loading: boolean,
+) =>
+  useComexDashboard(data, failed, loading, {
+    all: allExportacaoCards,
+    resolve: (status) =>
+      withMissingExportacaoCards(
+        resolveExportacaoCardStates(status, data.filters),
+        data,
+      ),
+  });
+
 export type ExportacaoDashboardModel = ReturnType<
   typeof useExportacaoDashboard
 >;
+
+// O que a barra de filtros usa do modelo, nos dois painéis.
+export type ComexFilterModel = {
+  tab: string;
+  selection: ExportacaoFilters;
+  changeFilters: (next: ExportacaoFilters) => void;
+  changeTerritorial: (next: TerritorialFilters) => void;
+  reset: () => void;
+};

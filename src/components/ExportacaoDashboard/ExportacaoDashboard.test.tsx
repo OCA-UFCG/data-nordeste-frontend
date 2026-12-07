@@ -75,8 +75,8 @@ const PANEL: ExportacaoPanelData = {
   produto: {
     totais: { fob: 3_010_264_161, kg: 4_747_076_700 },
     serieMensal: [
-      { mes: 7, fob: 2.9e9 },
-      { mes: 8, fob: 3_010_264_161 },
+      { mes: 7, fob: 2.9e9, kg: 4e9 },
+      { mes: 8, fob: 3_010_264_161, kg: 4_747_076_700 },
     ],
     valorMedio: [{ nome: "Ouro", valor: 117_551.24 }],
     produtosFob: [{ nome: "Ouro", fob: 470_204_960, kg: 4000 }],

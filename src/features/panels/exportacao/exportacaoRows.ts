@@ -17,16 +17,27 @@ export const COMEX_ANO_MES = "(m.co_ano * 100 + btrim(m.co_mes)::int)";
 
 const ANO_MES = COMEX_ANO_MES;
 
+// As duas operações da matview, no texto que ela grava em `tipo_operacao`.
+export type ComexOperacao = "Exportação" | "Importação";
+
+const ALIAS: Record<ComexOperacao, string> = {
+  Exportação: "exportacao",
+  Importação: "importacao",
+};
+
 /**
- * Exportações por município, mês, país, seção e produto (SH4), com UF e as
- * colunas de área: a matview que o Automatic-Reporting já usa (1,7 milhão de
- * linhas, atualizada toda noite), não a `impexp_completa`, que varre a fato de
- * 2,4 GB. Só a área da Sudene (a matview vem da `impexp_completa`, que já
- * filtra `sudene = 'Sim'`). `ano_mes` é AAAAMM.
+ * Exportações ou importações por município, mês, país, seção e produto (SH4),
+ * com UF e as colunas de área: a matview que o Automatic-Reporting já usa (1,7
+ * milhão de linhas, atualizada toda noite), não a `impexp_completa`, que varre
+ * a fato de 2,4 GB. Só a área da Sudene (a matview vem da `impexp_completa`,
+ * que já filtra `sudene = 'Sim'`). `ano_mes` é AAAAMM. Na importação, `pais` é
+ * o país de origem.
  *
- * @example `SELECT SUM(fob) FROM ${EXPORTACAO_ROWS} WHERE ano_mes = 202608`
+ * @example `SELECT SUM(fob) FROM ${comexRows("Importação")} WHERE ano_mes = 202608`
  */
-export const EXPORTACAO_ROWS = `(SELECT m.co_mun AS cd_mun,
+export const comexRows = (
+  operacao: ComexOperacao,
+): string => `(SELECT m.co_mun AS cd_mun,
     mu.sg_uf AS sigla_uf, e.no_uf AS estado_uf, m.co_ano AS ano,
     ${ANO_MES} AS ano_mes, m.desc_pais_portugues AS pais,
     m.desc_secao AS secao, m.desc_sh4 AS produto,
@@ -36,35 +47,46 @@ export const EXPORTACAO_ROWS = `(SELECT m.co_mun AS cd_mun,
   JOIN eco_comercio_exterior.areadeinteresse a ON a.cd_mun = m.co_mun
   JOIN eco_comercio_exterior.municipios mu ON mu.co_mun = m.co_mun
   JOIN eco_comercio_exterior.estados e ON e.sg_uf_mun = mu.sg_uf
-  WHERE m.tipo_operacao = 'Exportação') AS exportacao`;
+  WHERE m.tipo_operacao = '${operacao}') AS ${ALIAS[operacao]}`;
 
-// INTENTIONAL: as opções de Estado e Município são os que exportaram algo no
-// ano, como a segmentação "MUN_UF" do Power BI (que lê a mesma base); um
-// município sem exportação abriria o painel vazio. O nome segue a
-// `impexp_completa` (`carac_mun.novos_nomes` antes do nome da SECEX).
-export const EXPORTACAO_MUNICIPIOS = `(SELECT x.cd_mun,
+// Exportações: ver `comexRows`.
+export const EXPORTACAO_ROWS = comexRows("Exportação");
+
+// INTENTIONAL: as opções de Estado e Município são os que exportaram (ou
+// importaram) algo no ano, como a segmentação "MUN_UF" do Power BI (que lê a
+// mesma base); um município sem a operação abriria o painel vazio. O nome
+// segue a `impexp_completa` (`carac_mun.novos_nomes` antes do nome da SECEX).
+export const comexMunicipios = (
+  operacao: ComexOperacao,
+): string => `(SELECT x.cd_mun,
     COALESCE(nn.nm_mun::text, mu.no_mun_min) || ' (' || mu.sg_uf || ')' AS municipio_uf,
     mu.sg_uf AS sigla_uf, e.no_uf AS estado_uf, x.ano,
     a.nordeste, a.semiarido, a.caatinga, a.sudene
   FROM (SELECT DISTINCT m.co_mun AS cd_mun, m.co_ano AS ano FROM ${MATVIEW} m
-    WHERE m.tipo_operacao = 'Exportação') x
+    WHERE m.tipo_operacao = '${operacao}') x
   JOIN eco_comercio_exterior.areadeinteresse a ON a.cd_mun = x.cd_mun
   JOIN eco_comercio_exterior.municipios mu ON mu.co_mun = x.cd_mun
   JOIN eco_comercio_exterior.estados e ON e.sg_uf_mun = mu.sg_uf
   LEFT JOIN carac_mun.novos_nomes nn ON btrim(nn.cd_mun::text) = x.cd_mun)
   AS municipios`;
 
+export const EXPORTACAO_MUNICIPIOS = comexMunicipios("Exportação");
+
 /**
- * Prova, pelo índice, cada AAAAMM candidato: devolve os que têm exportação.
+ * Prova, pelo índice, cada AAAAMM candidato: devolve os que têm a operação.
  * Uma busca no índice por mês, em vez de um DISTINCT na matview inteira.
  *
- * @example query(EXPORTACAO_PERIODOS_SQL, [[202607, 202608, 202609]]) // [{ ano_mes: 202607 }, { ano_mes: 202608 }]
+ * @example query(comexPeriodosSql("Importação"), [[202607, 202608, 202609]]) // [{ ano_mes: 202607 }, { ano_mes: 202608 }]
  */
-export const EXPORTACAO_PERIODOS_SQL = `SELECT v AS ano_mes
+export const comexPeriodosSql = (
+  operacao: ComexOperacao,
+): string => `SELECT v AS ano_mes
   FROM unnest($1::int[]) AS v
   WHERE EXISTS (SELECT 1 FROM ${MATVIEW} m
-    WHERE ${ANO_MES} = v AND m.tipo_operacao = 'Exportação')
+    WHERE ${ANO_MES} = v AND m.tipo_operacao = '${operacao}')
   ORDER BY v`;
+
+export const EXPORTACAO_PERIODOS_SQL = comexPeriodosSql("Exportação");
 
 // As 22 seções do Sistema Harmonizado, da tabela de produtos (1.274 linhas),
 // não da matview: o nome (`no_sec_por`) é o mesmo que a matview guarda.
