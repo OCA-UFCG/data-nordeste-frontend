@@ -43,6 +43,10 @@ export const EXPERIMENTAL_PANELS = [
     link: "/data-panel/exportacao_importacao",
     href: "/demo/exportacao-importacao",
   },
+
+  // IMPORTANT: link provisório, o do protótipo (o post do painel ainda não
+  // foi conferido no Contentful); sem post com esse link, o card não aparece.
+  { link: "/data-panel/importacao", href: "/demo/importacao" },
   {
     link: "/data-panel/unidades_conservacao",
     href: "/demo/unidades-de-conservacao",
