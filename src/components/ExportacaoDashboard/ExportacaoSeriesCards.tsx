@@ -29,7 +29,9 @@ import {
 } from "@/features/panels/periodoMensal";
 
 // Altura do miolo no Figma (colunas e rótulos), com as margens do SVG.
-const CHART_HEIGHT = 240;
+export const COMEX_CHART_HEIGHT = 240;
+
+const CHART_HEIGHT = COMEX_CHART_HEIGHT;
 
 const SERIE_ANUAL = [
   {
@@ -39,9 +41,19 @@ const SERIE_ANUAL = [
   },
 ];
 
-// Nota da escala dos rótulos sobre o gráfico ("Valores sobre as colunas em
-// US$ bilhões."): os rótulos levam só o número, para caberem no celular.
-const EscalaNote = ({ onde, maior }: { onde: string; maior: number }) => {
+/**
+ * Nota da escala dos rótulos sobre o gráfico ("Valores sobre as colunas em
+ * US$ bilhões."): os rótulos levam só o número, para caberem no celular.
+ *
+ * @example <EscalaNote onde="as colunas" maior={3.74e9} />
+ */
+export const EscalaNote = ({
+  onde,
+  maior,
+}: {
+  onde: string;
+  maior: number;
+}) => {
   const escala = escalaDe(maior);
 
   return escala ? (

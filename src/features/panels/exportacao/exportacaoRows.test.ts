@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import {
   buildExportacaoWhere,
+  comexMunicipios,
+  comexPeriodosSql,
+  comexRows,
   EXPORTACAO_PERIODOS_SQL,
   EXPORTACAO_ROWS,
 } from "@/features/panels/exportacao/exportacaoRows";
@@ -62,5 +65,14 @@ describe("SQL da matview", () => {
 
   it("só lê exportações", () => {
     expect(EXPORTACAO_ROWS).toContain("m.tipo_operacao = 'Exportação'");
+  });
+
+  it("a importação lê só importações, nas três consultas", () => {
+    const filtro = "m.tipo_operacao = 'Importação'";
+
+    expect(comexRows("Importação")).toContain(filtro);
+    expect(comexMunicipios("Importação")).toContain(filtro);
+    expect(comexPeriodosSql("Importação")).toContain(filtro);
+    expect(comexRows("Importação")).not.toContain("'Exportação'");
   });
 });

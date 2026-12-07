@@ -1,3 +1,15 @@
+import {
+  anosComMes,
+  doMes,
+  loadGrupos,
+  loadMunicipios,
+  loadPaises,
+  loadSerieAnual,
+  loadSerieMensal,
+  loadTotais,
+  MES_DE_CADA_ANO,
+  resolveSecao,
+} from "@/features/panels/exportacao/comexQueries";
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import {
   type ExportacaoFatiaEstado,
@@ -11,13 +23,9 @@ import {
   buildExportacaoWhere,
   EXPORTACAO_MUNICIPIOS,
   EXPORTACAO_ROWS,
-  type ExportacaoScope,
 } from "@/features/panels/exportacao/exportacaoRows";
 import { loadOptionalCard } from "@/features/panels/optionalCardQuery";
-import {
-  mesesDoAno,
-  type PeriodosMensais,
-} from "@/features/panels/periodoMensal";
+import type { PeriodosMensais } from "@/features/panels/periodoMensal";
 import {
   resolveTerritorialSelection,
   type TerritorialSelection,
@@ -43,7 +51,8 @@ export type ExportacaoSecaoOpcao = { codigo: string; nome: string };
 
 export type ExportacaoAnoValor = { ano: number; fob: number };
 
-export type ExportacaoMesValor = { mes: number; fob: number };
+// `kg`: o peso do mês, para o valor médio (US$/kg) da importação.
+export type ExportacaoMesValor = { mes: number; fob: number; kg: number };
 
 // `iso`: código numérico ISO 3166 (o da malha do mapa-múndi); null quando a
 // SECEX não o tem (ex.: "Provisão de Navios e Aeronaves").
@@ -90,120 +99,6 @@ export type ExportacaoPanelData = Omit<TerritorialSelection, "filters"> & {
   mercado: ExportacaoMercado;
 };
 
-type SomaRow = { fob: NumericCell; kg: NumericCell };
-
-const toTotais = (row?: SomaRow): ExportacaoTotais => ({
-  fob: toNumber(row?.fob ?? null),
-  kg: toNumber(row?.kg ?? null),
-});
-
-// Recorte completo do mês escolhido: área, UF, município e (nas abas Produto
-// e Mercado) a seção.
-const doMes = (secao?: string): ExportacaoScope => ({
-  periodo: { kind: "mes" },
-  secao,
-  byUf: true,
-  byMunicipality: true,
-});
-
-const loadTotais = async (
-  query: SqlQuery,
-  filters: ExportacaoFilters,
-  secao?: string,
-) => {
-  const where = buildExportacaoWhere(filters, doMes(secao));
-  const [row] = await query<SomaRow>(
-    `SELECT SUM(fob) AS fob, SUM(kg) AS kg
-     FROM ${EXPORTACAO_ROWS} WHERE ${where.sql}`,
-    where.params,
-  );
-
-  return toTotais(row);
-};
-
-// IMPORTANT: a série anual e a fatia leem o mesmo mês em todos os anos, e as
-// linhas de cada mês estão espalhadas pelos 459 MB da matview (ela não é
-// ordenada por data). A frio, cada uma lê ~5 mil páginas soltas do disco e
-// passa dos 15 s do pool (02/12/2026: 23 s para maio; 05/12/2026: 12,7 s para
-// agosto com metade das páginas na memória); quente, leva ~140 ms. Com 40 s
-// ela termina e entra no cache por 24 h, e o pré-carregamento do deploy já a
-// faz no mês padrão. WARNING: a página espera por ela, e o Nginx do gamma
-// corta em 60 s (`proxy_read_timeout` padrão); não suba sem medir. A correção
-// de fato é no banco: gerar a matview ordenada por ano e mês.
-const MES_DE_CADA_ANO = { statementTimeoutMs: 40000 };
-
-// O mês escolhido em cada ano da série ("outubro de cada ano"); ano sem o
-// mês no banco fica sem coluna.
-const loadSerieAnual = async (
-  query: SqlQuery,
-  filters: ExportacaoFilters,
-  anos: readonly number[],
-): Promise<ExportacaoAnoValor[]> => {
-  const where = buildExportacaoWhere(filters, {
-    ...doMes(),
-    periodo: { kind: "mesDeCadaAno", anos },
-  });
-  const rows = await query<{ ano: NumericCell; fob: NumericCell }>(
-    `SELECT ano, SUM(fob) AS fob FROM ${EXPORTACAO_ROWS}
-     WHERE ${where.sql} GROUP BY ano ORDER BY ano`,
-    where.params,
-    MES_DE_CADA_ANO,
-  );
-
-  return rows.map((row) => ({
-    ano: toNumber(row.ano),
-    fob: toNumber(row.fob),
-  }));
-};
-
-const loadSerieMensal = async (
-  query: SqlQuery,
-  filters: ExportacaoFilters,
-): Promise<ExportacaoMesValor[]> => {
-  const where = buildExportacaoWhere(filters, {
-    ...doMes(filters.secao),
-    periodo: { kind: "ano" },
-  });
-  const rows = await query<{ ano_mes: NumericCell; fob: NumericCell }>(
-    `SELECT ano_mes, SUM(fob) AS fob FROM ${EXPORTACAO_ROWS}
-     WHERE ${where.sql} GROUP BY ano_mes ORDER BY ano_mes`,
-    where.params,
-  );
-
-  return rows.map((row) => ({
-    mes: toNumber(row.ano_mes) % 100,
-    fob: toNumber(row.fob),
-  }));
-};
-
-// Países de destino, com o código ISO numérico do mapa (o nome da SECEX é o
-// mesmo na matview e na tabela de países).
-const loadPaises = async (
-  query: SqlQuery,
-  filters: ExportacaoFilters,
-  secao?: string,
-): Promise<ExportacaoPais[]> => {
-  const where = buildExportacaoWhere(filters, doMes(secao));
-  const rows = await query<{
-    pais: string;
-    iso: string | null;
-    fob: NumericCell;
-  }>(
-    `SELECT x.pais, p.co_pais_ison3 AS iso, x.fob
-     FROM (SELECT pais, SUM(fob) AS fob FROM ${EXPORTACAO_ROWS}
-       WHERE ${where.sql} GROUP BY pais) x
-     LEFT JOIN eco_comercio_exterior.paises p ON p.no_pais_por = x.pais
-     WHERE x.fob > 0 ORDER BY x.fob DESC, x.pais`,
-    where.params,
-  );
-
-  return rows.map((row) => ({
-    nome: row.pais,
-    iso: row.iso,
-    fob: toNumber(row.fob),
-  }));
-};
-
 // Estados da área (e da UF escolhida). O município não recorta: o card
 // compara estados.
 const loadEstados = async (
@@ -228,52 +123,6 @@ const loadEstados = async (
   return rows.map((row) => ({
     sigla: row.sigla_uf,
     nome: row.estado_uf,
-    fob: toNumber(row.fob),
-  }));
-};
-
-// Soma de valor e peso por seção ou por produto (SH4) no recorte do mês.
-const loadGrupos = async (
-  query: SqlQuery,
-  filters: ExportacaoFilters,
-  coluna: "secao" | "produto",
-  secao?: string,
-): Promise<ExportacaoGrupo[]> => {
-  const where = buildExportacaoWhere(filters, doMes(secao));
-  const rows = await query<SomaRow & { nome: string }>(
-    `SELECT ${coluna} AS nome, SUM(fob) AS fob, SUM(kg) AS kg
-     FROM ${EXPORTACAO_ROWS} WHERE ${where.sql} AND ${coluna} IS NOT NULL
-     GROUP BY ${coluna}`,
-    where.params,
-  );
-
-  return rows.map((row) => ({ nome: row.nome, ...toTotais(row) }));
-};
-
-// PERF: o mapa recebe todos os municípios da área da Sudene, sem recorte: os
-// valores só mudam com ano, mês e seção, e a malha não é refeita a cada
-// filtro de lugar (como no destino do lixo).
-const loadMunicipios = async (
-  query: SqlQuery,
-  filters: ExportacaoFilters,
-): Promise<ExportacaoMunicipio[]> => {
-  const where = buildExportacaoWhere(
-    { ...filters, area: "sudene" },
-    { ...doMes(filters.secao), byUf: false, byMunicipality: false },
-  );
-  const rows = await query<{
-    cd_mun: string;
-    sigla_uf: string;
-    fob: NumericCell;
-  }>(
-    `SELECT cd_mun, sigla_uf, SUM(fob) AS fob FROM ${EXPORTACAO_ROWS}
-     WHERE ${where.sql} GROUP BY cd_mun, sigla_uf HAVING SUM(fob) > 0`,
-    where.params,
-  );
-
-  return rows.map((row) => ({
-    code: row.cd_mun,
-    uf: row.sigla_uf,
     fob: toNumber(row.fob),
   }));
 };
@@ -320,23 +169,20 @@ const loadFatias = async (
 const semDerrubarOPainel = <Result>(card: string, load: Promise<Result>) =>
   loadOptionalCard("exportacao", card, load);
 
-// Anos com o mês escolhido, do mais antigo ao mais recente (eixo das séries).
-const anosComMes = (periodos: PeriodosMensais, mes: number): number[] =>
-  [...periodos.anos]
-    .filter((ano) => mesesDoAno(periodos, ano).includes(mes))
-    .sort((a, b) => a - b);
-
 const loadGeral = async (
   query: SqlQuery,
   filters: ExportacaoFilters,
   anos: number[],
 ): Promise<ExportacaoGeral> => {
   const [totais, serieAnual, paises, estados, secoes] = await Promise.all([
-    loadTotais(query, filters),
-    semDerrubarOPainel("serieAnual", loadSerieAnual(query, filters, anos)),
-    loadPaises(query, filters),
+    loadTotais(query, EXPORTACAO_ROWS, filters),
+    semDerrubarOPainel(
+      "serieAnual",
+      loadSerieAnual(query, EXPORTACAO_ROWS, filters, anos),
+    ),
+    loadPaises(query, EXPORTACAO_ROWS, filters),
     loadEstados(query, filters),
-    loadGrupos(query, filters, "secao"),
+    loadGrupos(query, EXPORTACAO_ROWS, filters, "secao"),
   ]);
 
   return {
@@ -356,9 +202,11 @@ const loadProduto = async (
 ): Promise<ExportacaoProduto> => {
   const { secao } = filters;
   const [totais, serieMensal, produtos] = await Promise.all([
-    secao ? loadTotais(query, filters, secao) : geral.then((g) => g.totais),
-    loadSerieMensal(query, filters),
-    loadGrupos(query, filters, "produto", secao),
+    secao
+      ? loadTotais(query, EXPORTACAO_ROWS, filters, secao)
+      : geral.then((g) => g.totais),
+    loadSerieMensal(query, EXPORTACAO_ROWS, filters),
+    loadGrupos(query, EXPORTACAO_ROWS, filters, "produto", secao),
   ]);
 
   return {
@@ -378,9 +226,11 @@ const loadMercado = async (
 ): Promise<ExportacaoMercado> => {
   const { secao } = filters;
   const [municipios, fatias, paises] = await Promise.all([
-    loadMunicipios(query, filters),
+    loadMunicipios(query, EXPORTACAO_ROWS, filters),
     semDerrubarOPainel("fatia", loadFatias(query, filters, anos)),
-    secao ? loadPaises(query, filters, secao) : geral.then((g) => g.paises),
+    secao
+      ? loadPaises(query, EXPORTACAO_ROWS, filters, secao)
+      : geral.then((g) => g.paises),
   ]);
 
   return {
@@ -390,13 +240,6 @@ const loadMercado = async (
     destinos: paises.slice(0, EXPORTACAO_LIMITES.destinos),
   };
 };
-
-// O nome da seção escolhida (o que a matview guarda), pelo código romano da
-// URL; código desconhecido sai do filtro.
-const resolveSecao = (
-  filters: ExportacaoFilters,
-  secoes: readonly ExportacaoSecaoOpcao[],
-) => secoes.find((item) => item.codigo === filters.secao)?.nome;
 
 /**
  * Painel de exportação: as três abas de uma vez (trocar de aba não consulta o

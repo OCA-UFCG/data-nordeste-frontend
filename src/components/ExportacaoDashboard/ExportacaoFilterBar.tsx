@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { EXPORTACAO_TITLE } from "@/components/ExportacaoDashboard/exportacaoTexts";
 import { EXPORTACAO_ICON } from "@/components/ExportacaoDashboard/exportacaoTheme";
-import type { ExportacaoDashboardModel } from "@/components/ExportacaoDashboard/useExportacaoDashboard";
+import type { ComexFilterModel } from "@/components/ExportacaoDashboard/useExportacaoDashboard";
 import {
   type ComboboxLook,
   MultiSelectCombobox,
@@ -12,12 +12,20 @@ import { ProtoMesField } from "@/components/ProtoPanel/ProtoMesField";
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
 import { isDefaultExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import type { ExportacaoPanelData } from "@/features/panels/exportacao/exportacaoPanel";
+import type { PeriodosMensais } from "@/features/panels/periodoMensal";
 import {
   describeMesAno,
   periodosYearRange,
 } from "@/features/panels/periodoMensal";
 import { listYears } from "@/features/panels/territorialFilters";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
+
+// O que a barra lê do painel: a exportação e a importação têm os mesmos
+// filtros.
+type ComexFilterData = Pick<
+  ExportacaoPanelData,
+  "secoes" | "ufs" | "municipios"
+> & { periodos: PeriodosMensais };
 
 // INTENTIONAL: a Seção só existe nas abas Produto e Mercado, como no Power BI;
 // a aba Geral a ignora (e por isso não a mostra), mas ela continua na URL.
@@ -26,8 +34,8 @@ const SecaoField = ({
   dashboard,
   look,
 }: {
-  data: ExportacaoPanelData;
-  dashboard: ExportacaoDashboardModel;
+  data: ComexFilterData;
+  dashboard: ComexFilterModel;
   look: ComboboxLook;
 }) => {
   const id = useId();
@@ -54,21 +62,23 @@ const SecaoField = ({
 };
 
 /**
- * Barra de filtros da exportação: a barra territorial (Ano, Área, Estado e
- * Município) com o Mês depois do Ano e, nas abas Produto e Mercado, a Seção
- * na frente, na ordem do Figma.
+ * Barra de filtros da exportação (e da importação, com `title`): a barra
+ * territorial (Ano, Área, Estado e Município) com o Mês depois do Ano e, fora
+ * da aba Geral, a Seção na frente, na ordem do Figma.
  *
- * @example <ExportacaoFilterBar data={panel} dashboard={dashboard} sticky={sticky} />
+ * @example <ExportacaoFilterBar data={panel} dashboard={dashboard} top={top} stuck={false} barRef={ref} />
  */
 export const ExportacaoFilterBar = ({
   data,
   dashboard,
+  title = EXPORTACAO_TITLE,
   top,
   stuck,
   barRef,
 }: {
-  data: ExportacaoPanelData;
-  dashboard: ExportacaoDashboardModel;
+  data: ComexFilterData;
+  dashboard: ComexFilterModel;
+  title?: string;
   top: number;
   stuck: boolean;
   barRef: React.Ref<HTMLDivElement>;
@@ -79,7 +89,7 @@ export const ExportacaoFilterBar = ({
 
   return (
     <ProtoTerritorialFilters
-      brand={{ icon: EXPORTACAO_ICON, title: EXPORTACAO_TITLE }}
+      brand={{ icon: EXPORTACAO_ICON, title }}
       brandInBar
       data={selectionData}
       years={listYears(periodosYearRange(data.periodos))}
