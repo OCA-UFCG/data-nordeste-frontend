@@ -24,6 +24,7 @@ describe("pickExperimentalPanels", () => {
       post("/data-panel/unidades_conservacao"),
       post("/data-panel/inova_cultura"),
       post("/data-panel/caged"),
+      post("/data-panel/fundo_financiamento"),
     ]);
     expect(panels.map((panel) => panel.href)).toEqual([
       "/demo/pib",
@@ -42,6 +43,7 @@ describe("pickExperimentalPanels", () => {
       "/demo/caged",
       "/demo/unidades-de-conservacao",
       "/demo/inova-cultura",
+      "/demo/fne",
     ]);
   });
 });

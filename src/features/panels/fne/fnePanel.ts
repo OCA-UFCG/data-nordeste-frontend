@@ -8,7 +8,7 @@ import {
   type FneTotals,
 } from "@/features/panels/fne/fneBreakdowns";
 import type { FneFilters, FneVisao } from "@/features/panels/fne/fneFilters";
-import { labelSetor } from "@/features/panels/fne/fneLabels";
+import { labelFinalidade, labelSetor } from "@/features/panels/fne/fneLabels";
 import {
   resolveFneSelection,
   type FneSelection,
@@ -135,7 +135,7 @@ const toHighlight = (row: HighlightRow): FneHighlight => ({
   uf: row.sigla_uf,
   total: toNumber(row.total),
   setor: labelSetor(row.setor),
-  finalidade: row.finalidade,
+  finalidade: labelFinalidade(row.finalidade),
   programa: row.programa,
   destaque: toNumber(row.destaque),
 });

@@ -4,6 +4,7 @@ import {
   FNE_SETORES,
   labelPorte,
   NO_RIDE,
+  RIDE_LABELS,
   SEMIARIDO_LABELS,
 } from "@/features/panels/fne/fneLabels";
 import {
@@ -73,6 +74,15 @@ export const loadFneSummary = async (query: SqlQuery, filters: FneFilters) => {
   return { totais: toTotals(row), setores };
 };
 
+type DimensionConfig = {
+  column: string;
+  labels: Record<string, string>;
+  fallback: string;
+
+  // Rótulo de todo valor fora de `labels`; sem ele, o valor da base.
+  unlisted?: string;
+};
+
 // DO NOT CHANGE: `column` entra no SQL; nunca venha da URL.
 export const FNE_DIMENSIONS = {
   tipologias: {
@@ -87,11 +97,13 @@ export const FNE_DIMENSIONS = {
   },
   estados: { column: "i.uf", labels: {}, fallback: "Sem estado" },
   semiarido: { column: "i.semi_21", labels: SEMIARIDO_LABELS, fallback: "—" },
-  rides: { column: "i.ride", labels: {}, fallback: NO_RIDE },
-} as const satisfies Record<
-  string,
-  { column: string; labels: Record<string, string>; fallback: string }
->;
+  rides: {
+    column: "i.ride",
+    labels: RIDE_LABELS,
+    fallback: NO_RIDE,
+    unlisted: NO_RIDE,
+  },
+} as const satisfies Record<string, DimensionConfig>;
 
 export type FneDimension = keyof typeof FNE_DIMENSIONS;
 
@@ -100,7 +112,8 @@ const loadDimension = async (
   filters: FneFilters,
   dimension: FneDimension,
 ): Promise<FneBreakdown[]> => {
-  const { column, labels, fallback } = FNE_DIMENSIONS[dimension];
+  const { column, labels, fallback, unlisted }: DimensionConfig =
+    FNE_DIMENSIONS[dimension];
   const where = buildFneWhere(filters, FULL_SCOPE);
   const rows = await query<MetricRow>(
     `SELECT NULLIF(TRIM(${column}), '') AS label,
@@ -108,11 +121,38 @@ const loadDimension = async (
      FROM ${FNE_INDICADORES} i WHERE ${where.sql} GROUP BY 1`,
     where.params,
   );
-  const named: Record<string, string> = labels;
 
-  return rows.map((row) =>
-    toBreakdown(row, row.label ? named[row.label] ?? row.label : fallback),
+  return sumByLabel(
+    rows.map((row) =>
+      toBreakdown(
+        row,
+        row.label ? labels[row.label] ?? unlisted ?? row.label : fallback,
+      ),
+    ),
   );
+};
+
+// Valores da base que viram o mesmo rótulo (as regiões metropolitanas em
+// "Fora de RIDE") somam numa linha só.
+const sumByLabel = (breakdowns: FneBreakdown[]): FneBreakdown[] => {
+  const byLabel = new Map<string, FneBreakdown>();
+
+  for (const item of breakdowns) {
+    const seen = byLabel.get(item.label);
+
+    byLabel.set(
+      item.label,
+      seen
+        ? {
+            ...seen,
+            quantidade: seen.quantidade + item.quantidade,
+            valor: seen.valor + item.valor,
+          }
+        : item,
+    );
+  }
+
+  return [...byLabel.values()];
 };
 
 export const loadFneDimensions = async (

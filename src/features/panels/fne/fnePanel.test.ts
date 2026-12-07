@@ -61,7 +61,16 @@ const PORTE_ROWS = [
 
 const RIDE_ROWS = [
   { label: null, quantidade: "120", valor: "1000000" },
-  { label: "RIDE da Grande Teresina", quantidade: "80", valor: "4000000" },
+  {
+    label: "Região Integrada de Desenvolvimento da Grande Teresina",
+    quantidade: "80",
+    valor: "4000000",
+  },
+  {
+    label: "Região Metropolitana de Fortaleza",
+    quantidade: "30",
+    valor: "500000",
+  },
 ];
 
 const SEMIARIDO_ROWS = [{ label: "Sim", quantidade: "200", valor: "5000000" }];
@@ -126,7 +135,7 @@ describe("loadFnePanel", () => {
     ).toBe("2 municípios · 2025");
   });
 
-  it("orders portes from smallest to largest and names blank RIDEs", async () => {
+  it("orders portes from smallest to largest and names RIDEs as in the Figma", async () => {
     const panel = await load(new FneDatabaseFake());
 
     expect(panel.portes.map((item) => item.label)).toEqual([
@@ -134,8 +143,13 @@ describe("loadFnePanel", () => {
       "Médio I",
       "Grande",
     ]);
-    expect(panel.rides[0].label).toBe("Fora de RIDE");
-    expect(panel.semiarido[0].label).toBe("Semiárido");
+
+    // A região metropolitana não é RIDE: soma com os municípios sem RIDE.
+    expect(panel.rides).toEqual([
+      { label: "Fora de RIDE", quantidade: 150, valor: 1500000 },
+      { label: "RIDE Grande Teresina", quantidade: 80, valor: 4000000 },
+    ]);
+    expect(panel.semiarido[0].label).toBe("Dentro do semiárido");
   });
 
   it("ranks highlights by the metric of each tab", async () => {
@@ -145,6 +159,7 @@ describe("loadFnePanel", () => {
     expect(panel.destaques.quantidade[0]).toMatchObject({
       nome: "Recife",
       setor: "Comércio e serviços",
+      finalidade: "Capital de giro",
       total: 150,
       destaque: 90,
     });

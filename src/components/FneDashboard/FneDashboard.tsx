@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useMemo } from "react";
 import { FneFilterBar } from "@/components/FneDashboard/FneFilterBar";
-import { FneOverview } from "@/components/FneDashboard/FneOverview";
+import { FneGrids } from "@/components/FneDashboard/FneGrids";
 import {
   FNE_ICON_NAME,
   FNE_MACROTHEME,
@@ -123,12 +123,7 @@ export const FneDashboard = ({
             role="tabpanel"
             aria-labelledby={`${ids.bar}-${dashboard.tab}`}
           >
-            {/* WIP(passo 4): os cards do Figma entram no lugar desta grade. */}
-            <FneOverview
-              data={data}
-              visao={dashboard.tab}
-              onChange={dashboard.changeFilters}
-            />
+            <FneGrids data={data} dashboard={dashboard} />
           </div>
         </ProtoCardMenuContext.Provider>
         <p className="mt-6 text-sm text-grey-800">{FNE_SOURCE_LINE}</p>

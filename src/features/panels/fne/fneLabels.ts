@@ -1,7 +1,10 @@
 import type { ChoroplethBucket } from "@/features/panels/choropleth";
 import type { FneVisao } from "@/features/panels/fne/fneFilters";
 import {
+  formatNumberAxis,
   formatNumberCompact,
+  formatReais,
+  formatReaisAxis,
   formatReaisCompact,
 } from "@/features/panels/format";
 
@@ -46,12 +49,32 @@ const SETOR_LABELS: Record<string, string> = {
 export const labelSetor = (setor: string): string =>
   SETOR_LABELS[setor] ?? setor;
 
+/**
+ * A base grava a finalidade em caixa alta; o Figma escreve só a inicial.
+ * @example labelFinalidade("CAPITAL DE GIRO") // "Capital de giro"
+ */
+export const labelFinalidade = (finalidade: string): string =>
+  finalidade.charAt(0) + finalidade.slice(1).toLocaleLowerCase("pt-BR");
+
+// Rótulos do Figma.
 export const SEMIARIDO_LABELS: Record<string, string> = {
-  Sim: "Semiárido",
-  Não: "Fora do Semiárido",
+  Sim: "Dentro do semiárido",
+  Não: "Fora do semiárido",
 };
 
 export const NO_RIDE = "Fora de RIDE";
+
+// INTENTIONAL: a coluna `ride` mistura as três RIDEs com regiões
+// metropolitanas. Região metropolitana não é RIDE: conta em "Fora de RIDE",
+// como no Figma.
+export const RIDE_LABELS: Record<string, string> = {
+  "Região Integrada de Desenvolvimento da Grande Teresina":
+    "RIDE Grande Teresina",
+  "Região Administrativa Integrada de Desenvolvimento do Polo Petrolina/PE e Juazeiro/BA":
+    "RIDE Petrolina-Juazeiro",
+  "Região Integrada de Desenvolvimento do Distrito Federal e Entorno":
+    "RIDE DF e Entorno",
+};
 
 const integer = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 
@@ -64,6 +87,14 @@ export const FNE_FORMATTERS: Record<FneVisao, (value: number) => string> = {
   quantidade: formatQuantidade,
   valor: formatValor,
 };
+
+// Card do Total: o número inteiro ("1.749.513", "R$ 50.199.931.548,40").
+export const FNE_TOTAL_FORMATTERS: Record<FneVisao, (value: number) => string> =
+  { quantidade: formatQuantidade, valor: formatReais };
+
+// Eixo dos gráficos de colunas ("500 mil", "R$ 2 bi").
+export const FNE_TICK_FORMATTERS: Record<FneVisao, (value: number) => string> =
+  { quantidade: formatNumberAxis, valor: formatReaisAxis };
 
 /**
  * Short label over a column, each value in its own scale so a small sector
@@ -103,3 +134,9 @@ export const FNE_MAP_BUCKETS: Record<FneVisao, readonly ChoroplethBucket[]> = {
     ],
   ),
 };
+
+// Rótulo sobre a coluna e ao lado da barra: "942,5 mil" ou "R$ 6,77 bi".
+export const FNE_CHART_LABEL_FORMATTERS: Record<
+  FneVisao,
+  (value: number) => string
+> = { quantidade: formatFneLabel, valor: formatValor };

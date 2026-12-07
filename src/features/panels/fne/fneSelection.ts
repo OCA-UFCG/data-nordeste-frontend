@@ -96,7 +96,7 @@ export const describeFneSelection = ({
   const place =
     describeMunicipios(filters.muns, municipios) ??
     uf?.nome ??
-    "Todos os municípios";
+    "Área da Sudene";
 
   return [place, ...describeRecorte(filters), String(filters.ano)].join(" · ");
 };
