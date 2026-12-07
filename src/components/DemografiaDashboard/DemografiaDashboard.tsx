@@ -42,6 +42,7 @@ import {
   isDefaultTerritorialFilters,
 } from "@/features/panels/territorialPlace";
 import { posterPlace } from "@/features/panels/mapPosterBuild";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import { resolvePerfilCardStates } from "@/features/panels/demografia/perfilCardState";
 import { findPerfilPopulacao } from "@/features/panels/demografia/perfilPopulacao";
 import {
@@ -165,8 +166,16 @@ export const DemografiaDashboard = ({
       >
         <div className="mb-6 max-[700px]:mb-4">
           <ProtoVejaMais
-            analysis={showEmpty ? null : buildDemografiaAnalise(data, place)}
-            state={layout.states.corRaca}
+            analysis={
+              showEmpty
+                ? null
+                : buildDemografiaAnalise({
+                    data,
+                    place: describeSelectedTerritory(data),
+                    placeFull: place,
+                  })
+            }
+            state={layout.states.serie}
           />
         </div>
         <ProtoCardMenuContext.Provider value={cardMenu}>

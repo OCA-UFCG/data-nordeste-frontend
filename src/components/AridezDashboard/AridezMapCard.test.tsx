@@ -75,6 +75,7 @@ const DATA: AridezPanelData = {
   municipios: [],
   areas: null,
   baseAreas: null,
+  territorio: null,
   porMunicipio: [MAPA[0]],
   mapa: MAPA,
 };

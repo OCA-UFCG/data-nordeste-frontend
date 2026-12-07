@@ -38,6 +38,7 @@ const PANEL: AridezPanelData = {
   municipios: [{ cdMun: "2611101", nome: "Petrolina (PE)" }],
   areas: AREAS,
   baseAreas: AREAS,
+  territorio: null,
   porMunicipio: [
     { cdMun: "2611101", uf: "PE", nome: "Petrolina (PE)", areas: AREAS },
   ],

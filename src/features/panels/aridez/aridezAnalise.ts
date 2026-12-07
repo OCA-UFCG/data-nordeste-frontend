@@ -1,100 +1,102 @@
 import {
-  asdArea,
-  asdShare,
-  classifiedArea,
   rankAridezClasses,
   type AridezAreas,
 } from "@/features/panels/aridez/aridezClasses";
+import { formatAreaKm2Full } from "@/features/panels/aridez/aridezFormat";
 import {
-  formatAreaKm2,
-  formatAreaKm2Full,
-  formatSharePercent,
-} from "@/features/panels/aridez/aridezFormat";
-import { ARIDEZ_BASE_YEAR } from "@/features/panels/aridez/aridezPanel";
+  ARIDEZ_BASE_YEAR,
+  type AridezTerritorio,
+} from "@/features/panels/aridez/aridezPanel";
+import { formatNumber } from "@/features/panels/format";
 import type {
   PanelAnalysis,
   PanelAnalysisBlock,
 } from "@/features/panels/panelAnalysis";
 
-// O que o texto precisa saber: as áreas no ano escolhido e no de comparação,
-// o nome curto do recorte (no meio da frase) e o completo (no rodapé).
+// O que o texto precisa saber: as áreas no ano escolhido e no primeiro da
+// série, o território, se é um município só, o nome curto do recorte (no meio
+// da frase) e o completo (no rodapé).
 type AridezAnaliseInput = {
   ano: number;
   areas: AridezAreas;
   baseAreas: AridezAreas | null;
+  territorio: AridezTerritorio | null;
+  municipio: boolean;
   place: string;
   placeFull: string;
 };
 
-const ASD_TITLE = "Área Suscetível à Desertificação (ASD):";
+const PAB =
+  "Área Suscetível à Desertificação do Plano de Ação Brasileiro de Combate à Desertificação (PAB)";
 
-const describeChange = (asd: number, baseAsd: number): string => {
-  const change = asd - baseAsd;
-  const percent =
-    baseAsd > 0
-      ? `, equivalente a ${formatSharePercent((change / baseAsd) * 100)}`
-      : "";
+// INTENTIONAL: como nos outros painéis, "no recorte selecionado (Nordeste)"
+// fora de um município evita errar a preposição de cada área e estado.
+const describeLugar = ({ municipio, place }: AridezAnaliseInput) =>
+  municipio ? `em ${place}` : `no recorte selecionado (${place})`;
 
-  return `Isso representa uma variação de ${formatAreaKm2Full(change)}${percent}.`;
+// O 1991 escolhido repetiria a frase anterior, como no IDH e no IDHM. A
+// classe árida só aparece em 2021: em 1991 não havia área nela.
+const inicioSentence = (
+  { ano, baseAreas }: AridezAnaliseInput,
+  key: keyof AridezAreas,
+): string | null => {
+  if (!baseAreas || ano === ARIDEZ_BASE_YEAR) return null;
+  const periodo = `No período consolidado em ${ARIDEZ_BASE_YEAR} (primeiro da série)`;
+
+  return baseAreas[key] > 0
+    ? `${periodo}, a área nessa mesma classe foi de ${formatAreaKm2Full(baseAreas[key])}.`
+    : `${periodo}, não havia área nessa mesma classe.`;
 };
 
-// Sem o ano de comparação (ou com ele escolhido), não há variação a contar.
-const asdBlock = ({
-  ano,
-  areas,
-  baseAreas,
-  place,
-}: AridezAnaliseInput): PanelAnalysisBlock => {
-  const asd = asdArea(areas);
-
-  if (asd <= 0) {
-    return {
-      title: ASD_TITLE,
-      text: `O recorte selecionado (${place}) não tem área classificada como suscetível à desertificação (árido, semiárido ou subúmido seco) em ${ano}.`,
-    };
-  }
-  if (!baseAreas || ano === ARIDEZ_BASE_YEAR) {
-    return {
-      title: ASD_TITLE,
-      text: `Em ${ano}, a área selecionada tinha ${formatAreaKm2Full(asd)} em ASD.`,
-    };
-  }
-  const baseAsd = asdArea(baseAreas);
-
-  return {
-    title: "Variação da Área Suscetível à Desertificação (ASD):",
-    text: `A área selecionada em ${ARIDEZ_BASE_YEAR} tinha ${formatAreaKm2Full(baseAsd)} em ASD. Em ${ano}, passou para ${formatAreaKm2Full(asd)}. ${describeChange(asd, baseAsd)}`,
-  };
-};
-
-const classBlock = ({ areas, place }: AridezAnaliseInput) => {
-  const total = classifiedArea(areas);
-  const [first, second] = rankAridezClasses(areas);
-  const shareOf = (area: number) => formatSharePercent((area / total) * 100);
-  const runnerUp = second
-    ? `, seguida de ${second.item.label.toLowerCase()}, com ${shareOf(second.area)}`
+const panoramaBlock = (input: AridezAnaliseInput): PanelAnalysisBlock => {
+  const [maior] = rankAridezClasses(input.areas);
+  const territorio = input.territorio
+    ? ` de um território de ${formatAreaKm2Full(input.territorio.areaKm2)}`
     : "";
+  const sentences = [
+    `No período consolidado em ${input.ano}, a classe de aridez com maior área ${describeLugar(input)} foi: ${maior.item.label.toLowerCase()}, com ${formatAreaKm2Full(maior.area)}${territorio}.`,
+    inicioSentence(input, maior.item.key),
+  ];
+
+  return { title: "Panorama", text: sentences.filter(Boolean).join(" ") };
+};
+
+// Num recorte, "Sim"/"Não" vira quantos dos municípios estão na ASD do PAB.
+const pabSentence = (
+  { municipiosPab, municipios }: AridezTerritorio,
+  municipio: boolean,
+): string =>
+  municipio
+    ? `Inclusão do município na ${PAB}: ${municipiosPab > 0 ? "Sim" : "Não"}.`
+    : `Municípios do recorte na ${PAB}: ${formatNumber(municipiosPab)} de ${formatNumber(municipios)}.`;
+
+const desertificacaoBlock = ({
+  territorio,
+  municipio,
+}: AridezAnaliseInput): PanelAnalysisBlock => {
+  const pab = territorio ? `${pabSentence(territorio, municipio)} ` : "";
 
   return {
-    title: "Classificação do índice de aridez:",
-    text: `No recorte selecionado (${place}), a classe predominante é ${first.item.label.toLowerCase()}, com ${shareOf(first.area)} da área (${formatAreaKm2(first.area)})${runnerUp}. A área suscetível (ASD) responde por ${formatSharePercent(asdShare(areas))} do total.`,
+    title: "Desertificação",
+    text: `${pab}A classificação por aridez ajuda a identificar áreas com menor disponibilidade de água para a população e para as atividades produtivas.`,
   };
 };
 
 /**
- * Texto do "Veja mais" do painel de aridez (`ANALISE()` de aridez.html): a
- * variação da ASD desde 1991 e a classe predominante. Null sem área
+ * Texto do "Veja análise" do painel de aridez (modelo do time de dados,
+ * 04/12/2026, view `meio_aridez.vw_aridez`): a classe com maior área no ano,
+ * a mesma classe em 1991 e a inclusão na ASD do PAB. Null sem área
  * classificada, quando o painel já mostra o aviso de sem dados.
  *
- * @example buildAridezAnalise({ ano: 2021, areas, baseAreas, place: "Nordeste", placeFull: "Nordeste" })?.blocks[0].title // "Variação da Área Suscetível à Desertificação (ASD):"
+ * @example buildAridezAnalise({ ano: 2021, areas, baseAreas, territorio, municipio: false, place: "Nordeste", placeFull: "Nordeste" })?.blocks[0].title // "Panorama"
  */
 export const buildAridezAnalise = (
   input: AridezAnaliseInput,
 ): PanelAnalysis | null => {
-  if (classifiedArea(input.areas) <= 0) return null;
+  if (!rankAridezClasses(input.areas).length) return null;
 
   return {
-    blocks: [asdBlock(input), classBlock(input)],
+    blocks: [panoramaBlock(input), desertificacaoBlock(input)],
     footnote: `Texto gerado conforme os filtros aplicados: ${input.placeFull} · ${input.ano}.`,
   };
 };

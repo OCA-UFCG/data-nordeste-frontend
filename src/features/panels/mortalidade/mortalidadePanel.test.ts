@@ -95,6 +95,11 @@ describe("loadMortalidadePanel", () => {
       "15.57",
       "13.11",
     ]);
+    expect(panel.serie[0]).toMatchObject({
+      ano: 2010,
+      nascidos: 841140,
+      obitos: 13098,
+    });
     expect(panel.estados).toEqual([{ uf: "BA", obitos: 2335 }]);
   });
 

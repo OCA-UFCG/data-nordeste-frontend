@@ -40,6 +40,9 @@ class AridezDatabaseFake {
     if (sql.includes("municipio_uf FROM")) {
       return [{ cd_mun: "2611101", municipio_uf: "Petrolina (PE)" }];
     }
+    if (sql.includes("territorios")) {
+      return [{ area: "98049.272", municipios: "184", pab: "149" }];
+    }
     if (sql.includes("GROUP BY ano")) {
       return this.years.map((ano) => ({
         ano,
@@ -78,6 +81,25 @@ describe("loadAridezPanel", () => {
     expect(panel.areas?.semiarido).toBe(800);
     expect(panel.baseAreas?.semiarido).toBe(700);
     expect(db.callFor("GROUP BY ano").params.at(-1)).toEqual([2021, 1991]);
+  });
+
+  it("sums the territory once per municipality and counts the PAB ones", async () => {
+    const db = new AridezDatabaseFake();
+    const panel = await loadAridezPanel(db.query, {
+      ano: 2021,
+      area: "nordeste",
+      uf: ["PE"],
+    });
+
+    expect(panel.territorio).toEqual({
+      areaKm2: 98049.272,
+      municipios: 184,
+      municipiosPab: 149,
+    });
+    expect(db.callFor("territorios").sql).toContain(
+      "SELECT DISTINCT cd_mun, territorio, asd_pab",
+    );
+    expect(db.callFor("territorios").sql).toContain("asd_pab = 'Sim'");
   });
 
   it("reads class codes from the class table, never from the request", async () => {

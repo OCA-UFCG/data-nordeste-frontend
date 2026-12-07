@@ -92,6 +92,8 @@ const buildAnalise = (data: AridezPanelData) =>
         ano: data.filters.ano,
         areas: data.areas,
         baseAreas: data.baseAreas,
+        territorio: data.territorio,
+        municipio: data.filters.mun?.length === 1,
         place: describeSelectedTerritory(data),
         placeFull: describeTerritorialPlace(data),
       })

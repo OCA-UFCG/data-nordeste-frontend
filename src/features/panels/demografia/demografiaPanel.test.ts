@@ -14,6 +14,9 @@ type RecordedQuery = { sql: string; params: unknown[] };
 class DemografiaDatabaseFake {
   readonly calls: RecordedQuery[] = [];
 
+  // Municípios com linha em cada censo, pela ordem 2000, 2010, 2022.
+  constructor(private readonly municipiosPorCenso = [1794, 1794, 1794]) {}
+
   readonly query = async <Row>(sql: string, params: unknown[]) => {
     this.calls.push({ sql, params });
 
@@ -42,9 +45,14 @@ class DemografiaDatabaseFake {
       ];
     }
     if (sql.includes("GROUP BY ano")) {
+      const [m2000, m2010, m2022] = this.municipiosPorCenso;
+
       return [
+        { ano: 2000, municipios: String(m2000) },
+        { ano: 2010, municipios: String(m2010) },
         {
           ano: 2022,
+          municipios: String(m2022),
           mulher: "28240713",
           homem: "26417802",
           parda: "32559846",
@@ -76,6 +84,20 @@ describe("loadDemografiaPanel", () => {
       "Parda",
       "Preta",
     ]);
+  });
+
+  it("flags the census that misses municipalities of the selection", async () => {
+    // Nordeste no gamma (04/12/2026): 7 municípios sem linha em 2000.
+    const incompleto = new DemografiaDatabaseFake([1787, 1794, 1794]);
+    const completo = new DemografiaDatabaseFake();
+    const filters = { ano: 2022, area: "nordeste" } as const;
+
+    expect(
+      (await loadDemografiaPanel(incompleto.query, filters)).censosIncompletos,
+    ).toEqual([2000]);
+    expect(
+      (await loadDemografiaPanel(completo.query, filters)).censosIncompletos,
+    ).toEqual([]);
   });
 
   it("maps the census area columns and binds several places with = ANY", async () => {

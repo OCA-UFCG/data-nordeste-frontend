@@ -2,14 +2,16 @@ import type { ChartPoint } from "@/features/panels/chartOptions";
 import { getBucket } from "@/features/panels/choropleth";
 import {
   DEMOGRAFIA_PORTES,
-  populacaoPorMunicipio,
   type CorRacaAno,
   type DemografiaPanelData,
   type DemografiaPorte,
   type MunicipioPoint,
 } from "@/features/panels/demografia/demografiaPanel";
 import { formatNumber, formatPercent } from "@/features/panels/format";
-import type { PanelAnalysis } from "@/features/panels/panelAnalysis";
+import type {
+  PanelAnalysis,
+  PanelAnalysisBlock,
+} from "@/features/panels/panelAnalysis";
 
 /**
  * Participação de uma parte no total, com uma casa ("51,7%").
@@ -85,40 +87,98 @@ export const municipiosPorPorte = (
       .map((item) => item.code),
   }));
 
-const porteLine = ({ porte, codes }: PorteGrupo): string =>
-  `${porte.texto}: ${formatNumber(codes.length)} ${codes.length === 1 ? "município" : "municípios"}.`;
+// O que o texto precisa saber: os dados, o nome curto do lugar (no meio da
+// frase) e o completo (no rodapé).
+type DemografiaAnaliseInput = {
+  data: Pick<DemografiaPanelData, "serie" | "censosIncompletos" | "filters">;
+  place: string;
+  placeFull: string;
+};
 
-/**
- * Texto do "Veja mais" do perfil (`ANALISE()` do protótipo): a leitura de cor
- * ou raça e a contagem de municípios por porte, com os números do banco. Sem
- * cor ou raça declarada não há texto (null).
- *
- * @example buildDemografiaAnalise(panel, "Nordeste")?.blocks[1].items?.[0] // "Pequeno porte (até 50 mil hab.): 1.619 municípios."
- */
-export const buildDemografiaAnalise = (
-  data: Pick<
-    DemografiaPanelData,
-    "corRaca" | "corRacaAnterior" | "mapa" | "filters"
-  >,
-  placeFull: string,
-): PanelAnalysis | null => {
-  const corRaca = describeCorRaca(data.corRaca, data.corRacaAnterior);
+// INTENTIONAL: o modelo do time de dados (04/12/2026) traz os anos no nome
+// das colunas (populacao_total_2000, _2010, _2022), então o texto não segue o
+// filtro de Ano: são sempre os três censos.
+const CENSO_ATUAL = 2022;
+const CENSOS_ANTERIORES = [2010, 2000] as const;
 
-  if (!corRaca.length) return null;
-  const portes = municipiosPorPorte(
-    populacaoPorMunicipio(data.mapa, data.filters.mun),
+type CensoPopulacao = { ano: number; populacao: number };
+
+// Some o censo que falta ou que não tem todos os municípios do recorte
+// (`censosIncompletos`): a soma ficaria subestimada (nota do modelo).
+const findCenso = (
+  { serie, censosIncompletos }: DemografiaAnaliseInput["data"],
+  ano: number,
+): CensoPopulacao | null => {
+  const populacao = serie.find((point) => point.label === String(ano))?.value;
+
+  if (!populacao || censosIncompletos.includes(ano)) return null;
+
+  return { ano, populacao };
+};
+
+// INTENTIONAL: como no Quilombola, "do recorte selecionado (Nordeste)" fora de
+// um município evita errar o artigo de cada área e estado.
+const describeSujeito = ({ data, place }: DemografiaAnaliseInput) =>
+  data.filters.mun?.length === 1
+    ? `de ${place}`
+    : `do recorte selecionado (${place})`;
+
+const anterioresSentence = (anteriores: CensoPopulacao[]): string | null => {
+  const totais = anteriores.map(
+    ({ ano, populacao }) => `de ${formatNumber(populacao)} em ${ano}`,
   );
 
-  return {
-    blocks: [
-      { title: "Distribuição por cor ou raça", text: corRaca.join(" ") },
-      {
-        title: "Quantidade de municípios por porte",
+  if (!totais.length) return null;
+  if (totais.length === 1)
+    return `No censo anterior, o total registrado foi ${totais[0]}.`;
 
-        // Sem linhas "0 municípios" (ex.: um município filtrado).
-        items: portes.filter(({ codes }) => codes.length).map(porteLine),
-      },
-    ],
-    footnote: `Texto gerado conforme os filtros: ${placeFull} · ${data.filters.ano}.`,
+  return `Nos censos anteriores, o total registrado foi ${totais.join(" e ")}.`;
+};
+
+// Sem o Censo de 2000 no recorte, "três censos" e "duas décadas" ficariam
+// errados: são dois censos, de 2010 a 2022.
+const trajetoriaBlock = (censos: number): PanelAnalysisBlock | null => {
+  if (censos < 2) return null;
+  const periodo =
+    censos === 3
+      ? "Os três censos permitem acompanhar a trajetória da população residente ao longo de duas décadas"
+      : "Os dois censos permitem acompanhar a trajetória da população residente ao longo de pouco mais de uma década";
+
+  return {
+    title: "Trajetória da população",
+    text: `${periodo}, informação de base para o planejamento de serviços e políticas públicas.`,
+  };
+};
+
+/**
+ * Texto do "Veja análise" do perfil demográfico (modelo do time de dados,
+ * 04/12/2026, view `dem_demografia.vw_demografia_geral`): a população residente
+ * nos censos de 2022, 2010 e 2000. Null sem população em 2022.
+ *
+ * @example buildDemografiaAnalise({ data, place: "Nordeste", placeFull: "Nordeste" })?.blocks[0].title // "Panorama"
+ */
+export const buildDemografiaAnalise = (
+  input: DemografiaAnaliseInput,
+): PanelAnalysis | null => {
+  const atual = findCenso(input.data, CENSO_ATUAL);
+
+  if (!atual) return null;
+  const anteriores = CENSOS_ANTERIORES.map((ano) =>
+    findCenso(input.data, ano),
+  ).filter((censo) => censo !== null);
+  const panorama = [
+    `No Censo de ${CENSO_ATUAL}, a população residente ${describeSujeito(input)} foi de ${formatNumber(atual.populacao)}.`,
+    anterioresSentence(anteriores),
+  ];
+  const trajetoria = trajetoriaBlock(anteriores.length + 1);
+  const blocks: PanelAnalysisBlock[] = [
+    { title: "Panorama", text: panorama.filter(Boolean).join(" ") },
+  ];
+
+  return {
+    blocks: trajetoria ? [...blocks, trajetoria] : blocks,
+
+    // Sem o ano: o texto não segue o filtro de Ano (ver CENSO_ATUAL).
+    footnote: `Texto gerado conforme os filtros aplicados: ${input.placeFull}.`,
   };
 };

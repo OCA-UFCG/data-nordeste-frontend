@@ -95,6 +95,7 @@ export type DemografiaPanelData = TerritorialSelection & {
   corRacaAnterior: CorRacaAno | null;
   piramide: PopulacaoPorFaixa[];
   mapa: ChoroplethRegion[];
+  censosIncompletos: number[];
 };
 
 const COR_RACA = [
@@ -125,7 +126,8 @@ const loadPorAno = async (query: SqlQuery, filters: TerritorialFilters) => {
     .join(", ");
 
   return query<AnoRow>(
-    `SELECT ano, ${sums} FROM ${DEMOGRAFIA_ROWS}
+    `SELECT ano, ${sums}, COUNT(DISTINCT cd_mun) AS municipios
+     FROM ${DEMOGRAFIA_ROWS}
      WHERE ${where.sql} GROUP BY ano ORDER BY ano`,
     where.params,
   );
@@ -133,6 +135,18 @@ const loadPorAno = async (query: SqlQuery, filters: TerritorialFilters) => {
 
 const cell = (row: AnoRow | undefined, column: string) =>
   toNumber(row?.[column] ?? null);
+
+// WARNING: 8 municípios criados depois de 2000 (Luís Eduardo Magalhães (BA),
+// Barrocas (BA), ...) não têm linha no Censo de 2000 (gamma, 04/12/2026). A
+// soma de 2000 de um recorte com algum deles fica subestimada; o "Veja
+// análise" omite esse ano, como pede o modelo do time de dados.
+const listCensosIncompletos = (porAno: AnoRow[]): number[] => {
+  const total = Math.max(0, ...porAno.map((row) => cell(row, "municipios")));
+
+  return porAno
+    .filter((row) => cell(row, "municipios") < total)
+    .map((row) => Number(row.ano));
+};
 
 // Cor ou raça soma só quem declarou; por isso fica um pouco abaixo do total.
 const corRacaDe = (row: AnoRow | undefined): ChartPoint[] =>
@@ -256,6 +270,7 @@ export const loadDemografiaPanel = async (
       : null,
     piramide,
     mapa,
+    censosIncompletos: listCensosIncompletos(porAno),
   };
 };
 
@@ -277,4 +292,5 @@ export const emptyDemografiaPanel = (
   corRacaAnterior: null,
   piramide: [],
   mapa: [],
+  censosIncompletos: [],
 });
