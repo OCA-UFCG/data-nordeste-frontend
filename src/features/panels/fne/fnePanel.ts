@@ -1,4 +1,3 @@
-import type { ChartPoint } from "@/features/panels/chartOptions";
 import {
   loadFneDimensions,
   loadFnePortes,
@@ -191,20 +190,3 @@ export const emptyFnePanel = (filters: FneFilters): FnePanelData => ({
   semiarido: [],
   rides: [],
 });
-
-/**
- * Picks one metric of a breakdown for a chart; `sorted` orders by that metric.
- * @example toFneChartPoints(data.estados, "valor", { sorted: true })
- */
-export const toFneChartPoints = (
-  breakdowns: FneBreakdown[],
-  visao: FneVisao,
-  { sorted }: { sorted: boolean },
-): ChartPoint[] => {
-  const points = breakdowns.map((item) => ({
-    label: item.label,
-    value: item[visao],
-  }));
-
-  return sorted ? points.sort((a, b) => b.value - a.value) : points;
-};
