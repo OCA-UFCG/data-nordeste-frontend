@@ -1746,10 +1746,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - The annual series scans the whole matview; cold it can pass gamma's 15 s
   `statement_timeout`, so it goes through `loadOptionalCard` (shared with the
   export panel): only the annual cards show "Tentar de novo".
-- Contentful: no "panels" entry yet. `BALANCA_PANEL_ID`
-  (`exportacao_importacao`) and the `/data-panel/exportacao_importacao` link
-  in `EXPERIMENTAL_PANELS` are placeholders; without the entry the page uses
-  the prototype texts and shows no related panels.
+- Contentful: the "panels" entry and the post both use
+  `importacao_exportacao` (import first, the reverse of the panel title).
+  `BALANCA_PANEL_ID` and the `EXPERIMENTAL_PANELS` link must match it; with
+  the reverse order the /demo card silently disappeared and the page fell
+  back to the prototype texts.
 - "Veja análise": the data team's template (`impexp_completa`, 04/12/2026)
   in `balancaAnalise.ts`: exports, imports and saldo of the **selected year**
   (the template sums `co_ano`; the Mês filter does not change it), the

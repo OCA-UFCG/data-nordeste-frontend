@@ -37,10 +37,11 @@ export const EXPERIMENTAL_PANELS = [
   { link: "/data-panel/exportacao", href: "/demo/exportacao" },
   { link: "/data-panel/caged", href: "/demo/caged" },
 
-  // IMPORTANT: link provisório (o post do painel ainda não foi conferido no
-  // Contentful); sem post com esse link, o card não aparece em /demo.
+  // IMPORTANT: a ordem é "importacao_exportacao", a do post do Contentful
+  // (09/11/2026), e não a do título do painel. Com a ordem invertida o card
+  // sumia de /demo sem erro: nenhum post tinha esse link.
   {
-    link: "/data-panel/exportacao_importacao",
+    link: "/data-panel/importacao_exportacao",
     href: "/demo/exportacao-importacao",
   },
 

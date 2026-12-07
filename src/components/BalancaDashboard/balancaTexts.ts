@@ -6,9 +6,10 @@
 export const BALANCA_MACROTHEME = "Economia e Renda";
 
 // Entrada "panels" do Contentful com os textos da capa e os relacionados.
-// IMPORTANT: id provisório, a conferir no Contentful; sem a entrada, a página
-// usa os textos daqui e não mostra relacionados.
-export const BALANCA_PANEL_ID = "exportacao_importacao";
+// IMPORTANT: o título da entrada no Contentful é "importacao_exportacao",
+// nessa ordem (mesmo id do post em EXPERIMENTAL_PANELS); sem a entrada, a
+// página usa os textos daqui e não mostra relacionados.
+export const BALANCA_PANEL_ID = "importacao_exportacao";
 
 export const BALANCA_TITLE = "Exportação vs. Importação";
 
