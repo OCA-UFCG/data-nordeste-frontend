@@ -5,10 +5,7 @@ import { ConservacaoAnoField } from "@/components/ConservacaoDashboard/Conservac
 import { ConservacaoEsferaField } from "@/components/ConservacaoDashboard/ConservacaoEsferaField";
 import { ConservacaoBody } from "@/components/ConservacaoDashboard/ConservacaoLayout";
 import { ConservacaoVisaoPanel } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
-import {
-  CONSERVACAO_CARD_SOURCE,
-  CONSERVACAO_VEJA_ANALISE_EMPTY,
-} from "@/components/ConservacaoDashboard/conservacaoTexts";
+import { CONSERVACAO_CARD_SOURCE } from "@/components/ConservacaoDashboard/conservacaoTexts";
 import {
   CONSERVACAO_ICON,
   CONSERVACAO_MACROTHEME,
@@ -24,6 +21,7 @@ import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { useProtoCardMenuValue } from "@/components/ProtoPanel/useProtoCardMenuValue";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
 import { useTerritorialPanel } from "@/components/ProtoPanel/useTerritorialPanel";
+import { buildConservacaoAnalise } from "@/features/panels/conservacao/conservacaoAnalise";
 import {
   type ConservacaoCardStates,
   resolveConservacaoCardStates,
@@ -41,7 +39,15 @@ import {
   isDefaultConservacaoFilters,
 } from "@/features/panels/conservacao/conservacaoPlace";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
+
+const buildAnalise = (data: ConservacaoPanelData) =>
+  buildConservacaoAnalise({
+    data,
+    place: describeSelectedTerritory(data),
+    placeFull: describeTerritorialPlace(data),
+  });
 
 // `loading.tsx`: a página ainda carrega e todos os cards mostram o esqueleto.
 const LOADING_STATES: ConservacaoCardStates = {
@@ -92,12 +98,9 @@ const useShare = (data: ConservacaoPanelData) =>
 /**
  * Visão geral do painel de Unidades de Conservação no formato do Figma, dentro
  * da aba da casca: barra de filtros (Ano de marcar e Esfera), grade de cards,
- * "Veja análise" e o botão do catálogo. `failed`: a consulta falhou e os
+ * "Veja análise" (modelo do time de dados, 06/12/2026) e o botão do catálogo. `failed`: a consulta falhou e os
  * cards mostram o erro com "Tentar de novo". Sem UC no recorte, mostra o
  * aviso. Sem a linha "Fonte dos dados" (decisão do time de 30/11/2026).
- *
- * INTENTIONAL: o "Veja análise" entra sem texto (decisão de 02/12/2026) e
- * abre com "em preparação".
  *
  * @example <ConservacaoDashboard data={panel} catalogHref="/catalog?category=meio-ambiente" />
  */
@@ -173,9 +176,8 @@ export const ConservacaoDashboard = ({
       <ConservacaoVisaoPanel active="geral">
         {showEmpty ? null : (
           <ProtoVejaMais
-            analysis={null}
+            analysis={buildAnalise(data)}
             state={panel.states.bigNumbers}
-            emptyText={CONSERVACAO_VEJA_ANALISE_EMPTY}
           />
         )}
         <ProtoCardMenuContext.Provider value={cardMenu}>

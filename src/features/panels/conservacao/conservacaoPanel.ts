@@ -26,6 +26,9 @@ export type ConservacaoResumo = { total: number; areaHa: number };
 
 export type ConservacaoAcumulado = { ano: number; areaHa: number };
 
+// Número de UCs distintas de cada grupo de manejo, para o "Veja análise".
+export type ConservacaoManejo = { integral: number; sustentavel: number };
+
 // `resumo` é null quando o recorte não tem UC. O acumulado ignora o Ano (a
 // série já é "até cada ano"); o resto segue todos os filtros.
 // WARNING: `area_ha` é a área inteira da UC. Com Estado ou Município, a UC
@@ -43,6 +46,11 @@ export type ConservacaoPanelData = Omit<TerritorialSelection, "filters"> & {
   plano: ConservacaoPlano;
   integral: ConservacaoBar[];
   sustentavel: ConservacaoBar[];
+  manejo: ConservacaoManejo;
+
+  // Nomes das UCs em ordem alfabética, só com um município escolhido (até 27
+  // UCs); em recortes maiores fica vazio, e o "Veja análise" dá só o número.
+  nomes: string[];
 };
 
 // As 15 do Figma ("Área por Unidades de Conservação (ha)").
@@ -71,6 +79,8 @@ export const emptyConservacaoPanel = (
   plano: { sim: 0, nao: 0, semInfo: 0 },
   integral: [],
   sustentavel: [],
+  manejo: { integral: 0, sustentavel: 0 },
+  nomes: [],
 });
 
 type Where = ReturnType<typeof buildConservacaoWhere>;
@@ -192,6 +202,48 @@ const loadGrupos = async (query: SqlQuery, where: Where) => {
   return { integral: barsOf(INTEGRAL), sustentavel: barsOf(SUSTENTAVEL) };
 };
 
+type ManejoRow = Record<"integral" | "sustentavel", NumericCell>;
+
+const loadManejo = async (query: SqlQuery, where: Where) => {
+  const [row] = await runOnUcs<ManejoRow>(
+    query,
+    where,
+    "manejo",
+    `SELECT COUNT(*) FILTER (WHERE grupo_manejo = '${INTEGRAL}') AS integral,
+       COUNT(*) FILTER (WHERE grupo_manejo = '${SUSTENTAVEL}') AS sustentavel
+     FROM ucs`,
+  );
+
+  return {
+    integral: toNumber(row?.integral ?? 0),
+    sustentavel: toNumber(row?.sustentavel ?? 0),
+  };
+};
+
+// WARNING: o ORDER BY do banco gamma põe "Área…" depois de "Parque…" (a
+// collation não ignora o acento; visto em 06/12/2026). A ordem alfabética
+// sai daqui, em português.
+const NOMES_ORDER = new Intl.Collator("pt-BR");
+
+// INTENTIONAL: o modelo do time de dados (06/12/2026) lista os nomes das UCs,
+// mas o Nordeste tem mais de 800. A lista só sai com um município escolhido
+// (decisão de 06/12/2026); sem isso, a consulta nem roda.
+const loadNomes = async (
+  query: SqlQuery,
+  where: Where,
+  filters: ConservacaoFilters,
+): Promise<string[]> => {
+  if (filters.mun?.length !== 1) return [];
+  const rows = await runOnUcs<{ nm_uc: string }>(
+    query,
+    where,
+    "nomes",
+    "SELECT nm_uc FROM ucs",
+  );
+
+  return rows.map((row) => row.nm_uc).sort(NOMES_ORDER.compare);
+};
+
 // Só a Área: a lista não muda ao trocar Estado, Município ou Esfera, e um
 // ano escolhido não some dela.
 const loadAnos = async (
@@ -227,7 +279,8 @@ const keepCreationYears = (
 /**
  * Dados da Visão geral do painel de Unidades de Conservação para os filtros
  * da URL: opções de Estado e Município, números de destaque, acumulado,
- * maiores UCs, plano de manejo e área por categoria de cada grupo.
+ * maiores UCs, plano de manejo, área por categoria de cada grupo e, para o
+ * "Veja análise", o número de UCs por grupo e os nomes (um município só).
  *
  * @example await loadConservacaoPanel(queryDataDb, { ano: 0, area: "nordeste" })
  */
@@ -250,13 +303,16 @@ export const loadConservacaoPanel = async (
     ...(esfera ? { esfera } : {}),
   };
   const where = buildConservacaoWhere(filters, { byYear: true });
-  const [resumo, acumulado, maiores, plano, grupos] = await Promise.all([
-    loadResumo(query, where),
-    loadAcumulado(query, buildConservacaoWhere(filters, { byYear: false })),
-    loadMaiores(query, where),
-    loadPlano(query, where),
-    loadGrupos(query, where),
-  ]);
+  const [resumo, acumulado, maiores, plano, grupos, manejo, nomes] =
+    await Promise.all([
+      loadResumo(query, where),
+      loadAcumulado(query, buildConservacaoWhere(filters, { byYear: false })),
+      loadMaiores(query, where),
+      loadPlano(query, where),
+      loadGrupos(query, where),
+      loadManejo(query, where),
+      loadNomes(query, where, filters),
+    ]);
 
   return {
     ...selection,
@@ -267,5 +323,7 @@ export const loadConservacaoPanel = async (
     maiores,
     plano,
     ...grupos,
+    manejo,
+    nomes,
   };
 };
