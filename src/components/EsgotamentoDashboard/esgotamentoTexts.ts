@@ -53,10 +53,6 @@ export const ESGOTAMENTO_SEM_BANHEIRO_LABEL =
 export const ESGOTAMENTO_NOTA_2000 =
   "Em 2000, fossa rudimentar, vala e rio, lago ou mar estão somados em Outra forma.";
 
-// O "Veja análise" entra antes do texto (decisão de 01/12/2026).
-export const ESGOTAMENTO_VEJA_ANALISE_EMPTY =
-  "A análise deste painel ainda está em preparação.";
-
 export const ESGOTAMENTO_SAIBA_MAIS_TITLE =
   "Saiba mais sobre o esgotamento sanitário";
 
