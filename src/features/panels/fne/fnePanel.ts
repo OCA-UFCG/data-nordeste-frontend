@@ -172,6 +172,27 @@ export const loadFnePanel = async (
 };
 
 /**
+ * Painel vazio para o esqueleto do `loading.tsx` e para quando o banco falha:
+ * os cards mostram o esqueleto ou o "Tentar de novo" sobre ele.
+ * @example emptyFnePanel(parseFneFilters({})).mapa // []
+ */
+export const emptyFnePanel = (filters: FneFilters): FnePanelData => ({
+  filters,
+  ufs: [],
+  municipios: [],
+  totais: { quantidade: 0, valor: 0, ticketMedio: 0, municipiosAtendidos: 0 },
+  setores: [],
+  portes: [],
+  mapa: [],
+  destaques: { quantidade: [], valor: [] },
+  tipologias: [],
+  portesPopulacionais: [],
+  estados: [],
+  semiarido: [],
+  rides: [],
+});
+
+/**
  * Picks one metric of a breakdown for a chart; `sorted` orders by that metric.
  * @example toFneChartPoints(data.estados, "valor", { sorted: true })
  */

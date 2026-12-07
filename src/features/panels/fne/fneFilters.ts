@@ -68,7 +68,9 @@ const parseAno = (value?: string): number => {
 
 /**
  * Reads the panel filters from the URL, dropping anything out of range.
- * @example parseFneFilters({ ano: "2023", mun: "2611606,2607901" }) // { ano: 2023, visao: "quantidade", muns: ["2611606", "2607901"] }
+ * INTENTIONAL: um município só, como no painel do ArcGIS (decisão de
+ * 07/12/2026); de um link antigo com vários, fica o primeiro.
+ * @example parseFneFilters({ ano: "2023", mun: "2611606,2607901" }) // { ano: 2023, visao: "quantidade", muns: ["2611606"] }
  */
 export const parseFneFilters = (params: SearchParams): FneFilters => {
   const visao = firstValue(params.visao);
@@ -82,9 +84,20 @@ export const parseFneFilters = (params: SearchParams): FneFilters => {
     ...(isSemiarido(semiarido) ? { semiarido } : {}),
     ...(isBioma(bioma) ? { bioma } : {}),
     ...(uf && UF_PATTERN.test(uf) ? { uf } : {}),
-    muns: parseMunicipalityCodes(firstValue(params.mun)),
+    muns: parseMunicipalityCodes(firstValue(params.mun)).slice(0, 1),
   };
 };
+
+/**
+ * Sem nenhum filtro além da aba: desliga o "Limpar filtros".
+ * @example isDefaultFneFilters({ ...DEFAULT_FNE_FILTERS, visao: "valor" }) // true
+ */
+export const isDefaultFneFilters = (filters: FneFilters): boolean =>
+  filters.ano === DEFAULT_FNE_FILTERS.ano &&
+  !filters.semiarido &&
+  !filters.bioma &&
+  !filters.uf &&
+  filters.muns.length === 0;
 
 export const buildFneSearch = (filters: FneFilters): string => {
   const params = new URLSearchParams();

@@ -189,6 +189,14 @@ const PATHS_24: Record<string, ReactNode> = {
   // `IC.idwallet` e `IC.idgini` do protótipo); a renda per capita usa `usd`,
   // o mesmo desenho do `IC.idmoney`.
   bars: <path d="M3 21h18M4 21v-9h5v9M9.5 21V4h5v17M15 21v-6h5v6" />,
+
+  // Ícone do FNE no Figma: colunas com a seta de crescimento por baixo.
+  fneGrowth: (
+    <>
+      <path d="M5 14v-4M10 12V4M15 10V7" />
+      <path d="M3 20l6-5 4 3 8-8M16 10h5v5" />
+    </>
+  ),
   graduation: (
     <path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6" />
   ),

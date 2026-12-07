@@ -1,18 +1,30 @@
 import type { Metadata } from "next";
 import { FneDashboard } from "@/components/FneDashboard/FneDashboard";
-import { FNE_SOURCE } from "@/components/FneDashboard/FneTexts";
-import { FNE_ICON, FNE_TITLE } from "@/components/FneDashboard/fneTheme";
-import { PanelPage } from "@/components/Panel/layout/PanelPage";
-import { PanelMessage } from "@/components/Panel/layout/PanelShell";
-import { PanelTextsFrame } from "@/components/Panel/texts/PanelTextsFrame";
+import {
+  FNE_ABOUT_PANEL,
+  FNE_ICON_NAME,
+  FNE_LEAD,
+  FNE_MACROTHEME,
+  FNE_SAIBA_MAIS_SUMMARY,
+  FNE_SAIBA_MAIS_TITLE,
+  FNE_TITLE,
+  FNE_WHAT_IS,
+} from "@/components/FneDashboard/fnePanelTexts";
+import {
+  getCatalogHref,
+  getMacroThemeHref,
+} from "@/components/Panel/texts/PanelTexts";
+import { ProtoCover } from "@/components/ProtoPanel/ProtoCover";
+import { ProtoSaibaMais } from "@/components/ProtoPanel/ProtoSaibaMais";
+import { RelatedPanelsSection } from "@/components/RelatedPanelsSection/RelatedPanelsSection";
 import { buildMetadata } from "@/config/seo";
 import { loadFnePanelContent } from "@/features/panels/fne/fneContent";
 import {
-  buildFneSearch,
-  parseFneFilters,
   type FneFilters,
+  parseFneFilters,
 } from "@/features/panels/fne/fneFilters";
-import { loadFnePanel } from "@/features/panels/fne/fnePanel";
+import { emptyFnePanel, loadFnePanel } from "@/features/panels/fne/fnePanel";
+import { formatPanelUpdatedAt } from "@/features/panels/panelUpdatedAt";
 import { queryDataDb } from "@/lib/dataDb";
 import HubTemplate from "@/templates/HubTemplate";
 
@@ -20,7 +32,7 @@ export const metadata: Metadata = {
   ...buildMetadata({
     title: "Painel do FNE (demonstração)",
     description:
-      "Protótipo responsivo do painel de contratações do Fundo Constitucional de Financiamento do Nordeste, com mapa em camadas e gráficos nativos.",
+      "Protótipo responsivo do painel de contratações do Fundo Constitucional de Financiamento do Nordeste, com mapa por município e gráficos nativos.",
     path: "/demo/fne",
   }),
   robots: { index: false, follow: false },
@@ -28,9 +40,11 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const loadPanel = async (filters: FneFilters) => {
+// Para quem visita: a causa técnica (túnel, DATA_DB_URL, schema só no gamma)
+// fica no console.error; os cards mostram "Tentar de novo".
+const loadPanelOrEmpty = async (filters: FneFilters) => {
   try {
-    return await loadFnePanel(queryDataDb, filters);
+    return { panel: await loadFnePanel(queryDataDb, filters), failed: false };
   } catch (error) {
     console.error(
       JSON.stringify({
@@ -40,51 +54,49 @@ const loadPanel = async (filters: FneFilters) => {
       }),
     );
 
-    return null;
+    return { panel: emptyFnePanel(filters), failed: true };
   }
 };
 
-const LoadFailedMessage = ({ filters }: { filters: FneFilters }) => (
-  <PanelMessage>
-    Não foi possível carregar os dados do painel agora. Tente novamente em
-    alguns minutos.{" "}
-    <a
-      href={`/demo/fne${buildFneSearch(filters)}`}
-      className="font-medium text-green-900 underline underline-offset-4"
-    >
-      Tentar novamente
-    </a>
-  </PanelMessage>
-);
-
+// Mesmo layout dos outros painéis nativos: capa, painel, "Saiba mais" e
+// relacionados. INTENTIONAL: o título da capa é o do painel nas duas abas.
 export default async function FneDemoPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const filters = parseFneFilters(await searchParams);
-  const [panel, content] = await Promise.all([
-    loadPanel(filters),
+  const [{ panel, failed }, content] = await Promise.all([
+    loadPanelOrEmpty(filters),
     loadFnePanelContent(),
   ]);
+  const macroTheme = content?.panel.macroTheme ?? FNE_MACROTHEME;
 
   return (
     <HubTemplate>
-      <PanelTextsFrame content={content}>
-        {panel ? (
-          <FneDashboard data={panel} source={FNE_SOURCE} />
-        ) : (
-          <PanelPage
-            title={FNE_TITLE}
-            icon={FNE_ICON}
-            tone="green"
-            source={FNE_SOURCE}
-            fullMobile
-          >
-            <LoadFailedMessage filters={filters} />
-          </PanelPage>
-        )}
-      </PanelTextsFrame>
+      <ProtoCover
+        tone="fne"
+        icon={FNE_ICON_NAME}
+        title={FNE_TITLE}
+        lead={content?.panel.abovePanelDescription || FNE_LEAD}
+        macroTheme={macroTheme}
+        updatedAt={content?.panel.date}
+      />
+      <FneDashboard
+        data={panel}
+        failed={failed}
+        catalogHref={getCatalogHref(macroTheme)}
+        macroTheme={macroTheme}
+        updatedAt={formatPanelUpdatedAt(content?.panel.date)}
+      />
+      <ProtoSaibaMais
+        tone="fne"
+        title={FNE_SAIBA_MAIS_TITLE}
+        summary={FNE_SAIBA_MAIS_SUMMARY}
+        paragraphs={[...FNE_WHAT_IS, ...FNE_ABOUT_PANEL]}
+        themeHref={getMacroThemeHref(macroTheme)}
+      />
+      {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}
     </HubTemplate>
   );
 }
