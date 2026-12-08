@@ -13,13 +13,16 @@ import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 export type NivelInstrucaoTabVisao = NivelInstrucaoTab["visao"];
 
 // IMPORTANT: a URL dos filtros leva o `?visao=` da aba aberta; sem ele, trocar
-// um filtro no Ensino Superior voltava para a Geral. Funções de módulo: o
+// um filtro numa aba de etapa voltava para a Geral. Funções de módulo: o
 // `useTerritorialPanel` pede um `buildSearch` estável.
 const SEARCH_BY_VISAO: Record<
   NivelInstrucaoTabVisao,
   (filters: TerritorialFilters) => string
 > = {
   geral: (filters) => buildNivelInstrucaoSearch(filters, "geral"),
+  sem: (filters) => buildNivelInstrucaoSearch(filters, "sem"),
+  fund: (filters) => buildNivelInstrucaoSearch(filters, "fund"),
+  medio: (filters) => buildNivelInstrucaoSearch(filters, "medio"),
   superior: (filters) => buildNivelInstrucaoSearch(filters, "superior"),
 };
 

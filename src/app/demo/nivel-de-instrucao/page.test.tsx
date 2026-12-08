@@ -90,8 +90,17 @@ describe("NivelInstrucaoDemoPage", () => {
     expect(dataDb.ran("GROUP BY sexo")).toBe(false);
   });
 
-  it("falls back to Geral for a disabled tab (?visao=medio)", async () => {
+  it("loads only the Médio tab for ?visao=medio", async () => {
     const page = await renderPage({ visao: "medio" });
+
+    expect(activeTab(page)).toBe("medio");
+    expect(dashboardProps(page)?.tab.visao).toBe("medio");
+    expect(dataDb.ran("SUM(medio) AS adultos")).toBe(true);
+    expect(dataDb.ran("vw_area_formacao_geral")).toBe(false);
+  });
+
+  it("falls back to Geral for an unknown tab (?visao=sup)", async () => {
+    const page = await renderPage({ visao: "sup" });
 
     expect(activeTab(page)).toBe("geral");
     expect(dashboardProps(page)?.tab.visao).toBe("geral");

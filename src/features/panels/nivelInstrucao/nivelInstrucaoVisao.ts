@@ -23,14 +23,15 @@ type NivelInstrucaoVisaoTab = {
   disabled?: boolean;
 };
 
-// As abas do Figma, na ordem dele. `key` vai para a URL (`?visao=`).
-// INTENTIONAL: Sem Instrução, Fundamental e Médio aparecem desabilitadas
-// nesta primeira entrega (decisão de 07/12/2026); cada uma entra no seu PR.
+// As abas do Figma, na ordem dele. `key` vai para a URL (`?visao=`). Geral e
+// Ensino Superior entraram no PR #505; Sem Instrução, Fundamental e Médio, em
+// seguida, como abas de etapa (as mesmas peças do Superior, sem as áreas).
+// `disabled` segue no tipo para uma aba futura entrar desabilitada.
 export const NIVEL_INSTRUCAO_VISOES: readonly NivelInstrucaoVisaoTab[] = [
   { key: "geral", label: "Geral" },
-  { key: "sem", label: "Sem Instrução", disabled: true },
-  { key: "fund", label: "Ensino Fundamental", disabled: true },
-  { key: "medio", label: "Ensino Médio", disabled: true },
+  { key: "sem", label: "Sem Instrução" },
+  { key: "fund", label: "Ensino Fundamental" },
+  { key: "medio", label: "Ensino Médio" },
   { key: "superior", label: "Ensino Superior" },
 ];
 
@@ -67,7 +68,7 @@ export const parseNivelInstrucaoVisao = (
 
 /**
  * Query string ao trocar de aba: mantém os filtros territoriais, que valem
- * nas duas abas, e troca só o `visao`. A Geral é o padrão e não aparece na URL.
+ * em todas as abas, e troca só o `visao`. A Geral é o padrão e não aparece na URL.
  *
  * @example buildNivelInstrucaoVisaoSearch("ano=2010", "superior") // "?ano=2010&visao=superior"
  */

@@ -18,22 +18,24 @@ describe("NivelInstrucaoVisaoTabs", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("mostra as cinco abas do Figma, com Sem Instrução, Fundamental e Médio desabilitadas", () => {
+  it("mostra as cinco abas do Figma, todas habilitadas", () => {
     render(<NivelInstrucaoVisaoTabs active="geral" />);
 
     expect(screen.getByRole("tab", { name: "Geral" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
-    ["Sem Instrução", "Ensino Fundamental", "Ensino Médio"].forEach((name) => {
-      expect(screen.getByRole("tab", { name })).toHaveAttribute(
+    [
+      "Sem Instrução",
+      "Ensino Fundamental",
+      "Ensino Médio",
+      "Ensino Superior",
+    ].forEach((name) => {
+      expect(screen.getByRole("tab", { name })).not.toHaveAttribute(
         "aria-disabled",
         "true",
       );
     });
-    expect(
-      screen.getByRole("tab", { name: "Ensino Superior" }),
-    ).not.toHaveAttribute("aria-disabled", "true");
   });
 
   it("o Ensino Superior leva a `visao=superior`, mantendo os filtros", () => {
@@ -47,11 +49,14 @@ describe("NivelInstrucaoVisaoTabs", () => {
     );
   });
 
-  it("aba desabilitada não navega", () => {
+  it("o Ensino Médio leva a `visao=medio`, mantendo os filtros", () => {
     render(<NivelInstrucaoVisaoTabs active="geral" />);
 
     fireEvent.click(screen.getByRole("tab", { name: "Ensino Médio" }));
 
-    expect(push).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith(
+      "/demo/nivel-de-instrucao?ano=2010&uf=BA&visao=medio",
+      { scroll: false },
+    );
   });
 });

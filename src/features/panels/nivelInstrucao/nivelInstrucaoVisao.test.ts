@@ -19,7 +19,7 @@ describe("NIVEL_VISAO_ETAPA", () => {
 });
 
 describe("NIVEL_INSTRUCAO_VISOES", () => {
-  it("tem as cinco abas do Figma, só Geral e Ensino Superior habilitadas", () => {
+  it("tem as cinco abas do Figma, todas habilitadas", () => {
     expect(NIVEL_INSTRUCAO_VISOES.map(({ label }) => label)).toEqual([
       "Geral",
       "Sem Instrução",
@@ -31,7 +31,7 @@ describe("NIVEL_INSTRUCAO_VISOES", () => {
       NIVEL_INSTRUCAO_VISOES.filter(({ disabled }) => !disabled).map(
         ({ key }) => key,
       ),
-    ).toEqual(["geral", "superior"]);
+    ).toEqual(["geral", "sem", "fund", "medio", "superior"]);
   });
 });
 
@@ -44,9 +44,15 @@ describe("parseNivelInstrucaoVisao", () => {
     expect(parseNivelInstrucaoVisao({ visao: "superior" })).toBe("superior");
   });
 
-  it("não abre aba desabilitada nem desconhecida", () => {
-    expect(parseNivelInstrucaoVisao({ visao: "medio" })).toBe("geral");
+  it("abre as abas do meio pela URL", () => {
+    expect(parseNivelInstrucaoVisao({ visao: "sem" })).toBe("sem");
+    expect(parseNivelInstrucaoVisao({ visao: "fund" })).toBe("fund");
+    expect(parseNivelInstrucaoVisao({ visao: "medio" })).toBe("medio");
+  });
+
+  it("não abre aba desconhecida, nem pelo nome da coluna", () => {
     expect(parseNivelInstrucaoVisao({ visao: "mapa" })).toBe("geral");
+    expect(parseNivelInstrucaoVisao({ visao: "sup" })).toBe("geral");
   });
 });
 
