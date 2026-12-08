@@ -1,25 +1,14 @@
-import type { NivelFaixaShares } from "@/features/panels/nivelInstrucao/nivelInstrucaoGroups";
 import {
-  loadNivelCorIdade,
-  loadNivelEstados,
-  loadNivelMapa,
-  loadNivelResumo,
-  loadNivelSerie,
-  type NivelAno,
-  type NivelEstado,
-  type NivelMapaMunicipio,
-  type NivelResumo,
-} from "@/features/panels/nivelInstrucao/nivelInstrucaoNivel";
+  emptyNivelEtapa,
+  loadNivelEtapaCards,
+  type NivelEtapaData,
+} from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
 import {
   AREA_VIEW,
   NIVEL_TERRITORY_VIEW,
-  type NivelKey,
 } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
-import {
-  resolveTerritorialSelection,
-  type TerritorialSelection,
-} from "@/features/panels/territorialOptions";
+import { resolveTerritorialSelection } from "@/features/panels/territorialOptions";
 import {
   buildTerritorialWhere,
   toNumber,
@@ -30,20 +19,12 @@ import {
 // Adultos com superior completo numa área de formação.
 export type NivelArea = { area: string; total: number };
 
-// `resumo` é null quando o recorte não tem adultos no ano. `serie` ignora o
-// Ano (os três censos); `mapa` e `estados` ignoram Estado e Município (a área
-// inteira, como no analfabetismo); os demais seguem todos os filtros.
-// `areas` vem de outra tabela do Censo e não soma o `resumo.adultos`.
-export type NivelInstrucaoSuperiorData = TerritorialSelection & {
-  resumo: NivelResumo | null;
-  serie: NivelAno[];
-  mapa: NivelMapaMunicipio[];
-  estados: NivelEstado[];
-  corIdade: NivelFaixaShares[];
+// A aba Ensino Superior é uma etapa (`NivelEtapaData`) com as áreas de
+// formação. `areas` vem de outra tabela do Censo e não soma o
+// `resumo.adultos`.
+export type NivelInstrucaoSuperiorData = NivelEtapaData & {
   areas: NivelArea[];
 };
-
-const SUPERIOR: NivelKey = "sup";
 
 /**
  * Aba Ensino Superior sem dados: a página a usa quando a consulta falha, para
@@ -54,14 +35,7 @@ const SUPERIOR: NivelKey = "sup";
 export const emptyNivelInstrucaoSuperior = (
   filters: TerritorialFilters,
 ): NivelInstrucaoSuperiorData => ({
-  filters,
-  ufs: [],
-  municipios: [],
-  resumo: null,
-  serie: [],
-  mapa: [],
-  estados: [],
-  corIdade: [],
+  ...emptyNivelEtapa(filters),
   areas: [],
 });
 
@@ -104,14 +78,10 @@ export const loadNivelInstrucaoSuperior = async (
     requested,
   );
   const { filters } = selection;
-  const [resumo, serie, mapa, estados, corIdade, areas] = await Promise.all([
-    loadNivelResumo(query, SUPERIOR, filters),
-    loadNivelSerie(query, SUPERIOR, filters),
-    loadNivelMapa(query, SUPERIOR, filters),
-    loadNivelEstados(query, SUPERIOR, filters),
-    loadNivelCorIdade(query, SUPERIOR, filters),
+  const [cards, areas] = await Promise.all([
+    loadNivelEtapaCards(query, "sup", filters),
     loadAreas(query, filters),
   ]);
 
-  return { ...selection, resumo, serie, mapa, estados, corIdade, areas };
+  return { ...selection, ...cards, areas };
 };
