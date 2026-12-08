@@ -12,7 +12,11 @@ import {
   NivelEtapaBigNumbers,
   nivelEtapaBigNumbers,
 } from "@/components/NivelInstrucaoDashboard/NivelEtapaBigNumbers";
-import { NIVEL_ETAPA_TEXTS } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
+import { NivelEtapaGrids } from "@/components/NivelInstrucaoDashboard/NivelEtapaLayout";
+import {
+  NIVEL_AREAS_TEXTS,
+  NIVEL_ETAPA_TEXTS,
+} from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
 import { NivelMapCard } from "@/components/NivelInstrucaoDashboard/NivelMapCard";
 import { NivelSerieCard } from "@/components/NivelInstrucaoDashboard/NivelSerieCard";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
@@ -344,5 +348,36 @@ describe("superior cards on error", () => {
     buttons.forEach((button) => fireEvent.click(button));
     expect(buttons.length).toBe(3);
     expect(onRetry).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("NivelEtapaGrids", () => {
+  const GRIDS = {
+    ...STATUS,
+    ...MAP_PROPS,
+    nivel: "medio" as const,
+    data: SUPERIOR,
+    states: {
+      bigNumbers: "ok",
+      serie: "ok",
+      map: "ok",
+      corIdade: "ok",
+    } as const,
+  };
+
+  const corIdadeCard = () =>
+    screen.getByText(NIVEL_ETAPA_TEXTS.medio.corIdade).closest("article");
+
+  it("stretches the race chart to the map without the areas slot", () => {
+    render(<NivelEtapaGrids {...GRIDS} />);
+
+    expect(corIdadeCard()?.parentElement?.children).toHaveLength(1);
+    expect(screen.queryByText(NIVEL_AREAS_TEXTS.title)).toBeNull();
+  });
+
+  it("puts the slot below the race chart", () => {
+    render(<NivelEtapaGrids {...GRIDS} belowCorIdade={<p>Áreas</p>} />);
+
+    expect(corIdadeCard()?.nextElementSibling?.textContent).toBe("Áreas");
   });
 });
