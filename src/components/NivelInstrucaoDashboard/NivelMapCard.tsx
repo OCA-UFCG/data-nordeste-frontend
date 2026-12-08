@@ -12,7 +12,7 @@ import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
 import { ProtoValuesMapCard } from "@/components/ProtoPanel/ProtoValuesMapCard";
 import { formatPercent } from "@/features/panels/format";
-import { NIVEL_SUPERIOR_MAP_CLASSES } from "@/features/panels/nivelInstrucao/nivelInstrucaoClasses";
+import { NIVEL_MAP_CLASSES } from "@/features/panels/nivelInstrucao/nivelInstrucaoClasses";
 import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { areaLabel } from "@/features/panels/territorialOptions";
@@ -46,7 +46,7 @@ const useNivelMapProps = (
     label: `Mapa do ${TITLE.toLowerCase()} por município`,
     values,
     stateValues,
-    classes: NIVEL_SUPERIOR_MAP_CLASSES,
+    classes: NIVEL_MAP_CLASSES.sup,
   };
 };
 
