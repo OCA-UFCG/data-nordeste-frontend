@@ -2126,9 +2126,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Nordeste checks (gamma, 07/12/2026): 2022 levels 15.410.166 / 4.415.858 /
   10.208.364 / 4.494.747 (match the Figma); superior completo 779.993 (2000)
   and 2.040.531 (2010). The middle tabs read the same columns; their 2000 and
-  2010 series (Figma: 15,7/17,0, 1,9/3,5 and 2,9/6,3 mi) were not checked on
-  gamma yet. "Sem declaração" race (2000/2010) is left out of the
-  race chart.
+  2010 series (Figma: 15,7/17,0, 1,9/3,5 and 2,9/6,3 mi) were checked on
+  gamma on 08/12/2026 and match. "Sem declaração" race (2000/2010) is left
+  out of the race chart.
 - Áreas de formação: each census has its own categories (9 in 2000/2010, 11
   in 2022), and for Nordeste 2022 the areas add up to 4,78 mi against 4,49 mi
   superior completo. Two causes: the view has no age column (only sample
