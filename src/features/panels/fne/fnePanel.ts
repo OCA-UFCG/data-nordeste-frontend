@@ -1,9 +1,12 @@
 import {
   loadFneDimensions,
+  loadFneInicio,
   loadFnePortes,
+  loadFneProgramas,
   loadFneSummary,
   type FneBreakdown,
   type FneDimension,
+  type FneMetrics,
   type FneTotals,
 } from "@/features/panels/fne/fneBreakdowns";
 import type { FneFilters, FneVisao } from "@/features/panels/fne/fneFilters";
@@ -50,6 +53,10 @@ export type FnePanelData = FneSelection &
     portes: FneBreakdown[];
     mapa: FneMapRegion[];
     destaques: Record<FneVisao, FneHighlight[]>;
+
+    // Só o "Veja análise" usa: o 1º ano da série e os programas.
+    inicio: FneMetrics | null;
+    programas: FneBreakdown[];
   };
 
 const loadMapa = async (
@@ -159,15 +166,27 @@ export const loadFnePanel = async (
 ): Promise<FnePanelData> => {
   const selection = await resolveFneSelection(query, requested);
   const { filters } = selection;
-  const [summary, dimensions, portes, mapa, destaques] = await Promise.all([
-    loadFneSummary(query, filters),
-    loadFneDimensions(query, filters),
-    loadFnePortes(query, filters),
-    loadMapa(query, filters),
-    loadDestaques(query, filters),
-  ]);
+  const [summary, dimensions, portes, mapa, destaques, inicio, programas] =
+    await Promise.all([
+      loadFneSummary(query, filters),
+      loadFneDimensions(query, filters),
+      loadFnePortes(query, filters),
+      loadMapa(query, filters),
+      loadDestaques(query, filters),
+      loadFneInicio(query, filters),
+      loadFneProgramas(query, filters),
+    ]);
 
-  return { ...selection, ...summary, ...dimensions, portes, mapa, destaques };
+  return {
+    ...selection,
+    ...summary,
+    ...dimensions,
+    portes,
+    mapa,
+    destaques,
+    inicio,
+    programas,
+  };
 };
 
 /**
@@ -189,4 +208,6 @@ export const emptyFnePanel = (filters: FneFilters): FnePanelData => ({
   estados: [],
   semiarido: [],
   rides: [],
+  inicio: null,
+  programas: [],
 });

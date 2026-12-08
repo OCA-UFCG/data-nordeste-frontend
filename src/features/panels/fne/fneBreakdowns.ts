@@ -1,4 +1,7 @@
-import type { FneFilters } from "@/features/panels/fne/fneFilters";
+import {
+  FNE_YEAR_RANGE,
+  type FneFilters,
+} from "@/features/panels/fne/fneFilters";
 import {
   FNE_PORTE_ORDER,
   FNE_SETORES,
@@ -191,4 +194,50 @@ export const loadFnePortes = async (
   return [...rows]
     .sort((a, b) => porteRank(a.label) - porteRank(b.label))
     .map((row) => toBreakdown(row, labelPorte(row.label ?? "")));
+};
+
+/**
+ * Contratações por programa no recorte, da maior para a menor quantidade
+ * (o "Veja análise" cita o programa com mais operações).
+ * @example (await loadFneProgramas(queryDataDb, filters))[0].label // "FNE PNMPO"
+ */
+export const loadFneProgramas = async (
+  query: SqlQuery,
+  filters: FneFilters,
+): Promise<FneBreakdown[]> => {
+  const where = buildFneWhere(filters, FULL_SCOPE);
+  const rows = await query<MetricRow>(
+    `SELECT TRIM(p.programa) AS label,
+       SUM(p.quantidade) AS quantidade, SUM(p.valor_rs) AS valor
+     FROM ${PROGRAMAS_JOIN} WHERE ${where.sql} GROUP BY 1 ORDER BY 2 DESC`,
+    where.params,
+  );
+
+  return rows.map((row) => toBreakdown(row, row.label ?? ""));
+};
+
+/**
+ * Quantidade e valor do mesmo recorte no 1º ano da série, para a comparação
+ * do "Veja análise". Null quando o recorte não tem linha nesse ano (município
+ * ainda não existia na base): sem dado não vira zero.
+ * @example await loadFneInicio(queryDataDb, filters) // { quantidade: 608, valor: 52987300 }
+ */
+export const loadFneInicio = async (
+  query: SqlQuery,
+  filters: FneFilters,
+): Promise<FneMetrics | null> => {
+  const where = buildFneWhere(
+    { ...filters, ano: FNE_YEAR_RANGE.first },
+    FULL_SCOPE,
+  );
+  const [row] = await query<MetricRow & { linhas: NumericCell }>(
+    `SELECT COUNT(*) AS linhas, SUM(i.fne_qtd_total) AS quantidade,
+       SUM(i.fne_valor_total) AS valor
+     FROM ${FNE_INDICADORES} i WHERE ${where.sql}`,
+    where.params,
+  );
+
+  if (!row || !toNumber(row.linhas)) return null;
+
+  return { quantidade: toNumber(row.quantidade), valor: toNumber(row.valor) };
 };

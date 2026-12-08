@@ -25,6 +25,8 @@ import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { ProtoViewBar } from "@/components/ProtoPanel/ProtoViewBar";
 import { useProtoCardMenuValue } from "@/components/ProtoPanel/useProtoCardMenuValue";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
+import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
+import { buildFneAnalise } from "@/features/panels/fne/fneAnalise";
 import {
   FNE_SEMIARIDO,
   FNE_VISOES,
@@ -117,6 +119,15 @@ export const FneDashboard = ({
         barRef={sticky.filterRef}
       />
       <div style={protoToneStyle("fne")} className={LAYOUT_CLASS}>
+        {/* Mesmo espaço até os cards que nos outros painéis: 24 px, 16 no
+        celular. O texto não muda com a aba: cita quantidade e valor. */}
+        <div className="mb-6 max-[700px]:mb-4">
+          <ProtoVejaMais
+            analysis={buildFneAnalise(data)}
+            state={dashboard.states.total}
+            icon={FNE_ICON_NAME}
+          />
+        </div>
         <ProtoCardMenuContext.Provider value={cardMenu}>
           <div
             id={ids.panel}
