@@ -2080,13 +2080,38 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   classes, "Veja análise") and `components/NivelInstrucaoDashboard/` (copy in
   `nivelInstrucaoTexts.ts`); route `src/app/demo/nivel-de-instrucao/`.
 - Tabs via `?visao=` (`nivelInstrucaoVisao.ts`), like Unidades de
-  Conservação: only Geral (default, kept out of the URL) and Ensino Superior
-  are enabled. Sem Instrução, Ensino Fundamental and Ensino Médio show as
-  disabled tabs (decided 07/12/2026) and `?visao=medio` opens Geral. Only the
-  open tab is queried (`loadNivelInstrucaoTab`). Filter changes go through
+  Conservação: Geral (default, kept out of the URL), `sem`, `fund`, `medio`
+  and `superior`; an unknown value (even the column name `sup`) opens Geral.
+  Geral and Ensino Superior shipped in PR #505; the three middle tabs came
+  right after. Only the open tab is queried (`loadNivelInstrucaoTab`; only
+  Superior reads the áreas de formação). Filter changes go through
   `buildNivelInstrucaoSearch`, which keeps `visao` in the URL;
-  `buildTerritorialSearch` alone would drop it and send Superior back to
+  `buildTerritorialSearch` alone would drop it and send the tab back to
   Geral.
+- **Etapa tabs** (Sem Instrução, Ensino Fundamental, Ensino Médio, Ensino
+  Superior) are one set of cards parameterized by level (`NivelKey`): two
+  numbers, census series, municipal map and the age × race chart
+  (`NivelEtapaLayout.tsx`, `NivelEtapaDashboard.tsx`, data in
+  `nivelInstrucaoEtapa.ts`). Superior adds the áreas card below the race
+  chart (`belowCorIdade`); without it the race chart stretches to the map's
+  height (Figma `19429:209565`). The tab → column map is fixed
+  (`NIVEL_VISAO_ETAPA`); the SQL column never comes from the URL. Per-level
+  copy in `NIVEL_ETAPA_TEXTS`; the sentence "adultos com …" in
+  `NIVEL_ETAPA_ADULTOS` feeds the titles and the "Veja análise" (the
+  prototype's `niText` is the same for the four etapas).
+- Sem Instrução titles always say "sem instrução ou fundamental incompleto",
+  even where the Figma says only "sem instrução": the column
+  `sem_instrucao_fund_incomp` holds both groups (decided 08/12/2026; design
+  to be told). The series title reads "Série temporal…" in every etapa, as in
+  the prototype, although the Figma says "Dinâmica temporal…" for Sem
+  Instrução and Fundamental.
+- Map classes per level (`NIVEL_MAP_CLASSES`, prototype `NI_TAB.*.cl`):
+  Fundamental 10/15/20%, Médio 15/20/30%, Superior 5/10/15%, darkest = lowest
+  share (less is worse). Sem Instrução 30/45/60% **inverts** (darkest =
+  highest share, more is worse), like the illiteracy panel.
+- Percentages keep one decimal unless it rounds to zero (`formatPctCurto`):
+  the big numbers read 44,6% / 12,8% / 29,6% / 13% for Nordeste 2022 where
+  the Figma shows 45% / 13% / 30% / 13%. Open question for design.
 - Data: `edu_nivel_de_instrucao.niveis_instrucao_geral`, one row per
   municipality × census (2000/2010/2022) × cor ou raça × faixa etária (25+)
   × sexo. `nm_mun` already reads "Salvador (BA)". Flags `ne`, `semi_21`,
@@ -2100,7 +2125,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `cor_ou_raca IS NOT NULL` (race chart).
 - Nordeste checks (gamma, 07/12/2026): 2022 levels 15.410.166 / 4.415.858 /
   10.208.364 / 4.494.747 (match the Figma); superior completo 779.993 (2000)
-  and 2.040.531 (2010). "Sem declaração" race (2000/2010) is left out of the
+  and 2.040.531 (2010). The middle tabs read the same columns; their 2000 and
+  2010 series (Figma: 15,7/17,0, 1,9/3,5 and 2,9/6,3 mi) were not checked on
+  gamma yet. "Sem declaração" race (2000/2010) is left out of the
   race chart.
 - Áreas de formação: each census has its own categories (9 in 2000/2010, 11
   in 2022), and for Nordeste 2022 the areas add up to 4,78 mi against 4,49 mi
@@ -2112,8 +2139,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   114% of superior completo). Reported to the data team on 07/12/2026; the
   frontend does not deduplicate (the rows differ). The card's ⓘ says the
   numbers may not match the superior completo total.
-- A place with nobody with superior completo (e.g. Roteiro (AL) in 2000)
-  shows a notice in the race and áreas cards instead of empty axes.
+- A place with nobody at the tab's level (e.g. nobody with superior completo
+  in Roteiro (AL) in 2000) shows a notice naming the level in the race card
+  (and, on Superior, the áreas card) instead of empty axes.
 - Schema not yet confirmed on beta: check before publishing.
 - Shared-chart opt-ins added for this panel: `HBarRow.group` (`hbarChart.ts`,
   `ProtoHBarChart`; the Homens/Mulheres groups in one SVG),
