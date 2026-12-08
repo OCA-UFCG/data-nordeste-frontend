@@ -9,20 +9,18 @@ import {
   nivelCorIdadeGroups,
 } from "@/components/NivelInstrucaoDashboard/NivelCorIdadeCard";
 import {
-  NIVEL_SUPERIOR_CARD_INFO,
-  NIVEL_SUPERIOR_CARD_TITLES,
-} from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
+  NivelEtapaBigNumbers,
+  nivelEtapaBigNumbers,
+} from "@/components/NivelInstrucaoDashboard/NivelEtapaBigNumbers";
+import { NIVEL_ETAPA_TEXTS } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
 import { NivelMapCard } from "@/components/NivelInstrucaoDashboard/NivelMapCard";
 import { NivelSerieCard } from "@/components/NivelInstrucaoDashboard/NivelSerieCard";
-import {
-  NivelSuperiorBigNumbers,
-  nivelSuperiorBigNumbers,
-} from "@/components/NivelInstrucaoDashboard/NivelSuperiorBigNumbers";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import {
   stubChartWidth,
   stubPanelBrowserApis,
 } from "@/components/ProtoPanel/protoBrowserFakes";
+import { NIVEL_MAP_CLASSES } from "@/features/panels/nivelInstrucao/nivelInstrucaoClasses";
 import { buildNivelCorIdadeGrid } from "@/features/panels/nivelInstrucao/nivelInstrucaoGroups";
 import {
   emptyNivelInstrucaoSuperior,
@@ -66,6 +64,8 @@ const SUPERIOR: NivelInstrucaoSuperiorData = {
 
 const STATUS = { place: "Nordeste", state: "ok" as const, onRetry: vi.fn() };
 
+const SUP = NIVEL_ETAPA_TEXTS.sup;
+
 // Roteiro (AL) em 2000 no gamma (07/12/2026): há adultos, mas nenhum com
 // superior completo; a consulta por cor ou raça volta toda null.
 const ROTEIRO_2000: NivelInstrucaoSuperiorData = {
@@ -94,31 +94,39 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("nivelSuperiorBigNumbers", () => {
+describe("nivelEtapaBigNumbers", () => {
   it("shows the adults with a degree and their share of all adults", () => {
-    const [adultos, pct] = nivelSuperiorBigNumbers(SUPERIOR);
+    const [adultos, pct] = nivelEtapaBigNumbers(SUPERIOR, "sup");
 
     expect(adultos.value).toBe("4.494.747");
     expect(adultos.caption).toBe("Nordeste · 2022");
-    expect(adultos.info).toBe(NIVEL_SUPERIOR_CARD_INFO.bigNumber);
-    expect(pct.label).toBe(NIVEL_SUPERIOR_CARD_TITLES.bigNumberPct);
+    expect(adultos.info).toBe(SUP.bigNumberInfo);
+    expect(pct.label).toBe(SUP.bigNumberPct);
     expect(pct.value).toBe("13%");
   });
 
   it("leaves both values empty without adults in the selection", () => {
-    const cells = nivelSuperiorBigNumbers(
+    const cells = nivelEtapaBigNumbers(
       emptyNivelInstrucaoSuperior(SUPERIOR.filters),
+      "sup",
     );
 
     expect(cells.map((cell) => cell.value)).toEqual([null, null]);
   });
 
-  it("renders the two cards side by side", () => {
-    render(<NivelSuperiorBigNumbers data={SUPERIOR} {...STATUS} />);
-
+  it("titles the cards for the level", () => {
     expect(
-      screen.getByText(NIVEL_SUPERIOR_CARD_TITLES.bigNumber),
-    ).toBeInTheDocument();
+      nivelEtapaBigNumbers(SUPERIOR, "fund").map((cell) => cell.label),
+    ).toEqual([
+      "Adultos com fundamental completo",
+      "Percentual de adultos com fundamental completo",
+    ]);
+  });
+
+  it("renders the two cards side by side", () => {
+    render(<NivelEtapaBigNumbers nivel="sup" data={SUPERIOR} {...STATUS} />);
+
+    expect(screen.getByText(SUP.bigNumber)).toBeInTheDocument();
     expect(screen.getByText("4.494.747")).toBeInTheDocument();
     expect(screen.getByText("13%")).toBeInTheDocument();
   });
@@ -126,11 +134,9 @@ describe("nivelSuperiorBigNumbers", () => {
 
 describe("NivelSerieCard", () => {
   it("labels each census in millions, with the three years in the subtitle", () => {
-    render(<NivelSerieCard data={SUPERIOR} {...STATUS} />);
+    render(<NivelSerieCard nivel="sup" data={SUPERIOR} {...STATUS} />);
 
-    expect(
-      screen.getByText(NIVEL_SUPERIOR_CARD_TITLES.serie),
-    ).toBeInTheDocument();
+    expect(screen.getByText(SUP.serie)).toBeInTheDocument();
     expect(
       screen.getByText("Nordeste · 2000, 2010 e 2022"),
     ).toBeInTheDocument();
@@ -142,7 +148,9 @@ describe("NivelSerieCard", () => {
 
 describe("NivelMapCard", () => {
   it("paints the municipalities with the four superior classes", () => {
-    render(<NivelMapCard data={SUPERIOR} {...MAP_PROPS} {...STATUS} />);
+    render(
+      <NivelMapCard nivel="sup" data={SUPERIOR} {...MAP_PROPS} {...STATUS} />,
+    );
 
     const props = panelMapRenders[panelMapRenders.length - 1];
 
@@ -159,11 +167,29 @@ describe("NivelMapCard", () => {
       screen.getByText("Municípios · Nordeste · 2022"),
     ).toBeInTheDocument();
   });
+
+  it("paints the map with the level's own classes", () => {
+    render(
+      <NivelMapCard nivel="sem" data={SUPERIOR} {...MAP_PROPS} {...STATUS} />,
+    );
+
+    const props = panelMapRenders[panelMapRenders.length - 1];
+
+    expect(props.classes).toEqual(NIVEL_MAP_CLASSES.sem);
+    expect(props.valueLabel).toBe(
+      "Adultos sem instrução ou fundamental incompleto",
+    );
+    expect(
+      screen.getByText(
+        "Percentual de adultos sem instrução ou fundamental incompleto",
+      ),
+    ).toBeInTheDocument();
+  });
 });
 
 describe("NivelCorIdadeCard", () => {
   it("draws one column per race in each age band", () => {
-    render(<NivelCorIdadeCard data={SUPERIOR} {...STATUS} />);
+    render(<NivelCorIdadeCard nivel="sup" data={SUPERIOR} {...STATUS} />);
 
     expect(
       screen.getByText("Nordeste · 2022 · % de cada cor ou raça por idade"),
@@ -186,6 +212,7 @@ describe("NivelCorIdadeCard", () => {
   it("warns instead of drawing bare axes when nobody has a degree", () => {
     render(
       <NivelCorIdadeCard
+        nivel="sup"
         data={ROTEIRO_2000}
         {...STATUS}
         place="Roteiro (AL)"
@@ -195,9 +222,24 @@ describe("NivelCorIdadeCard", () => {
     expect(screen.getByRole("status").textContent).toBe(SEM_SUPERIOR);
     expect(
       screen.queryByRole("group", {
-        name: NIVEL_SUPERIOR_CARD_TITLES.corIdade,
+        name: SUP.corIdade,
       }),
     ).toBeNull();
+  });
+
+  it("names the level in the no-adults notice", () => {
+    render(
+      <NivelCorIdadeCard
+        nivel="medio"
+        data={ROTEIRO_2000}
+        {...STATUS}
+        place="Roteiro (AL)"
+      />,
+    );
+
+    expect(screen.getByRole("status").textContent).toBe(
+      "Não há adultos com ensino médio completo em Roteiro (AL) · 2000.",
+    );
   });
 });
 
@@ -241,13 +283,35 @@ describe("NivelAreasCard", () => {
 });
 
 describe("superior cards on error", () => {
-  const CARDS = [NivelSerieCard, NivelCorIdadeCard, NivelAreasCard];
+  const CARDS = [NivelSerieCard, NivelCorIdadeCard];
 
   it.each(CARDS)("offers Tentar de novo ($name)", (Card) => {
     const onRetry = vi.fn();
 
     render(
-      <Card data={SUPERIOR} place="Nordeste" state="error" onRetry={onRetry} />,
+      <Card
+        nivel="sup"
+        data={SUPERIOR}
+        place="Nordeste"
+        state="error"
+        onRetry={onRetry}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers Tentar de novo on the areas", () => {
+    const onRetry = vi.fn();
+
+    render(
+      <NivelAreasCard
+        data={SUPERIOR}
+        place="Nordeste"
+        state="error"
+        onRetry={onRetry}
+      />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
 
@@ -259,12 +323,14 @@ describe("superior cards on error", () => {
 
     render(
       <>
-        <NivelSuperiorBigNumbers
+        <NivelEtapaBigNumbers
+          nivel="sup"
           data={SUPERIOR}
           state="error"
           onRetry={onRetry}
         />
         <NivelMapCard
+          nivel="sup"
           data={SUPERIOR}
           {...MAP_PROPS}
           state="error"

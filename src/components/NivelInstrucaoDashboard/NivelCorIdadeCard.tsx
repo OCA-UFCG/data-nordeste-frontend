@@ -1,15 +1,14 @@
 "use client";
 
 import type { Ref } from "react";
-import { NivelSemSuperiorNotice } from "@/components/NivelInstrucaoDashboard/NivelEmptyNotice";
+import type { NivelEtapaCardProps } from "@/components/NivelInstrucaoDashboard/nivelEtapaCardProps";
+import { NivelSemEtapaNotice } from "@/components/NivelInstrucaoDashboard/NivelEmptyNotice";
 import {
   NIVEL_CORIDADE_SUBTITLE,
-  NIVEL_SUPERIOR_CARD_INFO,
-  NIVEL_SUPERIOR_CARD_TITLES,
-  NIVEL_SUPERIOR_VALUE_LABEL,
+  NIVEL_ETAPA_CARD_INFO,
+  NIVEL_ETAPA_TEXTS,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
 import { NIVEL_RACA_COLORS } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
-import type { NivelSuperiorCardProps } from "@/components/NivelInstrucaoDashboard/nivelSuperiorCardProps";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import {
@@ -23,10 +22,9 @@ import {
   hasNivelCorIdadeShares,
   NIVEL_RACAS,
 } from "@/features/panels/nivelInstrucao/nivelInstrucaoGroups";
-import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
+import type { NivelEtapaData } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
+import type { NivelKey } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
 import { withYear } from "@/features/panels/territorialFilters";
-
-const TITLE = NIVEL_SUPERIOR_CARD_TITLES.corIdade;
 
 // Uma série por cor ou raça, na ordem de NIVEL_RACAS: a mesma de `shares`.
 const SERIES = NIVEL_RACAS.map((raca) => ({
@@ -45,7 +43,7 @@ const SERIES = NIVEL_RACAS.map((raca) => ({
  */
 export const nivelCorIdadeGroups = ({
   corIdade,
-}: NivelInstrucaoSuperiorData): ColumnGroup[] =>
+}: NivelEtapaData): ColumnGroup[] =>
   corIdade.map((row) => ({
     label: row.short,
     values: row.shares,
@@ -54,19 +52,21 @@ export const nivelCorIdadeGroups = ({
 const formatTick = (value: number) => formatPercent(value, 0);
 
 const CorIdadeChart = ({
+  nivel,
   data,
   svgRef,
 }: {
-  data: NivelInstrucaoSuperiorData;
+  nivel: NivelKey;
+  data: NivelEtapaData;
   svgRef: Ref<SVGSVGElement>;
 }) => (
   <ProtoColumnChart
     showGrid={false}
     legendPosition="bottom"
-    label={TITLE}
+    label={NIVEL_ETAPA_TEXTS[nivel].corIdade}
     groups={nivelCorIdadeGroups(data)}
     series={SERIES}
-    valueLabel={NIVEL_SUPERIOR_VALUE_LABEL}
+    valueLabel={NIVEL_ETAPA_TEXTS[nivel].valueLabel}
     formatValue={formatPercent}
     formatTick={formatTick}
     height={220}
@@ -75,42 +75,42 @@ const CorIdadeChart = ({
 );
 
 /**
- * Card "Adultos com ensino superior completo por faixa etária e raça": para
- * cada cor ou raça, como os adultos com o nível se dividem entre as faixas
- * (as colunas de uma cor somam 100%), com a legenda que esconde grupos.
- * INTENTIONAL: recorte sem ninguém com superior completo (Roteiro (AL) em
- * 2000) tem todas as partes null; o card avisa em vez de desenhar só os eixos.
+ * Card "Adultos … por faixa etária e raça" da etapa: para cada cor ou raça,
+ * como os adultos com o nível se dividem entre as faixas (as colunas de uma
+ * cor somam 100%), com a legenda que esconde grupos.
+ * INTENTIONAL: recorte sem ninguém com o nível (ninguém com superior completo
+ * em Roteiro (AL) em 2000) tem todas as partes null; o card avisa em vez de
+ * desenhar só os eixos.
  *
- * @example <NivelCorIdadeCard data={superior} place="Nordeste" state="ok" onRetry={retry} />
+ * @example <NivelCorIdadeCard nivel="sup" data={superior} place="Nordeste" state="ok" onRetry={retry} />
  */
 export const NivelCorIdadeCard = ({
+  nivel,
   data,
   place,
   ...status
-}: NivelSuperiorCardProps) => {
+}: NivelEtapaCardProps) => {
   const chart = useSvgChart();
   const placeYear = withYear(place, data.filters.ano);
+  const title = NIVEL_ETAPA_TEXTS[nivel].corIdade;
 
   return (
     <ProtoCard
       {...status}
-      title={TITLE}
+      title={title}
       subtitle={`${placeYear} · ${NIVEL_CORIDADE_SUBTITLE}`}
       kind="line"
       actions={
         <>
-          <ProtoCardInfo
-            title={TITLE}
-            text={NIVEL_SUPERIOR_CARD_INFO.corIdade}
-          />
-          <ProtoCardMenu title={TITLE} chart={chart} />
+          <ProtoCardInfo title={title} text={NIVEL_ETAPA_CARD_INFO.corIdade} />
+          <ProtoCardMenu title={title} chart={chart} />
         </>
       }
     >
       {hasNivelCorIdadeShares(data.corIdade) ? (
-        <CorIdadeChart data={data} svgRef={chart.ref} />
+        <CorIdadeChart nivel={nivel} data={data} svgRef={chart.ref} />
       ) : (
-        <NivelSemSuperiorNotice placeYear={placeYear} />
+        <NivelSemEtapaNotice nivel={nivel} placeYear={placeYear} />
       )}
     </ProtoCard>
   );

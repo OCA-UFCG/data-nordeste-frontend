@@ -2,7 +2,11 @@ import {
   PROTO_CARD_CLASS,
   ProtoCardNotice,
 } from "@/components/ProtoPanel/ProtoCard";
-import { NIVEL_INSTRUCAO_YEAR_RANGE } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
+import { NIVEL_ETAPA_ADULTOS } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
+import {
+  NIVEL_INSTRUCAO_YEAR_RANGE,
+  type NivelKey,
+} from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
 
 /**
@@ -33,18 +37,21 @@ export const NivelEmptyNotice = ({
 );
 
 /**
- * Aviso dentro de um card do Ensino Superior quando o recorte tem adultos,
- * mas nenhum com superior completo (ex.: Roteiro (AL) em 2000): no lugar do
- * gráfico só com os eixos ou do aviso de falta de amostra das áreas.
+ * Aviso dentro de um card de etapa quando o recorte tem adultos, mas nenhum
+ * com o nível (ex.: ninguém com superior completo em Roteiro (AL) em 2000):
+ * no lugar do gráfico só com os eixos ou do aviso de falta de amostra das
+ * áreas.
  *
- * @example <NivelSemSuperiorNotice placeYear="Roteiro (AL) · 2000" />
+ * @example <NivelSemEtapaNotice nivel="sup" placeYear="Roteiro (AL) · 2000" />
  */
-export const NivelSemSuperiorNotice = ({
+export const NivelSemEtapaNotice = ({
+  nivel,
   placeYear,
 }: {
+  nivel: NivelKey;
   placeYear: string;
 }) => (
   <ProtoCardNotice tone="warn">
-    Não há adultos com ensino superior completo em <b>{placeYear}</b>.
+    Não há {NIVEL_ETAPA_ADULTOS[nivel]} em <b>{placeYear}</b>.
   </ProtoCardNotice>
 );

@@ -3,17 +3,21 @@ import { NivelCorIdadeCard } from "@/components/NivelInstrucaoDashboard/NivelCor
 import { NivelEmptyNotice } from "@/components/NivelInstrucaoDashboard/NivelEmptyNotice";
 import { NivelMapCard } from "@/components/NivelInstrucaoDashboard/NivelMapCard";
 import { NivelSerieCard } from "@/components/NivelInstrucaoDashboard/NivelSerieCard";
-import { NivelSuperiorBigNumbers } from "@/components/NivelInstrucaoDashboard/NivelSuperiorBigNumbers";
-import type { NivelSuperiorCardProps } from "@/components/NivelInstrucaoDashboard/nivelSuperiorCardProps";
+import { NivelEtapaBigNumbers } from "@/components/NivelInstrucaoDashboard/NivelEtapaBigNumbers";
+import type { NivelEtapaCardProps } from "@/components/NivelInstrucaoDashboard/nivelEtapaCardProps";
 import { PanelMapNoDataProvider } from "@/components/PanelMap/PanelMapNoData";
 import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
 import type { NivelSuperiorCardStates } from "@/features/panels/nivelInstrucao/nivelInstrucaoCardState";
+import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
 import {
   type TerritorialFilters,
   withYear,
 } from "@/features/panels/territorialFilters";
 
-export type NivelSuperiorGridsProps = Omit<NivelSuperiorCardProps, "state"> & {
+export type NivelSuperiorGridsProps = Omit<
+  NivelEtapaCardProps<NivelInstrucaoSuperiorData>,
+  "state" | "nivel"
+> & {
   states: NivelSuperiorCardStates;
 
   // Filtros pedidos (iguais a `data.filters` fora da navegação): o mapa
@@ -31,6 +35,7 @@ const STACK = `flex min-w-0 flex-col [&>*:last-child]:flex-1 ${PROTO_GAP}`;
 
 const MapCard = (props: NivelSuperiorGridsProps) => (
   <NivelMapCard
+    nivel="sup"
     data={props.data}
     selection={props.selection}
     onFiltersChange={props.onFiltersChange}
@@ -49,15 +54,16 @@ const MapCard = (props: NivelSuperiorGridsProps) => (
 export const NivelSuperiorGrids = (props: NivelSuperiorGridsProps) => {
   const { data, place, onRetry, states } = props;
   const card = { data, place, onRetry };
+  const etapa = { ...card, nivel: "sup" as const };
 
   return (
     <div className={`flex flex-col ${PROTO_GAP}`}>
-      <NivelSuperiorBigNumbers {...card} state={states.bigNumbers} />
-      <NivelSerieCard {...card} state={states.serie} />
+      <NivelEtapaBigNumbers {...etapa} state={states.bigNumbers} />
+      <NivelSerieCard {...etapa} state={states.serie} />
       <div className={PAIR_GRID}>
         <MapCard {...props} />
         <div className={STACK}>
-          <NivelCorIdadeCard {...card} state={states.corIdade} />
+          <NivelCorIdadeCard {...etapa} state={states.corIdade} />
           <NivelAreasCard {...card} state={states.areas} />
         </div>
       </div>
