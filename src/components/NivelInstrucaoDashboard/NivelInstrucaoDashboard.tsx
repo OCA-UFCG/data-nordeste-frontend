@@ -13,8 +13,8 @@ import {
 import { useNivelInstrucaoPanel } from "@/components/NivelInstrucaoDashboard/useNivelInstrucaoPanel";
 import type { PosterPanelInfo } from "@/components/ProtoPanel/posterBase";
 import {
+  buildNivelEtapaAnalise,
   buildNivelGeralAnalise,
-  buildNivelSuperiorAnalise,
 } from "@/features/panels/nivelInstrucao/nivelInstrucaoAnalise";
 import {
   type NivelGeralCardStates,
@@ -147,7 +147,7 @@ const useNivelSuperiorTab = (
   return {
     panel,
     grids: buildNivelSuperiorGrids(data, places.placeFull, panel),
-    analysis: buildNivelSuperiorAnalise({ data, ...places }),
+    analysis: buildNivelEtapaAnalise({ data, ...places }, "sup"),
     showEmpty: !failed && !loading && data.resumo === null,
   };
 };

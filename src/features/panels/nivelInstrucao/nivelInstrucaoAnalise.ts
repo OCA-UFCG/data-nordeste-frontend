@@ -1,4 +1,8 @@
 import { formatPessoasExtenso } from "@/features/panels/analfabetismo/analfabetismoFormat";
+import {
+  NIVEL_ETAPA_ADULTOS,
+  type NivelEtapaData,
+} from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
 import { formatPctCurto } from "@/features/panels/nivelInstrucao/nivelInstrucaoFormat";
 import type {
   NivelInstrucaoGeralData,
@@ -6,7 +10,6 @@ import type {
 } from "@/features/panels/nivelInstrucao/nivelInstrucaoGeral";
 import type { NivelResumo } from "@/features/panels/nivelInstrucao/nivelInstrucaoNivel";
 import type { NivelKey } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
-import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
 import { formatPessoas } from "@/features/panels/format";
 import type {
   PanelAnalysis,
@@ -18,8 +21,7 @@ import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 type NivelAnaliseInput<Data> = { data: Data; place: string; placeFull: string };
 
 export type NivelGeralAnaliseInput = NivelAnaliseInput<NivelInstrucaoGeralData>;
-export type NivelSuperiorAnaliseInput =
-  NivelAnaliseInput<NivelInstrucaoSuperiorData>;
+export type NivelEtapaAnaliseInput = NivelAnaliseInput<NivelEtapaData>;
 
 // O que as frases das duas abas leem: o lugar e os filtros.
 type AnalisePlace = NivelAnaliseInput<{ filters: TerritorialFilters }>;
@@ -95,12 +97,13 @@ export const buildNivelGeralAnalise = (
   };
 };
 
-const superiorPanoramaBlock = (
-  input: NivelSuperiorAnaliseInput,
+const etapaPanoramaBlock = (
+  input: NivelEtapaAnaliseInput,
+  nivel: NivelKey,
   resumo: NivelResumo,
 ): PanelAnalysisBlock => ({
   title: "Panorama",
-  text: `Em ${input.data.filters.ano}, ${describeSujeito(input)} tinha ${formatPessoas(resumo.adultos)} adultos com ensino superior completo, ou ${formatPctCurto(resumo.pct)} do total.`,
+  text: `Em ${input.data.filters.ano}, ${describeSujeito(input)} tinha ${formatPessoas(resumo.adultos)} ${NIVEL_ETAPA_ADULTOS[nivel]}, ou ${formatPctCurto(resumo.pct)} do total.`,
 });
 
 // Só os censos anteriores ao Ano do filtro: em 2010, só 2000; em 2000, o bloco
@@ -108,7 +111,7 @@ const superiorPanoramaBlock = (
 const evolucaoBlock = ({
   serie,
   filters,
-}: NivelInstrucaoSuperiorData): PanelAnalysisBlock | null => {
+}: NivelEtapaData): PanelAnalysisBlock | null => {
   const anteriores = serie
     .filter((point) => point.ano < filters.ano)
     .map(({ ano, adultos }) => `${formatPessoasExtenso(adultos)} em ${ano}`);
@@ -119,14 +122,15 @@ const evolucaoBlock = ({
 };
 
 /**
- * "Veja análise" da aba Ensino Superior (`niText` do protótipo): adultos com
- * superior completo e a parte deles no total, e quantos eram nos censos
- * anteriores. Null sem adultos no recorte.
+ * "Veja análise" de uma aba de etapa (`niText` do protótipo, o mesmo nas
+ * quatro): adultos com o nível e a parte deles no total, e quantos eram nos
+ * censos anteriores. Null sem adultos no recorte.
  *
- * @example buildNivelSuperiorAnalise({ data, place: "Nordeste", placeFull: "Nordeste" })?.blocks[1].text // "Eram 780,0 mil em 2000 e 2,0 milhões em 2010."
+ * @example buildNivelEtapaAnalise({ data, place: "Nordeste", placeFull: "Nordeste" }, "sup")?.blocks[1].text // "Eram 780,0 mil em 2000 e 2,0 milhões em 2010."
  */
-export const buildNivelSuperiorAnalise = (
-  input: NivelSuperiorAnaliseInput,
+export const buildNivelEtapaAnalise = (
+  input: NivelEtapaAnaliseInput,
+  nivel: NivelKey,
 ): PanelAnalysis | null => {
   const { resumo } = input.data;
 
@@ -135,7 +139,7 @@ export const buildNivelSuperiorAnalise = (
 
   return {
     blocks: [
-      superiorPanoramaBlock(input, resumo),
+      etapaPanoramaBlock(input, nivel, resumo),
       ...(evolucao ? [evolucao] : []),
     ],
     footnote: footnote(input),

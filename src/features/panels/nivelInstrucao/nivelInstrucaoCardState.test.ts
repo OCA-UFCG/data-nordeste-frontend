@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  resolveNivelEtapaCardStates,
   resolveNivelGeralCardStates,
   resolveNivelSuperiorCardStates,
 } from "@/features/panels/nivelInstrucao/nivelInstrucaoCardState";
@@ -24,6 +25,22 @@ describe("resolveNivelGeralCardStates", () => {
       niveis: "stale",
       sexo: "stale",
       municipios: "stale",
+    });
+  });
+});
+
+describe("resolveNivelEtapaCardStates", () => {
+  it("has the four etapa cards, without the Superior's areas", () => {
+    const states = resolveNivelEtapaCardStates(
+      loading({ ...CURRENT, ano: 2010 }),
+      CURRENT,
+    );
+
+    expect(states).toEqual({
+      bigNumbers: "stale",
+      serie: "ok",
+      map: "stale",
+      corIdade: "stale",
     });
   });
 });

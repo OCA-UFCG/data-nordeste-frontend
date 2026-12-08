@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildNivelEtapaAnalise,
   buildNivelGeralAnalise,
-  buildNivelSuperiorAnalise,
 } from "@/features/panels/nivelInstrucao/nivelInstrucaoAnalise";
 import {
   emptyNivelInstrucaoGeral,
@@ -106,9 +106,9 @@ describe("buildNivelGeralAnalise", () => {
   });
 });
 
-describe("buildNivelSuperiorAnalise", () => {
+describe("buildNivelEtapaAnalise", () => {
   const build = (data: NivelInstrucaoSuperiorData, place = "Nordeste") =>
-    buildNivelSuperiorAnalise({ data, place, placeFull: place });
+    buildNivelEtapaAnalise({ data, place, placeFull: place }, "sup");
 
   it("follows the prototype wording with the earlier censuses", () => {
     expect(textsOf(build(SUPERIOR_NORDESTE))).toEqual([
@@ -141,5 +141,20 @@ describe("buildNivelSuperiorAnalise", () => {
 
   it("returns null without adults", () => {
     expect(build(emptyNivelInstrucaoSuperior(NORDESTE))).toBeNull();
+  });
+
+  it("names the adults of the chosen level", () => {
+    const medio = {
+      ...SUPERIOR_NORDESTE,
+      resumo: { adultos: 10208364, total: 34529135, pct: 29.5645 },
+    };
+    const analysis = buildNivelEtapaAnalise(
+      { data: medio, place: "Nordeste", placeFull: "Nordeste" },
+      "medio",
+    );
+
+    expect(textsOf(analysis)[0]).toBe(
+      "Em 2022, o recorte selecionado (Nordeste) tinha 10.208.364 adultos com ensino médio completo, ou 29,6% do total.",
+    );
   });
 });
