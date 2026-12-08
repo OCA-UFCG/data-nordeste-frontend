@@ -40,7 +40,7 @@ export const FneTotalCard = ({ data, visao, state, onRetry }: FneCardProps) => {
           label: title,
           value: FNE_TOTAL_FORMATTERS[visao](data.totais[visao]),
           caption: describeFneSelection(data),
-          info: FNE_CARD_INFO.total,
+          info: FNE_CARD_INFO[visao].total,
         },
       ]}
       state={state}
@@ -189,7 +189,7 @@ export const FneRankingCard = ({ data, visao, ...status }: FneCardProps) => {
       bodyClassName="flex min-h-0 flex-col"
       actions={
         <>
-          <ProtoCardInfo title={title} text={FNE_CARD_INFO.ranking} />
+          <ProtoCardInfo title={title} text={FNE_CARD_INFO[visao].ranking} />
           <ProtoCardMenu title={title} />
         </>
       }

@@ -106,7 +106,7 @@ const FneChartCard = ({
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={title} text={FNE_CARD_INFO[chart]} />
+          <ProtoCardInfo title={title} text={FNE_CARD_INFO[visao][chart]} />
           <ProtoCardMenu title={title} chart={svg} />
         </>
       }

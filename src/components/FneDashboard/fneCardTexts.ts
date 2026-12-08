@@ -35,25 +35,49 @@ export const FNE_VALUE_LABELS: Record<FneVisao, string> = {
   valor: "Valor contratado",
 };
 
-// Texto do "i" de cada card; vale para as duas abas.
-export const FNE_CARD_INFO: Record<FneTextCard, string> = {
-  total:
-    "Soma das contratações do FNE no recorte e no ano escolhidos: a quantidade na aba Quantidade e o valor, em reais, na aba Valor.",
-  ranking:
-    "Os 20 municípios com mais contratações no recorte. Em “Destaque para”, a combinação de setor, finalidade e programa que mais pesa no município e quanto ela soma.",
-  setores:
-    "Contratações acumuladas no ano por tipo de setor da atividade financiada.",
-  portes:
-    "Parte das contratações de cada porte do beneficiário (mini, micro, pequeno, médio e grande), conforme a classificação do Banco do Nordeste.",
-  estados: "Contratações do ano em cada estado da área de atuação da Sudene.",
-  semiarido:
-    "Contratações em municípios dentro e fora do Semiárido, pela delimitação de 2021.",
-  portesPopulacionais:
-    "Contratações por porte populacional do município (pequeno, médio ou grande).",
-  tipologias:
-    "Contratações por tipologia da Política Nacional de Desenvolvimento Regional (PNDR), que combina a renda e o dinamismo do município.",
-  rides:
-    "Contratações nas Regiões Integradas de Desenvolvimento (RIDEs). Municípios de regiões metropolitanas, que não são RIDE, contam em “Fora de RIDE”.",
+// Texto do "i" de cada card, aba por aba: doc "Texto base (i) painéis 2.0"
+// do time de dados (seções 30 e 31, FNE).
+export const FNE_CARD_INFO: Record<FneVisao, Record<FneTextCard, string>> = {
+  quantidade: {
+    total:
+      "Número de operações de crédito realizadas pelo Banco do Nordeste com recursos do Fundo Constitucional de Financiamento do Nordeste (FNE), no território e no ano selecionados. O FNE é um instrumento de desenvolvimento regional que oferece crédito com condições diferenciadas a empreendedores, empresas e produtores rurais para financiar atividades produtivas na área de atuação da Sudene.",
+    ranking:
+      "Ranking dos 20 municípios com mais operações de financiamento do FNE no território e no ano selecionados. Para cada município, a tabela mostra o total de contratações e destaca um setor, uma finalidade e um programa, com a quantidade de operações correspondente.",
+    setores:
+      "Número de operações de financiamento contratadas com recursos do FNE, acumulado no ano selecionado e distribuído por setor no território de referência.",
+    portes:
+      "Participação de cada categoria de porte empresarial no total de operações de financiamento do FNE, no território e no ano selecionados.",
+    estados:
+      "Número de operações de financiamento contratadas com recursos do Fundo Constitucional de Financiamento do Nordeste (FNE) em cada estado, considerando o território e o ano selecionados. No recorte da Sudene, a contagem inclui apenas as operações nos municípios abrangidos por sua área de atuação.",
+    semiarido:
+      "Número de operações de financiamento do FNE em municípios situados dentro e fora do Semiárido, no território e no ano selecionados.",
+    portesPopulacionais:
+      "Número de operações de financiamento do FNE por faixa de população dos municípios. O indicador permite comparar as contratações entre municípios de diferentes tamanhos no território e no ano selecionados.",
+    tipologias:
+      "Número de operações de financiamento do FNE por categoria da Política Nacional de Desenvolvimento Regional (PNDR). A tipologia agrupa os territórios segundo critérios de renda e dinamismo econômico da Política.",
+    rides:
+      "Número de operações de financiamento do FNE nos municípios que integram cada Região Integrada de Desenvolvimento (RIDE) e nos municípios fora dessas regiões. Uma RIDE reúne municípios de diferentes unidades da Federação para articular ações de desenvolvimento regional.",
+  },
+  valor: {
+    total:
+      "Soma dos valores das operações de crédito contratadas com recursos do Fundo Constitucional de Financiamento do Nordeste (FNE), no ano e no recorte territorial selecionados. O FNE oferece crédito para financiar atividades produtivas e apoiar o desenvolvimento econômico e social na área de atuação da Sudene.",
+    ranking:
+      "Ranking dos 20 municípios com os maiores valores contratados com recursos do FNE, no território e no ano selecionados. Para cada município, a tabela mostra o valor total contratado e destaca um setor, uma finalidade e um programa, com o valor correspondente.",
+    setores:
+      "Soma, em reais, dos valores das operações de crédito contratadas com recursos do FNE em cada setor, no território e no ano selecionados.",
+    portes:
+      "Participação de cada categoria de porte empresarial no valor total das operações de crédito do FNE, no território e no ano selecionados.",
+    estados:
+      "Soma, em reais, dos valores das operações de crédito do FNE contratadas em cada estado no ano selecionado. No recorte da Sudene, o total de cada estado considera apenas as operações nos municípios abrangidos pela área de atuação da instituição.",
+    semiarido:
+      "Valor total, em reais, das operações de crédito do FNE contratadas em municípios situados dentro e fora do Semiárido, no território e no ano selecionados.",
+    portesPopulacionais:
+      "Valor total, em reais, das operações de crédito do FNE por faixa de população dos municípios. Permite comparar os montantes contratados por municípios de diferentes tamanhos no recorte selecionado.",
+    tipologias:
+      "Valor total, em reais, das operações de crédito do FNE por categoria da Política Nacional de Desenvolvimento Regional (PNDR). A tipologia agrupa os territórios segundo critérios de renda e dinamismo econômico.",
+    rides:
+      "Valor total, em reais, das operações de crédito do FNE nos municípios que integram cada Região Integrada de Desenvolvimento (RIDE) e nos municípios fora dessas regiões. Uma RIDE reúne municípios de diferentes estados para articular ações de desenvolvimento regional.",
+  },
 };
 
 export const FNE_NO_CONTRACTS = "Sem contratações neste recorte.";

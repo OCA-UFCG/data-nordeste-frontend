@@ -30,11 +30,12 @@ const VALUE_LABELS: Record<FneVisao, string> = {
   valor: "Valor contratado",
 };
 
+// Doc "Texto base (i) painéis 2.0" do time de dados (seções 30 e 31, FNE).
 const INFO: Record<FneVisao, string> = {
   quantidade:
-    "Mostra quantas contratações do FNE cada município teve no ano. Cada município tem a cor da sua faixa de quantidade.",
+    "Número de operações de crédito do Fundo Constitucional de Financiamento do Nordeste (FNE) em cada município no ano selecionado. O fundo financia atividades produtivas na área de atuação da Sudene para apoiar o desenvolvimento econômico e social da região. A distribuição das contratações permite acompanhar o alcance do crédito nos municípios do interior.",
   valor:
-    "Mostra quanto somam, em reais, as contratações do FNE em cada município no ano. Cada município tem a cor da sua faixa de valor.",
+    "Soma, em reais, dos valores das operações de crédito do Fundo Constitucional de Financiamento do Nordeste (FNE) contratadas em cada município no ano selecionado. Permite observar como os recursos se distribuem pelo território.",
 };
 
 const SOURCE = "Fonte: Banco do Nordeste (BNB) · Data Nordeste";
