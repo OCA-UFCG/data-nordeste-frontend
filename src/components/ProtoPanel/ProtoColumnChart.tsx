@@ -64,6 +64,11 @@ export type ProtoColumnChartProps = {
   legendPosition?: "top" | "bottom";
   minMax?: number;
   height: number;
+
+  // Estica o gráfico até a altura do card, quando a grade o faz mais alto que
+  // `height` (o card ao lado de um mapa); `height` vira o piso. No celular,
+  // sem vizinho mais alto, fica em `height`.
+  fill?: boolean;
   svgRef?: Ref<SVGSVGElement>;
   look?: ColumnChartLook;
 
@@ -77,6 +82,12 @@ export type ProtoColumnChartProps = {
 // `narrow` para o celular. Sem `look`, o desenho de sempre: os outros painéis
 // não mudam.
 const NO_LOOK: ColumnChartLook = {};
+
+// Com `fill`, a caixa cresce (flex-1) e o SVG fica fora do fluxo (`absolute`)
+// para não segurar a altura que a própria caixa mede, como no Perfil e na
+// Aridez.
+const FILL_CLASSES = { grow: "flex-1", svg: "absolute inset-x-0 top-0" };
+const FIXED_CLASSES = { grow: "", svg: "" };
 
 type ColumnHover = { column: ColumnRect } & TooltipAt;
 
@@ -223,14 +234,15 @@ export const ProtoColumnChart = ({
   svgRef,
   ...props
 }: ProtoColumnChartProps) => {
-  const { ref, width } = useElementWidth();
+  const { ref, width, height: boxHeight } = useElementWidth();
   const [hover, setHover] = useState<ColumnHover | null>(null);
   const legend = useSeriesVisibility(props.series);
   const look = resolveColumnLook(props.look ?? NO_LOOK, width);
+  const fit = props.fill ? FILL_CLASSES : FIXED_CLASSES;
   const geometry = width
     ? buildColumnGeometry({
         width,
-        height: props.height,
+        height: props.fill ? Math.max(props.height, boxHeight) : props.height,
         groups: props.groups,
         visible: legend.visible,
         minMax: props.minMax,
@@ -251,9 +263,13 @@ export const ProtoColumnChart = ({
     ) : null;
 
   return (
-    <div className="flex min-w-0 flex-col">
+    <div className={`flex min-w-0 flex-col ${fit.grow}`}>
       {bottom ? null : seriesLegend}
-      <div ref={ref} className="relative" style={{ minHeight: props.height }}>
+      <div
+        ref={ref}
+        className={`relative ${fit.grow}`}
+        style={{ minHeight: props.height }}
+      >
         {geometry ? (
           <svg
             ref={svgRef}
@@ -262,7 +278,7 @@ export const ProtoColumnChart = ({
             role="group"
             aria-label={props.label}
             fontFamily={PROTO_CHART_FONT}
-            className="block w-full overflow-visible [font-variant-numeric:tabular-nums]"
+            className={`block w-full overflow-visible [font-variant-numeric:tabular-nums] ${fit.svg}`}
           >
             <ProtoChartAxis
               geometry={{ ...geometry, labels: geometry.groups }}

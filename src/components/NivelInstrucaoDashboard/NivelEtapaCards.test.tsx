@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   NivelAreasCard,
@@ -379,5 +380,24 @@ describe("NivelEtapaGrids", () => {
     render(<NivelEtapaGrids {...GRIDS} belowCorIdade={<p>Áreas</p>} />);
 
     expect(corIdadeCard()?.nextElementSibling?.textContent).toBe("Áreas");
+  });
+
+  // O jsdom não tem layout: a altura "medida" é a que o card teria ao lado
+  // do mapa, acima de 1000 px.
+  const corIdadeChartBeside = (belowCorIdade?: ReactNode) => {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(560);
+    render(<NivelEtapaGrids {...GRIDS} belowCorIdade={belowCorIdade} />);
+
+    return screen.getByRole("group", {
+      name: NIVEL_ETAPA_TEXTS.medio.corIdade,
+    });
+  };
+
+  it("draws the race chart down to the map's height without the slot", () => {
+    expect(corIdadeChartBeside()).toHaveAttribute("height", "560");
+  });
+
+  it("keeps the race chart at its own height above the slot", () => {
+    expect(corIdadeChartBeside(<p>Áreas</p>)).toHaveAttribute("height", "220");
   });
 });
