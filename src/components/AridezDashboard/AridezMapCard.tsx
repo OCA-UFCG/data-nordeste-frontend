@@ -21,8 +21,8 @@ import { ProtoMapFullscreen } from "@/components/ProtoPanel/ProtoMapFullscreen";
 import { formatSharePercent } from "@/features/panels/aridez/aridezFormat";
 import {
   aridezClassCounts,
+  aridezClassMembers,
   aridezMapValues,
-  aridezPredominantClasses,
   aridezStateShares,
   aridezTooltipDetails,
 } from "@/features/panels/aridez/aridezMap";
@@ -52,8 +52,8 @@ const useAridezMapProps = (
   const values = useMemo(() => aridezMapValues(data.mapa), [data.mapa]);
   const stateValues = useMemo(() => aridezStateShares(data.mapa), [data.mapa]);
   const classCounts = useMemo(() => aridezClassCounts(data.mapa), [data.mapa]);
-  const classOf = useMemo(
-    () => aridezPredominantClasses(data.mapa),
+  const classMembers = useMemo(
+    () => aridezClassMembers(data.mapa),
     [data.mapa],
   );
   const tooltipDetails = useMemo(
@@ -71,13 +71,14 @@ const useAridezMapProps = (
     values,
     stateValues,
     classCounts,
-    classOf,
+    classMembers,
     tooltipDetails,
   };
 };
 
 /**
- * Card "Índice de aridez": o raster do índice da década do ano escolhido, com
+ * Card "Índice de aridez": o raster do índice da normal de 30 anos que
+ * termina no ano anterior ao escolhido (2025 → 1995–2024), com
  * a legenda das classes e, no tooltip, o % de cada classe e o % de ASD do
  * município (ou do estado, só com a área). Aproximar ou clicar no mapa troca
  * Estado e Município no filtro do painel, pelo mesmo caminho da barra de

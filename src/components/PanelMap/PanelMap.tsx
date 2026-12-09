@@ -91,9 +91,10 @@ export type PanelMapProps = {
   // Legenda da aridez: quantas feições por valor de classe da paleta.
   classCounts?: ReadonlyMap<number, number>;
 
-  // Aridez: classe predominante (valor da paleta) por `code` do município; é
-  // o que a pílula da legenda destaca no mapa. Sem ela, a aridez não destaca.
-  classOf?: ReadonlyMap<string, number>;
+  // Aridez: os `code` dos municípios com área em cada classe (valor da
+  // paleta); é o que a pílula da legenda destaca no mapa. Sem ela, a aridez
+  // não destaca.
+  classMembers?: ReadonlyMap<number, readonly string[]>;
   onEngine?: (engine: PanelMapEngine | null) => void;
 
   // Os geodados prontos (e `null` ao desmontar): o card os usa na legenda e no
@@ -288,7 +289,7 @@ const PanelMapStage = ({
         area={props.area}
         ano={props.ano}
         classCounts={props.classCounts}
-        classOf={props.classOf}
+        classMembers={props.classMembers}
         engine={engine}
         showCounts={props.variant !== "flat"}
       />
@@ -306,7 +307,7 @@ const PanelMapStage = ({
  * `values` e as `classes` do painel, sem arquivo próprio no GEODATA_DIR. Sem
  * geodados no ambiente, mostra um aviso no lugar do mapa e o card continua de pé.
  *
- * @example <PanelMap indicator="aridez" ano={2021} area="semiarido" recorte={recorte} deepest="municipio" onRecorteChange={apply} values={asdPorMunicipio} classCounts={predominantes} tooltipDetails={linhasPorClasse} formatValue={formatPercent} valueLabel="Percentual de área suscetível à desertificação" label="Mapa do índice de aridez" />
+ * @example <PanelMap indicator="aridez" ano={2021} area="semiarido" recorte={recorte} deepest="municipio" onRecorteChange={apply} values={asdPorMunicipio} classCounts={municipiosPorClasse} tooltipDetails={linhasPorClasse} formatValue={formatPercent} valueLabel="Percentual de área suscetível à desertificação" label="Mapa do índice de aridez" />
  * @example <PanelMap indicator="valores" ano={2022} area="nordeste" recorte={recorte} deepest="municipio" onRecorteChange={apply} values={taxaPorMunicipio} stateValues={taxaPorEstado} classes={classesDaMedia} formatValue={formatPercent} valueLabel="Taxa de analfabetismo" label="Mapa da taxa de analfabetismo" />
  * @example <PanelMap indicator="pib" ano={2023} area="nordeste" recorte={recorte} deepest="municipio" onRecorteChange={apply} formatValue={formatPibReais} valueLabel="PIB" label="Mapa do PIB por município" />
  */

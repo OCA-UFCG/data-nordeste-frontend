@@ -72,20 +72,16 @@ export function classHighlightFilter(
 }
 
 /**
- * Aridez: os municípios cuja classe predominante (`classOf`, código → valor
- * da classe na paleta) é `value`. O raster não muda; só as feições.
- * Ex.: `predominantClassFilter(new Map([["2611606", 3]]), 3)` → `["in", ["get", "code"], ["literal", ["2611606"]]]`.
+ * Aridez: os municípios com área na classe `value` (`classMembers`, valor da
+ * classe na paleta → códigos). Um município com duas classes acende nas duas
+ * pílulas. O raster não muda; só as feições.
+ * Ex.: `classMembersFilter(new Map([[3, ["2611606"]]]), 3)` → `["in", ["get", "code"], ["literal", ["2611606"]]]`.
  */
-export function predominantClassFilter(
-  classOf: ReadonlyMap<string, number>,
+export function classMembersFilter(
+  classMembers: ReadonlyMap<number, readonly string[]>,
   value: number,
 ): FilterSpecification {
-  const codes = [...classOf].filter(([, predominant]) => predominant === value);
-
-  return propertyIn(
-    "code",
-    codes.map(([code]) => code),
-  );
+  return propertyIn("code", [...(classMembers.get(value) ?? [])]);
 }
 
 /** De onde vêm as pílulas da legenda: classes do `.qgz` ou paleta da aridez. */
@@ -94,13 +90,13 @@ export type LegendHighlightSource =
   | {
       kind: "palette";
       palette: AridezPaletteEntry[];
-      classOf?: ReadonlyMap<string, number>;
+      classMembers?: ReadonlyMap<number, readonly string[]>;
     };
 
 /**
  * Filtro do destaque da pílula `chipIndex`. As pílulas das classes seguem a
  * ordem de `countByClass` (classes do `.qgz`, depois "Sem dado"); as da
- * aridez, a da paleta. Aridez sem `classOf` não destaca (null).
+ * aridez, a da paleta. Aridez sem `classMembers` não destaca (null).
  * Ex.: `chipHighlightFilter({ kind: "classes", classes, ano: 2023 }, classes.length)` → o filtro "nodata".
  */
 export function chipHighlightFilter(
@@ -115,7 +111,7 @@ export function chipHighlightFilter(
   }
   const entry = source.palette[chipIndex];
 
-  if (!entry || !source.classOf) return null;
+  if (!entry || !source.classMembers) return null;
 
-  return predominantClassFilter(source.classOf, entry.value);
+  return classMembersFilter(source.classMembers, entry.value);
 }

@@ -7,7 +7,6 @@ import {
   classifiedArea,
   classShares,
   EMPTY_ARIDEZ_AREAS,
-  rankAridezClasses,
 } from "@/features/panels/aridez/aridezClasses";
 import type { AridezMunicipio } from "@/features/panels/aridez/aridezPanel";
 import { formatSharePercent } from "@/features/panels/aridez/aridezFormat";
@@ -30,44 +29,46 @@ export const aridezMapValues = (
   );
 
 /**
- * Classe predominante de cada município (a de maior área; empate fica com a
- * mais seca), por código IBGE. O valor é o `dn_uni` numérico da classe, o
- * mesmo `value` da paleta do mapa. Município sem área classificada fica de
- * fora.
+ * Municípios de cada classe, pelo `dn_uni` numérico da classe (o mesmo
+ * `value` da paleta do mapa), na ordem das classes. INTENTIONAL: o município
+ * entra em toda classe em que tem área, não só na predominante (um município
+ * 76% árido e 24% semiárido está nas duas), como pediu a equipe em 12/2026.
+ * Por isso a soma das contagens passa do número de municípios. Classe sem
+ * município fica de fora.
  *
- * @example aridezPredominantClasses(municipios).get("2611101") // 3
+ * @example aridezClassMembers(municipios).get(3) // ["2611101", "2507507"]
  */
-export const aridezPredominantClasses = (
+export const aridezClassMembers = (
   municipios: readonly AridezMunicipio[],
-): Map<string, number> => {
-  const classOf = new Map<string, number>();
+): Map<number, string[]> => {
+  const members = new Map<number, string[]>();
 
-  for (const { cdMun, areas } of municipios) {
-    const predominant = rankAridezClasses(areas)[0];
+  for (const { key, code } of ARIDEZ_CLASSES) {
+    const codes = municipios
+      .filter(({ areas }) => areas[key] > 0)
+      .map(({ cdMun }) => cdMun);
 
-    if (predominant) classOf.set(cdMun, Number(predominant.item.code));
+    if (codes.length > 0) members.set(Number(code), codes);
   }
 
-  return classOf;
+  return members;
 };
 
 /**
- * Legenda do mapa: em quantos municípios cada classe é a predominante
- * (`aridezPredominantClasses`), pelo valor da classe na paleta.
+ * Legenda do mapa: quantos municípios têm área em cada classe
+ * (`aridezClassMembers`), pelo valor da classe na paleta.
  *
  * @example aridezClassCounts(municipios).get(3) // 1.200
  */
 export const aridezClassCounts = (
   municipios: readonly AridezMunicipio[],
-): Map<number, number> => {
-  const counts = new Map<number, number>();
-
-  for (const value of aridezPredominantClasses(municipios).values()) {
-    counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-
-  return counts;
-};
+): Map<number, number> =>
+  new Map(
+    [...aridezClassMembers(municipios)].map(([value, codes]) => [
+      value,
+      codes.length,
+    ]),
+  );
 
 // O tooltip concorda em gênero com "área" ("Percentual de área semiárida").
 const CLASS_ADJECTIVES: Record<AridezClassKey, string> = {
