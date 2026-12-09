@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   aridezClassCounts,
+  aridezClassMembers,
   aridezMapValues,
-  aridezPredominantClasses,
   aridezStateShares,
   aridezTooltipDetails,
 } from "@/features/panels/aridez/aridezMap";
@@ -43,55 +43,55 @@ describe("aridezMapValues", () => {
   });
 });
 
-describe("aridezPredominantClasses", () => {
-  it("maps each municipality code to the dn_uni of its largest class", () => {
-    const classOf = aridezPredominantClasses([
-      town("1", 50, 20, 10, 5),
+describe("aridezClassMembers", () => {
+  it("puts a municipality in every class it has area in, not only the largest", () => {
+    const members = aridezClassMembers([
+      town("1", 76, 24, 0, 0),
       town("2", 0, 30, 20, 10),
-      town("3", 0, 10, 10, 0),
+      town("3", 0, 0, 0, 5),
     ]);
 
-    expect([...classOf]).toEqual([
-      ["1", 2],
-      ["2", 3],
-      ["3", 3],
+    expect([...members]).toEqual([
+      [2, ["1"]],
+      [3, ["1", "2"]],
+      [4, ["2"]],
+      [5, ["2", "3"]],
     ]);
   });
 
-  it("leaves out municipalities without classified area", () => {
-    expect(aridezPredominantClasses([town("1", 0, 0, 0, 0)]).size).toBe(0);
+  it("leaves out classes without area and municipalities without classified area", () => {
+    const members = aridezClassMembers([
+      town("1", 0, 9, 0, 0),
+      town("2", 0, 0, 0, 0),
+    ]);
+
+    expect([...members]).toEqual([[3, ["1"]]]);
   });
 });
 
 describe("aridezClassCounts", () => {
-  it("counts the municipalities where each class has the largest area", () => {
+  it("counts every municipality that has area in each class", () => {
     const counts = aridezClassCounts([
-      town("1", 50, 20, 10, 5),
+      town("1", 76, 24, 0, 0),
       town("2", 0, 30, 20, 10),
       town("3", 0, 10, 60, 10),
       town("4", 0, 0, 0, 5),
-      town("5", 0, 40, 0, 10),
     ]);
 
     expect(counts.get(2)).toBe(1);
-    expect(counts.get(3)).toBe(2);
-    expect(counts.get(4)).toBe(1);
-    expect(counts.get(5)).toBe(1);
+    expect(counts.get(3)).toBe(3);
+    expect(counts.get(4)).toBe(2);
+    expect(counts.get(5)).toBe(3);
+  });
+
+  it("can add up to more than the number of municipalities", () => {
+    const counts = aridezClassCounts([town("1", 10, 10, 10, 10)]);
+
+    expect([...counts.values()].reduce((sum, n) => sum + n, 0)).toBe(4);
   });
 
   it("uses the numeric dn_uni code of the class as key", () => {
     expect([...aridezClassCounts([town("1", 0, 9, 0, 0)]).keys()]).toEqual([3]);
-  });
-
-  it("breaks a tie in favour of the drier class", () => {
-    const counts = aridezClassCounts([town("1", 0, 10, 10, 0)]);
-
-    expect(counts.get(3)).toBe(1);
-    expect(counts.has(4)).toBe(false);
-  });
-
-  it("skips municipalities without classified area", () => {
-    expect(aridezClassCounts([town("1", 0, 0, 0, 0)]).size).toBe(0);
   });
 });
 

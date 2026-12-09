@@ -526,9 +526,10 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   excludes the earlier ones (the overlapping demografia ranges), the inverted
   "Médio" matches nothing, and "Sem dado" is "no number or no class", as in
   `countByClass`. In the aridez the raster stays as is: the chip greys out the
-  municipalities whose predominant class (`classOf`, from
-  `aridezPredominantClasses` in `AridezMapCard`) is another one; without
-  `classOf` it highlights nothing.
+  municipalities with no area in that class (`classMembers`, class value →
+  codes, from `aridezClassMembers` in `AridezMapCard`; `classMembersFilter`),
+  so a municipality with two classes lights up under both chips; without
+  `classMembers` it highlights nothing.
 - **Tooltip ranking:** position among the features of the area of interest in
   the year (`featuresInArea` + `rankWithinArea`, built on `rankRegions` from
   `features/panels/choropleth.ts`); in the IDH, among the 9 states. Features
@@ -1121,11 +1122,18 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     of ASD (`stateValues`, `aridezStateShares`; `AridezMunicipio.uf` comes from
     `sigla_uf`). The class lines are `aridezTooltipDetails`, passed as
     `tooltipDetails` (content team review, PR #430). The legend below the
-    map is the raster palette (`styles.json`) with, per class, the number of municipalities where it is
-    the predominant class (largest area among `dn_uni` 2..5; a tie goes to the
-    drier class), from `classCounts`. All three come from pure functions in
-    `features/panels/aridez/aridezMap.ts` (`aridezMapValues`,
-    `aridezClassCounts`, `aridezTooltipDetails`), memoized on `data.mapa`.
+    map is the raster palette (`styles.json`) with, per class, the number of
+    municipalities that have any area in it, from `classCounts`. A municipality
+    with two classes counts in both, so the counts add up to more than the
+    municipalities (team request of 12/2026; until then each municipality
+    counted only in its predominant class). Counts and chip highlight come from
+    the same `aridezClassMembers`, so they always agree. With the SEDES BR-DWGD
+    data the smallest class area in a municipality is 0.46 km² (0.024%, any
+    year, whole Área da Sudene), so "any area" matches the class lines the
+    tooltip shows (it hides only shares that round to 0.00%). All of these come from pure
+    functions in `features/panels/aridez/aridezMap.ts` (`aridezMapValues`,
+    `aridezClassMembers`, `aridezClassCounts`, `aridezTooltipDetails`),
+    memoized on `data.mapa`.
   - `AridezPanelData.mapa` replaces the old `estados`: every municipality of
     the Área and Ano, ignoring Estado and Município (same query as
     `porMunicipio`, reused when no state or municipality is chosen). Reading

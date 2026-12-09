@@ -20,7 +20,7 @@ export type LegendChipInputs = {
   area: TerritorialArea;
   ano: number;
 
-  // Aridez: municípios por classe predominante, por valor da classe (do banco).
+  // Aridez: quantos municípios têm área em cada classe, por valor da classe.
   classCounts?: ReadonlyMap<number, number>;
 };
 

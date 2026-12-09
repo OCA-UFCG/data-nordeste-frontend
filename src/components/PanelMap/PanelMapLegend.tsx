@@ -136,11 +136,11 @@ type PanelMapLegendProps = {
   area: TerritorialArea;
   ano: number;
 
-  // Aridez: municípios por classe predominante, por valor da classe (do banco).
+  // Aridez: quantos municípios têm área em cada classe, por valor da classe.
   classCounts?: ReadonlyMap<number, number>;
 
-  // Aridez: classe predominante por `code` do município, para o destaque.
-  classOf?: ReadonlyMap<string, number>;
+  // Aridez: os `code` dos municípios com área em cada classe, para o destaque.
+  classMembers?: ReadonlyMap<number, readonly string[]>;
   engine: PanelMapEngine | null;
 
   // Sem a contagem entre parênteses ("1 a 1.000", não "1 a 1.000 (791)").
@@ -163,14 +163,14 @@ function useLegendChips(props: PanelMapLegendProps): LegendChipData[] {
 
 type HighlightInputs = Pick<
   PanelMapLegendProps,
-  "styles" | "indicator" | "ano" | "classOf"
+  "styles" | "indicator" | "ano" | "classMembers"
 >;
 
 function highlightSource(inputs: HighlightInputs): LegendHighlightSource {
-  const { styles, indicator, ano, classOf } = inputs;
+  const { styles, indicator, ano, classMembers } = inputs;
 
   if (indicator === "aridez") {
-    return { kind: "palette", palette: styles.aridez, classOf };
+    return { kind: "palette", palette: styles.aridez, classMembers };
   }
 
   return {
@@ -181,11 +181,11 @@ function highlightSource(inputs: HighlightInputs): LegendHighlightSource {
 }
 
 function useHighlightSource(props: PanelMapLegendProps) {
-  const { styles, indicator, ano, classOf } = props;
+  const { styles, indicator, ano, classMembers } = props;
 
   return useMemo(
-    () => highlightSource({ styles, indicator, ano, classOf }),
-    [styles, indicator, ano, classOf],
+    () => highlightSource({ styles, indicator, ano, classMembers }),
+    [styles, indicator, ano, classMembers],
   );
 }
 

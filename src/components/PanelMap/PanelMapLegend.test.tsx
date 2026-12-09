@@ -9,7 +9,7 @@ import {
 import { renderPanelMap } from "@/components/PanelMap/renderPanelMap";
 import {
   classHighlightFilter,
-  predominantClassFilter,
+  classMembersFilter,
 } from "@/features/panelMap/classHighlight";
 
 afterEach(() => {
@@ -134,26 +134,26 @@ describe("PanelMapLegend destaque na aridez", () => {
     label: "Mapa do índice de aridez",
   } as const;
 
-  it("destaca os municípios cuja classe predominante é a da pílula", async () => {
-    const classOf = new Map([
-      [RECIFE.code, 3],
-      [PETROLINA.code, 2],
+  it("destaca todos os municípios com área na classe da pílula", async () => {
+    const classMembers = new Map([
+      [3, [RECIFE.code, PETROLINA.code]],
+      [2, [PETROLINA.code]],
     ]);
-    const { engine } = await renderPanelMap({ ...aridezMap, classOf });
+    const { engine } = await renderPanelMap({ ...aridezMap, classMembers });
 
     fireEvent.pointerEnter(chip(/Semiárido/), { pointerType: "mouse" });
 
     expect(engine.setClassHighlight).toHaveBeenLastCalledWith(
-      predominantClassFilter(classOf, 3),
+      classMembersFilter(classMembers, 3),
     );
-    expect(predominantClassFilter(classOf, 3)).toEqual([
+    expect(classMembersFilter(classMembers, 3)).toEqual([
       "in",
       ["get", "code"],
-      ["literal", [RECIFE.code]],
+      ["literal", [RECIFE.code, PETROLINA.code]],
     ]);
   });
 
-  it("sem classe por município, a pílula não destaca nada", async () => {
+  it("sem os municípios por classe, a pílula não destaca nada", async () => {
     const { engine } = await renderPanelMap(aridezMap);
 
     fireEvent.focus(chip(/Árido/));

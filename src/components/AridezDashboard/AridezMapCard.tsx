@@ -21,8 +21,8 @@ import { ProtoMapFullscreen } from "@/components/ProtoPanel/ProtoMapFullscreen";
 import { formatSharePercent } from "@/features/panels/aridez/aridezFormat";
 import {
   aridezClassCounts,
+  aridezClassMembers,
   aridezMapValues,
-  aridezPredominantClasses,
   aridezStateShares,
   aridezTooltipDetails,
 } from "@/features/panels/aridez/aridezMap";
@@ -52,8 +52,8 @@ const useAridezMapProps = (
   const values = useMemo(() => aridezMapValues(data.mapa), [data.mapa]);
   const stateValues = useMemo(() => aridezStateShares(data.mapa), [data.mapa]);
   const classCounts = useMemo(() => aridezClassCounts(data.mapa), [data.mapa]);
-  const classOf = useMemo(
-    () => aridezPredominantClasses(data.mapa),
+  const classMembers = useMemo(
+    () => aridezClassMembers(data.mapa),
     [data.mapa],
   );
   const tooltipDetails = useMemo(
@@ -71,7 +71,7 @@ const useAridezMapProps = (
     values,
     stateValues,
     classCounts,
-    classOf,
+    classMembers,
     tooltipDetails,
   };
 };
