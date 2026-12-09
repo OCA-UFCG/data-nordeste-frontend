@@ -27,9 +27,23 @@ export function aridezOverlay(
   };
 }
 
+// Sem o PNG do ano o mapa fica só com os contornos; o aviso diz qual PNG
+// faltou nos geodados do ambiente (o manifest é lido no navegador).
+function warnMissingRaster(manifest: GeodataManifest, ano: number): void {
+  console.warn(
+    JSON.stringify({
+      event: "aridez_raster_missing",
+      ano,
+      expectedRasterYear: ano - 1,
+      manifestYears: manifest.aridez.years,
+    }),
+  );
+}
+
 /**
- * Espelha no motor o raster da aridez do modo, do ano e da área. Ano anterior
- * à 1ª década do manifest fica sem raster; trocar a área troca a imagem.
+ * Espelha no motor o raster da aridez do modo, do ano e da área. Sem o PNG
+ * da janela do ano no manifest, fica sem raster e avisa no console; trocar a
+ * área troca a imagem.
  *
  * @example usePanelMapAridez(engine, manifest, "base", 2021, "semiarido") // raster de 2020 no Semiárido
  */
@@ -42,6 +56,11 @@ export function usePanelMapAridez(
 ): void {
   const year =
     aridez === "base" ? aridezRasterYear(manifest.aridez.years, ano) : null;
+  const missing = aridez === "base" && year === null;
+
+  useEffect(() => {
+    if (missing) warnMissingRaster(manifest, ano);
+  }, [missing, manifest, ano]);
 
   useEffect(() => {
     engine?.setAridez(

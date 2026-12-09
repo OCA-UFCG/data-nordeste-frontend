@@ -590,8 +590,13 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/):
   fair use only, and heavy traffic would need another tile provider. The
   aridez raster is the main layer of the aridez panel only (`indicator="aridez"`,
-  `aridez` defaults to `"base"`), always on, with the decade of the year filter
-  (1991 shows 1990, 2001 shows 2000, ...); no checkbox or selector. It shows
+  `aridez` defaults to `"base"`), always on, with the PNG of the year filter's
+  30-year window, named by its last year (1991 shows 1990, 2001 shows 2000,
+  2025 shows 2024: `aridezRasterYear`); no checkbox or selector. Without that
+  PNG in `manifest.aridez.years` the map has no raster and the browser console
+  logs `aridez_raster_missing`: falling back to the latest PNG would show
+  another window beside the year's numbers (2025 showed the 2020 raster when an
+  environment lacked the 2024 PNG). It shows
   only inside the panel's Área: the URL comes from
   `aridezRasterFile(year, area)` (`features/panelMap/aridezRaster.ts`) and
   changing the area swaps the image (`usePanelMapAridez`).
@@ -1108,8 +1113,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   the PIB. Filters go through `usePanelMapFilters(selection, request)`, the same
   `request` as the filter bar (zoom and click set Estado and Município; the
   old click-a-state `onSelectUf` is gone). The main layer is the aridez raster
-  of the decade of `selection.ano`; state and municipal outlines (the
-  `vector/municipios.geojson` mesh, no values) go on top. Subtitle "Índice de
+  of the window of `selection.ano` (PNG year = `ano` − 1); state and municipal
+  outlines (the `vector/municipios.geojson` mesh, no values) go on top.
+  Subtitle "Índice de
   aridez · área · ano" uses `selection.ano`.
   - Hover shows the municipality, one line per class with the share of its
     classified area in that class ("Percentual de área semiárida: 90,00%", in

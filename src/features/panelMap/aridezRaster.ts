@@ -2,17 +2,21 @@ import type { PanelIndicator } from "@/features/panelMap/geodataTypes";
 import type { TerritorialArea } from "@/features/panels/territorialFilters";
 
 /**
- * Década do raster de aridez para o ano do painel: o ano do manifest mais
- * recente que não passa de `ano`, ou `null` quando todos são posteriores.
- * Ex.: `aridezRasterYear([1990, 2000, 2010, 2020], 2011)` → `2010`.
+ * Ano do PNG de aridez para o ano do painel. O PNG leva o último ano da
+ * janela de 30 anos e o painel, o ano seguinte (`ano_consolidacao`: 2025 =
+ * 1995–2024, ver `aridezPanel.ts`). Sem esse PNG no manifest, `null`.
+ * Ex.: `aridezRasterYear([1990, 2000, 2010, 2020, 2024], 2025)` → `2024`.
  */
 export function aridezRasterYear(
   years: readonly number[],
   ano: number,
 ): number | null {
-  const reached = years.filter((year) => year <= ano);
+  const windowEnd = ano - 1;
 
-  return reached.length > 0 ? Math.max(...reached) : null;
+  // IMPORTANT: só o PNG da mesma janela. Cair no mais recente que houver
+  // mostraria outra janela ao lado dos números do ano (o 2025 virava o raster
+  // de 2020 quando faltava o PNG de 2024 nos geodados de um ambiente).
+  return years.includes(windowEnd) ? windowEnd : null;
 }
 
 /**

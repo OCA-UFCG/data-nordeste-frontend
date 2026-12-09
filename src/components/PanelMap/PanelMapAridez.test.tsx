@@ -96,8 +96,22 @@ describe("PanelMap aridez como camada principal", () => {
     expect(engine.setAridez).toHaveBeenLastCalledWith(null);
   });
 
+  // O manifest de teste vai até 2020: o 2025 (janela 1995–2024) não tem PNG.
+  it("sem o PNG do ano fica sem raster e avisa no console", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { engine } = await renderPanelMap({ aridez: "base", ano: 2025 });
+
+    expect(engine.setAridez).toHaveBeenLastCalledWith(null);
+    expect(JSON.parse(warn.mock.lastCall?.[0])).toEqual({
+      event: "aridez_raster_missing",
+      ano: 2025,
+      expectedRasterYear: 2024,
+      manifestYears: MANIFEST_FIXTURE.aridez.years,
+    });
+  });
+
   it("deixa o preenchimento transparente sobre o raster", async () => {
-    const { engine } = await renderPanelMap({ aridez: "base" });
+    const { engine } = await renderPanelMap({ aridez: "base", ano: 2021 });
 
     expect(engine.setIndicatorPaint.mock.lastCall?.[0].color).toEqual(
       TRANSPARENT_FILL,
