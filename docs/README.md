@@ -529,7 +529,10 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   municipalities with no area in that class (`classMembers`, class value →
   codes, from `aridezClassMembers` in `AridezMapCard`; `classMembersFilter`),
   so a municipality with two classes lights up under both chips; without
-  `classMembers` it highlights nothing.
+  `classMembers` it highlights nothing. A chip with count 0 (Árido in the
+  year 1991) is inert, since its highlight would grey the whole map: faded,
+  `aria-disabled`, without the hint, and mouse, focus and tap do nothing; a
+  tapped chip whose class empties after a year change drops the highlight.
 - **Tooltip ranking:** position among the features of the area of interest in
   the year (`featuresInArea` + `rankWithinArea`, built on `rankRegions` from
   `features/panels/choropleth.ts`); in the IDH, among the 9 states. Features
