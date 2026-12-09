@@ -19,13 +19,19 @@ import {
   type SqlQuery,
 } from "@/features/panels/territorialSql";
 
-// Os anos de `ano_consolidacao` em meio_aridez.vw_aridez (conferido no banco
-// em 23/11/2026).
+// `ano_consolidacao` é o ano seguinte ao fim da normal de 30 anos (2021 =
+// 1991–2020), como na antiga vw_aridez. A matview do SEDES tem todos os anos
+// de 1991 a 2025 (1995–2024); o painel mantém as décadas e soma a mais
+// recente.
 export const ARIDEZ_YEAR_RANGE: YearRange = {
   first: 1991,
-  last: 2021,
-  available: [2021, 2011, 2001, 1991],
+  last: 2025,
+  available: [2025, 2021, 2011, 2001, 1991],
 };
+
+// Fonte do índice na matview: o SEDES calcula com BR-DWGD (Xavier et al. 2022,
+// a mesma família do dado antigo) e com ERA5-Land.
+export const ARIDEZ_SOURCE = "BR-DWGD";
 
 // Ano de comparação do "Veja mais" (o protótipo escreve "1990").
 export const ARIDEZ_BASE_YEAR = 1991;
@@ -38,9 +44,10 @@ export type AridezMunicipio = {
   areas: AridezAreas;
 };
 
-// Área do território (com a parte sem classe, `dn_uni` nulo) e quantos
-// municípios estão na ASD do PAB. Os dois são do município e iguais em todas
-// as linhas e anos (gamma, 04/12/2026); no recorte, somas por município.
+// Área do território e quantos municípios estão na ASD do PAB. Os dois são do
+// município e iguais em todas as linhas e anos (gamma, 04/12/2026); no recorte,
+// somas por município. No SEDES as classes cobrem o município inteiro, sem a
+// parte "sem classe" (`dn_uni` nulo) da antiga vw_aridez.
 export type AridezTerritorio = {
   areaKm2: number;
   municipios: number;
@@ -79,15 +86,17 @@ export const emptyAridezPanel = (
 });
 
 // Uma linha por município, ano e classe, com as colunas que
-// `buildTerritorialWhere` espera. vw_aridez já traz UF, nome e as marcas de
-// área (ne, semi_21, caat_24, aas_21), iguais às da view do PIB (conferido no
-// banco em 23/11/2026): sem JOIN, a consulta não varre a view do PIB.
+// `buildTerritorialWhere` espera. A matview do SEDES repete as colunas por
+// município da antiga vw_aridez (UF, nome, marcas de área, área do território
+// e ASD do PAB): sem JOIN, a consulta não varre outra view.
+// DO NOT CHANGE: a fonte vem de ARIDEZ_SOURCE (constante), nunca da URL.
 const ARIDEZ_VIEW = `(SELECT TRIM(cd_mun::text) AS cd_mun, sigla_uf,
     uf AS estado_uf, nm_mun || ' (' || sigla_uf || ')' AS municipio_uf,
     ne AS nordeste, semi_21 AS semiarido, caat_24 AS caatinga, aas_21 AS sudene,
     ano_consolidacao AS ano, dn_uni::text AS classe, area_km2_classe AS area,
     area_km2_territorio AS territorio, asd_pab
-  FROM meio_aridez.vw_aridez) aridez`;
+  FROM meio_aridez.mv_aridez_sedes
+  WHERE fonte = '${ARIDEZ_SOURCE}') aridez`;
 
 // `resolveTerritorialSelection` lista municípios linha a linha: aqui, uma por
 // município e ano.

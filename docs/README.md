@@ -1054,13 +1054,29 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   "Veja mais", two big numbers (ASD in km² and in %), the municipal map, the
   columns by class and the per-municipality 100% bars, "Saiba mais" and
   related content from the Contentful "panels" entry `aridez`.
-- Data: `meio_aridez.vw_aridez` (`cd_mun`, `ano_consolidacao`, `dn_uni`,
-  `area_km2_classe`), the view the Automatic-Reporting environment text reads.
-  Years: 1991, 2001, 2011 and 2021. The view also carries the territorial
-  columns (`sigla_uf`, `uf`, `nm_mun`, `ne`, `semi_21`, `caat_24`, `aas_21`),
-  identical to `eco_pib.vw_pib_municipal_pbi` for every municipality (checked
-  on 23/11/2026), so the panel reads them directly. An earlier version joined
-  the PIB view for them and made a state filter 3–10× slower on a cold cache.
+- Data: `meio_aridez.mv_aridez_sedes`, `fonte = 'BR-DWGD'` (`ARIDEZ_SOURCE`),
+  since December 2026. It is the SEDES aridity index (Earth Engine
+  FeatureCollections `Estatisticas_IA_atlas_BR_DWGD_{ano}`, Xavier et al. 2022),
+  loaded into `meio_aridez.tb_aridez_sedes` and reshaped to the columns of the
+  old view (`cd_mun`, `ano_consolidacao`, `dn_uni`, `area_km2_classe`,
+  `area_km2_territorio`, `asd_pab` and the territorial ones), so the queries
+  did not change. The SEDES year is the END of a 30-year window; the panel's
+  `ano_consolidacao` is that year + 1, the same convention as the old view
+  (2021 = 1991–2020, 2025 = 1995–2024). Years offered: 1991, 2001, 2011, 2021
+  and 2025 (the matview has every year 1991–2025). The extractor, the SQL and
+  the comparison with the old data live outside this repo (local folder
+  `aridez-sedes`, December 2026). In the SEDES the four classes cover the whole
+  municipality: there is no "sem classe" row (`dn_uni` null). Fernando de
+  Noronha has no value in the SEDES; the old view did not have it either (0
+  rows, checked on gamma 09/12/2026), so the Northeast stays at 1,793
+  municipalities.
+- Before December 2026 the data was `meio_aridez.vw_aridez` (years 1991, 2001,
+  2011 and 2021, "XAVIER et al. (2019)"), the view the Automatic-Reporting
+  environment text still reads. Its territorial columns (`sigla_uf`, `uf`,
+  `nm_mun`, `ne`, `semi_21`, `caat_24`, `aas_21`) were identical to
+  `eco_pib.vw_pib_municipal_pbi` for every municipality (checked on
+  23/11/2026), so the panel read them directly. An earlier version joined the
+  PIB view for them and made a state filter 3–10× slower on a cold cache.
   `dn_uni` 2/3/4/5 are árido, semiárido, subúmido seco and úmido
   (`ARIDEZ_CLASSES`). ASD (Área Suscetível à Desertificação) is árido +
   semiárido + subúmido seco, index below 0.65 (UNCCD). Percentages use the
@@ -1123,6 +1139,16 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     "geodados indisponíveis" notice. The raster palette (`styles.json`) and the
     `ARIDEZ_CLASSES` colours of the other cards differ slightly; the values
     2 to 5 match.
+  - With the SEDES data the PNGs must come from the SEDES `IA_reclass` too
+    (`ColecaoImagens/IA_atlas_BR_DWGD_default_v1`, file year = end of the
+    window: 1990, 2000, 2010, 2020, 2024), cut by the same `build.py`
+    functions; otherwise the map shows the old raster beside the new numbers.
+    `scripts/geodata/build.py` still reads the Drive TIFs (up to 2020), so
+    these PNGs are built outside it for now. The SEDES grid starts at
+    -48.80/-0.9999 and ends at -34.50 (no Fernando de Noronha), so
+    `manifest.aridez.bounds` changes. WARNING: the Earth Engine GeoTIFF marks
+    NoData as 0 while the outside is 255; without fixing it, `gdaldem` paints
+    the sea with the nearest class colour.
 - Texts from the content team review (PR #430):
   - The ⓘ of the map, class and municipalities cards (`AridezIndexInfo`) is
     the card's own reading (`ARIDEZ_CARD_INFO`) followed by the index

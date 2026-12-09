@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  ARIDEZ_SOURCE,
+  ARIDEZ_YEAR_RANGE,
   emptyAridezPanel,
   loadAridezPanel,
 } from "@/features/panels/aridez/aridezPanel";
@@ -71,6 +73,28 @@ class AridezDatabaseFake {
 }
 
 describe("loadAridezPanel", () => {
+  it("reads every query from the SEDES matview, one source only", async () => {
+    const db = new AridezDatabaseFake();
+
+    await loadAridezPanel(db.query, {
+      ano: 2025,
+      area: "nordeste",
+      uf: ["PE"],
+    });
+
+    expect(db.calls.length).toBeGreaterThan(0);
+    for (const { sql } of db.calls) {
+      expect(sql).toContain("FROM meio_aridez.mv_aridez_sedes");
+      expect(sql).toContain(`WHERE fonte = '${ARIDEZ_SOURCE}'`);
+      expect(sql).not.toContain("vw_aridez");
+    }
+  });
+
+  it("offers the latest SEDES year as the default", () => {
+    expect(ARIDEZ_YEAR_RANGE.last).toBe(2025);
+    expect(ARIDEZ_YEAR_RANGE.available?.[0]).toBe(2025);
+  });
+
   it("loads the chosen and the 1991 areas in one query", async () => {
     const db = new AridezDatabaseFake();
     const panel = await loadAridezPanel(db.query, {

@@ -6,8 +6,11 @@ export const ARIDEZ_LEAD =
   "O painel de Índice de Aridez reúne dados sobre a disponibilidade hídrica e a suscetibilidade à desertificação nos territórios abrangidos pelo Data Nordeste. As informações permitem analisar a classificação climática dos municípios, a extensão das áreas suscetíveis à desertificação e sua distribuição territorial. O exame desses dados possibilita entender os padrões de disponibilidade hídrica dos territórios, identificar áreas sob maior pressão ambiental e subsidiar estratégias de convivência com a seca e de mitigação dos processos de desertificação.";
 
 // Fonte da imagem baixada; na página, ela fica só na seção "Fonte dos dados".
+// Os dados vêm do SEDES, que calcula o índice com o BR-DWGD (Xavier et al.
+// 2022); antes eram de XAVIER et al. (2019). Redação a revisar pela equipe de
+// conteúdo.
 export const ARIDEZ_CARD_SOURCE =
-  "Fonte: XAVIER et al. (2019) · Observatório da Caatinga e Desertificação";
+  "Fonte: XAVIER et al. (2022), via SEDES · Observatório da Caatinga e Desertificação";
 
 export const ARIDEZ_MAP_TITLE = "Índice de aridez";
 
@@ -16,7 +19,7 @@ export const ARIDEZ_MAP_MOBILE_TITLE = "Índice de aridez";
 export const ARIDEZ_CARD_INFO = {
   classes:
     "Área do território em cada classe do índice de aridez. Quanto menor o índice, mais seco é o clima: árido, semiárido, subúmido seco e úmido, em ordem crescente de disponibilidade hídrica.",
-  map: "O mapa mostra o raster do índice de aridez da década do ano escolhido (1991 usa 1990, 2001 usa 2000 e assim por diante), com as classes árido, semiárido, subúmido seco e úmido. Passe o mouse sobre um estado (ou, com um estado escolhido, sobre um município) para ver o percentual da sua área na área de interesse em cada classe, o percentual suscetível à desertificação (classes árido, semiárido e subúmido seco, índice abaixo de 0,65) e a posição dele no ranking da área. Aproximar o mapa ou clicar nele filtra o painel: o primeiro clique escolhe o estado e o seguinte, um município desse estado (clicar de novo no município escolhido volta ao estado, e clicar fora do estado escolhido volta à área); a legenda conta os municípios em que cada classe predomina.",
+  map: "O mapa mostra o raster do índice de aridez calculado com os 30 anos anteriores ao ano escolhido (2025 usa 1995–2024, 2021 usa 1991–2020 e assim por diante), com as classes árido, semiárido, subúmido seco e úmido. Passe o mouse sobre um estado (ou, com um estado escolhido, sobre um município) para ver o percentual da sua área na área de interesse em cada classe, o percentual suscetível à desertificação (classes árido, semiárido e subúmido seco, índice abaixo de 0,65) e a posição dele no ranking da área. Aproximar o mapa ou clicar nele filtra o painel: o primeiro clique escolhe o estado e o seguinte, um município desse estado (clicar de novo no município escolhido volta ao estado, e clicar fora do estado escolhido volta à área); a legenda conta os municípios em que cada classe predomina.",
   municipios:
     "Para cada município, a divisão da sua área entre as classes do índice de aridez, em %. Passe o mouse sobre um trecho da barra para ver a área em km².",
 } as const;
