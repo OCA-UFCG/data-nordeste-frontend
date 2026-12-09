@@ -28,6 +28,17 @@ describe("aridez area formatting", () => {
     expect(formatAreaCompact(8000, areaUnit(300_000))).toBe("0,01 Mi");
   });
 
+  // Regressão: o Árido do Nordeste em 2025 (1.943 km², ao lado de 0,75 Mi do
+  // Semiárido) saía "0,00 Mi" na coluna e parecia não existir.
+  it("writes an area that rounds to zero as below the last digit", () => {
+    expect(formatAreaCompact(1_943, areaUnit(753_467))).toBe("< 0,01 Mi");
+    expect(formatAreaKm2(0.3)).toBe("< 1 km²");
+  });
+
+  it("keeps a true zero as zero", () => {
+    expect(formatAreaCompact(0, areaUnit(753_467))).toBe("0,00 Mi");
+  });
+
   it("formats full areas and shares with two decimals", () => {
     expect(formatAreaKm2Full(1234.5)).toBe("1.234,50\u00a0km²");
     expect(formatSharePercent(59.8)).toBe("59,80%");

@@ -29,17 +29,27 @@ const digitsFor = (scaled: number, unit: AreaUnit): number => {
 
 /**
  * Área compacta, sem a unidade de medida (`fKm` do protótipo). `unit` fixa a
- * escala, para os rótulos de um mesmo gráfico saírem na mesma unidade.
+ * escala, para os rótulos de um mesmo gráfico saírem na mesma unidade. Área
+ * maior que zero que arredondaria para zero sai como "< 0,01 Mi".
  *
  * @example formatAreaCompact(774_300) // "0,77 Mi"
+ * @example formatAreaCompact(1_943, areaUnit(753_467)) // "< 0,01 Mi"
  */
 export const formatAreaCompact = (
   value: number,
   unit: AreaUnit = areaUnit(value),
 ): string => {
   const scaled = value / unit.divisor;
+  const digits = digitsFor(scaled, unit);
+  const lastDigit = 10 ** -digits;
 
-  return `${formatNumber(scaled, digitsFor(scaled, unit))}${unit.suffix}`;
+  // WHY: na escala do maior valor, uma classe pequena viraria "0,00 Mi" e
+  // pareceria vazia; o zero de verdade continua zero.
+  if (scaled > 0 && scaled < lastDigit / 2) {
+    return `< ${formatNumber(lastDigit, digits)}${unit.suffix}`;
+  }
+
+  return `${formatNumber(scaled, digits)}${unit.suffix}`;
 };
 
 // Espaço não separável: o número e o "km²" não quebram em linhas diferentes.

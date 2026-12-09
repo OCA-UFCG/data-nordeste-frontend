@@ -1106,6 +1106,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     is the prototype's dark `ProtoTooltip`, driven by one delegated
     `pointermove` on the list, not a handler per segment.
   - No "Atualizado em" on the cards (no load date in the database, as in PIB).
+  - The class card labels every column in the unit of the largest one
+    (`areaUnit`); a class above zero that would round to zero shows
+    "< 0,01 Mi" (`formatAreaCompact`; Árido in the Northeast in 2025 has
+    1,943 km² and showed "0,00 Mi"). The tooltip keeps its own unit
+    ("1,9 mil km²").
 - Map card (`AridezMapCard`, "Índice de aridez", same title on the phone and
   on the downloaded poster; it was "Índice de aridez por município" until the
   content team review, PR #430): the shared
