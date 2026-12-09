@@ -49,6 +49,27 @@ export const formatReaisCompact = (
   reference = value,
 ): string => `R$ ${formatNumberCompact(value, digits, reference)}`;
 
+// Singular de 1 a menos de 2 ("R$ 1,31 bilhão"), plural a partir de 2.
+const SCALE_WORDS: Record<string, [string, string]> = {
+  tri: ["trilhão", "trilhões"],
+  bi: ["bilhão", "bilhões"],
+  mi: ["milhão", "milhões"],
+  mil: ["mil", "mil"],
+};
+
+/**
+ * Reais com a escala por extenso, como pedem os textos do "Veja análise"
+ * (o "mi" dos cards não serve em uma frase). Abaixo de mil, o número inteiro.
+ *
+ * @example formatReaisExtenso(1_530_000) // "R$ 1,53 milhão"
+ */
+export const formatReaisExtenso = (value: number): string =>
+  `R$ ${formatNumberCompact(value, 2).replace(
+    /^([\d,.]+) (\w+)$/,
+    (_, number: string, scale: string) =>
+      `${number} ${SCALE_WORDS[scale][number.startsWith("1,") ? 0 : 1]}`,
+  )}`;
+
 /**
  * Número sobre a coluna ou o ponto na escala do maior valor da série, sem a
  * unidade ("2,94" para bilhões): os rótulos cabem no celular, e uma nota
