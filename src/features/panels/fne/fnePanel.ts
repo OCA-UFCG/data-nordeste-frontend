@@ -1,14 +1,16 @@
-import type { ChartPoint } from "@/features/panels/chartOptions";
 import {
   loadFneDimensions,
+  loadFneInicio,
   loadFnePortes,
+  loadFneProgramas,
   loadFneSummary,
   type FneBreakdown,
   type FneDimension,
+  type FneMetrics,
   type FneTotals,
 } from "@/features/panels/fne/fneBreakdowns";
 import type { FneFilters, FneVisao } from "@/features/panels/fne/fneFilters";
-import { labelSetor } from "@/features/panels/fne/fneLabels";
+import { labelFinalidade, labelSetor } from "@/features/panels/fne/fneLabels";
 import {
   resolveFneSelection,
   type FneSelection,
@@ -51,13 +53,21 @@ export type FnePanelData = FneSelection &
     portes: FneBreakdown[];
     mapa: FneMapRegion[];
     destaques: Record<FneVisao, FneHighlight[]>;
+
+    // Só o "Veja análise" usa: o 1º ano da série e os programas.
+    inicio: FneMetrics | null;
+    programas: FneBreakdown[];
   };
 
 const loadMapa = async (
   query: SqlQuery,
   filters: FneFilters,
 ): Promise<FneMapRegion[]> => {
-  const where = buildFneWhere(filters, { byUf: true, byMunicipality: false });
+  // INTENTIONAL: sem o Estado. O PanelMap cobre de cinza o que está fora do
+  // estado escolhido; com os números de todos, afastar o zoom mostra a área
+  // inteira pintada, como nos outros painéis. Semiárido e Bioma continuam: o
+  // município fora deles fica "sem dado".
+  const where = buildFneWhere(filters, { byUf: false, byMunicipality: false });
   const rows = await query<{
     cd_mun: number;
     nm_mun: string;
@@ -131,7 +141,7 @@ const toHighlight = (row: HighlightRow): FneHighlight => ({
   uf: row.sigla_uf,
   total: toNumber(row.total),
   setor: labelSetor(row.setor),
-  finalidade: row.finalidade,
+  finalidade: labelFinalidade(row.finalidade),
   programa: row.programa,
   destaque: toNumber(row.destaque),
 });
@@ -156,30 +166,48 @@ export const loadFnePanel = async (
 ): Promise<FnePanelData> => {
   const selection = await resolveFneSelection(query, requested);
   const { filters } = selection;
-  const [summary, dimensions, portes, mapa, destaques] = await Promise.all([
-    loadFneSummary(query, filters),
-    loadFneDimensions(query, filters),
-    loadFnePortes(query, filters),
-    loadMapa(query, filters),
-    loadDestaques(query, filters),
-  ]);
+  const [summary, dimensions, portes, mapa, destaques, inicio, programas] =
+    await Promise.all([
+      loadFneSummary(query, filters),
+      loadFneDimensions(query, filters),
+      loadFnePortes(query, filters),
+      loadMapa(query, filters),
+      loadDestaques(query, filters),
+      loadFneInicio(query, filters),
+      loadFneProgramas(query, filters),
+    ]);
 
-  return { ...selection, ...summary, ...dimensions, portes, mapa, destaques };
+  return {
+    ...selection,
+    ...summary,
+    ...dimensions,
+    portes,
+    mapa,
+    destaques,
+    inicio,
+    programas,
+  };
 };
 
 /**
- * Picks one metric of a breakdown for a chart; `sorted` orders by that metric.
- * @example toFneChartPoints(data.estados, "valor", { sorted: true })
+ * Painel vazio para o esqueleto do `loading.tsx` e para quando o banco falha:
+ * os cards mostram o esqueleto ou o "Tentar de novo" sobre ele.
+ * @example emptyFnePanel(parseFneFilters({})).mapa // []
  */
-export const toFneChartPoints = (
-  breakdowns: FneBreakdown[],
-  visao: FneVisao,
-  { sorted }: { sorted: boolean },
-): ChartPoint[] => {
-  const points = breakdowns.map((item) => ({
-    label: item.label,
-    value: item[visao],
-  }));
-
-  return sorted ? points.sort((a, b) => b.value - a.value) : points;
-};
+export const emptyFnePanel = (filters: FneFilters): FnePanelData => ({
+  filters,
+  ufs: [],
+  municipios: [],
+  totais: { quantidade: 0, valor: 0, ticketMedio: 0, municipiosAtendidos: 0 },
+  setores: [],
+  portes: [],
+  mapa: [],
+  destaques: { quantidade: [], valor: [] },
+  tipologias: [],
+  portesPopulacionais: [],
+  estados: [],
+  semiarido: [],
+  rides: [],
+  inicio: null,
+  programas: [],
+});

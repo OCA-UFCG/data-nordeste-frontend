@@ -27,12 +27,13 @@ import { cn } from "@/lib/utils";
 // o Ano de marcar e a Esfera das Unidades de Conservação). Cada um recebe o
 // visual do campo vizinho: `leading` vem antes do Ano, com o dos lugares;
 // `year` toma o lugar do Ano padrão (escolha única de `years`), com o dele;
-// `afterYear`, logo depois do Ano, com o do Ano; `trailing`, depois do
-// Município, com o dos lugares.
+// `afterYear`, logo depois do Ano, com o do Ano (e o dos lugares no 2º
+// argumento, para um campo largo ali, como o Semiárido e o Bioma do FNE);
+// `trailing`, depois do Município, com o dos lugares.
 export type ProtoExtraFields = {
   leading?: (look: ComboboxLook) => ReactNode;
   year?: (look: ComboboxLook) => ReactNode;
-  afterYear?: (look: ComboboxLook) => ReactNode;
+  afterYear?: (look: ComboboxLook, placeLook: ComboboxLook) => ReactNode;
   trailing?: (look: ComboboxLook) => ReactNode;
 };
 
@@ -140,7 +141,7 @@ const TerritorialFilterFields = ({
           {...yearLook}
         />
       ) : null}
-      {extraFields?.afterYear?.(yearLook)}
+      {extraFields?.afterYear?.(yearLook, placeLook)}
 
       {/*
        * INTENTIONAL: trocar a área mantém Estado e Município escolhidos,
