@@ -529,7 +529,10 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   municipalities with no area in that class (`classMembers`, class value →
   codes, from `aridezClassMembers` in `AridezMapCard`; `classMembersFilter`),
   so a municipality with two classes lights up under both chips; without
-  `classMembers` it highlights nothing.
+  `classMembers` it highlights nothing. A chip with count 0 (Árido in the
+  year 1991) is inert, since its highlight would grey the whole map: faded,
+  `aria-disabled`, without the hint, and mouse, focus and tap do nothing; a
+  tapped chip whose class empties after a year change drops the highlight.
 - **Tooltip ranking:** position among the features of the area of interest in
   the year (`featuresInArea` + `rankWithinArea`, built on `rankRegions` from
   `features/panels/choropleth.ts`); in the IDH, among the 9 states. Features
@@ -590,8 +593,13 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/):
   fair use only, and heavy traffic would need another tile provider. The
   aridez raster is the main layer of the aridez panel only (`indicator="aridez"`,
-  `aridez` defaults to `"base"`), always on, with the decade of the year filter
-  (1991 shows 1990, 2001 shows 2000, ...); no checkbox or selector. It shows
+  `aridez` defaults to `"base"`), always on, with the PNG of the year filter's
+  30-year window, named by its last year (1991 shows 1990, 2001 shows 2000,
+  2025 shows 2024: `aridezRasterYear`); no checkbox or selector. Without that
+  PNG in `manifest.aridez.years` the map has no raster and the browser console
+  logs `aridez_raster_missing`: falling back to the latest PNG would show
+  another window beside the year's numbers (2025 showed the 2020 raster when an
+  environment lacked the 2024 PNG). It shows
   only inside the panel's Área: the URL comes from
   `aridezRasterFile(year, area)` (`features/panelMap/aridezRaster.ts`) and
   changing the area swaps the image (`usePanelMapAridez`).
@@ -1101,6 +1109,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     is the prototype's dark `ProtoTooltip`, driven by one delegated
     `pointermove` on the list, not a handler per segment.
   - No "Atualizado em" on the cards (no load date in the database, as in PIB).
+  - The class card labels every column in the unit of the largest one
+    (`areaUnit`); a class above zero that would round to zero shows
+    "< 0,01 Mi" (`formatAreaCompact`; Árido in the Northeast in 2025 has
+    1,943 km² and showed "0,00 Mi"). The tooltip keeps its own unit
+    ("1,9 mil km²").
 - Map card (`AridezMapCard`, "Índice de aridez", same title on the phone and
   on the downloaded poster; it was "Índice de aridez por município" until the
   content team review, PR #430): the shared
@@ -1108,8 +1121,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   the PIB. Filters go through `usePanelMapFilters(selection, request)`, the same
   `request` as the filter bar (zoom and click set Estado and Município; the
   old click-a-state `onSelectUf` is gone). The main layer is the aridez raster
-  of the decade of `selection.ano`; state and municipal outlines (the
-  `vector/municipios.geojson` mesh, no values) go on top. Subtitle "Índice de
+  of the window of `selection.ano` (PNG year = `ano` − 1); state and municipal
+  outlines (the `vector/municipios.geojson` mesh, no values) go on top.
+  Subtitle "Índice de
   aridez · área · ano" uses `selection.ano`.
   - Hover shows the municipality, one line per class with the share of its
     classified area in that class ("Percentual de área semiárida: 90,00%", in
