@@ -4,29 +4,13 @@ import type { FnePanelData } from "@/features/panels/fne/fnePanel";
 import { describeFneSelection } from "@/features/panels/fne/fneSelection";
 import {
   formatNumber,
-  formatNumberCompact,
   formatPercent,
+  formatReaisExtenso,
 } from "@/features/panels/format";
 import type {
   PanelAnalysis,
   PanelAnalysisBlock,
 } from "@/features/panels/panelAnalysis";
-
-// Singular de 1 a menos de 2 ("R$ 1,31 bilhão"), plural a partir de 2.
-const SCALE_WORDS: Record<string, [string, string]> = {
-  tri: ["trilhão", "trilhões"],
-  bi: ["bilhão", "bilhões"],
-  mi: ["milhão", "milhões"],
-  mil: ["mil", "mil"],
-};
-
-// "R$ 87,33 milhões", como no exemplo do modelo.
-const formatReaisExtenso = (value: number): string =>
-  `R$ ${formatNumberCompact(value, 2).replace(
-    /^([\d,.]+) (\w+)$/,
-    (_, number: string, scale: string) =>
-      `${number} ${SCALE_WORDS[scale][number.startsWith("1,") ? 0 : 1]}`,
-  )}`;
 
 const formatShare = (part: number, total: number): string =>
   formatPercent((part / total) * 100, 2);
