@@ -8,7 +8,10 @@ import {
   NIVEL_SUPERIOR_CARD_TITLES,
   NIVEL_SUPERIOR_VALUE_LABEL,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
-import { NIVEL_RACA_COLORS } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
+import {
+  NIVEL_CORIDADE_COLUMNS,
+  NIVEL_RACA_COLORS,
+} from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
 import type { NivelSuperiorCardProps } from "@/components/NivelInstrucaoDashboard/nivelSuperiorCardProps";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
@@ -69,7 +72,8 @@ const CorIdadeChart = ({
     valueLabel={NIVEL_SUPERIOR_VALUE_LABEL}
     formatValue={formatPercent}
     formatTick={formatTick}
-    height={220}
+    look={NIVEL_CORIDADE_COLUMNS.look}
+    height={NIVEL_CORIDADE_COLUMNS.height}
     svgRef={svgRef}
   />
 );

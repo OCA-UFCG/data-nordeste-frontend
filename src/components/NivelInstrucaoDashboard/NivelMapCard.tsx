@@ -10,7 +10,10 @@ import {
 import type { NivelSuperiorCardProps } from "@/components/NivelInstrucaoDashboard/nivelSuperiorCardProps";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
-import { ProtoValuesMapCard } from "@/components/ProtoPanel/ProtoValuesMapCard";
+import {
+  PROTO_MAP_FILL_CLASS,
+  ProtoValuesMapCard,
+} from "@/components/ProtoPanel/ProtoValuesMapCard";
 import { formatPercent } from "@/features/panels/format";
 import { NIVEL_SUPERIOR_MAP_CLASSES } from "@/features/panels/nivelInstrucao/nivelInstrucaoClasses";
 import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
@@ -53,7 +56,9 @@ const useNivelMapProps = (
 /**
  * Card "Percentual de adultos com ensino superior completo": cada município
  * na cor da sua classe. Aproximar ou clicar no mapa troca Estado e Município
- * no filtro do painel, pelo mesmo caminho da barra de filtros.
+ * no filtro do painel, pelo mesmo caminho da barra de filtros. A caixa do
+ * mapa estica até a altura da coluna ao lado (`PROTO_MAP_FILL_CLASS`), como
+ * no Figma, em vez dos 480 px fixos que deixavam um vão embaixo.
  *
  * @example <NivelMapCard data={superior} selection={filters} onFiltersChange={request} state="ok" onRetry={retry} />
  */
@@ -74,6 +79,7 @@ export const NivelMapCard = ({
     source={NIVEL_INSTRUCAO_CARD_SOURCE}
     posterName="percentual de adultos com ensino superior completo"
     mapProps={useNivelMapProps(data, selection, onFiltersChange)}
+    boxClassName={PROTO_MAP_FILL_CLASS}
     state={state}
     onRetry={onRetry}
   />

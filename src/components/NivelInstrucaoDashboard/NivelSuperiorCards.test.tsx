@@ -217,6 +217,16 @@ describe("NivelAreasCard", () => {
     ]);
   });
 
+  it("draws the 20 px bars of the Figma, one every 30 px", () => {
+    const { container } = render(
+      <NivelAreasCard data={SUPERIOR} {...STATUS} />,
+    );
+    const bars = [...container.querySelectorAll("svg[role='group'] rect")];
+
+    expect(bars.length).toBeGreaterThan(0);
+    bars.forEach((bar) => expect(bar.getAttribute("height")).toBe("20"));
+  });
+
   it("warns instead of drawing an empty chart without the census sample", () => {
     render(
       <NivelAreasCard

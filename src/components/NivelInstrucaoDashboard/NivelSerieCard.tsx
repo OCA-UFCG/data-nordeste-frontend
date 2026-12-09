@@ -6,7 +6,10 @@ import {
   NIVEL_SUPERIOR_SERIE_PERIOD,
   NIVEL_SUPERIOR_VALUE_LABEL,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
-import { NIVEL_SERIE_COLOR } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
+import {
+  NIVEL_SERIE_COLOR,
+  NIVEL_SERIE_COLUMNS,
+} from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
 import type { NivelSuperiorCardProps } from "@/components/NivelInstrucaoDashboard/nivelSuperiorCardProps";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
@@ -78,7 +81,8 @@ export const NivelSerieCard = ({
         formatLabel={(value) => formatAdultosEscala(value, maior)}
         formatTick={(value) => formatAdultosTick(value, maior)}
         showValues
-        height={250}
+        look={NIVEL_SERIE_COLUMNS.look}
+        height={NIVEL_SERIE_COLUMNS.height}
         svgRef={chart.ref}
       />
     </ProtoCard>
