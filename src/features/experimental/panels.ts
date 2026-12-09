@@ -53,6 +53,7 @@ export const EXPERIMENTAL_PANELS = [
     href: "/demo/unidades-de-conservacao",
   },
   { link: "/data-panel/inova_cultura", href: "/demo/inova-cultura" },
+  { link: "/data-panel/fundo_financiamento", href: "/demo/fne" },
   { link: "/data-panel/nivel_instrucao", href: "/demo/nivel-de-instrucao" },
 ];
 
