@@ -19,7 +19,8 @@ export const INOVA_CULTURA_CARD_TITLES = {
 } as const;
 
 // Textos dos ⓘ: o que cada número mede. Valores são somas dos projetos
-// selecionados; subvenção e contrapartida são os dois recursos do edital.
+// selecionados; subvenção e contrapartida são os dois recursos do edital. O da
+// seleção entre habilitados leva os números do recorte: `inovaSelecaoInfo`.
 export const INOVA_CULTURA_INFO = {
   valorTotal:
     "Soma dos valores dos projetos selecionados: subvenção mais contrapartida.",
@@ -28,8 +29,6 @@ export const INOVA_CULTURA_INFO = {
     "Recurso do proponente, oferecido junto a cada projeto selecionado.",
   inscritos: "Quantidade de projetos inscritos no edital.",
   habilitados: "Projetos inscritos que atenderam às exigências do edital.",
-  selecao:
-    "Projetos selecionados dividido pelos projetos habilitados, em porcentagem.",
   funil:
     "Quantos projetos passaram por cada etapa do edital: inscrição, habilitação e seleção.",
 } as const;
