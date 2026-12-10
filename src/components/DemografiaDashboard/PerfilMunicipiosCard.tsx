@@ -14,8 +14,13 @@ import {
 } from "@/features/panels/demografia/demografiaPanel";
 import { formatPessoas } from "@/features/panels/format";
 import { withYear } from "@/features/panels/territorialFilters";
+import {
+  describeTerritorialPlace,
+  dropSelectedMunicipios,
+} from "@/features/panels/territorialPlace";
 
-const TITLE = "População por município";
+// Antes "População por município" (feedback dos painéis, 10/12/2026).
+const TITLE = "Ranking municipal";
 
 // 4.5rem reservados ao número: a barra mais longa não o empurra para fora.
 const barWidth = (value: number, max: number): string =>
@@ -95,25 +100,28 @@ const MunicipiosList = memo(({ items }: { items: MunicipioPoint[] }) => {
 MunicipiosList.displayName = "MunicipiosList";
 
 /**
- * Card "População por município": todos os municípios do filtro, do mais
+ * Card "Ranking municipal": todos os municípios da Área e do Estado, do mais
  * populoso ao menos, com barras proporcionais e rolagem dentro do card.
+ * Ignora o Município do filtro (feedback de 10/12/2026), por isso o
+ * subtítulo não o nomeia, como no `RuaRankingCard`.
  *
- * @example <PerfilMunicipiosCard data={panel} place="Semiárido · Pernambuco" state="ok" onRetry={retry} />
+ * @example <PerfilMunicipiosCard data={panel} state="ok" onRetry={retry} />
  */
-export const PerfilMunicipiosCard = (props: PerfilCardProps) => {
-  const { data, place } = props;
+export const PerfilMunicipiosCard = (props: Omit<PerfilCardProps, "place">) => {
+  const { data } = props;
+  const subtitle = withYear(
+    describeTerritorialPlace(dropSelectedMunicipios(data)),
+    data.filters.ano,
+  );
 
   // PERF: o mapa tem ~1 800 municípios; sem o memo, cada render do dashboard
   // (o sticky ao rolar, a navegação) refazia a ordenação.
-  const items = useMemo(
-    () => populacaoPorMunicipio(data.mapa, data.filters.mun),
-    [data.mapa, data.filters.mun],
-  );
+  const items = useMemo(() => populacaoPorMunicipio(data.mapa), [data.mapa]);
 
   return (
     <ProtoCard
       title={TITLE}
-      subtitle={withYear(place, data.filters.ano)}
+      subtitle={subtitle}
       kind="rank"
       state={props.state}
       onRetry={props.onRetry}

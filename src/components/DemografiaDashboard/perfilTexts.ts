@@ -9,9 +9,9 @@ export const PERFIL_LEAD =
 export const PERFIL_CARD_SOURCE = "Fonte: IBGE · Data Nordeste";
 
 // Nota do ⓘ dos cards que comparam municípios entre censos (porte, dinâmica
-// populacional e população por município), com a redação da revisão de
+// populacional e ranking municipal), com a redação da revisão de
 // conteúdo dos painéis. Uma cópia só: os três cards mudam juntos.
-// População por município saiu daqui: o texto-base dos ⓘ (painéis 2.0) deu a
+// O Ranking municipal (antes População por município) saiu daqui: o texto-base dos ⓘ (painéis 2.0) deu a
 // ele uma redação própria, que já traz a nota do desmembramento.
 export const PERFIL_DESMEMBRAMENTO_NOTE =
   "Alguns municípios foram criados a partir do desmembramento de outros, o que explica a ausência de dados individualizados para esses municípios em censos demográficos anteriores à sua criação. Essas alterações territoriais devem ser consideradas na análise e na comparação dos dados populacionais ao longo do tempo.";

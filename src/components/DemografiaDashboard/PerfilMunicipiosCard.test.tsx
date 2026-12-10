@@ -20,9 +20,60 @@ const PANEL = {
   ],
 };
 
+// Ceará com dois municípios escolhidos: o `mapa` já vem filtrado pela UF.
+const CEARA = {
+  ...PANEL,
+  filters: {
+    ano: 2022,
+    area: "nordeste" as const,
+    uf: ["CE"],
+    mun: ["2304400", "2307304"],
+  },
+  ufs: [{ sigla: "CE", nome: "Ceará" }],
+  municipios: [
+    { cdMun: "2304400", nome: "Fortaleza (CE)" },
+    { cdMun: "2307304", nome: "Juazeiro do Norte (CE)" },
+  ],
+  mapa: [
+    { code: "2304400", name: "Fortaleza", uf: "CE", value: 2_428_708 },
+    { code: "2307304", name: "Juazeiro do Norte", uf: "CE", value: 286_120 },
+    { code: "2303709", name: "Caucaia", uf: "CE", value: 355_679 },
+  ],
+};
+
 describe("PerfilMunicipiosCard", () => {
   beforeEach(() => vi.stubGlobal("matchMedia", matchMediaFake));
   afterEach(() => vi.unstubAllGlobals());
+
+  it("is titled Ranking municipal", () => {
+    render(
+      <PerfilMunicipiosCard
+        data={PANEL}
+        state="ok"
+        onRetry={() => undefined}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Ranking municipal" }),
+    ).toBeInTheDocument();
+  });
+
+  // Feedback dos painéis (10/12/2026): o ranking não segue o Município.
+  it("ranks the whole state and does not name the chosen municipalities", () => {
+    render(
+      <PerfilMunicipiosCard
+        data={CEARA}
+        state="ok"
+        onRetry={() => undefined}
+      />,
+    );
+
+    expect(screen.getByTitle("Caucaia (CE)")).toBeInTheDocument();
+
+    // Texto exato: um subtítulo que nomeasse os municípios escolhidos não casa.
+    expect(screen.getByText("Nordeste · Ceará · 2022")).toBeInTheDocument();
+  });
 
   // Feedback dos painéis (10/12/2026): um "enter" entre a descrição e a nota
   // do desmembramento, como nos outros cards.
@@ -30,7 +81,6 @@ describe("PerfilMunicipiosCard", () => {
     render(
       <PerfilMunicipiosCard
         data={PANEL}
-        place="Nordeste"
         state="ok"
         onRetry={() => undefined}
       />,

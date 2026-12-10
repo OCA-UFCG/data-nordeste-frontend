@@ -878,6 +878,12 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     (`perfilChangeTone`); no pill for 2000, which has no previous census.
   - The empty state appears only when the database has no population for the
     chosen place and year.
+  - "Ranking municipal" (formerly "População por município",
+    `PerfilMunicipiosCard`) ignores the Município filter since 10/12/2026
+    (panel feedback): it ranks every municipality of the Área and Estado for
+    the year, its subtitle drops the municipalities
+    (`dropSelectedMunicipios`, as in `RuaRankingCard`), and it does not fade
+    when only the Município changes (`PERFIL_CARD_DEPENDENCIES`).
 - Field widths follow the perfil prototype (`.fb-in .fl`: flexible 110–240 px,
   Ano up to 140 px); the IDH bar keeps its fixed 204 px.
 - Image download exists for the series and the colour or race chart (SVG) and,
