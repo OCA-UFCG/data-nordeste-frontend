@@ -100,7 +100,7 @@ describe("buildDemografiaAnalise", () => {
       },
       {
         title: "Trajetória da população",
-        text: "Os três censos permitem acompanhar a trajetória da população residente ao longo de duas décadas, informação de base para o planejamento de serviços e políticas públicas.",
+        text: "Os três censos permitem acompanhar a trajetória da população residente ao longo de duas décadas, constituindo uma das bases de informação para o planejamento de serviços e de políticas públicas.",
       },
     ]);
     expect(analise?.footnote).toBe(
@@ -133,7 +133,7 @@ describe("buildDemografiaAnalise", () => {
 
     expect(analise?.blocks.map((block) => block.text)).toEqual([
       "No Censo de 2022, a população residente do recorte selecionado (Nordeste) foi de 54.658.515. No censo anterior, o total registrado foi de 53.081.950 em 2010.",
-      "Os dois censos permitem acompanhar a trajetória da população residente ao longo de pouco mais de uma década, informação de base para o planejamento de serviços e políticas públicas.",
+      "Os dois censos permitem acompanhar a trajetória da população residente ao longo de pouco mais de uma década, constituindo uma das bases de informação para o planejamento de serviços e de políticas públicas.",
     ]);
   });
 
