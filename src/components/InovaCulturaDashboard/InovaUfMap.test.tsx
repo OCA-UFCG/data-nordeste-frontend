@@ -81,6 +81,56 @@ describe("InovaUfMap modo classes", () => {
   });
 });
 
+describe("InovaUfMap com projetos selecionados", () => {
+  const projetos = new Map([
+    [
+      "BA",
+      [
+        {
+          titulo: "Caleidoscópio Digital",
+          categoria: "Livro, leitura, literatura",
+          uf: "BA",
+          municipio: "Salvador",
+          subvencao: 190000,
+          contrapartida: 10000,
+          valorTotal: 200000,
+        },
+      ],
+    ],
+  ]);
+
+  const hoverNa = (uf: string) => {
+    const { container } = render(
+      <InovaUfMap {...baseProps} projetos={projetos} />,
+    );
+
+    fireEvent.pointerMove(
+      container.querySelector(`path[data-uf="${uf}"]`) as Element,
+      { clientX: 40, clientY: 60 },
+    );
+
+    return screen.getByRole("tooltip");
+  };
+
+  it("mostra o detalhe do projeto ao passar o ponteiro na UF", () => {
+    const tooltip = hoverNa("BA");
+
+    expect(tooltip).toHaveTextContent("1 projeto selecionado");
+    expect(tooltip).toHaveTextContent("Caleidoscópio Digital");
+    expect(tooltip).toHaveTextContent("Salvador, Bahia");
+    expect(tooltip).toHaveTextContent("R$ 200.000,00");
+    expect(tooltip).toHaveTextContent("R$ 190.000,00");
+    expect(tooltip).toHaveTextContent("R$ 10.000,00");
+  });
+
+  it("volta à caixa do número na UF sem projeto", () => {
+    const tooltip = hoverNa("RN");
+
+    expect(tooltip).toHaveTextContent("Projetos inscritos");
+    expect(tooltip).not.toHaveTextContent("Título do projeto");
+  });
+});
+
 describe("InovaUfMap modo bolhas", () => {
   it("desenha círculo só para UF com valor positivo", () => {
     const { container } = render(<InovaUfMap {...baseProps} modo="bolhas" />);

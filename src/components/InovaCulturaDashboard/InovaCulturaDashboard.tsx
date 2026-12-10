@@ -100,6 +100,7 @@ const InovaCulturaMaps = ({
         classes={INOVA_SELECIONADOS_CLASSES}
         destaque={mapa.destaque}
         rotuloValor="Projetos selecionados"
+        projetos={mapa.projetos}
         legendaBolhas={INOVA_CULTURA_LEGENDA_BOLHAS.selecionados}
         state={state}
         onRetry={onRetry}

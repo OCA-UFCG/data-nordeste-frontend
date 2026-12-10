@@ -1,6 +1,7 @@
 "use client";
 
 import { type PointerEvent, type ReactNode, type Ref, useState } from "react";
+import { InovaProjetosTooltip } from "@/components/InovaCulturaDashboard/InovaProjetosTooltip";
 import {
   ProtoTooltip,
   type TooltipAt,
@@ -11,6 +12,7 @@ import {
   INOVA_FILL_ESCURO,
   type InovaMapClass,
 } from "@/features/panels/inovaCultura/inovaCulturaMapClasses";
+import type { InovaProjeto } from "@/features/panels/inovaCultura/inovaCulturaPanel";
 import type {
   UfMapGeometry,
   UfShape,
@@ -26,6 +28,10 @@ export type InovaUfMapProps = {
   destaque: string | null;
   rotuloValor: string;
   label: string;
+
+  // Só o mapa de selecionados passa: com projetos na UF, a dica vira o
+  // "Detalhes do projeto" em vez do número.
+  projetos?: ReadonlyMap<string, InovaProjeto[]>;
   svgRef?: Ref<SVGSVGElement>;
   className?: string;
 };
@@ -249,15 +255,27 @@ const UfTooltip = ({
   valor,
   cor,
   rotuloValor,
+  projetos,
 }: {
   hover: UfHover;
   geometry: UfMapGeometry;
   valor: number;
   cor: string;
   rotuloValor: string;
+  projetos?: ReadonlyMap<string, InovaProjeto[]>;
 }) => {
   const shape = geometry.ufs.find((item) => item.uf === hover.uf);
   if (!shape) return null;
+
+  const projetosDaUf = projetos?.get(hover.uf) ?? [];
+  if (projetosDaUf.length > 0)
+    return (
+      <InovaProjetosTooltip
+        at={hover.at}
+        estado={shape.nome}
+        projetos={projetosDaUf}
+      />
+    );
 
   return (
     <ProtoTooltip
@@ -337,7 +355,8 @@ const UfMapSvg = ({ label, svgRef, className, ...marks }: UfMapSvgProps) => (
  * Mapa dos estados da Sudene do Inova Cultura: pinta cada UF pela faixa do
  * valor (modo "classes") ou desenha uma bolha proporcional (modo "bolhas").
  * UF sem valor conta como zero; `destaque` esmaece as outras. Passar o
- * ponteiro sobre uma UF abre a caixa com o nome e o valor.
+ * ponteiro sobre uma UF abre a caixa com o nome e o valor, ou com os
+ * projetos selecionados dela quando `projetos` vem.
  *
  * @example <InovaUfMap geometry={geo} modo="bolhas" valores={new Map([["BA", 56]])} classes={[]} destaque={null} rotuloValor="Projetos inscritos" label="Mapa: inscritos por estado" />
  */
@@ -349,6 +368,7 @@ export const InovaUfMap = ({
   destaque,
   rotuloValor,
   label,
+  projetos,
   svgRef,
   className,
 }: InovaUfMapProps) => {
@@ -374,6 +394,7 @@ export const InovaUfMap = ({
           valor={valorDe(valores, hover.uf)}
           cor={corDaUf(modo, classes, valorDe(valores, hover.uf))}
           rotuloValor={rotuloValor}
+          projetos={projetos}
         />
       ) : null}
     </>
