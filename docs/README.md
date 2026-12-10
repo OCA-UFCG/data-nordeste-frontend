@@ -526,9 +526,13 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   excludes the earlier ones (the overlapping demografia ranges), the inverted
   "Médio" matches nothing, and "Sem dado" is "no number or no class", as in
   `countByClass`. In the aridez the raster stays as is: the chip greys out the
-  municipalities whose predominant class (`classOf`, from
-  `aridezPredominantClasses` in `AridezMapCard`) is another one; without
-  `classOf` it highlights nothing.
+  municipalities with no area in that class (`classMembers`, class value →
+  codes, from `aridezClassMembers` in `AridezMapCard`; `classMembersFilter`),
+  so a municipality with two classes lights up under both chips; without
+  `classMembers` it highlights nothing. A chip with count 0 (Árido in the
+  year 1991) is inert, since its highlight would grey the whole map: faded,
+  `aria-disabled`, without the hint, and mouse, focus and tap do nothing; a
+  tapped chip whose class empties after a year change drops the highlight.
 - **Tooltip ranking:** position among the features of the area of interest in
   the year (`featuresInArea` + `rankWithinArea`, built on `rankRegions` from
   `features/panels/choropleth.ts`); in the IDH, among the 9 states. Features
@@ -589,8 +593,13 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/):
   fair use only, and heavy traffic would need another tile provider. The
   aridez raster is the main layer of the aridez panel only (`indicator="aridez"`,
-  `aridez` defaults to `"base"`), always on, with the decade of the year filter
-  (1991 shows 1990, 2001 shows 2000, ...); no checkbox or selector. It shows
+  `aridez` defaults to `"base"`), always on, with the PNG of the year filter's
+  30-year window, named by its last year (1991 shows 1990, 2001 shows 2000,
+  2025 shows 2024: `aridezRasterYear`); no checkbox or selector. Without that
+  PNG in `manifest.aridez.years` the map has no raster and the browser console
+  logs `aridez_raster_missing`: falling back to the latest PNG would show
+  another window beside the year's numbers (2025 showed the 2020 raster when an
+  environment lacked the 2024 PNG). It shows
   only inside the panel's Área: the URL comes from
   `aridezRasterFile(year, area)` (`features/panelMap/aridezRaster.ts`) and
   changing the area swaps the image (`usePanelMapAridez`).
@@ -1054,13 +1063,29 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   "Veja mais", two big numbers (ASD in km² and in %), the municipal map, the
   columns by class and the per-municipality 100% bars, "Saiba mais" and
   related content from the Contentful "panels" entry `aridez`.
-- Data: `meio_aridez.vw_aridez` (`cd_mun`, `ano_consolidacao`, `dn_uni`,
-  `area_km2_classe`), the view the Automatic-Reporting environment text reads.
-  Years: 1991, 2001, 2011 and 2021. The view also carries the territorial
-  columns (`sigla_uf`, `uf`, `nm_mun`, `ne`, `semi_21`, `caat_24`, `aas_21`),
-  identical to `eco_pib.vw_pib_municipal_pbi` for every municipality (checked
-  on 23/11/2026), so the panel reads them directly. An earlier version joined
-  the PIB view for them and made a state filter 3–10× slower on a cold cache.
+- Data: `meio_aridez.mv_aridez_sedes`, `fonte = 'BR-DWGD'` (`ARIDEZ_SOURCE`),
+  since December 2026. It is the SEDES aridity index (Earth Engine
+  FeatureCollections `Estatisticas_IA_atlas_BR_DWGD_{ano}`, Xavier et al. 2022),
+  loaded into `meio_aridez.tb_aridez_sedes` and reshaped to the columns of the
+  old view (`cd_mun`, `ano_consolidacao`, `dn_uni`, `area_km2_classe`,
+  `area_km2_territorio`, `asd_pab` and the territorial ones), so the queries
+  did not change. The SEDES year is the END of a 30-year window; the panel's
+  `ano_consolidacao` is that year + 1, the same convention as the old view
+  (2021 = 1991–2020, 2025 = 1995–2024). Years offered: 1991, 2001, 2011, 2021
+  and 2025 (the matview has every year 1991–2025). The extractor, the SQL and
+  the comparison with the old data live outside this repo (local folder
+  `aridez-sedes`, December 2026). In the SEDES the four classes cover the whole
+  municipality: there is no "sem classe" row (`dn_uni` null). Fernando de
+  Noronha has no value in the SEDES; the old view did not have it either (0
+  rows, checked on gamma 09/12/2026), so the Northeast stays at 1,793
+  municipalities.
+- Before December 2026 the data was `meio_aridez.vw_aridez` (years 1991, 2001,
+  2011 and 2021, "XAVIER et al. (2019)"), the view the Automatic-Reporting
+  environment text still reads. Its territorial columns (`sigla_uf`, `uf`,
+  `nm_mun`, `ne`, `semi_21`, `caat_24`, `aas_21`) were identical to
+  `eco_pib.vw_pib_municipal_pbi` for every municipality (checked on
+  23/11/2026), so the panel read them directly. An earlier version joined the
+  PIB view for them and made a state filter 3–10× slower on a cold cache.
   `dn_uni` 2/3/4/5 are árido, semiárido, subúmido seco and úmido
   (`ARIDEZ_CLASSES`). ASD (Área Suscetível à Desertificação) is árido +
   semiárido + subúmido seco, index below 0.65 (UNCCD). Percentages use the
@@ -1084,6 +1109,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     is the prototype's dark `ProtoTooltip`, driven by one delegated
     `pointermove` on the list, not a handler per segment.
   - No "Atualizado em" on the cards (no load date in the database, as in PIB).
+  - The class card labels every column in the unit of the largest one
+    (`areaUnit`); a class above zero that would round to zero shows
+    "< 0,01 Mi" (`formatAreaCompact`; Árido in the Northeast in 2025 has
+    1,943 km² and showed "0,00 Mi"). The tooltip keeps its own unit
+    ("1,9 mil km²").
 - Map card (`AridezMapCard`, "Índice de aridez", same title on the phone and
   on the downloaded poster; it was "Índice de aridez por município" until the
   content team review, PR #430): the shared
@@ -1091,8 +1121,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   the PIB. Filters go through `usePanelMapFilters(selection, request)`, the same
   `request` as the filter bar (zoom and click set Estado and Município; the
   old click-a-state `onSelectUf` is gone). The main layer is the aridez raster
-  of the decade of `selection.ano`; state and municipal outlines (the
-  `vector/municipios.geojson` mesh, no values) go on top. Subtitle "Índice de
+  of the window of `selection.ano` (PNG year = `ano` − 1); state and municipal
+  outlines (the `vector/municipios.geojson` mesh, no values) go on top.
+  Subtitle "Índice de
   aridez · área · ano" uses `selection.ano`.
   - Hover shows the municipality, one line per class with the share of its
     classified area in that class ("Percentual de área semiárida: 90,00%", in
@@ -1105,11 +1136,18 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     of ASD (`stateValues`, `aridezStateShares`; `AridezMunicipio.uf` comes from
     `sigla_uf`). The class lines are `aridezTooltipDetails`, passed as
     `tooltipDetails` (content team review, PR #430). The legend below the
-    map is the raster palette (`styles.json`) with, per class, the number of municipalities where it is
-    the predominant class (largest area among `dn_uni` 2..5; a tie goes to the
-    drier class), from `classCounts`. All three come from pure functions in
-    `features/panels/aridez/aridezMap.ts` (`aridezMapValues`,
-    `aridezClassCounts`, `aridezTooltipDetails`), memoized on `data.mapa`.
+    map is the raster palette (`styles.json`) with, per class, the number of
+    municipalities that have any area in it, from `classCounts`. A municipality
+    with two classes counts in both, so the counts add up to more than the
+    municipalities (team request of 12/2026; until then each municipality
+    counted only in its predominant class). Counts and chip highlight come from
+    the same `aridezClassMembers`, so they always agree. With the SEDES BR-DWGD
+    data the smallest class area in a municipality is 0.46 km² (0.024%, any
+    year, whole Área da Sudene), so "any area" matches the class lines the
+    tooltip shows (it hides only shares that round to 0.00%). All of these come from pure
+    functions in `features/panels/aridez/aridezMap.ts` (`aridezMapValues`,
+    `aridezClassMembers`, `aridezClassCounts`, `aridezTooltipDetails`),
+    memoized on `data.mapa`.
   - `AridezPanelData.mapa` replaces the old `estados`: every municipality of
     the Área and Ano, ignoring Estado and Município (same query as
     `porMunicipio`, reused when no state or municipality is chosen). Reading
@@ -1123,6 +1161,16 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     "geodados indisponíveis" notice. The raster palette (`styles.json`) and the
     `ARIDEZ_CLASSES` colours of the other cards differ slightly; the values
     2 to 5 match.
+  - With the SEDES data the PNGs must come from the SEDES `IA_reclass` too
+    (`ColecaoImagens/IA_atlas_BR_DWGD_default_v1`, file year = end of the
+    window: 1990, 2000, 2010, 2020, 2024), cut by the same `build.py`
+    functions; otherwise the map shows the old raster beside the new numbers.
+    `scripts/geodata/build.py` still reads the Drive TIFs (up to 2020), so
+    these PNGs are built outside it for now. The SEDES grid starts at
+    -48.80/-0.9999 and ends at -34.50 (no Fernando de Noronha), so
+    `manifest.aridez.bounds` changes. WARNING: the Earth Engine GeoTIFF marks
+    NoData as 0 while the outside is 255; without fixing it, `gdaldem` paints
+    the sea with the nearest class colour.
 - Texts from the content team review (PR #430):
   - The ⓘ of the map, class and municipalities cards (`AridezIndexInfo`) is
     the card's own reading (`ARIDEZ_CARD_INFO`) followed by the index
@@ -2163,5 +2211,19 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   every width, as in the Figma (07/12/2026).
 - Known gaps vs Figma: sexo bars are thin in the phone `labelsAbove` mode,
   and the áreas tooltip shows the short value.
-- No "Fonte dos dados" line above the catalog button (team decision of
-  30/11/2026).
+- Has the "Fonte dos dados: … (IBGE)." line above the catalog button on every
+  tab (`NIVEL_INSTRUCAO_SOURCE`), as in the Figma: an exception, requested on
+  09/12/2026, to the team decision of 30/11/2026 that the other new panels
+  still follow.
+- Column widths and y-axis spacing follow the Figma only here: `groupShare`
+  and `plotPad` on the `ProtoColumnChart` `look` (series 64% of the slot with
+  no 120 px cap, 300 px tall, pad 22/24; age × race 88%, 190 px plus the
+  bottom legend, pad 8/24, so the 10% ticks sit 39.5 px apart as in the
+  Figma). Without them every other panel keeps 56%/120 px, 72% and
+  `CATEGORY_PAD` (review of #464). `NIVEL_*_COLUMNS` in
+  `nivelInstrucaoTheme.ts` hold the measures.
+- The map box stretches to the height of the right column
+  (`PROTO_MAP_FILL_CLASS`) instead of the fixed 480 px. So the map is only
+  as tall as the Figma (747 px row) if the right column is: áreas de formação
+  use 20 px bars every 30 px (`size`; the 34 px default row added 44 px), and
+  the bottom legend has no `mb-1.5` (it is only for the legend on top).

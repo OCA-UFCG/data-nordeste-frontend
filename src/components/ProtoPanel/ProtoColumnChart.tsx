@@ -247,6 +247,8 @@ export const ProtoColumnChart = ({
         visible: legend.visible,
         minMax: props.minMax,
         hideValueAxis: look.hideValueAxis,
+        groupShare: look.groupShare,
+        plotPad: look.plotPad,
       })
     : null;
   const hovered = hover ? props.series[hover.column.series] : null;

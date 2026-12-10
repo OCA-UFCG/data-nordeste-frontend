@@ -18,6 +18,7 @@ import {
   NIVEL_AREAS_TEXTS,
   NIVEL_ETAPA_TEXTS,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
+import { NIVEL_CORIDADE_COLUMNS } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
 import { NivelMapCard } from "@/components/NivelInstrucaoDashboard/NivelMapCard";
 import { NivelSerieCard } from "@/components/NivelInstrucaoDashboard/NivelSerieCard";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
@@ -264,6 +265,16 @@ describe("NivelAreasCard", () => {
     ]);
   });
 
+  it("draws the 20 px bars of the Figma, one every 30 px", () => {
+    const { container } = render(
+      <NivelAreasCard data={SUPERIOR} {...STATUS} />,
+    );
+    const bars = [...container.querySelectorAll("svg[role='group'] rect")];
+
+    expect(bars.length).toBeGreaterThan(0);
+    bars.forEach((bar) => expect(bar.getAttribute("height")).toBe("20"));
+  });
+
   it("warns instead of drawing an empty chart without the census sample", () => {
     render(
       <NivelAreasCard
@@ -397,7 +408,12 @@ describe("NivelEtapaGrids", () => {
     expect(corIdadeChartBeside()).toHaveAttribute("height", "560");
   });
 
+  // A altura própria é a do Figma (NIVEL_CORIDADE_COLUMNS), não os 220 px
+  // anteriores às medidas de 09/12/2026.
   it("keeps the race chart at its own height above the slot", () => {
-    expect(corIdadeChartBeside(<p>Áreas</p>)).toHaveAttribute("height", "220");
+    expect(corIdadeChartBeside(<p>Áreas</p>)).toHaveAttribute(
+      "height",
+      String(NIVEL_CORIDADE_COLUMNS.height),
+    );
   });
 });

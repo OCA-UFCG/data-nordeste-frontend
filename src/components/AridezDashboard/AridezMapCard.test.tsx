@@ -61,8 +61,8 @@ const town = (
   areas: { arido, semiarido, subumido, umido },
 });
 
-// A: 40% ASD, predomina o úmido. B: 100% ASD, predomina o semiárido.
-// C: 100% ASD, predomina o semiárido. D: sem área classificada fica de fora.
+// A: 40% ASD, com as quatro classes. B e C: 100% ASD, semiárido e subúmido
+// seco. Cada município conta em toda classe em que tem área.
 const MAPA = [
   town("A", 10, 20, 10, 60),
   town("B", 0, 80, 20, 0),
@@ -192,14 +192,27 @@ describe("AridezMapCard", () => {
     expect([...(lastProps().stateValues ?? [])]).toEqual([["PB", 80]]);
   });
 
-  it("counts the municipalities by predominant class, keyed by the numeric code", () => {
+  it("counts every municipality in each class it has area in, keyed by the numeric code", () => {
     render(ui());
 
     const counts = lastProps().classCounts;
 
+    expect(counts?.get(2)).toBe(1);
+    expect(counts?.get(3)).toBe(3);
+    expect(counts?.get(4)).toBe(3);
     expect(counts?.get(5)).toBe(1);
-    expect(counts?.get(3)).toBe(2);
-    expect(counts?.get(2)).toBeUndefined();
+  });
+
+  it("highlights the same municipalities the legend counts", () => {
+    render(ui());
+
+    const { classCounts, classMembers } = lastProps();
+
+    expect(classMembers?.get(3)).toEqual(["A", "B", "C"]);
+    expect(classMembers?.get(2)).toEqual(["A"]);
+    expect(
+      [...(classMembers ?? [])].map(([value, codes]) => [value, codes.length]),
+    ).toEqual([...(classCounts ?? [])]);
   });
 
   it("keeps values and class counts as the same objects while the data does not change", () => {
@@ -295,7 +308,7 @@ describe("AridezMapCard", () => {
 
     expect(screen.getAllByTestId("panel-map")).toHaveLength(2);
     expect(lastProps().indicator).toBe("aridez");
-    expect(lastProps().classCounts?.get(3)).toBe(2);
+    expect(lastProps().classCounts?.get(3)).toBe(3);
     emit({ uf: ["CE"], mun: [] });
     expect(onFiltersChange).toHaveBeenCalledWith(
       expect.objectContaining({ uf: ["CE"] }),

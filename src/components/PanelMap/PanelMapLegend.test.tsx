@@ -9,8 +9,9 @@ import {
 import { renderPanelMap } from "@/components/PanelMap/renderPanelMap";
 import {
   classHighlightFilter,
-  predominantClassFilter,
+  classMembersFilter,
 } from "@/features/panelMap/classHighlight";
+import type { QgisClass } from "@/features/panelMap/geodataTypes";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -19,6 +20,26 @@ afterEach(() => {
 const PIB_CLASSES = STYLES_FIXTURE.indicators.pib.classes;
 
 const chip = (name: RegExp) => screen.getByRole("button", { name });
+
+// Uma taxa em cada classe, para as duas pílulas terem município: no GeoJSON
+// de teste o PIB de 2023 só tem municípios acima de R$ 500 Mi, e a pílula sem
+// município não destaca (ver "destaque na aridez").
+const TAXA_CLASSES: QgisClass[] = [
+  { lower: 0, upper: 7, label: "Até 7%", color: "#FFD65A" },
+  { lower: 7, upper: 100, label: "Acima de 7%", color: "#943D0C" },
+];
+
+const renderTaxas = () =>
+  renderPanelMap({
+    indicator: "valores",
+    ano: 2022,
+    values: new Map([
+      [RECIFE.code, 4.1],
+      [PETROLINA.code, 12.3],
+    ]),
+    classes: TAXA_CLASSES,
+    valueLabel: "Taxa",
+  });
 
 describe("PanelMapLegend destaque da classe", () => {
   it("mouse numa pílula destaca a classe no mapa; sair desfaz", async () => {
@@ -61,14 +82,14 @@ describe("PanelMapLegend destaque da classe", () => {
   });
 
   it("tirar o mouse não desfaz o destaque da pílula com foco", async () => {
-    const { engine } = await renderPanelMap();
+    const { engine } = await renderTaxas();
 
-    fireEvent.focus(chip(/≤ R\$ 500 Mi/));
-    fireEvent.pointerEnter(chip(/> R\$ 500 Mi/), { pointerType: "mouse" });
-    fireEvent.pointerLeave(chip(/> R\$ 500 Mi/), { pointerType: "mouse" });
+    fireEvent.focus(chip(/Até 7%/));
+    fireEvent.pointerEnter(chip(/Acima de 7%/), { pointerType: "mouse" });
+    fireEvent.pointerLeave(chip(/Acima de 7%/), { pointerType: "mouse" });
 
     expect(engine.setClassHighlight).toHaveBeenLastCalledWith(
-      classHighlightFilter(PIB_CLASSES, 2023, 0),
+      classHighlightFilter(TAXA_CLASSES, 2022, 0),
     );
   });
 
@@ -83,15 +104,15 @@ describe("PanelMapLegend destaque da classe", () => {
   });
 
   it("o foco do teclado destaca; perder o foco desfaz", async () => {
-    const { engine } = await renderPanelMap();
+    const { engine } = await renderTaxas();
 
-    fireEvent.focus(chip(/≤ R\$ 500 Mi/));
+    fireEvent.focus(chip(/Até 7%/));
 
     expect(engine.setClassHighlight).toHaveBeenLastCalledWith(
-      classHighlightFilter(PIB_CLASSES, 2023, 0),
+      classHighlightFilter(TAXA_CLASSES, 2022, 0),
     );
 
-    fireEvent.blur(chip(/≤ R\$ 500 Mi/));
+    fireEvent.blur(chip(/Até 7%/));
 
     expect(engine.setClassHighlight).toHaveBeenLastCalledWith(null);
   });
@@ -107,20 +128,20 @@ describe("PanelMapLegend destaque da classe", () => {
   });
 
   it("trocar o ano com a pílula destacada refaz o filtro do ano novo", async () => {
-    const { engine, rerender } = await renderPanelMap();
+    const { engine, rerender } = await renderTaxas();
 
-    fireEvent.focus(chip(/> R\$ 500 Mi/));
-    rerender({ ano: 2022 });
+    fireEvent.focus(chip(/Acima de 7%/));
+    rerender({ ano: 2021 });
 
     expect(engine.setClassHighlight).toHaveBeenLastCalledWith(
-      classHighlightFilter(PIB_CLASSES, 2022, 1),
+      classHighlightFilter(TAXA_CLASSES, 2021, 1),
     );
   });
 
   it("as pílulas descrevem o destaque para leitores de tela", async () => {
-    await renderPanelMap();
+    await renderTaxas();
 
-    expect(chip(/≤ R\$ 500 Mi/)).toHaveAccessibleDescription(
+    expect(chip(/Até 7%/)).toHaveAccessibleDescription(
       "Passe o mouse, toque ou leve o foco a uma classe para destacá-la no mapa.",
     );
   });
@@ -134,26 +155,26 @@ describe("PanelMapLegend destaque na aridez", () => {
     label: "Mapa do índice de aridez",
   } as const;
 
-  it("destaca os municípios cuja classe predominante é a da pílula", async () => {
-    const classOf = new Map([
-      [RECIFE.code, 3],
-      [PETROLINA.code, 2],
+  it("destaca todos os municípios com área na classe da pílula", async () => {
+    const classMembers = new Map([
+      [3, [RECIFE.code, PETROLINA.code]],
+      [2, [PETROLINA.code]],
     ]);
-    const { engine } = await renderPanelMap({ ...aridezMap, classOf });
+    const { engine } = await renderPanelMap({ ...aridezMap, classMembers });
 
     fireEvent.pointerEnter(chip(/Semiárido/), { pointerType: "mouse" });
 
     expect(engine.setClassHighlight).toHaveBeenLastCalledWith(
-      predominantClassFilter(classOf, 3),
+      classMembersFilter(classMembers, 3),
     );
-    expect(predominantClassFilter(classOf, 3)).toEqual([
+    expect(classMembersFilter(classMembers, 3)).toEqual([
       "in",
       ["get", "code"],
-      ["literal", [RECIFE.code]],
+      ["literal", [RECIFE.code, PETROLINA.code]],
     ]);
   });
 
-  it("sem classe por município, a pílula não destaca nada", async () => {
+  it("sem os municípios por classe, a pílula não destaca nada", async () => {
     const { engine } = await renderPanelMap(aridezMap);
 
     fireEvent.focus(chip(/Árido/));
@@ -161,5 +182,44 @@ describe("PanelMapLegend destaque na aridez", () => {
     expect(engine.setClassHighlight).not.toHaveBeenCalledWith(
       expect.anything(),
     );
+  });
+
+  // Regressão: o "Árido (0)" de 1991 deixava o mapa inteiro cinza, como se
+  // tivesse quebrado.
+  it("a pílula com 0 municípios não destaca e fica marcada como inativa", async () => {
+    const { engine } = await renderPanelMap({
+      ...aridezMap,
+      classCounts: new Map([[3, 2]]),
+      classMembers: new Map([[3, [RECIFE.code, PETROLINA.code]]]),
+    });
+
+    fireEvent.pointerEnter(chip(/Árido \(0\)/), { pointerType: "mouse" });
+    fireEvent.pointerUp(chip(/Árido \(0\)/), { pointerType: "touch" });
+    fireEvent.focus(chip(/Árido \(0\)/));
+
+    expect(chip(/Árido \(0\)/)).toHaveAttribute("aria-disabled", "true");
+    expect(chip(/Árido \(0\)/)).not.toHaveAccessibleDescription();
+    expect(engine.setClassHighlight).not.toHaveBeenCalledWith(
+      expect.anything(),
+    );
+  });
+
+  it("a pílula tocada que fica com 0 no ano novo desfaz o destaque", async () => {
+    const classMembers = new Map([[2, [PETROLINA.code]]]);
+    const { engine, rerender } = await renderPanelMap({
+      ...aridezMap,
+      classCounts: new Map([[2, 1]]),
+      classMembers,
+    });
+
+    fireEvent.pointerUp(chip(/Árido \(1\)/), { pointerType: "touch" });
+
+    expect(engine.setClassHighlight).toHaveBeenLastCalledWith(
+      classMembersFilter(classMembers, 2),
+    );
+
+    rerender({ ano: 1991, classCounts: new Map(), classMembers: new Map() });
+
+    expect(engine.setClassHighlight).toHaveBeenLastCalledWith(null);
   });
 });

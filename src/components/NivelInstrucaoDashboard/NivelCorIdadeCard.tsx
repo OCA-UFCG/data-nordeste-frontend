@@ -8,7 +8,10 @@ import {
   NIVEL_ETAPA_CARD_INFO,
   NIVEL_ETAPA_TEXTS,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
-import { NIVEL_RACA_COLORS } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
+import {
+  NIVEL_CORIDADE_COLUMNS,
+  NIVEL_RACA_COLORS,
+} from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import {
@@ -71,7 +74,8 @@ const CorIdadeChart = ({
     valueLabel={NIVEL_ETAPA_TEXTS[nivel].valueLabel}
     formatValue={formatPercent}
     formatTick={formatTick}
-    height={220}
+    look={NIVEL_CORIDADE_COLUMNS.look}
+    height={NIVEL_CORIDADE_COLUMNS.height}
     fill={fill}
     svgRef={svgRef}
   />

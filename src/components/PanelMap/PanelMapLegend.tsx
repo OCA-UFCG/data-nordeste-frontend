@@ -58,7 +58,22 @@ const chipHighlightHandlers = (index: number, onHighlight: ChipHighlight) => ({
 });
 
 const CHIP_CLASS =
-  "inline-flex items-center gap-1.5 rounded-[6px] border border-grey-300 bg-white px-2.5 py-1 text-[11.5px] font-medium hover:border-grey-500 focus-visible:outline-2 focus-visible:outline-(--proto-accent)";
+  "inline-flex items-center gap-1.5 rounded-[6px] border border-grey-300 bg-white px-2.5 py-1 text-[11.5px] font-medium focus-visible:outline-2 focus-visible:outline-(--proto-accent)";
+
+const ACTIVE_CHIP_CLASS = `${CHIP_CLASS} hover:border-grey-500`;
+
+const EMPTY_CHIP_CLASS = `${CHIP_CLASS} cursor-default text-grey-700 [&>i]:opacity-40`;
+
+// Pílula sem feição na classe (contagem 0, como o Árido em 1991): destacar
+// deixaria o mapa inteiro cinza, como se tivesse quebrado, e o "(0)" já diz
+// que não há. Sem contagem (`count` indefinido), a pílula destaca.
+const isEmptyChip = (chip: LegendChipData | undefined): boolean =>
+  chip?.count === 0;
+
+// A pílula tocada segue ativa ao trocar o ano; se a classe dela ficar vazia
+// no ano novo, o destaque sai.
+const highlightableChip = (chips: LegendChipData[], index: number | null) =>
+  index !== null && isEmptyChip(chips[index]) ? null : index;
 
 // WHY showCounts: o chapado do Figma mostra só a faixa ("1 a 1.000"), sem o
 // número de municípios entre parênteses.
@@ -75,26 +90,30 @@ type LegendChipProps = {
   onHighlight: ChipHighlight;
 };
 
-const LegendChip = ({
+// A pílula vazia fica apagada, sem destaque e sem a dica de destaque.
+const chipButtonProps = ({
   chip,
   index,
   hintId,
-  showCounts,
   onHighlight,
-}: LegendChipProps) => (
+}: Omit<LegendChipProps, "showCounts">) =>
+  isEmptyChip(chip)
+    ? { "aria-disabled": true, "className": EMPTY_CHIP_CLASS }
+    : {
+        "aria-describedby": hintId,
+        ...chipHighlightHandlers(index, onHighlight),
+        "className": ACTIVE_CHIP_CLASS,
+      };
+
+const LegendChip = ({ showCounts, ...chipProps }: LegendChipProps) => (
   <li>
-    <button
-      type="button"
-      aria-describedby={hintId}
-      {...chipHighlightHandlers(index, onHighlight)}
-      className={CHIP_CLASS}
-    >
+    <button type="button" {...chipButtonProps(chipProps)}>
       <i
         aria-hidden="true"
         className="inline-block size-3 rounded-full border border-black/10"
-        style={{ background: chip.color }}
+        style={{ background: chipProps.chip.color }}
       />
-      {chipText(chip, showCounts)}
+      {chipText(chipProps.chip, showCounts)}
     </button>
   </li>
 );
@@ -136,11 +155,11 @@ type PanelMapLegendProps = {
   area: TerritorialArea;
   ano: number;
 
-  // Aridez: municípios por classe predominante, por valor da classe (do banco).
+  // Aridez: quantos municípios têm área em cada classe, por valor da classe.
   classCounts?: ReadonlyMap<number, number>;
 
-  // Aridez: classe predominante por `code` do município, para o destaque.
-  classOf?: ReadonlyMap<string, number>;
+  // Aridez: os `code` dos municípios com área em cada classe, para o destaque.
+  classMembers?: ReadonlyMap<number, readonly string[]>;
   engine: PanelMapEngine | null;
 
   // Sem a contagem entre parênteses ("1 a 1.000", não "1 a 1.000 (791)").
@@ -163,14 +182,14 @@ function useLegendChips(props: PanelMapLegendProps): LegendChipData[] {
 
 type HighlightInputs = Pick<
   PanelMapLegendProps,
-  "styles" | "indicator" | "ano" | "classOf"
+  "styles" | "indicator" | "ano" | "classMembers"
 >;
 
 function highlightSource(inputs: HighlightInputs): LegendHighlightSource {
-  const { styles, indicator, ano, classOf } = inputs;
+  const { styles, indicator, ano, classMembers } = inputs;
 
   if (indicator === "aridez") {
-    return { kind: "palette", palette: styles.aridez, classOf };
+    return { kind: "palette", palette: styles.aridez, classMembers };
   }
 
   return {
@@ -181,19 +200,22 @@ function highlightSource(inputs: HighlightInputs): LegendHighlightSource {
 }
 
 function useHighlightSource(props: PanelMapLegendProps) {
-  const { styles, indicator, ano, classOf } = props;
+  const { styles, indicator, ano, classMembers } = props;
 
   return useMemo(
-    () => highlightSource({ styles, indicator, ano, classOf }),
-    [styles, indicator, ano, classOf],
+    () => highlightSource({ styles, indicator, ano, classMembers }),
+    [styles, indicator, ano, classMembers],
   );
 }
 
 // Recalcula com o ano do momento: trocar o ano com o mouse parado na pílula
 // atualiza o destaque. A área não entra: o motor só apaga feições da área.
-function useChipHighlight(props: PanelMapLegendProps): ChipHighlight {
+function useChipHighlight(
+  props: PanelMapLegendProps,
+  chips: LegendChipData[],
+): ChipHighlight {
   const [state, dispatch] = useReducer(chipHighlightReducer, NO_CHIP_HIGHLIGHT);
-  const chipIndex = activeChip(state);
+  const chipIndex = highlightableChip(chips, activeChip(state));
   const source = useHighlightSource(props);
   const { engine } = props;
 
@@ -213,13 +235,14 @@ function useChipHighlight(props: PanelMapLegendProps): ChipHighlight {
  * quando houver. Na aridez, a paleta do raster com as contagens que o painel
  * mandou em `classCounts` (sem elas, só as cores). Mouse, foco ou toque numa
  * pílula destaca a classe no mapa (`engine.setClassHighlight`): as feições
- * das outras classes ficam cinza sólido.
+ * das outras classes ficam cinza sólido. A pílula com contagem 0 fica apagada
+ * e não destaca.
  *
  * @example <PanelMapLegend styles={styles} features={features} indicator="pib" area="nordeste" ano={2023} engine={engine} />
  */
 export const PanelMapLegend = (props: PanelMapLegendProps) => {
   const chips = useLegendChips(props);
-  const onHighlight = useChipHighlight(props);
+  const onHighlight = useChipHighlight(props, chips);
   const showCounts = props.showCounts ?? true;
 
   return (

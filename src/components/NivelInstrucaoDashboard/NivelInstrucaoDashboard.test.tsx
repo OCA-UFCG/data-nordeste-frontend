@@ -144,13 +144,17 @@ describe("NivelInstrucaoDashboard · Geral", () => {
     );
   });
 
-  it("has the catalog button and no 'Fonte dos dados' line (30/11)", () => {
+  it("has the 'Fonte dos dados' line above the catalog button, as in the Figma", () => {
     renderPanel(geral);
 
     expect(
       screen.getByRole("link", { name: "Acessar o catálogo de dados" }),
     ).toHaveAttribute("href", "/catalog");
-    expect(screen.queryByText(/Fonte dos dados/)).toBeNull();
+    expect(
+      screen.getByText(
+        "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE).",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("keeps Geral out of the URL when a filter changes", () => {

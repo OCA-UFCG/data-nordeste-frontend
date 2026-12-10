@@ -1,7 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { NIVEL_INSTRUCAO_CARD_SOURCE } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
+import {
+  NIVEL_INSTRUCAO_CARD_SOURCE,
+  NIVEL_INSTRUCAO_SOURCE,
+} from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
 import {
   NIVEL_INSTRUCAO_ICON,
   NIVEL_INSTRUCAO_MACROTHEME,
@@ -90,8 +93,9 @@ const NivelFilterBar = ({ data, panel, loading }: NivelInstrucaoShellProps) => {
 /**
  * O que as abas do nível de instrução têm em comum: a barra de filtros
  * (Figma `19429:209423`) fixa no topo, o painel da aba com o "Veja análise",
- * o menu ⋯ dos cards e o botão do catálogo. Sem a linha "Fonte dos dados"
- * (decisão do time de 30/11/2026).
+ * o menu ⋯ dos cards, a linha "Fonte dos dados" e o botão do catálogo. A
+ * linha da fonte é exceção à decisão do time de 30/11/2026: segue o Figma
+ * deste painel (pedido de 09/12/2026).
  *
  * @example <NivelInstrucaoShell visao="geral" data={geral} panel={panel} loading={false} catalogHref={href} analysis={analise} analysisState="ok"><NivelGeralGrids … /></NivelInstrucaoShell>
  */
@@ -108,7 +112,10 @@ export const NivelInstrucaoShell = (props: NivelInstrucaoShellProps) => {
         <ProtoCardMenuContext.Provider value={cardMenu}>
           {props.children}
         </ProtoCardMenuContext.Provider>
-        <ProtoPanelFooter catalogHref={props.catalogHref} />
+        <ProtoPanelFooter
+          source={NIVEL_INSTRUCAO_SOURCE}
+          catalogHref={props.catalogHref}
+        />
       </NivelInstrucaoVisaoPanel>
     </ProtoToneContext.Provider>
   );

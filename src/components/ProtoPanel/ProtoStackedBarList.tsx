@@ -40,7 +40,17 @@ export type ProtoStackedBarListProps = {
   // Casas decimais do % escrito no trecho. Sem ele, 1. O Nível de Instrução
   // usa 0, como no Figma ("23%"); o tooltip mantém uma casa.
   segmentDigits?: number;
+
+  // Onde o % fica no trecho. Sem ele, "center" (Lixo). O Nível de Instrução
+  // usa "start": no início do trecho, a 4 px da borda (3 px no celular), como
+  // no Figma e no protótipo (`.ni-st i`).
+  segmentAlign?: "center" | "start";
 };
+
+const SEGMENT_ALIGN_CLASS = {
+  center: "justify-center",
+  start: "justify-start pl-1 max-[700px]:pl-[3px]",
+} as const;
 
 // O % só aparece dentro do trecho quando cabe (12% para cima, como na Aridez).
 const MIN_LABELED_SHARE = 12;
@@ -65,7 +75,11 @@ const describeRow = (series: readonly StackedBarSeries[], row: StackedBarRow) =>
     )
     .join(", ");
 
-type SegmentLabelRule = { minLabeledShare: number; segmentDigits: number };
+type SegmentLabelRule = {
+  minLabeledShare: number;
+  segmentDigits: number;
+  alignClass: string;
+};
 
 type BarRowProps = {
   series: readonly StackedBarSeries[];
@@ -80,7 +94,7 @@ const Segments = ({ series, row, rule }: BarRowProps) =>
         key={series[index].key}
         data-row={row.id}
         data-series={index}
-        className="flex min-w-0.5 items-center justify-center overflow-hidden text-[11px] leading-none whitespace-nowrap not-italic"
+        className={`flex min-w-0.5 items-center ${rule.alignClass} overflow-hidden text-[11px] leading-none whitespace-nowrap not-italic`}
         style={{
           flex: `${share} 1 0`,
           background: series[index].color,
@@ -224,10 +238,15 @@ const SegmentTooltip = ({
 const useSegmentLabelRule = ({
   minLabeledShare = MIN_LABELED_SHARE,
   segmentDigits = 1,
+  segmentAlign = "center",
 }: ProtoStackedBarListProps): SegmentLabelRule =>
   useMemo(
-    () => ({ minLabeledShare, segmentDigits }),
-    [minLabeledShare, segmentDigits],
+    () => ({
+      minLabeledShare,
+      segmentDigits,
+      alignClass: SEGMENT_ALIGN_CLASS[segmentAlign],
+    }),
+    [minLabeledShare, segmentDigits, segmentAlign],
   );
 
 /**

@@ -284,4 +284,24 @@ describe("ProtoColumnChart bottom legend alignment", () => {
 
     expect(legend.parentElement?.className).not.toContain("justify-center");
   });
+
+  // A margem de baixo separa a legenda de cima das colunas; embaixo, ela só
+  // somaria espaço até a borda do card (Figma do Nível de Instrução).
+  it("tira a margem de baixo da legenda quando ela fica embaixo", () => {
+    stubChartWidth(640);
+    renderGrouped("bottom");
+
+    const legend = screen.getByRole("button", { name: /Amarela/ });
+
+    expect(legend.parentElement?.className).not.toContain("mb-1.5");
+  });
+
+  it("mantém a margem de baixo da legenda de cima", () => {
+    stubChartWidth(640);
+    renderGrouped();
+
+    const legend = screen.getByRole("button", { name: /Amarela/ });
+
+    expect(legend.parentElement?.className).toContain("mb-1.5");
+  });
 });

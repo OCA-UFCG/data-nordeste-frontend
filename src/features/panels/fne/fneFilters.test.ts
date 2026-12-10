@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildFneSearch,
   DEFAULT_FNE_FILTERS,
+  isDefaultFneFilters,
   parseFneFilters,
 } from "@/features/panels/fne/fneFilters";
 import { buildFneWhere } from "@/features/panels/fne/fneSql";
@@ -23,7 +24,7 @@ describe("parseFneFilters", () => {
       semiarido: "nao",
       bioma: "Caatinga",
       uf: "PE",
-      muns: ["2611606", "2304400"],
+      muns: ["2611606"],
     });
   });
 
@@ -41,6 +42,23 @@ describe("parseFneFilters", () => {
   });
 });
 
+describe("isDefaultFneFilters", () => {
+  it("ignores the tab and flags any other filter", () => {
+    expect(
+      isDefaultFneFilters({ ...DEFAULT_FNE_FILTERS, visao: "valor" }),
+    ).toBe(true);
+    expect(isDefaultFneFilters({ ...DEFAULT_FNE_FILTERS, ano: 2023 })).toBe(
+      false,
+    );
+    expect(
+      isDefaultFneFilters({ ...DEFAULT_FNE_FILTERS, semiarido: "sim" }),
+    ).toBe(false);
+    expect(
+      isDefaultFneFilters({ ...DEFAULT_FNE_FILTERS, muns: ["2611606"] }),
+    ).toBe(false);
+  });
+});
+
 describe("buildFneSearch", () => {
   it("omits defaults and round-trips through the parser", () => {
     const filters = { ...DEFAULT_FNE_FILTERS, bioma: "Cerrado" as const };
@@ -50,11 +68,11 @@ describe("buildFneSearch", () => {
     expect(parseFneFilters({ bioma: "Cerrado" })).toEqual(filters);
   });
 
-  it("writes several municipalities as one comma-separated value", () => {
-    const filters = { ...DEFAULT_FNE_FILTERS, muns: ["2611606", "2304400"] };
+  it("round-trips the one municipality the panel accepts", () => {
+    const filters = { ...DEFAULT_FNE_FILTERS, muns: ["2611606"] };
     const search = new URLSearchParams(buildFneSearch(filters));
 
-    expect(search.get("mun")).toBe("2611606,2304400");
+    expect(search.get("mun")).toBe("2611606");
     expect(parseFneFilters(Object.fromEntries(search))).toEqual(filters);
   });
 });

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   chipHighlightFilter,
   classHighlightFilter,
-  predominantClassFilter,
+  classMembersFilter,
 } from "@/features/panelMap/classHighlight";
 import { countByClass } from "@/features/panelMap/classCounts";
 import type {
@@ -161,23 +161,27 @@ describe("classHighlightFilter", () => {
   });
 });
 
-describe("predominantClassFilter", () => {
-  const classOf = new Map([
-    ["2611606", 3],
-    ["2611101", 2],
-    ["2507507", 3],
+describe("classMembersFilter", () => {
+  const classMembers = new Map([
+    [3, ["2611606", "2507507"]],
+    [2, ["2611606"]],
   ]);
 
-  it("casa os municípios cuja classe predominante é a da pílula", () => {
-    expect(predominantClassFilter(classOf, 3)).toEqual([
+  it("casa todos os municípios com área na classe da pílula", () => {
+    expect(classMembersFilter(classMembers, 3)).toEqual([
       "in",
       ["get", "code"],
       ["literal", ["2611606", "2507507"]],
     ]);
+    expect(classMembersFilter(classMembers, 2)).toEqual([
+      "in",
+      ["get", "code"],
+      ["literal", ["2611606"]],
+    ]);
   });
 
   it("classe sem município não casa nada", () => {
-    expect(predominantClassFilter(classOf, 5)).toEqual([
+    expect(classMembersFilter(classMembers, 5)).toEqual([
       "in",
       ["get", "code"],
       ["literal", []],
@@ -198,12 +202,12 @@ describe("chipHighlightFilter", () => {
     );
   });
 
-  it("na aridez, a pílula vira o filtro da classe predominante", () => {
-    const classOf = new Map([["2611606", 3]]);
-    const source = { kind: "palette", palette, classOf } as const;
+  it("na aridez, a pílula vira o filtro dos municípios da classe", () => {
+    const classMembers = new Map([[3, ["2611606"]]]);
+    const source = { kind: "palette", palette, classMembers } as const;
 
     expect(chipHighlightFilter(source, 1)).toEqual(
-      predominantClassFilter(classOf, 3),
+      classMembersFilter(classMembers, 3),
     );
   });
 
