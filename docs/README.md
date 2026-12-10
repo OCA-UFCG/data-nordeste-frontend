@@ -2135,5 +2135,19 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   every width, as in the Figma (07/12/2026).
 - Known gaps vs Figma: sexo bars are thin in the phone `labelsAbove` mode,
   and the áreas tooltip shows the short value.
-- No "Fonte dos dados" line above the catalog button (team decision of
-  30/11/2026).
+- Has the "Fonte dos dados: … (IBGE)." line above the catalog button on every
+  tab (`NIVEL_INSTRUCAO_SOURCE`), as in the Figma: an exception, requested on
+  09/12/2026, to the team decision of 30/11/2026 that the other new panels
+  still follow.
+- Column widths and y-axis spacing follow the Figma only here: `groupShare`
+  and `plotPad` on the `ProtoColumnChart` `look` (series 64% of the slot with
+  no 120 px cap, 300 px tall, pad 22/24; age × race 88%, 190 px plus the
+  bottom legend, pad 8/24, so the 10% ticks sit 39.5 px apart as in the
+  Figma). Without them every other panel keeps 56%/120 px, 72% and
+  `CATEGORY_PAD` (review of #464). `NIVEL_*_COLUMNS` in
+  `nivelInstrucaoTheme.ts` hold the measures.
+- The map box stretches to the height of the right column
+  (`PROTO_MAP_FILL_CLASS`) instead of the fixed 480 px. So the map is only
+  as tall as the Figma (747 px row) if the right column is: áreas de formação
+  use 20 px bars every 30 px (`size`; the 34 px default row added 44 px), and
+  the bottom legend has no `mb-1.5` (it is only for the legend on top).

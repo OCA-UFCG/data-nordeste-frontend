@@ -9,11 +9,16 @@ import type { NivelKey } from "@/features/panels/nivelInstrucao/nivelInstrucaoRo
 export const NIVEL_INSTRUCAO_LEAD =
   "Veja até onde os adultos do Nordeste estudaram e como isso varia por sexo, município, idade e cor ou raça.";
 
-// Fonte escrita só nas imagens baixadas: o cartaz do menu ⋯ dos cards
-// (NivelInstrucaoShell) e o do mapa (NivelMapCard). INTENTIONAL: a página
-// não tem a linha "Fonte dos dados" (decisão do time de 30/11/2026 para os
-// painéis novos).
+// Fonte escrita nas imagens baixadas: o cartaz do menu ⋯ dos cards
+// (NivelInstrucaoShell) e o do mapa (NivelMapCard).
 export const NIVEL_INSTRUCAO_CARD_SOURCE = "Fonte: IBGE · Data Nordeste";
+
+// Linha "Fonte dos dados" acima do botão do catálogo, em todas as abas, como
+// no Figma (`68:6656`) e no protótipo (`renderNi`). INTENTIONAL: exceção à
+// decisão do time de 30/11/2026 (painéis novos sem a linha), pedida em
+// 09/12/2026 para seguir o Figma deste painel.
+export const NIVEL_INSTRUCAO_SOURCE =
+  "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE).";
 
 // Rótulo do número no tooltip dos gráficos da aba Geral.
 export const NIVEL_INSTRUCAO_VALUE_LABEL = "Adultos";

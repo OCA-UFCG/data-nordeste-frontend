@@ -9,6 +9,7 @@ import {
   INOVA_CULTURA_LEGENDA_BOLHAS,
 } from "@/components/InovaCulturaDashboard/inovaCulturaTexts";
 import {
+  INOVA_CULTURA_ICON,
   INOVA_CULTURA_MACROTHEME,
   INOVA_CULTURA_TONE,
 } from "@/components/InovaCulturaDashboard/inovaCulturaTheme";
@@ -31,10 +32,15 @@ import {
   WRAP,
 } from "@/components/ProtoPanel/protoStyles";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
+import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { useProtoRetry } from "@/components/ProtoPanel/useProtoRetry";
 import type { InovaFilters } from "@/features/panels/inovaCultura/inovaCulturaFilters";
 import type { InovaCulturaPanelData } from "@/features/panels/inovaCultura/inovaCulturaPanel";
-import { resolveInovaCardState } from "@/features/panels/inovaCultura/inovaCulturaRecorte";
+import { buildInovaCulturaAnalise } from "@/features/panels/inovaCultura/inovaCulturaAnalise";
+import {
+  describeInovaChips,
+  resolveInovaCardState,
+} from "@/features/panels/inovaCultura/inovaCulturaRecorte";
 import type { UfMapGeometry } from "@/features/panels/inovaCultura/ufMapGeometry";
 import { cn } from "@/lib/utils";
 
@@ -149,6 +155,21 @@ const InovaCulturaBody = ({
   ...cards
 }: InovaCardsViewProps & { catalogHref: string | null }) => (
   <div style={protoToneStyle(INOVA_CULTURA_TONE)} className={LAYOUT_CLASS}>
+    {/* Mesmo espaço até os cards que nos outros painéis: 24 px, 16 no
+        celular. O texto segue a aba e o filtro abertos, como os números. */}
+    <div className="mb-6 max-[700px]:mb-4">
+      <ProtoVejaMais
+        analysis={buildInovaCulturaAnalise(
+          cards.dashboard.totais,
+          describeInovaChips(
+            cards.dashboard.filters,
+            cards.dashboard.ufOptions,
+          ),
+        )}
+        state={cards.state}
+        icon={INOVA_CULTURA_ICON}
+      />
+    </div>
     {/* WARNING: a aba usa o filtro vivo do hook, não o da página: o clique
           troca a aba antes de o servidor ser consultado de novo. */}
     <div

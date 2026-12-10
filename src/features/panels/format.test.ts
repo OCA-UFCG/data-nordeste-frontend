@@ -8,6 +8,7 @@ import {
   formatNumberForStep,
   formatReaisAxis,
   formatReaisCompact,
+  formatReaisExtenso,
 } from "@/features/panels/format";
 
 describe("capitalizeScale", () => {
@@ -115,5 +116,17 @@ describe("formatEscala", () => {
   it("aceita outras casas e valores negativos", () => {
     expect(formatEscala(45_732, 75_293, 1)).toBe("45,7");
     expect(formatEscala(-63_345, 75_293, 1)).toBe("-63,3");
+  });
+});
+
+describe("formatReaisExtenso", () => {
+  it("escreve a escala por extenso, no singular de 1 a menos de 2", () => {
+    expect(formatReaisExtenso(1_530_000)).toBe("R$ 1,53 milhão");
+    expect(formatReaisExtenso(87_333_238.41)).toBe("R$ 87,33 milhões");
+    expect(formatReaisExtenso(1_310_000_000)).toBe("R$ 1,31 bilhão");
+  });
+
+  it("deixa o número inteiro abaixo de mil", () => {
+    expect(formatReaisExtenso(950)).toBe("R$ 950");
   });
 });

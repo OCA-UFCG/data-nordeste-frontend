@@ -18,7 +18,7 @@ import {
   type HBarLabelWidth,
   type HBarValueRoom,
 } from "@/components/ProtoPanel/ProtoHBarChart";
-import type { HBarRow } from "@/features/panels/hbarChart";
+import type { HBarRow, HBarSize } from "@/features/panels/hbarChart";
 import { formatAdultosEscala } from "@/features/panels/nivelInstrucao/nivelInstrucaoFormat";
 import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
 import { withYear } from "@/features/panels/territorialFilters";
@@ -31,6 +31,11 @@ const LABEL_WIDTH: HBarLabelWidth = { wide: 200, narrow: 120 };
 
 // "1,32 Mi" passa dos 52 px padrão à direita da barra mais longa.
 const VALUE_ROOM: HBarValueRoom = { wide: 60, narrow: 56 };
+
+// Figma (`68:6655`): barra de 20 px a cada 30 px, 330 px para as 11 áreas.
+// Com a linha padrão (34 px) o card crescia 44 px e, com ele, o mapa ao lado.
+// Os nomes em duas linhas (2 × 14 px) ainda cabem nos 30 px.
+const AREAS_SIZE: HBarSize = { row: 30, bar: 20 };
 
 /**
  * Uma barra por área de formação, na ordem do banco (da maior para a menor).
@@ -104,6 +109,7 @@ export const NivelAreasCard = ({
           formatValue={(value) => formatAdultosEscala(value, maior, 2)}
           labelWidth={LABEL_WIDTH}
           valueRoom={VALUE_ROOM}
+          size={AREAS_SIZE}
           wrapLabels
           svgRef={chart.ref}
         />

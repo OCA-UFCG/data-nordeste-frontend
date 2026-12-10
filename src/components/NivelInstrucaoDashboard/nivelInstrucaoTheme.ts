@@ -39,6 +39,22 @@ export const NIVEL_RACA_COLORS: Record<NivelRaca, string> = {
   Preta: "#76253C",
 };
 
+// Medidas das colunas no Figma (miolos `68:6650` e `68:6654`, desktop).
+// Série: 300 px, coluna em 64% do vão de cada censo (256 px, sem o teto de
+// 120 px), base 24 px acima da borda de baixo. Faixa etária × raça: gráfico de
+// 190 px (217 com a legenda), grupo em 88% do vão (5 colunas de 18,7 px), 8 px
+// em cima e 24 embaixo: 158 px de desenho, 39,5 px entre os ticks de 10%.
+// INTENTIONAL: só este painel segue o Figma aqui (pedido de 09/12/2026); veja
+// `groupShare` e `plotPad` em columnChart.ts.
+export const NIVEL_SERIE_COLUMNS = {
+  height: 300,
+  look: { groupShare: 0.64, plotPad: { top: 22, bottom: 24 } },
+} as const;
+export const NIVEL_CORIDADE_COLUMNS = {
+  height: 190,
+  look: { groupShare: 0.88, plotPad: { top: 8, bottom: 24 } },
+} as const;
+
 // Colunas da série temporal e barras das áreas de formação.
 export const NIVEL_SERIE_COLOR = "#596E1D";
 export const NIVEL_AREAS_COLOR = "#943D0C";

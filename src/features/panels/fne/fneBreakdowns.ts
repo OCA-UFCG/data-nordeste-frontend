@@ -1,9 +1,13 @@
-import type { FneFilters } from "@/features/panels/fne/fneFilters";
+import {
+  FNE_YEAR_RANGE,
+  type FneFilters,
+} from "@/features/panels/fne/fneFilters";
 import {
   FNE_PORTE_ORDER,
   FNE_SETORES,
   labelPorte,
   NO_RIDE,
+  RIDE_LABELS,
   SEMIARIDO_LABELS,
 } from "@/features/panels/fne/fneLabels";
 import {
@@ -73,6 +77,15 @@ export const loadFneSummary = async (query: SqlQuery, filters: FneFilters) => {
   return { totais: toTotals(row), setores };
 };
 
+type DimensionConfig = {
+  column: string;
+  labels: Record<string, string>;
+  fallback: string;
+
+  // Rótulo de todo valor fora de `labels`; sem ele, o valor da base.
+  unlisted?: string;
+};
+
 // DO NOT CHANGE: `column` entra no SQL; nunca venha da URL.
 export const FNE_DIMENSIONS = {
   tipologias: {
@@ -87,11 +100,13 @@ export const FNE_DIMENSIONS = {
   },
   estados: { column: "i.uf", labels: {}, fallback: "Sem estado" },
   semiarido: { column: "i.semi_21", labels: SEMIARIDO_LABELS, fallback: "—" },
-  rides: { column: "i.ride", labels: {}, fallback: NO_RIDE },
-} as const satisfies Record<
-  string,
-  { column: string; labels: Record<string, string>; fallback: string }
->;
+  rides: {
+    column: "i.ride",
+    labels: RIDE_LABELS,
+    fallback: NO_RIDE,
+    unlisted: NO_RIDE,
+  },
+} as const satisfies Record<string, DimensionConfig>;
 
 export type FneDimension = keyof typeof FNE_DIMENSIONS;
 
@@ -100,7 +115,8 @@ const loadDimension = async (
   filters: FneFilters,
   dimension: FneDimension,
 ): Promise<FneBreakdown[]> => {
-  const { column, labels, fallback } = FNE_DIMENSIONS[dimension];
+  const { column, labels, fallback, unlisted }: DimensionConfig =
+    FNE_DIMENSIONS[dimension];
   const where = buildFneWhere(filters, FULL_SCOPE);
   const rows = await query<MetricRow>(
     `SELECT NULLIF(TRIM(${column}), '') AS label,
@@ -108,11 +124,38 @@ const loadDimension = async (
      FROM ${FNE_INDICADORES} i WHERE ${where.sql} GROUP BY 1`,
     where.params,
   );
-  const named: Record<string, string> = labels;
 
-  return rows.map((row) =>
-    toBreakdown(row, row.label ? named[row.label] ?? row.label : fallback),
+  return sumByLabel(
+    rows.map((row) =>
+      toBreakdown(
+        row,
+        row.label ? labels[row.label] ?? unlisted ?? row.label : fallback,
+      ),
+    ),
   );
+};
+
+// Valores da base que viram o mesmo rótulo (as regiões metropolitanas em
+// "Fora de RIDE") somam numa linha só.
+const sumByLabel = (breakdowns: FneBreakdown[]): FneBreakdown[] => {
+  const byLabel = new Map<string, FneBreakdown>();
+
+  for (const item of breakdowns) {
+    const seen = byLabel.get(item.label);
+
+    byLabel.set(
+      item.label,
+      seen
+        ? {
+            ...seen,
+            quantidade: seen.quantidade + item.quantidade,
+            valor: seen.valor + item.valor,
+          }
+        : item,
+    );
+  }
+
+  return [...byLabel.values()];
 };
 
 export const loadFneDimensions = async (
@@ -151,4 +194,50 @@ export const loadFnePortes = async (
   return [...rows]
     .sort((a, b) => porteRank(a.label) - porteRank(b.label))
     .map((row) => toBreakdown(row, labelPorte(row.label ?? "")));
+};
+
+/**
+ * Contratações por programa no recorte, da maior para a menor quantidade
+ * (o "Veja análise" cita o programa com mais operações).
+ * @example (await loadFneProgramas(queryDataDb, filters))[0].label // "FNE PNMPO"
+ */
+export const loadFneProgramas = async (
+  query: SqlQuery,
+  filters: FneFilters,
+): Promise<FneBreakdown[]> => {
+  const where = buildFneWhere(filters, FULL_SCOPE);
+  const rows = await query<MetricRow>(
+    `SELECT TRIM(p.programa) AS label,
+       SUM(p.quantidade) AS quantidade, SUM(p.valor_rs) AS valor
+     FROM ${PROGRAMAS_JOIN} WHERE ${where.sql} GROUP BY 1 ORDER BY 2 DESC`,
+    where.params,
+  );
+
+  return rows.map((row) => toBreakdown(row, row.label ?? ""));
+};
+
+/**
+ * Quantidade e valor do mesmo recorte no 1º ano da série, para a comparação
+ * do "Veja análise". Null quando o recorte não tem linha nesse ano (município
+ * ainda não existia na base): sem dado não vira zero.
+ * @example await loadFneInicio(queryDataDb, filters) // { quantidade: 608, valor: 52987300 }
+ */
+export const loadFneInicio = async (
+  query: SqlQuery,
+  filters: FneFilters,
+): Promise<FneMetrics | null> => {
+  const where = buildFneWhere(
+    { ...filters, ano: FNE_YEAR_RANGE.first },
+    FULL_SCOPE,
+  );
+  const [row] = await query<MetricRow & { linhas: NumericCell }>(
+    `SELECT COUNT(*) AS linhas, SUM(i.fne_qtd_total) AS quantidade,
+       SUM(i.fne_valor_total) AS valor
+     FROM ${FNE_INDICADORES} i WHERE ${where.sql}`,
+    where.params,
+  );
+
+  if (!row || !toNumber(row.linhas)) return null;
+
+  return { quantidade: toNumber(row.quantidade), valor: toNumber(row.valor) };
 };

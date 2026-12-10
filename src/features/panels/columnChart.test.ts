@@ -150,6 +150,75 @@ describe("buildColumnGeometry with a panel look", () => {
 
     expect(geometry.plot.x1).toBe(0);
   });
+
+  it("keeps the default widths without a group share", () => {
+    const serie = buildColumnGeometry({
+      width: 1200,
+      height: 240,
+      groups: SERIE,
+    });
+    const idades = buildColumnGeometry({
+      width: 600,
+      height: 240,
+      groups: IDADES,
+    });
+    const slot = (idades.plot.x2 - idades.plot.x1) / IDADES.length;
+
+    expect(serie.columns[0].width).toBe(120 - 1);
+    expect(idades.columns[0].width).toBeCloseTo((slot * 0.72) / 3 - 1);
+  });
+
+  it("widens a single-series column to the group share, past 120 px", () => {
+    const geometry = buildColumnGeometry({
+      width: 1200,
+      height: 240,
+      groups: SERIE,
+      groupShare: 0.64,
+    });
+    const slot = (geometry.plot.x2 - geometry.plot.x1) / SERIE.length;
+
+    expect(geometry.columns[0].width).toBeCloseTo(slot * 0.64 - 1);
+    expect(geometry.columns[0].width).toBeGreaterThan(120);
+  });
+
+  it("spreads grouped columns over the group share of the slot", () => {
+    const geometry = buildColumnGeometry({
+      width: 600,
+      height: 240,
+      groups: IDADES,
+      groupShare: 0.9,
+    });
+    const slot = (geometry.plot.x2 - geometry.plot.x1) / IDADES.length;
+
+    expect(geometry.columns[0].width).toBeCloseTo((slot * 0.9) / 3 - 1);
+  });
+
+  it("keeps the default plot margins without a plot pad", () => {
+    const geometry = buildColumnGeometry({
+      width: 600,
+      height: 240,
+      groups: SERIE,
+    });
+
+    expect(geometry.ticks.at(-1)?.y).toBe(22);
+    expect(geometry.base).toBe(240 - 28);
+  });
+
+  it("spaces the ticks over the plot pad (Figma race chart: 39.5 px)", () => {
+    const geometry = buildColumnGeometry({
+      width: 594,
+      height: 190,
+      groups: [{ label: "30 a 39", values: [33.9] }],
+      plotPad: { top: 8, bottom: 24 },
+    });
+    const [zero, ten] = geometry.ticks;
+
+    expect(geometry.ticks.map((tick) => tick.value)).toEqual([
+      0, 10, 20, 30, 40,
+    ]);
+    expect(geometry.base).toBe(166);
+    expect(zero.y - ten.y).toBeCloseTo(39.5);
+  });
 });
 
 describe("resolveColumnLook", () => {

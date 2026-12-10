@@ -83,6 +83,7 @@ export const NivelMunicipiosCard = ({
         formatValue={formatAdultos}
         minLabeledShare={MIN_LABELED_SHARE}
         segmentDigits={0}
+        segmentAlign="start"
       />
     </ProtoCard>
   );

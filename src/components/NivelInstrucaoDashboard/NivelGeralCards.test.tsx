@@ -164,6 +164,14 @@ describe("NivelMunicipiosCard", () => {
     expect(screen.getByText("10%")).toBeInTheDocument();
     expect(screen.queryByText("8%")).toBeNull();
   });
+
+  it("põe o % no início do trecho, como no Figma", () => {
+    render(<NivelMunicipiosCard {...props()} />);
+
+    const segment = screen.getByText("41%").closest("i");
+
+    expect(segment?.className).toContain("justify-start");
+  });
 });
 
 describe("cards da aba Geral em erro", () => {

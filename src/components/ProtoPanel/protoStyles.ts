@@ -16,7 +16,8 @@ export type ProtoTone =
   | "saude"
   | "hidrica"
   | "infra"
-  | "cultura";
+  | "cultura"
+  | "fne";
 
 export type ProtoToneColors = {
   accent: string;
@@ -98,6 +99,15 @@ export const PROTO_TONES: Record<ProtoTone, ProtoToneColors> = {
     accentStrong: "#7B3531",
     accentSoft: "#F5E7DF",
     accentLine: "#EBCDBD",
+  },
+
+  // Verde do FNE no Figma (Novos painéis → FNE): tile do ícone, aba e botão.
+  fne: {
+    accent: "#018F39",
+    accentStrong: "#01732E",
+    accentSoft: "#E8F6EE",
+    accentLine: "#BFE6CD",
+    accentChip: "#D6F1E0",
   },
 };
 
