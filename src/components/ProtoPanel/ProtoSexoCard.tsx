@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   ProtoCard,
   type ProtoCardState,
@@ -51,7 +52,8 @@ export type ProtoSexoCardProps = {
   onRetry: () => void;
 
   // Texto do "i"; sem ele, o card não mostra o botão (Perfil demográfico).
-  info?: string;
+  // ReactNode: o perfil manda dois parágrafos (`ProtoInfoParagraphs`).
+  info?: ReactNode;
 };
 
 /**

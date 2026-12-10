@@ -4,6 +4,7 @@ import { memo, useMemo } from "react";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
+import { ProtoInfoParagraphs } from "@/components/ProtoPanel/ProtoInfoParagraphs";
 import { useProgressiveRows } from "@/components/ProtoPanel/useProgressiveRows";
 import type { PerfilCardProps } from "@/components/DemografiaDashboard/perfilCardProps";
 import { PERFIL_MUNICIPIOS_INFO } from "@/components/DemografiaDashboard/perfilTexts";
@@ -119,7 +120,10 @@ export const PerfilMunicipiosCard = (props: PerfilCardProps) => {
       bodyClassName="flex min-h-0 flex-col"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={PERFIL_MUNICIPIOS_INFO} />
+          <ProtoCardInfo
+            title={TITLE}
+            text={<ProtoInfoParagraphs paragraphs={PERFIL_MUNICIPIOS_INFO} />}
+          />
           <ProtoCardMenu title={TITLE} />
         </>
       }

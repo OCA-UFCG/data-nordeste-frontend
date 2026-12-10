@@ -24,7 +24,9 @@ describe("PerfilMunicipiosCard", () => {
   beforeEach(() => vi.stubGlobal("matchMedia", matchMediaFake));
   afterEach(() => vi.unstubAllGlobals());
 
-  it("shows the content-review text in the info balloon", async () => {
+  // Feedback dos painéis (10/12/2026): um "enter" entre a descrição e a nota
+  // do desmembramento, como nos outros cards.
+  it("shows the info text in two sibling paragraphs", async () => {
     render(
       <PerfilMunicipiosCard
         data={PANEL}
@@ -36,6 +38,15 @@ describe("PerfilMunicipiosCard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Sobre este gráfico" }));
 
-    expect(await screen.findByText(PERFIL_MUNICIPIOS_INFO)).toBeInTheDocument();
+    const [first, second] = await Promise.all(
+      PERFIL_MUNICIPIOS_INFO.map((text) => screen.findByText(text)),
+    );
+
+    expect(PERFIL_MUNICIPIOS_INFO).toHaveLength(2);
+    expect(PERFIL_MUNICIPIOS_INFO[0]).toMatch(
+      /Ordenado do mais para o menos populoso\.$/,
+    );
+    expect([first.tagName, second.tagName]).toEqual(["P", "P"]);
+    expect(first.parentElement).toBe(second.parentElement);
   });
 });

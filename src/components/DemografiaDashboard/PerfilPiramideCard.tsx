@@ -1,11 +1,9 @@
 "use client";
 
 import type { PerfilCardProps } from "@/components/DemografiaDashboard/perfilCardProps";
+import { PERFIL_PIRAMIDE_INFO } from "@/components/DemografiaDashboard/perfilTexts";
 import { ProtoPyramidCard } from "@/components/ProtoPanel/ProtoPyramidCard";
 import { withYear } from "@/features/panels/territorialFilters";
-
-const INFO =
-  "População residente por faixa etária de 10 anos, separada por sexo. Passe o mouse ou toque em uma faixa para ver os valores.";
 
 /**
  * Pirâmide etária do perfil demográfico: a população residente do recorte.
@@ -20,7 +18,7 @@ export const PerfilPiramideCard = ({
   <ProtoPyramidCard
     piramide={data.piramide}
     subtitle={withYear(place, data.filters.ano)}
-    info={INFO}
+    info={PERFIL_PIRAMIDE_INFO}
     {...status}
   />
 );
