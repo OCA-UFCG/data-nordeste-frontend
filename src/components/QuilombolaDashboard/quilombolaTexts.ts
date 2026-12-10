@@ -13,7 +13,7 @@ export const QUILOMBOLA_CARD_TITLES = {
   bigNumber: "População quilombola",
   municipios: "População por município",
   map: "Porcentagem sobre a população geral",
-  percentual: "Municípios com maior porcentagem (%)",
+  percentual: "Municípios com maior proporção de população quilombola",
   territorio: "Residência em território quilombola",
 } as const;
 
