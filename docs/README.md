@@ -2124,6 +2124,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 - Replaces the Power BI `nivel_instrucao` panel (Contentful entry
   `nivel_instrucao`, "Painel de Educação"; tone `educacao`, icon `book`).
+  The post that gives the `/demo` card its cover has a different link,
+  `/data-panel/niveldeinstrucao` (checked 10/12/2026); the entry ID left the
+  card out of the catalog with no error.
   Code: `features/panels/nivelInstrucao/` (data, tabs, card states, map
   classes, "Veja análise") and `components/NivelInstrucaoDashboard/` (copy in
   `nivelInstrucaoTexts.ts`); route `src/app/demo/nivel-de-instrucao/`.

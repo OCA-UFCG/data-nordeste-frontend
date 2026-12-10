@@ -54,7 +54,11 @@ export const EXPERIMENTAL_PANELS = [
   },
   { link: "/data-panel/inova_cultura", href: "/demo/inova-cultura" },
   { link: "/data-panel/fundo_financiamento", href: "/demo/fne" },
-  { link: "/data-panel/nivel_instrucao", href: "/demo/nivel-de-instrucao" },
+
+  // IMPORTANT: "niveldeinstrucao" é o link do post no Contentful (conferido em
+  // 10/12/2026), não o ID da entrada do painel ("nivel_instrucao"). Com o ID,
+  // o card sumia de /demo sem erro: nenhum post tinha esse link.
+  { link: "/data-panel/niveldeinstrucao", href: "/demo/nivel-de-instrucao" },
 ];
 
 export type ExperimentalPanel = { href: string; post: IPublication };
