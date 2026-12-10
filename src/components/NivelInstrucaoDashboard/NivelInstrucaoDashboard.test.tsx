@@ -2,8 +2,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NivelInstrucaoDashboard } from "@/components/NivelInstrucaoDashboard/NivelInstrucaoDashboard";
 import {
+  NIVEL_AREAS_TEXTS,
+  NIVEL_ETAPA_TEXTS,
   NIVEL_GERAL_CARD_TITLES,
-  NIVEL_SUPERIOR_CARD_TITLES,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
 import { chooseComboboxOption } from "@/components/Panel/filters/comboboxTestHelpers";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
@@ -186,11 +187,11 @@ describe("NivelInstrucaoDashboard · Ensino Superior", () => {
     renderPanel(superior);
 
     expect(
-      screen.getAllByText(NIVEL_SUPERIOR_CARD_TITLES.serie).length,
+      screen.getAllByText(NIVEL_ETAPA_TEXTS.sup.serie).length,
     ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(NIVEL_SUPERIOR_CARD_TITLES.areas).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText(NIVEL_AREAS_TEXTS.title).length).toBeGreaterThan(
+      0,
+    );
     expect(screen.getByText("4.494.747")).toBeInTheDocument();
     expect(screen.getByTestId("panel-map")).toBeInTheDocument();
   });
@@ -235,7 +236,7 @@ describe("NivelInstrucaoDashboard · Ensino Superior", () => {
 
     expect(screen.getByText(/não há dados de nível de instrução/)).toBeTruthy();
     expect(screen.getByTestId("panel-map")).toBeTruthy();
-    expect(screen.queryByText(NIVEL_SUPERIOR_CARD_TITLES.areas)).toBeNull();
+    expect(screen.queryByText(NIVEL_AREAS_TEXTS.title)).toBeNull();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Ver Nordeste · 2022" }),

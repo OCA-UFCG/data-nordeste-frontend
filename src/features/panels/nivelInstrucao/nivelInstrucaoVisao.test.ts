@@ -3,8 +3,20 @@ import {
   buildNivelInstrucaoSearch,
   buildNivelInstrucaoVisaoSearch,
   NIVEL_INSTRUCAO_VISOES,
+  NIVEL_VISAO_ETAPA,
   parseNivelInstrucaoVisao,
 } from "@/features/panels/nivelInstrucao/nivelInstrucaoVisao";
+
+describe("NIVEL_VISAO_ETAPA", () => {
+  it("liga cada aba de etapa à coluna do seu nível", () => {
+    expect(NIVEL_VISAO_ETAPA).toEqual({
+      sem: "sem",
+      fund: "fund",
+      medio: "medio",
+      superior: "sup",
+    });
+  });
+});
 
 describe("NIVEL_INSTRUCAO_VISOES", () => {
   it("tem as cinco abas do Figma, só Geral e Ensino Superior habilitadas", () => {

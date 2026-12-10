@@ -1,13 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
+import type { NivelEtapaCardProps } from "@/components/NivelInstrucaoDashboard/nivelEtapaCardProps";
 import {
+  NIVEL_ETAPA_CARD_INFO,
+  NIVEL_ETAPA_TEXTS,
   NIVEL_INSTRUCAO_CARD_SOURCE,
-  NIVEL_SUPERIOR_CARD_INFO,
-  NIVEL_SUPERIOR_CARD_TITLES,
-  NIVEL_SUPERIOR_VALUE_LABEL,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
-import type { NivelSuperiorCardProps } from "@/components/NivelInstrucaoDashboard/nivelSuperiorCardProps";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
 import {
@@ -15,19 +14,19 @@ import {
   ProtoValuesMapCard,
 } from "@/components/ProtoPanel/ProtoValuesMapCard";
 import { formatPercent } from "@/features/panels/format";
-import { NIVEL_SUPERIOR_MAP_CLASSES } from "@/features/panels/nivelInstrucao/nivelInstrucaoClasses";
-import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
+import { NIVEL_MAP_CLASSES } from "@/features/panels/nivelInstrucao/nivelInstrucaoClasses";
+import type { NivelEtapaData } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
+import type { NivelKey } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { areaLabel } from "@/features/panels/territorialOptions";
-
-const TITLE = NIVEL_SUPERIOR_CARD_TITLES.map;
 
 // Os números saem de todos os municípios e estados da área (`data.mapa`,
 // `data.estados`): só mudam com Área e Ano, não com o zoom. Percentual não se
 // soma, então o hover por estado usa `stateValues`. O `pct` já chega com uma
 // casa, a mesma que decide a classe.
 const useNivelMapProps = (
-  data: NivelInstrucaoSuperiorData,
+  nivel: NivelKey,
+  data: NivelEtapaData,
   selection: TerritorialFilters,
   onFiltersChange: (filters: TerritorialFilters) => void,
 ): PanelMapProps => {
@@ -45,40 +44,41 @@ const useNivelMapProps = (
     indicator: "valores",
     deepest: "municipio",
     formatValue: formatPercent,
-    valueLabel: NIVEL_SUPERIOR_VALUE_LABEL,
-    label: `Mapa do ${TITLE.toLowerCase()} por município`,
+    valueLabel: NIVEL_ETAPA_TEXTS[nivel].valueLabel,
+    label: `Mapa do ${NIVEL_ETAPA_TEXTS[nivel].map.toLowerCase()} por município`,
     values,
     stateValues,
-    classes: NIVEL_SUPERIOR_MAP_CLASSES,
+    classes: NIVEL_MAP_CLASSES[nivel],
   };
 };
 
 /**
- * Card "Percentual de adultos com ensino superior completo": cada município
- * na cor da sua classe. Aproximar ou clicar no mapa troca Estado e Município
- * no filtro do painel, pelo mesmo caminho da barra de filtros. A caixa do
- * mapa estica até a altura da coluna ao lado (`PROTO_MAP_FILL_CLASS`), como
- * no Figma, em vez dos 480 px fixos que deixavam um vão embaixo.
+ * Card "Percentual de adultos …" da etapa: cada município na cor da sua
+ * classe. Aproximar ou clicar no mapa troca Estado e Município no filtro do
+ * painel, pelo mesmo caminho da barra de filtros. A caixa do mapa estica até
+ * a altura da coluna ao lado (`PROTO_MAP_FILL_CLASS`), como no Figma, em vez
+ * dos 480 px fixos que deixavam um vão embaixo.
  *
- * @example <NivelMapCard data={superior} selection={filters} onFiltersChange={request} state="ok" onRetry={retry} />
+ * @example <NivelMapCard nivel="medio" data={medio} selection={filters} onFiltersChange={request} state="ok" onRetry={retry} />
  */
 export const NivelMapCard = ({
+  nivel,
   data,
   selection,
   onFiltersChange,
   state,
   onRetry,
-}: Pick<NivelSuperiorCardProps, "data" | "state" | "onRetry"> & {
+}: Pick<NivelEtapaCardProps, "nivel" | "data" | "state" | "onRetry"> & {
   selection: TerritorialFilters;
   onFiltersChange: (filters: TerritorialFilters) => void;
 }) => (
   <ProtoValuesMapCard
-    title={TITLE}
+    title={NIVEL_ETAPA_TEXTS[nivel].map}
     subtitle={`Municípios · ${areaLabel(selection.area)} · ${selection.ano}`}
-    info={NIVEL_SUPERIOR_CARD_INFO.map}
+    info={NIVEL_ETAPA_CARD_INFO.map}
     source={NIVEL_INSTRUCAO_CARD_SOURCE}
-    posterName="percentual de adultos com ensino superior completo"
-    mapProps={useNivelMapProps(data, selection, onFiltersChange)}
+    posterName={NIVEL_ETAPA_TEXTS[nivel].map.toLowerCase()}
+    mapProps={useNivelMapProps(nivel, data, selection, onFiltersChange)}
     boxClassName={PROTO_MAP_FILL_CLASS}
     state={state}
     onRetry={onRetry}

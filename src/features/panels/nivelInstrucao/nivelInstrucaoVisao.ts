@@ -1,4 +1,7 @@
-import { NIVEL_INSTRUCAO_YEAR_RANGE } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
+import {
+  NIVEL_INSTRUCAO_YEAR_RANGE,
+  type NivelKey,
+} from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
 import {
   buildTerritorialSearch,
   firstValue,
@@ -32,6 +35,19 @@ export const NIVEL_INSTRUCAO_VISOES: readonly NivelInstrucaoVisaoTab[] = [
 ];
 
 const DEFAULT_VISAO: NivelInstrucaoVisao = "geral";
+
+// As abas de um nível (as "etapas"): todas menos a Geral.
+export type NivelInstrucaoEtapaVisao = Exclude<NivelInstrucaoVisao, "geral">;
+
+// DO NOT CHANGE: a coluna do SQL sai deste mapa fixo, nunca do texto de
+// `?visao=` (ver NIVEL_COLUMN em nivelInstrucaoNivel.ts). A URL diz
+// "superior"; a coluna, "sup".
+export const NIVEL_VISAO_ETAPA: Record<NivelInstrucaoEtapaVisao, NivelKey> = {
+  sem: "sem",
+  fund: "fund",
+  medio: "medio",
+  superior: "sup",
+};
 
 /**
  * A aba aberta pela URL. Visão desconhecida ou desabilitada abre a Geral.

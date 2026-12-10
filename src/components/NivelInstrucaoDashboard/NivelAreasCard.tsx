@@ -1,13 +1,12 @@
 "use client";
 
-import { NivelSemSuperiorNotice } from "@/components/NivelInstrucaoDashboard/NivelEmptyNotice";
+import type { NivelEtapaCardProps } from "@/components/NivelInstrucaoDashboard/nivelEtapaCardProps";
+import { NivelSemEtapaNotice } from "@/components/NivelInstrucaoDashboard/NivelEmptyNotice";
 import {
-  NIVEL_SUPERIOR_CARD_INFO,
-  NIVEL_SUPERIOR_CARD_TITLES,
-  NIVEL_SUPERIOR_VALUE_LABEL,
+  NIVEL_AREAS_TEXTS,
+  NIVEL_ETAPA_TEXTS,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
 import { NIVEL_AREAS_COLOR } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
-import type { NivelSuperiorCardProps } from "@/components/NivelInstrucaoDashboard/nivelSuperiorCardProps";
 import { ProtoCard, ProtoCardNotice } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import {
@@ -24,7 +23,7 @@ import { formatAdultosEscala } from "@/features/panels/nivelInstrucao/nivelInstr
 import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
 import { withYear } from "@/features/panels/territorialFilters";
 
-const TITLE = NIVEL_SUPERIOR_CARD_TITLES.areas;
+const TITLE = NIVEL_AREAS_TEXTS.title;
 
 // Os nomes do Censo são longos ("Computação e Tecnologias da Informação e
 // Comunicação (TIC)"): coluna larga e duas linhas, como no Figma.
@@ -64,7 +63,7 @@ const AreasEmpty = ({
   semSuperior: boolean;
 }) =>
   semSuperior ? (
-    <NivelSemSuperiorNotice placeYear={place} />
+    <NivelSemEtapaNotice nivel="sup" placeYear={place} />
   ) : (
     <ProtoCardNotice tone="warn">
       Não há dados de áreas de formação para <b>{place}</b>.
@@ -82,7 +81,7 @@ export const NivelAreasCard = ({
   data,
   place,
   ...status
-}: NivelSuperiorCardProps) => {
+}: Omit<NivelEtapaCardProps<NivelInstrucaoSuperiorData>, "nivel">) => {
   const chart = useSvgChart();
   const subtitle = withYear(place, data.filters.ano);
   const rows = nivelAreasRows(data);
@@ -97,7 +96,7 @@ export const NivelAreasCard = ({
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={NIVEL_SUPERIOR_CARD_INFO.areas} />
+          <ProtoCardInfo title={TITLE} text={NIVEL_AREAS_TEXTS.info} />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }
@@ -106,7 +105,7 @@ export const NivelAreasCard = ({
         <ProtoHBarChart
           label={TITLE}
           rows={rows}
-          valueLabel={NIVEL_SUPERIOR_VALUE_LABEL}
+          valueLabel={NIVEL_ETAPA_TEXTS.sup.valueLabel}
           formatValue={(value) => formatAdultosEscala(value, maior, 2)}
           labelWidth={LABEL_WIDTH}
           valueRoom={VALUE_ROOM}
