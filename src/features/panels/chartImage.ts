@@ -1,4 +1,5 @@
 import { MUTED_COLOR, TEXT_COLOR } from "@/features/panels/chartBase";
+import { wrapWords } from "@/features/panels/mapPosterText";
 
 export type ChartImageFormat = "png" | "svg";
 
@@ -16,23 +17,55 @@ export type ChartImageLayout = {
   height: number;
   chartX: number;
   chartY: number;
+  titleLines: string[];
   titleY: number;
+  sourceLines: string[];
   sourceY: number;
 };
 
 const PADDING = 24;
 const GAP = 12;
 
-// Os mesmos textos no PNG (canvas) e no SVG.
+// Os mesmos textos no PNG (canvas) e no SVG. `maxLines` limita a quebra: o
+// que passar disso termina em reticências.
 export const CHART_IMAGE_TEXT = {
-  title: { size: 20, weight: 600, color: TEXT_COLOR },
-  source: { size: 13, weight: 400, color: MUTED_COLOR },
+  title: {
+    size: 20,
+    weight: 600,
+    color: TEXT_COLOR,
+    lineHeight: 26,
+    maxLines: 3,
+  },
+  source: {
+    size: 13,
+    weight: 400,
+    color: MUTED_COLOR,
+    lineHeight: 18,
+    maxLines: 3,
+  },
 } as const;
+
+type ChartImageTextStyle =
+  (typeof CHART_IMAGE_TEXT)[keyof typeof CHART_IMAGE_TEXT];
+
+// IMPORTANT: o texto quebra na largura do gráfico. No celular o gráfico tem
+// ~324 px e a fonte numa linha só saía cortada na imagem baixada.
+const wrapChartText = (
+  text: string | undefined,
+  width: number,
+  style: ChartImageTextStyle,
+): string[] =>
+  text ? wrapWords(text, width, style.size, style.weight, style.maxLines) : [];
+
+// Altura do bloco de texto da primeira linha de base até a última.
+const extraLinesHeight = (lines: string[], style: ChartImageTextStyle) =>
+  Math.max(lines.length - 1, 0) * style.lineHeight;
 
 /**
  * Onde cada parte da imagem baixada fica: título em cima, gráfico no meio e
- * fonte embaixo, com margem branca em volta. `titleY` e `sourceY` são as
- * linhas de base do texto.
+ * fonte embaixo, com margem branca em volta. Título e fonte quebram em
+ * linhas na largura do gráfico; `titleY` e `sourceY` são as linhas de base da
+ * primeira linha de cada um.
  *
  * @example layoutChartImage({ width: 600, height: 300, title: "IDH" }).chartY // 56
  */
@@ -42,16 +75,27 @@ export const layoutChartImage = ({
   title,
   source,
 }: ChartImageFrame): ChartImageLayout => {
-  const chartY = title ? PADDING + CHART_IMAGE_TEXT.title.size + GAP : PADDING;
-  const below = source ? GAP + CHART_IMAGE_TEXT.source.size + PADDING : PADDING;
+  const { title: titleStyle, source: sourceStyle } = CHART_IMAGE_TEXT;
+  const titleLines = wrapChartText(title, width, titleStyle);
+  const sourceLines = wrapChartText(source, width, sourceStyle);
+  const titleY = PADDING + titleStyle.size;
+  const chartY = titleLines.length
+    ? titleY + extraLinesHeight(titleLines, titleStyle) + GAP
+    : PADDING;
+  const sourceY = chartY + height + GAP + sourceStyle.size;
+  const bottom = sourceLines.length
+    ? sourceY + extraLinesHeight(sourceLines, sourceStyle) + PADDING
+    : chartY + height + PADDING;
 
   return {
     width: width + PADDING * 2,
-    height: chartY + height + below,
+    height: bottom,
     chartX: PADDING,
     chartY,
-    titleY: PADDING + CHART_IMAGE_TEXT.title.size,
-    sourceY: chartY + height + GAP + CHART_IMAGE_TEXT.source.size,
+    titleLines,
+    titleY,
+    sourceLines,
+    sourceY,
   };
 };
 
@@ -63,14 +107,18 @@ export const escapeXml = (text: string): string =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const svgText = (
-  text: string | undefined,
-  y: number,
-  style: (typeof CHART_IMAGE_TEXT)[keyof typeof CHART_IMAGE_TEXT],
+// Um `<text>` por linha: o SVG não quebra texto sozinho.
+const svgTextLines = (
+  lines: string[],
+  firstY: number,
+  style: ChartImageTextStyle,
 ) =>
-  text
-    ? `<text x="${PADDING}" y="${y}" font-family="Inter, sans-serif" font-size="${style.size}" font-weight="${style.weight}" fill="${style.color}">${escapeXml(text)}</text>`
-    : "";
+  lines
+    .map(
+      (line, index) =>
+        `<text x="${PADDING}" y="${firstY + index * style.lineHeight}" font-family="Inter, sans-serif" font-size="${style.size}" font-weight="${style.weight}" fill="${style.color}">${escapeXml(line)}</text>`,
+    )
+    .join("");
 
 /**
  * Imagem SVG do card: o gráfico (data URL do ECharts) com título e fonte em
@@ -87,9 +135,9 @@ export const buildChartSvg = (
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}">`,
     `<rect width="100%" height="100%" fill="#ffffff"/>`,
-    svgText(frame.title, layout.titleY, CHART_IMAGE_TEXT.title),
+    svgTextLines(layout.titleLines, layout.titleY, CHART_IMAGE_TEXT.title),
     `<image href="${escapeXml(chartUrl)}" x="${layout.chartX}" y="${layout.chartY}" width="${frame.width}" height="${frame.height}"/>`,
-    svgText(frame.source, layout.sourceY, CHART_IMAGE_TEXT.source),
+    svgTextLines(layout.sourceLines, layout.sourceY, CHART_IMAGE_TEXT.source),
     "</svg>",
   ].join("");
 };
