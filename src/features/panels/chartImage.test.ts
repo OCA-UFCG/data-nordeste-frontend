@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   buildChartSvg,
+  CHART_IMAGE_TEXT,
   chartImageFileName,
   layoutChartImage,
 } from "@/features/panels/chartImage";
+import { textWidth } from "@/features/panels/mapPosterText";
+
+const LONG_SOURCE =
+  "Fonte: XAVIER et al. (2022), via SEDES · Observatório da Caatinga e Desertificação";
 
 describe("layoutChartImage", () => {
   it("adds room above the chart for the title and below it for the source", () => {
@@ -20,6 +25,32 @@ describe("layoutChartImage", () => {
     expect(framed.height).toBeGreaterThan(bare.height);
     expect(framed.sourceY).toBeGreaterThan(framed.chartY + 300);
   });
+
+  // Regressão: no celular o gráfico tem ~324 px e a fonte do painel de aridez
+  // saía cortada em "Observatório da" na imagem baixada.
+  it("wraps a source wider than the chart instead of cutting it", () => {
+    const frame = { width: 324, height: 300, source: LONG_SOURCE };
+    const oneLine = layoutChartImage({ ...frame, source: "Fonte: PNAD" });
+    const layout = layoutChartImage(frame);
+    const { size, weight } = CHART_IMAGE_TEXT.source;
+
+    expect(layout.sourceLines.length).toBeGreaterThan(1);
+    expect(layout.sourceLines.join(" ")).toBe(LONG_SOURCE);
+    layout.sourceLines.forEach((line) =>
+      expect(textWidth(line, size, weight)).toBeLessThanOrEqual(324),
+    );
+    expect(layout.height).toBeGreaterThan(oneLine.height);
+  });
+
+  it("wraps a long title and pushes the chart down", () => {
+    const title = "Área em ASD por classe de aridez nos municípios do recorte";
+    const short = layoutChartImage({ width: 324, height: 300, title: "IDH" });
+    const layout = layoutChartImage({ width: 324, height: 300, title });
+
+    expect(layout.titleLines.length).toBeGreaterThan(1);
+    expect(layout.titleLines.join(" ")).toBe(title);
+    expect(layout.chartY).toBeGreaterThan(short.chartY);
+  });
 });
 
 describe("buildChartSvg", () => {
@@ -35,6 +66,17 @@ describe("buildChartSvg", () => {
     expect(svg).toContain("IDH &amp; renda &lt;2021&gt;");
     expect(svg).toContain("Fonte: PNAD");
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  });
+
+  it("writes each line of a wrapped source as its own text", () => {
+    const svg = buildChartSvg("data:x", {
+      width: 324,
+      height: 300,
+      source: LONG_SOURCE,
+    });
+
+    expect(svg.match(/<text /g)?.length).toBeGreaterThan(1);
+    expect(svg).toContain("Desertificação");
   });
 
   it("leaves the text out when there is no title or source", () => {

@@ -79,16 +79,18 @@ const loadImage = (url: string) =>
     image.src = url;
   });
 
-const drawText = (
+// As linhas já vêm quebradas por layoutChartImage, iguais às do SVG.
+const drawTextLines = (
   context: CanvasRenderingContext2D,
-  text: string | undefined,
-  position: { x: number; y: number },
+  lines: string[],
+  first: { x: number; y: number },
   style: (typeof CHART_IMAGE_TEXT)[keyof typeof CHART_IMAGE_TEXT],
 ) => {
-  if (!text) return;
   context.font = `${style.weight} ${style.size}px Inter, sans-serif`;
   context.fillStyle = style.color;
-  context.fillText(text, position.x, position.y);
+  lines.forEach((line, index) =>
+    context.fillText(line, first.x, first.y + index * style.lineHeight),
+  );
 };
 
 // Canvas branco no tamanho da imagem final, já na escala de PIXEL_RATIO.
@@ -120,15 +122,15 @@ const renderPng = async (chartUrl: string, frame: ChartImageFrame) => {
   const x = layout.chartX;
 
   context.drawImage(image, x, layout.chartY, frame.width, frame.height);
-  drawText(
+  drawTextLines(
     context,
-    frame.title,
+    layout.titleLines,
     { x, y: layout.titleY },
     CHART_IMAGE_TEXT.title,
   );
-  drawText(
+  drawTextLines(
     context,
-    frame.source,
+    layout.sourceLines,
     { x, y: layout.sourceY },
     CHART_IMAGE_TEXT.source,
   );
