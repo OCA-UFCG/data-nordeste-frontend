@@ -1,6 +1,7 @@
 import {
   buildCategoryAxis,
   type CategoryAxis,
+  type CategoryPlotPad,
   highestPlottedValue,
   lowestPlottedValue,
   visibleSeriesIndexes,
@@ -44,7 +45,18 @@ export type ColumnChartInput = {
 // dos painéis, vale o padrão (revisão da #464).
 // `hideValueAxis`: sem eixo de valores à esquerda, o desenho começa na borda e
 // cada coluna ganha o espaço do eixo. Só faz sentido com o valor na coluna.
-export type ColumnGeometryLook = { hideValueAxis?: boolean };
+// `groupShare`: fração do vão que o grupo ocupa (0 a 1), sem o teto de
+// `SINGLE_MAX_WIDTH`. INTENTIONAL: exceção à regra acima, só para o Nível de
+// Instrução (pedido de 09/12/2026: série a 64% e faixa etária × raça a 90%,
+// como no Figma). Sem ela, os outros painéis ficam com 56%/120 px e 72%.
+// `plotPad`: folga acima e abaixo do desenho, que decide o espaço entre os
+// ticks do eixo y. Mesma exceção, para o Nível de Instrução: sem ela, vale
+// `CATEGORY_PAD` (22 em cima, 28 embaixo).
+export type ColumnGeometryLook = {
+  hideValueAxis?: boolean;
+  groupShare?: number;
+  plotPad?: CategoryPlotPad;
+};
 
 // Opções de desenho completas: as da geometria e os tamanhos de fonte.
 // `narrow` troca algumas delas quando o gráfico fica estreito
@@ -119,11 +131,20 @@ type ColumnScale = {
   groupLeft: (group: number) => number;
 };
 
-const columnScale = (seriesCount: number, axis: CategoryAxis): ColumnScale => {
+const defaultGroupWidth = (seriesCount: number, slot: number): number =>
+  seriesCount === 1
+    ? Math.min(SINGLE_MAX_WIDTH, slot * 0.56)
+    : slot * GROUP_SHARE;
+
+const columnScale = (
+  seriesCount: number,
+  axis: CategoryAxis,
+  groupShare: number | undefined,
+): ColumnScale => {
   const groupWidth =
-    seriesCount === 1
-      ? Math.min(SINGLE_MAX_WIDTH, axis.slot * 0.56)
-      : axis.slot * GROUP_SHARE;
+    groupShare === undefined
+      ? defaultGroupWidth(seriesCount, axis.slot)
+      : axis.slot * groupShare;
   const columnWidth = groupWidth / Math.max(1, seriesCount) - COLUMN_GAP;
 
   return {
@@ -194,6 +215,7 @@ export const buildColumnGeometry = (
     highest: highestPlottedValue(values, input.minMax),
     lowest: lowestPlottedValue(values),
     hideValueAxis: input.hideValueAxis,
+    plotPad: input.plotPad,
   });
   const narrow = input.width < COLUMN_NARROW_WIDTH;
 
@@ -208,7 +230,11 @@ export const buildColumnGeometry = (
       x: axis.x(index),
       label: groupLabel(group, narrow),
     })),
-    columns: buildColumns(input, series, columnScale(series.length, axis)),
+    columns: buildColumns(
+      input,
+      series,
+      columnScale(series.length, axis, input.groupShare),
+    ),
   };
 };
 

@@ -359,3 +359,69 @@ describe("buildHBarGeometry com valores negativos", () => {
     expect(positive.valueX).toBeLessThanOrEqual(500 - 40);
   });
 });
+
+// Sexo × nível do Nível de Instrução (Nordeste 2022, gamma): quatro barras por
+// sexo, com o nome do sexo uma vez por grupo.
+const GROUPED = [
+  { group: "Homens", label: "Fund. incompleto", value: 7_896_667, color: "#a" },
+  { group: "Homens", label: "Superior", value: 1_652_930, color: "#b" },
+  {
+    group: "Mulheres",
+    label: "Fund. incompleto",
+    value: 7_513_499,
+    color: "#a",
+  },
+  { group: "Mulheres", label: "Superior", value: 2_841_817, color: "#b" },
+];
+
+describe("buildHBarGeometry com grupos", () => {
+  const size = { row: 30, bar: 26 };
+  const geometry = buildHBarGeometry({
+    width: 500,
+    labelWidth: 70,
+    rows: GROUPED,
+    size,
+  });
+
+  it("dá um nome por grupo, centrado entre a primeira e a última barra", () => {
+    // Homens: barras em 6 e 36 (26 de altura) → (6 + 36 + 26) / 2.
+    expect(geometry.groups).toEqual([
+      { label: "Homens", x: 70, centerY: 34 },
+      { label: "Mulheres", x: 70, centerY: 110 },
+    ]);
+  });
+
+  it("põe 16 px a mais antes do grupo seguinte e na altura", () => {
+    expect(geometry.rows.map((row) => row.y)).toEqual([6, 36, 82, 112]);
+    expect(geometry.height).toBe(4 * 2 + 30 * 4 + 16);
+  });
+
+  it("não tem grupos sem `group`, com a geometria de antes", () => {
+    const plain = buildHBarGeometry({
+      width: 500,
+      labelWidth: 120,
+      rows: ROWS,
+    });
+
+    expect(plain.groups).toEqual([]);
+    expect(plain.height).toBe(4 * 2 + 34 * 2);
+  });
+
+  it("com o nome acima, escreve o grupo só em cima da primeira barra", () => {
+    const above = buildHBarGeometry({
+      width: 360,
+      labelWidth: 70,
+      rows: GROUPED,
+      labelsAbove: true,
+    });
+
+    expect(above.rows.map((row) => row.above?.lines ?? null)).toEqual([
+      ["Homens"],
+      null,
+      ["Mulheres"],
+      null,
+    ]);
+    expect(above.rows[1].y).toBe(above.rows[0].y + 14 + 10);
+    expect(above.groups).toEqual([]);
+  });
+});

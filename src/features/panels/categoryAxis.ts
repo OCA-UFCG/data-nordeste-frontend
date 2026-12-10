@@ -17,7 +17,12 @@ export type CategoryAxisInput = {
   // Sem os valores do eixo y à esquerda (o valor vai escrito em cada coluna):
   // o desenho começa na borda e cada vão ganha a margem do eixo.
   hideValueAxis?: boolean;
+
+  // Folga acima e abaixo do desenho; sem ela, `CATEGORY_PAD`.
+  plotPad?: CategoryPlotPad;
 };
+
+export type CategoryPlotPad = { top: number; bottom: number };
 
 export type CategoryAxis = {
   base: number;
@@ -94,12 +99,12 @@ export const buildCategoryAxis = (input: CategoryAxisInput): CategoryAxis => {
   const left = input.hideValueAxis ? 0 : CATEGORY_PAD.left;
   const plotWidth = input.width - left - CATEGORY_PAD.right;
   const labelRoom = axis.min < 0 ? NEGATIVE_LABEL_ROOM : 0;
-  const plotHeight =
-    input.height - CATEGORY_PAD.top - CATEGORY_PAD.bottom - labelRoom;
+  const pad = input.plotPad ?? CATEGORY_PAD;
+  const plotHeight = input.height - pad.top - pad.bottom - labelRoom;
   const slot = plotWidth / Math.max(1, input.count);
   const span = axis.max - axis.min;
   const y = (value: number) =>
-    CATEGORY_PAD.top + plotHeight * (1 - (value - axis.min) / span);
+    pad.top + plotHeight * (1 - (value - axis.min) / span);
 
   return {
     base: y(0),

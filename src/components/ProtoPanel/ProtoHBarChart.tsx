@@ -15,6 +15,7 @@ import {
   fitHBarLabel,
   wrapHBarLabel,
   type HBarGeometry,
+  type HBarGroupLabel,
   type HBarSize,
   type HBarRow,
 } from "@/features/panels/hbarChart";
@@ -143,6 +144,42 @@ const RowLabel = ({
   );
 };
 
+// Um nome por grupo de linhas (`HBarRow.group`), na coluna dos nomes e
+// centrado na altura do grupo, no lugar do nome de cada linha.
+const GroupLabels = ({
+  groups,
+  labelWidth,
+}: {
+  groups: HBarGroupLabel[];
+  labelWidth: number;
+}) =>
+  groups.map((group) => (
+    <text
+      key={`${group.label}-${group.centerY}`}
+      x={group.x}
+      y={group.centerY + 4}
+      textAnchor="end"
+      fontSize={12}
+      fill={INK}
+    >
+      {fitHBarLabel(group.label, labelWidth)}
+    </text>
+  ));
+
+// O nome da linha: em cima da barra (`above`), nenhum (linha de um grupo, que
+// tem o nome do grupo em `GroupLabels`) ou à esquerda dela.
+const RowName = (props: {
+  row: HBarGeometry;
+  labelWidth: number;
+  narrow: boolean;
+  wrap: boolean;
+}) => {
+  if (props.row.above) return <AboveLabel above={props.row.above} />;
+  if (props.row.group) return null;
+
+  return <RowLabel {...props} />;
+};
+
 type HBarHover = { row: HBarGeometry } & TooltipAt;
 
 // Contorno branco atrás do valor: a linha de referência passa por baixo do
@@ -176,7 +213,7 @@ const HBarRows = ({
   <>
     {rows.map((row) => (
       <g
-        key={row.label}
+        key={`${row.group ?? ""}|${row.label}`}
         {...rowSelect(row, select)}
         onPointerEnter={(event) =>
           onHover({ row, x: event.clientX, y: event.clientY })
@@ -186,16 +223,12 @@ const HBarRows = ({
         }
         onPointerLeave={() => onHover(null)}
       >
-        {row.above ? (
-          <AboveLabel above={row.above} />
-        ) : (
-          <RowLabel
-            row={row}
-            labelWidth={labelWidth}
-            narrow={narrow}
-            wrap={wrap}
-          />
-        )}
+        <RowName
+          row={row}
+          labelWidth={labelWidth}
+          narrow={narrow}
+          wrap={wrap}
+        />
         <rect
           x={row.barX}
           y={row.y}
@@ -221,17 +254,30 @@ const HBarRows = ({
   </>
 );
 
-// Linha clicável só quando o gráfico tem `onSelectRow`.
+// Nome da linha no balão e no leitor de tela. Linha de grupo leva o grupo
+// antes ("Homens · Médio completo"): o nome dela não aparece no gráfico.
+const hbarRowName = (row: HBarRow): string =>
+  row.group ? `${row.group} · ${row.label}` : row.label;
+
+// Linha clicável só quando o gráfico tem `onSelectRow`. Sem ele, a linha de
+// grupo ganha um nome acessível (o leitor de tela lia "Homens Mulheres
+// 7.896.667 …", sem o nível). INTENTIONAL: linha sem grupo fica sem
+// atributos, para o SVG dos outros painéis não mudar.
 const rowSelect = (
   row: HBarRow,
   select?: Pick<ProtoHBarChartProps, "onSelectRow" | "describeSelect">,
 ) => {
   const onSelectRow = select?.onSelectRow;
 
-  return selectableMarkProps(
-    select?.describeSelect?.(row) ?? row.label,
-    onSelectRow ? () => onSelectRow(row.label) : undefined,
-  );
+  if (onSelectRow) {
+    return selectableMarkProps(
+      select?.describeSelect?.(row) ?? hbarRowName(row),
+      () => onSelectRow(row.label),
+    );
+  }
+  if (!row.group) return {};
+
+  return { "role": "group", "aria-label": hbarRowName(row) } as const;
 };
 
 // Na mesma linha do valor, sem negrito e em cinza.
@@ -337,9 +383,10 @@ const wrapsLabels = (
   narrow: boolean,
 ): boolean => (wrapLabels === "narrow" ? narrow : wrapLabels ?? false);
 
-// Título do balão: a linha (ou a descrição dela) e a nota, se houver.
+// Título do balão: a linha (ou a descrição dela) e a nota, se houver; linha
+// de grupo leva o grupo antes (`hbarRowName`).
 const tooltipTitle = (props: ProtoHBarChartProps, row: HBarRow) => {
-  const title = props.describeRow?.(row) ?? row.label;
+  const title = props.describeRow?.(row) ?? hbarRowName(row);
   const note = props.note?.(row);
 
   return note ? `${title} ${note}` : title;
@@ -378,6 +425,7 @@ export const ProtoHBarChart = ({ svgRef, ...props }: ProtoHBarChartProps) => {
             />
           ) : null}
           <ZeroLine rows={geometry.rows} height={geometry.height} />
+          <GroupLabels groups={geometry.groups} labelWidth={labelWidth} />
           <HBarRows
             rows={geometry.rows}
             labelWidth={labelWidth}

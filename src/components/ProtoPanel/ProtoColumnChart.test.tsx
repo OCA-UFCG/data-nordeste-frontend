@@ -189,3 +189,89 @@ describe("ProtoColumnChart group selection", () => {
     expect(onSelectGroup).toHaveBeenCalledWith(1);
   });
 });
+
+const renderGrouped = (legendPosition?: "top" | "bottom") =>
+  render(
+    <ProtoColumnChart
+      label="Faixa etária"
+      groups={[{ label: "25 a 29", values: [16.8, 13.1] }]}
+      series={[
+        { key: "amarela", label: "Amarela", color: "#EFB2CC" },
+        { key: "branca", label: "Branca", color: "#D65384" },
+      ]}
+      valueLabel="Adultos"
+      formatValue={(value) => `${value}%`}
+      formatTick={(value) => `${value}%`}
+      legendPosition={legendPosition}
+      height={220}
+    />,
+  );
+
+// Posição da legenda na ordem do DOM: antes ou depois do SVG do gráfico.
+const legendFollowsChart = (container: HTMLElement) => {
+  const legend = screen.getByRole("button", { name: /Amarela/ });
+  const chart = container.querySelector("svg[role='group']");
+
+  return Boolean(
+    chart &&
+      chart.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+};
+
+describe("ProtoColumnChart legend position", () => {
+  it("põe a legenda em cima por padrão", () => {
+    stubChartWidth(640);
+
+    const { container } = renderGrouped();
+
+    expect(legendFollowsChart(container)).toBe(false);
+  });
+
+  it('com legendPosition="bottom" põe a legenda embaixo do gráfico', () => {
+    stubChartWidth(640);
+
+    const { container } = renderGrouped("bottom");
+
+    expect(legendFollowsChart(container)).toBe(true);
+  });
+});
+
+describe("ProtoColumnChart bottom legend alignment", () => {
+  it("centraliza a legenda quando ela fica embaixo", () => {
+    stubChartWidth(640);
+    renderGrouped("bottom");
+
+    const legend = screen.getByRole("button", { name: /Amarela/ });
+
+    expect(legend.parentElement?.className).toContain("justify-center");
+  });
+
+  it("mantém a legenda de cima alinhada à esquerda", () => {
+    stubChartWidth(640);
+    renderGrouped();
+
+    const legend = screen.getByRole("button", { name: /Amarela/ });
+
+    expect(legend.parentElement?.className).not.toContain("justify-center");
+  });
+
+  // A margem de baixo separa a legenda de cima das colunas; embaixo, ela só
+  // somaria espaço até a borda do card (Figma do Nível de Instrução).
+  it("tira a margem de baixo da legenda quando ela fica embaixo", () => {
+    stubChartWidth(640);
+    renderGrouped("bottom");
+
+    const legend = screen.getByRole("button", { name: /Amarela/ });
+
+    expect(legend.parentElement?.className).not.toContain("mb-1.5");
+  });
+
+  it("mantém a margem de baixo da legenda de cima", () => {
+    stubChartWidth(640);
+    renderGrouped();
+
+    const legend = screen.getByRole("button", { name: /Amarela/ });
+
+    expect(legend.parentElement?.className).toContain("mb-1.5");
+  });
+});

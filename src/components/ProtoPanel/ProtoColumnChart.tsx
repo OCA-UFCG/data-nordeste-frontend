@@ -57,6 +57,11 @@ export type ProtoColumnChartProps = {
   // Linhas de grade em cada marca do eixo; `false` deixa só a linha de zero
   // (o protótipo do Cisternas), mantendo os rótulos do eixo.
   showGrid?: boolean;
+
+  // Onde fica a legenda das séries (só com mais de uma). Sem ela, em cima e
+  // à esquerda, como no Analfabetismo; "bottom" a põe embaixo e centralizada,
+  // como no Figma do Nível de Instrução.
+  legendPosition?: "top" | "bottom";
   minMax?: number;
   height: number;
   svgRef?: Ref<SVGSVGElement>;
@@ -230,20 +235,26 @@ export const ProtoColumnChart = ({
         visible: legend.visible,
         minMax: props.minMax,
         hideValueAxis: look.hideValueAxis,
+        groupShare: look.groupShare,
+        plotPad: look.plotPad,
       })
     : null;
   const hovered = hover ? props.series[hover.column.series] : null;
   const select = columnSelectFor(props);
+  const bottom = props.legendPosition === "bottom";
+  const seriesLegend =
+    props.series.length > 1 ? (
+      <ProtoSeriesLegend
+        series={props.series}
+        hidden={legend.hidden}
+        onToggle={legend.toggle}
+        centered={bottom}
+      />
+    ) : null;
 
   return (
     <div className="flex min-w-0 flex-col">
-      {props.series.length > 1 ? (
-        <ProtoSeriesLegend
-          series={props.series}
-          hidden={legend.hidden}
-          onToggle={legend.toggle}
-        />
-      ) : null}
+      {bottom ? null : seriesLegend}
       <div ref={ref} className="relative" style={{ minHeight: props.height }}>
         {geometry ? (
           <svg
@@ -290,6 +301,9 @@ export const ProtoColumnChart = ({
           />
         ) : null}
       </div>
+      {bottom && seriesLegend ? (
+        <div className="mt-3">{seriesLegend}</div>
+      ) : null}
     </div>
   );
 };

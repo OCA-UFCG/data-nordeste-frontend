@@ -677,8 +677,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Aridez, Analfabetismo, Alfabetização quilombola and indígena,
   Estabelecimentos de saúde, População em situação de rua, População
   quilombola, Imunização, Cisternas, Destino do lixo, Mortalidade infantil,
-  Esgotamento sanitário, Exportação, Unidades de Conservação and Inova
-  Cultura; FNE and the
+  Esgotamento sanitário, Exportação, Unidades de Conservação, Inova
+  Cultura and Nível de instrução; FNE and the
   `-powerbi` variants stay out of the catalog.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
@@ -2119,3 +2119,83 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `scale` and `valueRoom`). The `ecoLeaf` icon is the shell's stroke leaf
   from the navigable prototype, not the Figma's filled "Nest eco leaf"
   (kept at the rebase, as agreed with the shell's author).
+
+## Education Level Panel Demo (`/demo/nivel-de-instrucao`)
+
+- Replaces the Power BI `nivel_instrucao` panel (Contentful entry
+  `nivel_instrucao`, "Painel de Educação"; tone `educacao`, icon `book`).
+  Code: `features/panels/nivelInstrucao/` (data, tabs, card states, map
+  classes, "Veja análise") and `components/NivelInstrucaoDashboard/` (copy in
+  `nivelInstrucaoTexts.ts`); route `src/app/demo/nivel-de-instrucao/`.
+- Tabs via `?visao=` (`nivelInstrucaoVisao.ts`), like Unidades de
+  Conservação: only Geral (default, kept out of the URL) and Ensino Superior
+  are enabled. Sem Instrução, Ensino Fundamental and Ensino Médio show as
+  disabled tabs (decided 07/12/2026) and `?visao=medio` opens Geral. Only the
+  open tab is queried (`loadNivelInstrucaoTab`). Filter changes go through
+  `buildNivelInstrucaoSearch`, which keeps `visao` in the URL;
+  `buildTerritorialSearch` alone would drop it and send Superior back to
+  Geral.
+- Data: `edu_nivel_de_instrucao.niveis_instrucao_geral`, one row per
+  municipality × census (2000/2010/2022) × cor ou raça × faixa etária (25+)
+  × sexo. `nm_mun` already reads "Salvador (BA)". Flags `ne`, `semi_21`,
+  `caat_25`, `aas_21`: Caatinga is the 2025 delimitation here, unlike
+  `caat_24` in the other views. Áreas de formação come from
+  `vw_area_formacao_geral` (`area_formacao`, `total`).
+- **WARNING:** 2000 holds two disjoint partitions of the same people: rows by
+  sexo (cor_ou_raca NULL) and rows by race (sexo NULL). Summing everything
+  doubles 2000. `NIVEL_VIEW` keeps `sexo IS NOT NULL` (totals, sexo,
+  municipalities, map, series); `NIVEL_RACA_VIEW` keeps
+  `cor_ou_raca IS NOT NULL` (race chart).
+- Nordeste checks (gamma, 07/12/2026): 2022 levels 15.410.166 / 4.415.858 /
+  10.208.364 / 4.494.747 (match the Figma); superior completo 779.993 (2000)
+  and 2.040.531 (2010). "Sem declaração" race (2000/2010) is left out of the
+  race chart.
+- Áreas de formação: each census has its own categories (9 in 2000/2010, 11
+  in 2022), and for Nordeste 2022 the areas add up to 4,78 mi against 4,49 mi
+  superior completo. Two causes: the view has no age column (only sample
+  municipalities), and the source tables `area_formacao_2022`/`_2000` hold
+  duplicated, non-identical rows per municipality × area (124 groups in
+  Nordeste 2022, 26 in 2000; Campestre (AL) shows 6 "Saúde e bem-estar" rows,
+  one of 19.110, for 316 adults with superior completo; Alagoas areas reach
+  114% of superior completo). Reported to the data team on 07/12/2026; the
+  frontend does not deduplicate (the rows differ). The card's ⓘ says the
+  numbers may not match the superior completo total.
+- A place with nobody with superior completo (e.g. Roteiro (AL) in 2000)
+  shows a notice in the race and áreas cards instead of empty axes.
+- Schema not yet confirmed on beta: check before publishing.
+- Shared-chart opt-ins added for this panel: `HBarRow.group` (`hbarChart.ts`,
+  `ProtoHBarChart`; the Homens/Mulheres groups in one SVG),
+  `ProtoStackedBarList.minLabeledShare` (9%, as in the Figma) and
+  `segmentDigits` (0: "23%" inside the segment; the tooltip keeps one
+  decimal), `ProtoColumnChart.legendPosition="bottom"` (legend below the
+  chart, centred through `ProtoSeriesLegend.centered`) and
+  `ProtoDonutChart` `legend="table"` + `tableAmounts` (count via
+  `formatValue`, muted share via `formatShare`, dividers, table out to the
+  card's right edge; `ProtoDonutAmountTable.tsx`, layout in
+  `features/panels/donutAmountTable.ts`). Side by side from 720 px of chart
+  width (`DONUT_AMOUNT_SIDE_MIN_WIDTH`, wider than the 520 of the share-only
+  table), else the Figma mobile form: 220 px ring above, share under the
+  count. Without `tableAmounts` the lixo/esgotamento tables render unchanged.
+- Grouped hbar rows get `role="group"` and an aria-label
+  ("Homens · Superior completo"); ungrouped rows are unchanged.
+- The series and race charts have no grid lines (`showGrid={false}`), and the
+  age bands read "30 a 39" / "60 ou +" on the axis and in the tooltip at
+  every width, as in the Figma (07/12/2026).
+- Known gaps vs Figma: sexo bars are thin in the phone `labelsAbove` mode,
+  and the áreas tooltip shows the short value.
+- Has the "Fonte dos dados: … (IBGE)." line above the catalog button on every
+  tab (`NIVEL_INSTRUCAO_SOURCE`), as in the Figma: an exception, requested on
+  09/12/2026, to the team decision of 30/11/2026 that the other new panels
+  still follow.
+- Column widths and y-axis spacing follow the Figma only here: `groupShare`
+  and `plotPad` on the `ProtoColumnChart` `look` (series 64% of the slot with
+  no 120 px cap, 300 px tall, pad 22/24; age × race 88%, 190 px plus the
+  bottom legend, pad 8/24, so the 10% ticks sit 39.5 px apart as in the
+  Figma). Without them every other panel keeps 56%/120 px, 72% and
+  `CATEGORY_PAD` (review of #464). `NIVEL_*_COLUMNS` in
+  `nivelInstrucaoTheme.ts` hold the measures.
+- The map box stretches to the height of the right column
+  (`PROTO_MAP_FILL_CLASS`) instead of the fixed 480 px. So the map is only
+  as tall as the Figma (747 px row) if the right column is: áreas de formação
+  use 20 px bars every 30 px (`size`; the 34 px default row added 44 px), and
+  the bottom legend has no `mb-1.5` (it is only for the legend on top).

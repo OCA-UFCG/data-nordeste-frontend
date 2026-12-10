@@ -11,6 +11,7 @@ import {
   type ProtoDonutChartProps,
   sliceAmount,
 } from "@/components/ProtoPanel/ProtoDonutParts";
+import { AmountTableDonutChart } from "@/components/ProtoPanel/ProtoDonutAmountTable";
 import { SideDonutChart } from "@/components/ProtoPanel/ProtoDonutSide";
 import { PROTO_CHART_FONT } from "@/components/ProtoPanel/protoStyles";
 import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
@@ -309,9 +310,14 @@ const FramedDonutChart = ({ svgRef, ...props }: ProtoDonutChartProps) => {
  *
  * @example <ProtoDonutChart variant="list" label="Famílias por faixa de renda" slices={[{ key: "pobreza", label: "Pobreza", value: 49266, color: "#76253C" }]} valueLabel="Famílias" formatValue={formatPessoas} formatShare={(share) => formatPercent(share, 2)} />
  */
-export const ProtoDonutChart = (props: ProtoDonutChartProps) =>
-  props.variant === "center" && props.legend === "side" ? (
-    <SideDonutChart {...props} />
-  ) : (
-    <FramedDonutChart {...props} />
-  );
+export const ProtoDonutChart = (props: ProtoDonutChartProps) => {
+  if (props.variant !== "center") return <FramedDonutChart {...props} />;
+  if (props.legend === "side") return <SideDonutChart {...props} />;
+
+  // INTENTIONAL: a tabela com número tem componente próprio; sem
+  // `tableAmounts`, a tabela só com % (lixo, esgotamento) segue no
+  // `FramedDonutChart` sem mudar uma linha.
+  if (props.tableAmounts) return <AmountTableDonutChart {...props} />;
+
+  return <FramedDonutChart {...props} />;
+};

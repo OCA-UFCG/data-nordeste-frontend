@@ -56,16 +56,22 @@ export type ProtoDonutCommonProps = {
 // - `legend="row"` (Figma das Unidades de Conservação): rosca de 260 px e,
 //   embaixo, uma linha em HTML com nome, valor e fatia ("Sim 140 (18,97%)").
 //   Sem o % sobre o traço; a imagem baixada leva só o anel e o furo.
+// `tableAmounts` (só com `legend="table"`; Figma do nível de instrução): a
+// tabela ganha a coluna do número (`formatValue`) antes do % em cinza
+// (`formatShare`), com fio entre as linhas, e vai até a borda direita do
+// card (`buildDonutAmountTableLayout`). Sem ele, a tabela só com % fica como
+// está no lixo e no esgotamento.
+type ProtoDonutCenterProps = {
+  variant: "center";
+  centerValue: string;
+  centerCaption: string;
+} & (
+  | { legend?: "below" | "table" | "side" | "row"; tableAmounts?: false }
+  | { legend: "table"; tableAmounts: true }
+);
+
 export type ProtoDonutChartProps = ProtoDonutCommonProps &
-  (
-    | { variant: "list" }
-    | {
-        variant: "center";
-        centerValue: string;
-        centerCaption: string;
-        legend?: "below" | "table" | "side" | "row";
-      }
-  );
+  ({ variant: "list" } | ProtoDonutCenterProps);
 
 export type DonutHover = { arc: DonutArc } & TooltipAt;
 

@@ -206,4 +206,29 @@ describe("buildDonutTableLayout", () => {
     expect(layout.donutX).toBe((DONUT_TABLE_WIDTH - DONUT_SIZE) / 2);
     expect(layout.rows[0].y).toBeGreaterThan(DONUT_SIZE);
   });
+
+  // A tabela só com % do lixo e do esgotamento: `tableAmounts` não pode
+  // mexer nela (valores de antes da tabela com número, 07/12/2026).
+  it("mantém a geometria da tabela só com %", () => {
+    expect(buildDonutTableLayout(labels, true)).toEqual({
+      width: 604,
+      height: 280,
+      donutX: 0,
+      legendX: 304,
+      rows: [
+        {
+          y: 124.5,
+          lines: ["Coletado no domicílio por serviço", "de limpeza"],
+        },
+        { y: 162.5, lines: ["Outro destino"] },
+      ],
+    });
+    expect(buildDonutTableLayout(labels, false)).toMatchObject({
+      width: 300,
+      height: 353,
+      donutX: 10,
+      legendX: 0,
+      rows: [{ y: 307 }, { y: 345 }],
+    });
+  });
 });

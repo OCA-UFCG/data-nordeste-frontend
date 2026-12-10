@@ -1,0 +1,87 @@
+import { NIVEL_INSTRUCAO_YEAR_RANGE } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
+import {
+  buildTerritorialSearch,
+  firstValue,
+  type SearchParams,
+  type TerritorialFilters,
+} from "@/features/panels/territorialFilters";
+
+export type NivelInstrucaoVisao =
+  | "geral"
+  | "sem"
+  | "fund"
+  | "medio"
+  | "superior";
+
+// Mesmo formato do `ProtoVisao` da barra de abas, sem importar componente.
+type NivelInstrucaoVisaoTab = {
+  key: NivelInstrucaoVisao;
+  label: string;
+  disabled?: boolean;
+};
+
+// As abas do Figma, na ordem dele. `key` vai para a URL (`?visao=`).
+// INTENTIONAL: Sem Instrução, Fundamental e Médio aparecem desabilitadas
+// nesta primeira entrega (decisão de 07/12/2026); cada uma entra no seu PR.
+export const NIVEL_INSTRUCAO_VISOES: readonly NivelInstrucaoVisaoTab[] = [
+  { key: "geral", label: "Geral" },
+  { key: "sem", label: "Sem Instrução", disabled: true },
+  { key: "fund", label: "Ensino Fundamental", disabled: true },
+  { key: "medio", label: "Ensino Médio", disabled: true },
+  { key: "superior", label: "Ensino Superior" },
+];
+
+const DEFAULT_VISAO: NivelInstrucaoVisao = "geral";
+
+/**
+ * A aba aberta pela URL. Visão desconhecida ou desabilitada abre a Geral.
+ *
+ * @example parseNivelInstrucaoVisao({ visao: "superior" }) // "superior"
+ */
+export const parseNivelInstrucaoVisao = (
+  params: SearchParams,
+): NivelInstrucaoVisao => {
+  const value = firstValue(params.visao);
+  const visao = NIVEL_INSTRUCAO_VISOES.find(
+    (item) => item.key === value && !item.disabled,
+  );
+
+  return visao?.key ?? DEFAULT_VISAO;
+};
+
+/**
+ * Query string ao trocar de aba: mantém os filtros territoriais, que valem
+ * nas duas abas, e troca só o `visao`. A Geral é o padrão e não aparece na URL.
+ *
+ * @example buildNivelInstrucaoVisaoSearch("ano=2010", "superior") // "?ano=2010&visao=superior"
+ */
+export const buildNivelInstrucaoVisaoSearch = (
+  currentSearch: string,
+  visao: NivelInstrucaoVisao,
+): string => {
+  const params = new URLSearchParams(currentSearch);
+
+  params.delete("visao");
+  if (visao !== DEFAULT_VISAO) params.set("visao", visao);
+  const search = params.toString();
+
+  return search ? `?${search}` : "";
+};
+
+/**
+ * Query string ao trocar um filtro dentro de uma aba: os filtros territoriais
+ * (só o que difere do padrão) e o `visao` da aba aberta.
+ *
+ * IMPORTANT: `buildTerritorialSearch` sozinho monta a URL do zero e perderia
+ * o `?visao=`; o filtro trocado no Ensino Superior voltaria para a Geral.
+ *
+ * @example buildNivelInstrucaoSearch({ ano: 2010, area: "nordeste", uf: ["BA"] }, "superior") // "?ano=2010&uf=BA&visao=superior"
+ */
+export const buildNivelInstrucaoSearch = (
+  filters: TerritorialFilters,
+  visao: NivelInstrucaoVisao,
+): string =>
+  buildNivelInstrucaoVisaoSearch(
+    buildTerritorialSearch(filters, NIVEL_INSTRUCAO_YEAR_RANGE),
+    visao,
+  );

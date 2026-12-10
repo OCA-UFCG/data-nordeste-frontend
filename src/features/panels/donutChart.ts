@@ -153,7 +153,13 @@ export type DonutBox = {
   inset: number;
 };
 
-const ringBox = (x: number, y: number, size: number): DonutBox => {
+/**
+ * Box de um anel de `size` px com o canto em (x, y), com a escala e a margem
+ * que levam a geometria de 280 até ele (layouts lateral e da tabela com número).
+ *
+ * @example ringBox(0, 0, 248) // { x: 0, y: 0, size: 248, scale: 1, inset: 16 }
+ */
+export const ringBox = (x: number, y: number, size: number): DonutBox => {
   const scale = size / DONUT_RING_DIAMETER;
 
   return { x, y, size, scale, inset: DONUT_RING_INSET * scale };
