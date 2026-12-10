@@ -12,7 +12,9 @@ import {
   stubChartWidth,
   stubPanelBrowserApis,
 } from "@/components/ProtoPanel/protoBrowserFakes";
+import type { NivelEtapaData } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
 import type { NivelInstrucaoGeralData } from "@/features/panels/nivelInstrucao/nivelInstrucaoGeral";
+import { NIVEL_MAP_CLASSES } from "@/features/panels/nivelInstrucao/nivelInstrucaoClasses";
 import { buildNivelCorIdadeGrid } from "@/features/panels/nivelInstrucao/nivelInstrucaoGroups";
 import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
 import type { NivelInstrucaoTab } from "@/features/panels/nivelInstrucao/nivelInstrucaoTab";
@@ -245,5 +247,81 @@ describe("NivelInstrucaoDashboard · Ensino Superior", () => {
       "/demo/nivel-de-instrucao?visao=superior",
       expect.anything(),
     );
+  });
+});
+
+describe("NivelInstrucaoDashboard · etapas do meio", () => {
+  // Nordeste em 2022 no gamma (07/12/2026): os números do Figma da aba Médio.
+  const MEDIO: NivelEtapaData = {
+    ...SELECTION,
+    mapa: SUPERIOR.mapa,
+    estados: SUPERIOR.estados,
+    corIdade: SUPERIOR.corIdade,
+    resumo: { adultos: 10_208_364, total: 34_529_135, pct: 29.56 },
+    serie: [
+      { ano: 2000, adultos: 2_900_000 },
+      { ano: 2010, adultos: 6_300_000 },
+      { ano: 2022, adultos: 10_208_364 },
+    ],
+  };
+  const medio: NivelInstrucaoTab = { visao: "medio", data: MEDIO };
+
+  it("renders the Médio cards with the Nordeste numbers and no areas card", () => {
+    renderPanel(medio);
+
+    expect(screen.getByText("10.208.364")).toBeInTheDocument();
+    expect(screen.getByText("29,6%")).toBeInTheDocument();
+    expect(
+      screen.getAllByText(NIVEL_ETAPA_TEXTS.medio.serie).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByText(NIVEL_AREAS_TEXTS.title)).toBeNull();
+    expect(lastMap().valueLabel).toBe("Adultos com ensino médio completo");
+    expect(screen.getByRole("tabpanel")).toHaveAttribute(
+      "aria-labelledby",
+      "nivel-instrucao-visao-medio",
+    );
+  });
+
+  it("keeps ?visao=medio when a filter changes", () => {
+    renderPanel(medio);
+
+    chooseComboboxOption(screen.getByLabelText("Ano"), "2010");
+    expect(replace).toHaveBeenLastCalledWith(
+      "/demo/nivel-de-instrucao?ano=2010&visao=medio",
+      expect.anything(),
+    );
+  });
+
+  it("without adults shows the notice and only the map; reset keeps ?visao=medio", () => {
+    renderPanel({
+      visao: "medio",
+      data: {
+        ...MEDIO,
+        filters: { ...MEDIO.filters, ano: 2000 },
+        resumo: null,
+      },
+    });
+
+    expect(screen.getByText(/não há dados de nível de instrução/)).toBeTruthy();
+    expect(screen.getByTestId("panel-map")).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Ver Nordeste · 2022" }),
+    );
+    expect(replace).toHaveBeenLastCalledWith(
+      "/demo/nivel-de-instrucao?visao=medio",
+      expect.anything(),
+    );
+  });
+
+  it("titles Sem Instrução with the full level name", () => {
+    renderPanel({ visao: "sem", data: MEDIO });
+
+    expect(
+      screen.getAllByText(
+        "Percentual de adultos sem instrução ou fundamental incompleto",
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(lastMap().classes).toEqual(NIVEL_MAP_CLASSES.sem);
   });
 });

@@ -57,10 +57,12 @@ const formatTick = (value: number) => formatPercent(value, 0);
 const CorIdadeChart = ({
   nivel,
   data,
+  fill,
   svgRef,
 }: {
   nivel: NivelKey;
   data: NivelEtapaData;
+  fill: boolean;
   svgRef: Ref<SVGSVGElement>;
 }) => (
   <ProtoColumnChart
@@ -74,6 +76,7 @@ const CorIdadeChart = ({
     formatTick={formatTick}
     look={NIVEL_CORIDADE_COLUMNS.look}
     height={NIVEL_CORIDADE_COLUMNS.height}
+    fill={fill}
     svgRef={svgRef}
   />
 );
@@ -85,6 +88,8 @@ const CorIdadeChart = ({
  * INTENTIONAL: recorte sem ninguém com o nível (ninguém com superior completo
  * em Roteiro (AL) em 2000) tem todas as partes null; o card avisa em vez de
  * desenhar só os eixos.
+ * `fill`: sozinho na coluna ao lado do mapa (sem as áreas), o gráfico estica
+ * até a altura do mapa, como no Figma das etapas do meio.
  *
  * @example <NivelCorIdadeCard nivel="sup" data={superior} place="Nordeste" state="ok" onRetry={retry} />
  */
@@ -92,8 +97,9 @@ export const NivelCorIdadeCard = ({
   nivel,
   data,
   place,
+  fill = false,
   ...status
-}: NivelEtapaCardProps) => {
+}: NivelEtapaCardProps & { fill?: boolean }) => {
   const chart = useSvgChart();
   const placeYear = withYear(place, data.filters.ano);
   const title = NIVEL_ETAPA_TEXTS[nivel].corIdade;
@@ -104,6 +110,7 @@ export const NivelCorIdadeCard = ({
       title={title}
       subtitle={`${placeYear} · ${NIVEL_CORIDADE_SUBTITLE}`}
       kind="line"
+      bodyClassName={fill ? "flex flex-col" : undefined}
       actions={
         <>
           <ProtoCardInfo title={title} text={NIVEL_ETAPA_CARD_INFO.corIdade} />
@@ -112,7 +119,12 @@ export const NivelCorIdadeCard = ({
       }
     >
       {hasNivelCorIdadeShares(data.corIdade) ? (
-        <CorIdadeChart nivel={nivel} data={data} svgRef={chart.ref} />
+        <CorIdadeChart
+          nivel={nivel}
+          data={data}
+          fill={fill}
+          svgRef={chart.ref}
+        />
       ) : (
         <NivelSemEtapaNotice nivel={nivel} placeYear={placeYear} />
       )}

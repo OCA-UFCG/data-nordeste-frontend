@@ -91,7 +91,7 @@ const NivelFilterBar = ({ data, panel, loading }: NivelInstrucaoShellProps) => {
 };
 
 /**
- * O que as duas abas do nível de instrução têm em comum: a barra de filtros
+ * O que as abas do nível de instrução têm em comum: a barra de filtros
  * (Figma `19429:209423`) fixa no topo, o painel da aba com o "Veja análise",
  * o menu ⋯ dos cards, a linha "Fonte dos dados" e o botão do catálogo. A
  * linha da fonte é exceção à decisão do time de 30/11/2026: segue o Figma

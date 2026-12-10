@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   NivelAreasCard,
@@ -17,6 +18,7 @@ import {
   NIVEL_AREAS_TEXTS,
   NIVEL_ETAPA_TEXTS,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
+import { NIVEL_CORIDADE_COLUMNS } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
 import { NivelMapCard } from "@/components/NivelInstrucaoDashboard/NivelMapCard";
 import { NivelSerieCard } from "@/components/NivelInstrucaoDashboard/NivelSerieCard";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
@@ -389,5 +391,29 @@ describe("NivelEtapaGrids", () => {
     render(<NivelEtapaGrids {...GRIDS} belowCorIdade={<p>Áreas</p>} />);
 
     expect(corIdadeCard()?.nextElementSibling?.textContent).toBe("Áreas");
+  });
+
+  // O jsdom não tem layout: a altura "medida" é a que o card teria ao lado
+  // do mapa, acima de 1000 px.
+  const corIdadeChartBeside = (belowCorIdade?: ReactNode) => {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(560);
+    render(<NivelEtapaGrids {...GRIDS} belowCorIdade={belowCorIdade} />);
+
+    return screen.getByRole("group", {
+      name: NIVEL_ETAPA_TEXTS.medio.corIdade,
+    });
+  };
+
+  it("draws the race chart down to the map's height without the slot", () => {
+    expect(corIdadeChartBeside()).toHaveAttribute("height", "560");
+  });
+
+  // A altura própria é a do Figma (NIVEL_CORIDADE_COLUMNS), não os 220 px
+  // anteriores às medidas de 09/12/2026.
+  it("keeps the race chart at its own height above the slot", () => {
+    expect(corIdadeChartBeside(<p>Áreas</p>)).toHaveAttribute(
+      "height",
+      String(NIVEL_CORIDADE_COLUMNS.height),
+    );
   });
 });

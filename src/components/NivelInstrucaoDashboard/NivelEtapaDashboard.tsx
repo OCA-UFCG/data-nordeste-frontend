@@ -27,12 +27,17 @@ import type {
 import { buildNivelEtapaAnalise } from "@/features/panels/nivelInstrucao/nivelInstrucaoAnalise";
 import {
   type NivelEtapaCardKey,
+  type NivelEtapaCardStates,
   type NivelSuperiorCardStates,
+  resolveNivelEtapaCardStates,
   resolveNivelSuperiorCardStates,
 } from "@/features/panels/nivelInstrucao/nivelInstrucaoCardState";
 import type { NivelEtapaData } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
 import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
-import type { NivelInstrucaoTab } from "@/features/panels/nivelInstrucao/nivelInstrucaoTab";
+import type {
+  NivelInstrucaoMeioVisao,
+  NivelInstrucaoTab,
+} from "@/features/panels/nivelInstrucao/nivelInstrucaoTab";
 import { NIVEL_VISAO_ETAPA } from "@/features/panels/nivelInstrucao/nivelInstrucaoVisao";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 
@@ -40,11 +45,15 @@ import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 type NivelEtapaTabVisao = Exclude<NivelInstrucaoTabVisao, "geral">;
 
 // `loading.tsx`: a página ainda carrega e todos os cards mostram o esqueleto.
-const SUPERIOR_LOADING: NivelSuperiorCardStates = {
+const ETAPA_LOADING: NivelEtapaCardStates = {
   bigNumbers: "loading",
   serie: "loading",
   map: "loading",
   corIdade: "loading",
+};
+
+const SUPERIOR_LOADING: NivelSuperiorCardStates = {
+  ...ETAPA_LOADING,
   areas: "loading",
 };
 
@@ -172,14 +181,36 @@ const NivelSuperiorDashboard = (
   );
 };
 
+// Abas Sem Instrução, Ensino Fundamental e Ensino Médio: só os cards comuns,
+// com o gráfico por idade esticado até a altura do mapa (Figma `19429:209565`).
+const NivelMeioDashboard = ({
+  visao,
+  ...props
+}: NivelTabProps<NivelEtapaData> & { visao: NivelInstrucaoMeioVisao }) => {
+  const tab = useNivelEtapaTab(props, {
+    visao,
+    loadingStates: ETAPA_LOADING,
+    resolveStates: resolveNivelEtapaCardStates,
+  });
+
+  return <NivelEtapaTabView props={props} visao={visao} tab={tab} />;
+};
+
 /**
- * A aba de etapa aberta (hoje só o Ensino Superior), com a casca do painel.
+ * A aba de etapa aberta, com a casca do painel: o Ensino Superior com as
+ * áreas de formação; Sem Instrução, Fundamental e Médio só com os cards
+ * comuns.
  *
- * @example <NivelEtapaDashboard tab={{ visao: "superior", data: superior }} failed={false} loading={false} catalogHref="/catalog" />
+ * @example <NivelEtapaDashboard tab={{ visao: "medio", data: medio }} failed={false} loading={false} catalogHref="/catalog" />
  */
 export const NivelEtapaDashboard = ({
   tab,
   ...props
 }: Omit<NivelTabProps<unknown>, "data"> & {
   tab: Exclude<NivelInstrucaoTab, { visao: "geral" }>;
-}) => <NivelSuperiorDashboard {...props} data={tab.data} />;
+}) =>
+  tab.visao === "superior" ? (
+    <NivelSuperiorDashboard {...props} data={tab.data} />
+  ) : (
+    <NivelMeioDashboard {...props} visao={tab.visao} data={tab.data} />
+  );

@@ -64,7 +64,11 @@ export const NivelEtapaGrids = (props: NivelEtapaGridsProps) => {
       <div className={PAIR_GRID}>
         <MapCard {...props} />
         <div className={STACK}>
-          <NivelCorIdadeCard {...card} state={states.corIdade} />
+          <NivelCorIdadeCard
+            {...card}
+            state={states.corIdade}
+            fill={!props.belowCorIdade}
+          />
           {props.belowCorIdade}
         </div>
       </div>

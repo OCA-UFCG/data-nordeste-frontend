@@ -52,6 +52,36 @@ describe("ProtoColumnChart value labels", () => {
   });
 });
 
+// Caixa mais alta que o piso, como ao lado de um mapa: 520 px de altura.
+const renderInTallBox = (fill?: boolean) => {
+  stubChartWidth(640);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(520);
+  render(
+    <ProtoColumnChart
+      label="Evolução"
+      groups={[{ label: "2020", values: [1_160_120] }]}
+      series={[{ key: "total", label: "Cisternas", color: "#2F6F8F" }]}
+      valueLabel="Cisternas"
+      formatValue={(value) => value.toLocaleString("pt-BR")}
+      formatTick={(value) => String(value)}
+      height={220}
+      fill={fill}
+    />,
+  );
+
+  return screen.getByRole("group", { name: "Evolução" });
+};
+
+describe("ProtoColumnChart fill", () => {
+  it("draws at the measured height of its box", () => {
+    expect(renderInTallBox(true)).toHaveAttribute("height", "520");
+  });
+
+  it("keeps the given height without fill, even in a taller box", () => {
+    expect(renderInTallBox()).toHaveAttribute("height", "220");
+  });
+});
+
 const GRID_STROKE = "#e6e3e4";
 const BASELINE_STROKE = "#bdbabc";
 

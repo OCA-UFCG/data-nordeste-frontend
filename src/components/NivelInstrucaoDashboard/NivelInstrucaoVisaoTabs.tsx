@@ -21,8 +21,7 @@ import {
 /**
  * Abas do painel (`ProtoViewBar`, Figma "Abas · Visões" `19429:209417`)
  * ligadas a `?visao=`: trocar de aba mantém os filtros territoriais, que
- * valem nas duas abas. Sem Instrução, Fundamental e Médio aparecem
- * desabilitadas (decisão de 07/12/2026).
+ * valem em todas as abas.
  *
  * @example <NivelInstrucaoVisaoTabs active="geral" />
  */

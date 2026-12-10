@@ -23,7 +23,7 @@ type NivelAnaliseInput<Data> = { data: Data; place: string; placeFull: string };
 export type NivelGeralAnaliseInput = NivelAnaliseInput<NivelInstrucaoGeralData>;
 export type NivelEtapaAnaliseInput = NivelAnaliseInput<NivelEtapaData>;
 
-// O que as frases das duas abas leem: o lugar e os filtros.
+// O que as frases de todas as abas leem: o lugar e os filtros.
 type AnalisePlace = NivelAnaliseInput<{ filters: TerritorialFilters }>;
 
 // INTENTIONAL: o protótipo (`niText`) fala "do Nordeste". Como no

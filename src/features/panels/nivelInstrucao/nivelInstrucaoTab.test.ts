@@ -3,6 +3,7 @@ import {
   emptyNivelInstrucaoTab,
   loadNivelInstrucaoTab,
 } from "@/features/panels/nivelInstrucao/nivelInstrucaoTab";
+import { emptyNivelEtapa } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
 
 const FILTERS = { ano: 2022, area: "nordeste" } as const;
 
@@ -39,12 +40,14 @@ describe("loadNivelInstrucaoTab", () => {
     expect(db.ran("GROUP BY sexo")).toBe(false);
   });
 
-  it("aba sem conteúdo cai na Geral", async () => {
+  it("o Ensino Fundamental consulta a coluna dele, sem as áreas", async () => {
     const db = new NivelTabDatabaseFake();
+    const tab = await loadNivelInstrucaoTab(db.query, "fund", FILTERS);
 
-    expect(
-      (await loadNivelInstrucaoTab(db.query, "medio", FILTERS)).visao,
-    ).toBe("geral");
+    expect(tab.visao).toBe("fund");
+    expect(db.ran("SUM(fund) AS adultos")).toBe(true);
+    expect(db.ran("area_formacao")).toBe(false);
+    expect(db.ran("GROUP BY sexo")).toBe(false);
   });
 });
 
@@ -58,6 +61,10 @@ describe("emptyNivelInstrucaoTab", () => {
     });
     expect(emptyNivelInstrucaoTab("geral", FILTERS).data).toMatchObject({
       niveis: [],
+    });
+    expect(emptyNivelInstrucaoTab("sem", FILTERS)).toEqual({
+      visao: "sem",
+      data: emptyNivelEtapa(FILTERS),
     });
   });
 });

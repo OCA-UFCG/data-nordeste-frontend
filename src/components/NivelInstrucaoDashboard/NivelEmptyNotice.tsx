@@ -10,7 +10,7 @@ import {
 import { describeDefaultPlaceLabel } from "@/features/panels/territorialPlace";
 
 /**
- * Aviso do recorte sem adultos no ano, nas duas abas, com o atalho para o
+ * Aviso do recorte sem adultos no ano, em todas as abas, com o atalho para o
  * padrão do painel ("Ver Nordeste · 2022"). `placeYear` já leva o ano.
  *
  * @example <NivelEmptyNotice placeYear="Recife (PE) · 2000" onReset={reset} />
