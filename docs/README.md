@@ -851,7 +851,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   in the "perfil" tone (pink accent `#d6537f`, women `#c2395f`, men `#96b02e`)
   and the real `dem_demografia.final_demografia` data. Cover, sticky filter
   bar, the `.dg` grid (big number, municipalities, map, sex, age pyramid) and
-  `.dg2` (census series, colour or race), "Saiba mais" without glossary.
+  `.dg2` (census series, colour or race), "Saiba mais" without glossary and
+  always open (`alwaysOpen`, no "Ler mais"; panel feedback of 10/12/2026).
   Since the November redesign (PR #411) it also has the "Veja mais" bar
   (`ProtoVejaMais`, text from `buildDemografiaAnalise`), the panel identity in
   the filter bar, and the census years come from the database
