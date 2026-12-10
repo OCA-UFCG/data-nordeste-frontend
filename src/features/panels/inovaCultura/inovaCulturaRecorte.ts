@@ -1,5 +1,8 @@
 import type { InovaFilters } from "@/features/panels/inovaCultura/inovaCulturaFilters";
-import type { InovaCulturaPanelData } from "@/features/panels/inovaCultura/inovaCulturaPanel";
+import type {
+  InovaCulturaPanelData,
+  InovaProjeto,
+} from "@/features/panels/inovaCultura/inovaCulturaPanel";
 import {
   detalhePorCategoria,
   detalhePorUf,
@@ -8,6 +11,7 @@ import {
   type InovaUfValor,
   valoresPorUf,
 } from "@/features/panels/inovaCultura/inovaCulturaSelectors";
+import { projetosPorUf } from "@/features/panels/inovaCultura/inovaProjetosPorUf";
 import type { PanelCardState } from "@/features/panels/panelCardState";
 
 // Recorte padrão do edital: os 11 estados da área de atuação da Sudene.
@@ -17,6 +21,9 @@ export type InovaMapaView = {
   modo: "classes" | "bolhas";
   inscritos: ReadonlyMap<string, number>;
   selecionados: ReadonlyMap<string, number>;
+
+  // Projetos selecionados por UF, para o detalhe do mapa de selecionados.
+  projetos: ReadonlyMap<string, InovaProjeto[]>;
   destaque: string | null;
 };
 
@@ -70,10 +77,19 @@ export const describeInovaChips = (
   return [`Estado: ${filters.uf ? nomeDaUf(ufOptions, filters.uf) : "Todos"}`];
 };
 
-const mapasPorUf = (valores: InovaUfValor[]) => ({
-  inscritos: new Map(valores.map((valor) => [valor.uf, valor.inscritos])),
-  selecionados: new Map(valores.map((valor) => [valor.uf, valor.selecionados])),
-});
+// Os projetos vêm da mesma base que as contagens, para o detalhe de uma UF
+// listar exatamente os projetos que o número dela conta.
+const mapasPorUf = (base: InovaCulturaPanelData) => {
+  const valores: InovaUfValor[] = valoresPorUf(base.linhas);
+
+  return {
+    inscritos: new Map(valores.map((valor) => [valor.uf, valor.inscritos])),
+    selecionados: new Map(
+      valores.map((valor) => [valor.uf, valor.selecionados]),
+    ),
+    projetos: projetosPorUf(base.projetos),
+  };
+};
 
 // WARNING: na aba de estados o mapa de classes usa todas as UFs, não o recorte,
 // para a faixa de cor não mudar quando o usuário escolhe um estado.
@@ -91,13 +107,13 @@ export const montarInovaMapa = (
   if (filters.visao === "categoria")
     return {
       modo: "bolhas",
-      ...mapasPorUf(valoresPorUf(recorte.linhas)),
+      ...mapasPorUf(recorte),
       destaque: null,
     };
 
   return {
     modo: "classes",
-    ...mapasPorUf(valoresPorUf(data.linhas)),
+    ...mapasPorUf(data),
     destaque: filters.uf,
   };
 };

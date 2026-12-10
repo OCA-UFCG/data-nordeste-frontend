@@ -81,7 +81,8 @@ export const QuilombolaMunicipiosCard = ({
 };
 
 /**
- * Card "Municípios com maior porcentagem (%)" (`c-pct` do protótipo): onde
+ * Card "Municípios com maior proporção de população quilombola" (`c-pct` do
+ * protótipo): onde
  * as pessoas quilombolas pesam mais na população, com rolagem. A imagem
  * baixada leva a lista inteira.
  *
@@ -112,7 +113,7 @@ export const QuilombolaPercentualCard = ({
       <div
         tabIndex={0}
         role="region"
-        aria-label={`Municípios com maior porcentagem em ${place}. Role para ver mais.`}
+        aria-label={`${title} em ${place}. Role para ver mais.`}
         className="absolute inset-0 overflow-y-auto pr-2 [scrollbar-width:thin] max-[1000px]:static max-[1000px]:max-h-[360px]"
       >
         <ProtoHBarChart

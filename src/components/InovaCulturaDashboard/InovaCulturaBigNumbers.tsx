@@ -12,6 +12,7 @@ import {
   formatReais,
 } from "@/features/panels/format";
 import type { InovaTotais } from "@/features/panels/inovaCultura/inovaCulturaSelectors";
+import { inovaSelecaoInfo } from "@/features/panels/inovaCultura/inovaSelecaoInfo";
 
 // Os seis números do edital, na ordem do Figma. A taxa de seleção só tem valor
 // com habilitados; sem eles mostra o traço, como os demais campos sem dado.
@@ -67,7 +68,7 @@ export const inovaBigNumbers = (
         ? null
         : formatPercent(totais.selecaoEntreHabilitados, 2),
     caption: legenda,
-    info: INOVA_CULTURA_INFO.selecao,
+    info: inovaSelecaoInfo(totais),
   },
 ];
 

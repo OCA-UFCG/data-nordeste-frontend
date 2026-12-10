@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { protoToneStyle } from "@/components/ProtoPanel/protoStyles";
 import { useProtoTone } from "@/components/ProtoPanel/protoTone";
@@ -38,21 +38,25 @@ const placeTooltip = (
   return { left: Math.max(8, left), top: Math.max(8, top) };
 };
 
+// Caixa escura padrão das dicas; `ProtoTooltipBox` aceita outra largura.
+const TOOLTIP_BOX_CLASS =
+  "pointer-events-none fixed z-[120] rounded-[8px] bg-[#1b1a1c] px-2.5 py-2 text-[12.5px] leading-[1.4] text-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)]";
+
 /**
- * Dica escura que segue o ponteiro nos gráficos (`.tip` do protótipo). Vai
- * para o `body`, para nenhum card cortá-la; por isso leva o tom do painel no
- * próprio `style`.
+ * A caixa escura das dicas, sem conteúdo fixo: vai para o `body` (nenhum card
+ * a corta), segue o ponteiro e vira para o outro lado perto da borda da tela.
+ * Para dicas com mais que linhas de valor, como o detalhe de um projeto.
  *
- * @example <ProtoTooltip at={{ x: 120, y: 80 }} title="2021" rows={[{ color: "#35b2db", label: "IDH", value: "0,702" }]} />
+ * @example <ProtoTooltipBox at={{ x: 120, y: 80 }} widthClassName="w-[320px]"><b>Ceará</b></ProtoTooltipBox>
  */
-export const ProtoTooltip = ({
+export const ProtoTooltipBox = ({
   at,
-  title,
-  rows,
+  widthClassName = "max-w-[240px]",
+  children,
 }: {
   at: TooltipAt;
-  title: string;
-  rows: TooltipRow[];
+  widthClassName?: string;
+  children: ReactNode;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const tone = useProtoTone();
@@ -75,25 +79,46 @@ export const ProtoTooltip = ({
       ref={ref}
       role="tooltip"
       style={{ ...position, ...protoToneStyle(tone) }}
-      className="pointer-events-none fixed z-[120] max-w-[240px] rounded-[8px] bg-[#1b1a1c] px-2.5 py-2 text-[12.5px] leading-[1.4] text-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)]"
+      className={`${TOOLTIP_BOX_CLASS} ${widthClassName}`}
     >
-      <b className="mb-0.5 block text-[13px]">{title}</b>
-      {rows.map((row) => (
-        <div
-          key={row.label}
-          className="flex items-center justify-between gap-1.5"
-        >
-          <span>
-            <i
-              className="mr-0.5 inline-block size-2 rounded-full"
-              style={{ background: row.color }}
-            />{" "}
-            {row.label}
-          </span>
-          <span>{row.value}</span>
-        </div>
-      ))}
+      {children}
     </div>,
     document.body,
   );
 };
+
+/**
+ * Dica escura que segue o ponteiro nos gráficos (`.tip` do protótipo). Vai
+ * para o `body`, para nenhum card cortá-la; por isso leva o tom do painel no
+ * próprio `style`.
+ *
+ * @example <ProtoTooltip at={{ x: 120, y: 80 }} title="2021" rows={[{ color: "#35b2db", label: "IDH", value: "0,702" }]} />
+ */
+export const ProtoTooltip = ({
+  at,
+  title,
+  rows,
+}: {
+  at: TooltipAt;
+  title: string;
+  rows: TooltipRow[];
+}) => (
+  <ProtoTooltipBox at={at}>
+    <b className="mb-0.5 block text-[13px]">{title}</b>
+    {rows.map((row) => (
+      <div
+        key={row.label}
+        className="flex items-center justify-between gap-1.5"
+      >
+        <span>
+          <i
+            className="mr-0.5 inline-block size-2 rounded-full"
+            style={{ background: row.color }}
+          />{" "}
+          {row.label}
+        </span>
+        <span>{row.value}</span>
+      </div>
+    ))}
+  </ProtoTooltipBox>
+);

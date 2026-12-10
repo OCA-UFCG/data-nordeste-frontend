@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { inovaBigNumbers } from "@/components/InovaCulturaDashboard/InovaCulturaBigNumbers";
 import { INOVA_CULTURA_INFO } from "@/components/InovaCulturaDashboard/inovaCulturaTexts";
+import { inovaSelecaoInfo } from "@/features/panels/inovaCultura/inovaSelecaoInfo";
 import type { InovaTotais } from "@/features/panels/inovaCultura/inovaCulturaSelectors";
 
 const TOTAIS_REAIS: InovaTotais = {
@@ -47,7 +48,7 @@ describe("inovaBigNumbers", () => {
   it("usa o ⓘ do número correspondente", () => {
     const cells = inovaBigNumbers(TOTAIS_REAIS, "Bahia");
 
-    expect(cells[5].info).toBe(INOVA_CULTURA_INFO.selecao);
+    expect(cells[5].info).toBe(inovaSelecaoInfo(TOTAIS_REAIS));
     expect(cells[0].info).toBe(INOVA_CULTURA_INFO.valorTotal);
   });
 });

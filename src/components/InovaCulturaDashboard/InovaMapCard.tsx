@@ -23,6 +23,7 @@ import {
   type InovaMapClass,
   legendaInova,
 } from "@/features/panels/inovaCultura/inovaCulturaMapClasses";
+import type { InovaProjeto } from "@/features/panels/inovaCultura/inovaCulturaPanel";
 import type { UfMapGeometry } from "@/features/panels/inovaCultura/ufMapGeometry";
 
 // Caixa do mapa no Figma: 600 px no desktop, 480 px em telas médias e 420 px no
@@ -43,6 +44,9 @@ export type InovaMapCardProps = {
   classes: readonly InovaMapClass[];
   destaque: string | null;
   rotuloValor: string;
+
+  // Detalhe dos projetos na dica do mapa (só o card de selecionados).
+  projetos?: ReadonlyMap<string, InovaProjeto[]>;
   legendaBolhas: string;
   state: ProtoCardState;
   onRetry: () => void;
@@ -77,6 +81,7 @@ const renderInovaMapa = (
       classes={card.classes}
       destaque={card.destaque}
       rotuloValor={card.rotuloValor}
+      projetos={card.projetos}
       label={`Mapa: ${card.titulo}`}
       svgRef={svgRef}
       className="h-full w-full"
