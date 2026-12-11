@@ -83,6 +83,10 @@ export type PanelMapProps = {
   // Nos outros indicadores, ignoradas: as classes vêm do styles.json.
   classes?: readonly QgisClass[];
 
+  // Indicador `valores`: rótulo da pílula das feições sem número na legenda e
+  // no cartaz. Padrão: "Sem dado" (`NO_DATA_LABEL`).
+  noDataLabel?: string;
+
   // Linhas extras do tooltip, entre o nome e o valor (aridez: % de cada classe
   // por município e por estado). Chaves: `code` IBGE e sigla. Sem ele, só o
   // nome, o valor e a posição.

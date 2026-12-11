@@ -6,6 +6,7 @@ import type {
   MapFeatureProps,
   QgisClass,
 } from "@/features/panelMap/geodataTypes";
+import { legendChips } from "@/features/panelMap/legendChips";
 import {
   sameClasses,
   sameValues,
@@ -76,6 +77,21 @@ describe("withPanelValues", () => {
       outline: OUTLINE,
     });
     expect(ready.styles.indicators.pib).toBe(PIB_STYLE);
+  });
+
+  it("carries the panel no-data label to the legend", () => {
+    const ready = withPanelValues(
+      { styles: STYLES, features: MUNICIPIOS },
+      { ...input, noDataLabel: "Sem dados" },
+    );
+    const chips = legendChips({
+      ...ready,
+      indicator: "valores",
+      area: "nordeste",
+      ano: 2022,
+    });
+
+    expect(chips.at(-1)?.label).toBe("Sem dados");
   });
 
   it("leaves the loaded geodata untouched", () => {

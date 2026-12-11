@@ -21,6 +21,9 @@ export type PanelValuesInput = {
   // Classes na semântica do QGIS (`classForValue`): a 1ª fechada nos dois
   // lados, as demais abertas embaixo.
   classes: readonly QgisClass[];
+
+  // Rótulo da pílula "sem dado" da legenda deste painel (ex.: "Sem dados").
+  noDataLabel?: string;
 };
 
 const withYearValue = (
@@ -39,7 +42,7 @@ const withYearValue = (
  */
 export function withPanelValues(
   geodata: PanelValuesGeodata,
-  { ano, values, classes }: PanelValuesInput,
+  { ano, values, classes, noDataLabel }: PanelValuesInput,
 ): PanelValuesGeodata {
   const field = yearField(ano);
   const { styles, features } = geodata;
@@ -47,6 +50,7 @@ export function withPanelValues(
     attribute: field,
     classes: [...classes],
     outline: styles.stateOutline,
+    ...(noDataLabel ? { noDataLabel } : {}),
   };
 
   return {

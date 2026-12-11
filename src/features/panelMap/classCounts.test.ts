@@ -62,6 +62,13 @@ describe("countByClass", () => {
     });
   });
 
+  // Feedback dos painéis (12/2026): a alfabetização quilombola usa "Sem dados".
+  it("usa o rótulo do painel na pílula sem dado, quando ele vem", () => {
+    const counts = countByClass([feature("a")], CLASSES, 2023, "Sem dados");
+
+    expect(counts.at(-1)?.label).toBe("Sem dados");
+  });
+
   it("classe invertida do qgz não casa nunca e fica com 0", () => {
     const inverted: QgisClass[] = [
       { lower: 0, upper: 10, label: "Baixo", color: "#aaa" },

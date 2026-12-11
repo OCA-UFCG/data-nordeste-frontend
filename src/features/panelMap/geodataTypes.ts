@@ -34,6 +34,10 @@ export type IndicatorStyle = {
   attribute: string;
   classes: QgisClass[];
   outline: QgisOutline;
+
+  // Rótulo da pílula das feições sem classe; sem ele, `NO_DATA_LABEL`
+  // ("Sem dado"). Só o indicador `valores` o recebe, do painel.
+  noDataLabel?: string;
 };
 
 /** Classe da paleta do raster da aridez (`indice_aridez.qgz`). */

@@ -17,12 +17,14 @@ export const NO_DATA_LABEL = "Sem dado";
  * Quantas feições caem em cada classe do `.qgz` no ano, na ordem das classes
  * (as que ficam com 0 aparecem). "Sem dado" fecha a lista, e só quando alguma
  * feição não tem valor numérico ou não cai em nenhuma classe.
+ * `noDataLabel` troca o rótulo dessa pílula num painel (ex.: "Sem dados").
  * Ex.: `countByClass(municipios, classes, 2023)` → `[{ label: "Pequeno", color, count: 1619 }, …]`.
  */
 export function countByClass(
   features: MapFeatureProps[],
   classes: QgisClass[],
   ano: number,
+  noDataLabel: string = NO_DATA_LABEL,
 ): ClassCount[] {
   const counts = classes.map(({ label, color }) => ({
     label,
@@ -43,7 +45,7 @@ export function countByClass(
 
   return [
     ...counts,
-    { label: NO_DATA_LABEL, color: NO_DATA_COLOR, count: noData },
+    { label: noDataLabel, color: NO_DATA_COLOR, count: noData },
   ];
 }
 
