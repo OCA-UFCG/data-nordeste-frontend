@@ -14,11 +14,15 @@ const DARK_TEXT = "#292829";
 
 const DARKEN_STEP = 0.05;
 
-type Rgb = [number, number, number];
+export type Rgb = [number, number, number];
 
 const HEX_COLOR = /^#?([0-9a-f]{6})$/i;
 
-const parseHex = (hex: string): Rgb | null => {
+/**
+ * Canais RGB de uma cor `#rrggbb` (com ou sem `#`); `null` fora desse formato.
+ * Ex.: `parseHex("#ff8000")` → `[255, 128, 0]`.
+ */
+export const parseHex = (hex: string): Rgb | null => {
   const match = HEX_COLOR.exec(hex.trim());
   if (!match) return null;
 

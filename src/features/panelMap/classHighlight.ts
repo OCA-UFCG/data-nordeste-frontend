@@ -74,7 +74,8 @@ export function classHighlightFilter(
 /**
  * Aridez: os municípios com área na classe `value` (`classMembers`, valor da
  * classe na paleta → códigos). Um município com duas classes acende nas duas
- * pílulas. O raster não muda; só as feições.
+ * pílulas. Aqui, só as feições; o raster da classe sai do `PanelMap`
+ * (`usePanelMapAridez`).
  * Ex.: `classMembersFilter(new Map([[3, ["2611606"]]]), 3)` → `["in", ["get", "code"], ["literal", ["2611606"]]]`.
  */
 export function classMembersFilter(

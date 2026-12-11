@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { BasemapSwitch } from "@/components/PanelMap/BasemapSwitch";
 import { PanelMapLegend } from "@/components/PanelMap/PanelMapLegend";
@@ -167,6 +167,7 @@ function usePanelMapRecorte(
   geodata: ReadyGeodata,
   engine: PanelMapEngine | null,
   level: FeatureLevel,
+  aridezClass: number | null,
 ) {
   const aridez = aridezModeFor(props.indicator, props.aridez);
 
@@ -176,7 +177,10 @@ function usePanelMapRecorte(
   const layers = { ...props, engine, geodata, areaStates, aridez, level };
   usePanelMapLayers(layers);
 
-  usePanelMapAridez(engine, geodata.manifest, aridez, props.ano, props.area);
+  usePanelMapAridez(engine, geodata.manifest, aridez, props.ano, props.area, {
+    palette: geodata.styles.aridez,
+    value: aridezClass,
+  });
 
   // IMPORTANT: o zoom resolve a partir do recorte que o mapa desenha. Com
   // feições de estado, um município da barra prenderia o nível em município
@@ -215,9 +219,12 @@ function usePanelMapStage(
   const { features, states } = geodata;
   const tooltip = usePanelMapTooltip({ ...props, engine, features, states });
 
-  usePanelMapRecorte(props, geodata, engine, level);
+  // Valor da classe da pílula da aridez em destaque: o raster mostra só ela.
+  const [aridezClass, setAridezClass] = useState<number | null>(null);
 
-  return { containerRef, engine, controls, tooltip, failed };
+  usePanelMapRecorte(props, geodata, engine, level, aridezClass);
+
+  return { containerRef, engine, controls, tooltip, failed, setAridezClass };
 }
 
 // WARNING: `onGeodata` precisa ter identidade estável (um `setState`); uma
@@ -291,6 +298,7 @@ const PanelMapStage = ({
         classCounts={props.classCounts}
         classMembers={props.classMembers}
         engine={engine}
+        onPaletteClassChange={stage.setAridezClass}
         showCounts={props.variant !== "flat"}
       />
     </div>
