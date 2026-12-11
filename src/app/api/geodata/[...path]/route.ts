@@ -10,7 +10,12 @@ import {
   type GeodataFile,
 } from "@/features/geodata/geodataFile";
 
-const CACHE_CONTROL = "public, max-age=86400";
+// WHY: "no-cache" lets the browser keep the file but makes it revalidate on
+// every visit. Unchanged files cost one stat and an empty 304 (ETag below); a
+// file regenerated in GEODATA_DIR shows up on the next load. With
+// "max-age=86400" the corrected demografia styles.json of 11/12/2026 reached
+// gamma, yet visitors kept the old legend for up to 24 h.
+const CACHE_CONTROL = "no-cache";
 const gzipAsync = promisify(gzip);
 
 // PERF: `next start` does not compress route handler responses (pib.geojson is
