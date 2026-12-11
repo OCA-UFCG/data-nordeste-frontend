@@ -19,7 +19,7 @@ describe("formatos da exportação", () => {
 
   it("dá duas casas ao valor médio abaixo de mil e compacta acima", () => {
     expect(formatValorMedio(875.4)).toBe("875,40");
-    expect(formatValorMedio(117_551.24)).toBe("117,55 Mil");
+    expect(formatValorMedio(117_551.24)).toBe("117,55 mil");
   });
 
   it("tira as casas do tick redondo", () => {

@@ -10,7 +10,7 @@ describe("HighlightCard", () => {
   it("gives every card of a group the font of the longest value", () => {
     const items = withCommonFit([
       { icon: CircleDollarSign, label: "PIB", value: "R$ 1,24 Tri" },
-      { icon: CircleDollarSign, label: "Per capita", value: "R$ 21,56 Mil" },
+      { icon: CircleDollarSign, label: "Per capita", value: "R$ 21,56 mil" },
     ]);
 
     render(
@@ -22,11 +22,11 @@ describe("HighlightCard", () => {
     );
 
     expect(items.map((item) => item.fitTo)).toEqual([
-      "R$ 21,56 Mil",
-      "R$ 21,56 Mil",
+      "R$ 21,56 mil",
+      "R$ 21,56 mil",
     ]);
     expect(screen.getByText("R$ 1,24 Tri").style.fontSize).toBe(
-      screen.getByText("R$ 21,56 Mil").style.fontSize,
+      screen.getByText("R$ 21,56 mil").style.fontSize,
     );
   });
 

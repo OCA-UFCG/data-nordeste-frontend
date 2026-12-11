@@ -72,7 +72,7 @@ describe("PibLineChart", () => {
     expect(svg.getByText("R$ bilhões")).toBeTruthy();
     expect(svg.getByText("1.600")).toBeTruthy();
     expect(svg.getByText("R$ 1,51 Tri")).toBeTruthy();
-    expect(svg.queryByText("R$ 27,68 Mil")).toBeNull();
+    expect(svg.queryByText("R$ 27,68 mil")).toBeNull();
   });
 
   it("draws only the per capita, in thousands", () => {
@@ -87,7 +87,7 @@ describe("PibLineChart", () => {
     const svg = chartSvg(/^Dinâmica temporal do PIB per capita, /);
 
     expect(svg.getByText("R$ mil")).toBeTruthy();
-    expect(svg.getByText("R$ 27,68 Mil")).toBeTruthy();
+    expect(svg.getByText("R$ 27,68 mil")).toBeTruthy();
     expect(svg.queryByText("R$ 1,51 Tri")).toBeNull();
   });
 });

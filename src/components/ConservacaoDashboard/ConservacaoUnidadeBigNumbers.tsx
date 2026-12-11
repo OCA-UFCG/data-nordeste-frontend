@@ -25,7 +25,7 @@ import {
  * Os seis big numbers da UC, na ordem do Figma. Os quatro em texto quebram
  * linha ("Reserva de Desenvolvimento Sustentável" não cabe numa só).
  *
- * @example ucBigNumberCells(aldeia)[0].value // "31,7 Mil"
+ * @example ucBigNumberCells(aldeia)[0].value // "31,7 mil"
  */
 export const ucBigNumberCells = (uc: UcUnidade): ProtoStatCell[] => {
   const caption = ucLegenda(uc, String(UC_CNUC_EDICAO));

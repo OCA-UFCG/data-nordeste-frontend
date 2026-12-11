@@ -22,7 +22,7 @@ const PANEL = {
 describe("cards das Unidades de Conservação", () => {
   it("formata hectares como o Figma", () => {
     expect(formatHectares(2633545.61)).toBe("2,63 Mi");
-    expect(formatHectares(823830)).toBe("823,83 Mil");
+    expect(formatHectares(823830)).toBe("823,83 mil");
   });
 
   it("números de destaque por extenso com lugar e ano", () => {

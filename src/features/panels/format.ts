@@ -1,9 +1,13 @@
 import { dropFloatNoise } from "@/features/panels/floatNoise";
 
+// IMPORTANT: a convenção de todos os painéis, pedida pela equipe de conteúdo
+// (11/12/2026): "mil" em minúsculas, "Mi", "Bi" e "Tri" com inicial
+// maiúscula ("R$ 15 mil", "R$ 15 Mi"). O Power BI só não fazia assim no big
+// number por limitação dele. Todo número compacto dos painéis sai daqui.
 const SCALES = [
-  { limit: 1e12, suffix: "tri" },
-  { limit: 1e9, suffix: "bi" },
-  { limit: 1e6, suffix: "mi" },
+  { limit: 1e12, suffix: "Tri" },
+  { limit: 1e9, suffix: "Bi" },
+  { limit: 1e6, suffix: "Mi" },
   { limit: 1e3, suffix: "mil" },
 ] as const;
 
@@ -30,7 +34,7 @@ const decimal = (digits: number): Intl.NumberFormat => {
 };
 
 // `reference` fixa a escala: com o máximo da série, todos os rótulos saem na
-// mesma unidade ("R$ 0,52 tri" ... "R$ 1,51 tri", como no Power BI do PIB).
+// mesma unidade ("R$ 0,52 Tri" ... "R$ 1,51 Tri", como no Power BI do PIB).
 export const formatNumberCompact = (
   value: number,
   digits = 2,
@@ -51,15 +55,15 @@ export const formatReaisCompact = (
 
 // Singular de 1 a menos de 2 ("R$ 1,31 bilhão"), plural a partir de 2.
 const SCALE_WORDS: Record<string, [string, string]> = {
-  tri: ["trilhão", "trilhões"],
-  bi: ["bilhão", "bilhões"],
-  mi: ["milhão", "milhões"],
+  Tri: ["trilhão", "trilhões"],
+  Bi: ["bilhão", "bilhões"],
+  Mi: ["milhão", "milhões"],
   mil: ["mil", "mil"],
 };
 
 /**
  * Reais com a escala por extenso, como pedem os textos do "Veja análise"
- * (o "mi" dos cards não serve em uma frase). Abaixo de mil, o número inteiro.
+ * (o "Mi" dos cards não serve em uma frase). Abaixo de mil, o número inteiro.
  *
  * @example formatReaisExtenso(1_530_000) // "R$ 1,53 milhão"
  */
@@ -83,12 +87,6 @@ export const formatEscala = (
   digits = 2,
 ): string => formatNumberCompact(value, digits, reference).replace(/ .*$/, "");
 
-// Unidade com inicial maiúscula, como nos rótulos do Power BI ("R$ 1,51 Tri").
-export const capitalizeScale = (text: string): string =>
-  text.replace(/ (tri|bi|mi|mil)$/, (match) =>
-    match.replace(/ (\w)/, (_, letter: string) => ` ${letter.toUpperCase()}`),
-  );
-
 export const formatNumber = (value: number, digits = 0): string =>
   decimal(digits).format(value);
 
@@ -102,7 +100,7 @@ export const formatReais = (value: number): string =>
 export const formatPercent = (value: number, digits = 1): string =>
   `${decimal(digits).format(value)}%`;
 
-// Eixo: sem casas quando o valor é redondo na escala ("2 mi"), uma quando não.
+// Eixo: sem casas quando o valor é redondo na escala ("2 Mi"), uma quando não.
 export const formatNumberAxis = (value: number): string => {
   const scale = SCALES.find(({ limit }) => Math.abs(value) >= limit);
   const isWhole = !scale || Number.isInteger(value / scale.limit);
@@ -115,9 +113,9 @@ export const formatReaisAxis = (value: number): string =>
 
 /**
  * Rótulo compacto com as casas que o passo pede na escala do valor: ticks a
- * cada 200 mil saem "1,6 mi" e "1,8 mi", nunca dois "2 mi" (revisão da PR #400).
+ * cada 200 mil saem "1,6 Mi" e "1,8 Mi", nunca dois "2 Mi" (revisão da PR #400).
  *
- * @example formatNumberForStep(1_800_000, 200_000) // "1,8 mi"
+ * @example formatNumberForStep(1_800_000, 200_000) // "1,8 Mi"
  */
 export const formatNumberForStep = (value: number, step: number): string => {
   const scale = SCALES.find(({ limit }) => Math.abs(value) >= limit);

@@ -16,7 +16,7 @@ const renderEvolucao = () =>
       valueLabel="Cisternas"
       formatValue={(value) => value.toLocaleString("pt-BR")}
       formatTick={(value) => String(value)}
-      formatLabel={() => "1,16 mi"}
+      formatLabel={() => "1,16 Mi"}
       showValues
       height={220}
     />,
@@ -28,7 +28,7 @@ describe("ProtoColumnChart value labels", () => {
 
     renderEvolucao();
 
-    expect(screen.getByText("1,16 mi")).toBeInTheDocument();
+    expect(screen.getByText("1,16 Mi")).toBeInTheDocument();
     expect(screen.queryByText("1.160.120")).toBeNull();
   });
 

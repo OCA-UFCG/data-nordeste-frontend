@@ -186,7 +186,7 @@ describe("CisternasDashboard", () => {
     renderPanel();
 
     expect(screen.getByText("1,16")).toBeInTheDocument();
-    expect(screen.getAllByText(/\d mi$/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\d Mi$/).length).toBeGreaterThan(0);
     expect(
       screen.getByText("Valores sobre as colunas em milhões de cisternas."),
     ).toBeInTheDocument();

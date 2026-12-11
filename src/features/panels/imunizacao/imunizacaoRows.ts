@@ -13,7 +13,7 @@ export const IMUNIZACAO_YEARS: YearRange = { first: 2023, last: 2025 };
 
 // IMPORTANT: em 2023 o banco não tem a Influenza (todo o público "Multifaixa
 // etária") nem a Hepatite B ≤ 1 e ≤ 2 dias: o total do Nordeste cai para 9,5
-// mi de doses contra 16,6 mi em 2025 por ter menos vacinas na conta, não por
+// Mi de doses contra 16,6 Mi em 2025 por ter menos vacinas na conta, não por
 // vacinar menos (conferido no gamma em 01/12/2026). Os nomes são os do banco.
 const VACINAS_AUSENTES: Readonly<Record<number, readonly string[]>> = {
   2023: ["Influenza", "Hepatite B (<= 1 dia)", "Hepatite B (<= 2 dias)"],

@@ -19,7 +19,6 @@ import {
   type ProtoDonutSlice,
 } from "@/components/ProtoPanel/ProtoDonutChart";
 import {
-  capitalizeScale,
   formatNumber,
   formatNumberCompact,
   formatPercent,
@@ -45,11 +44,9 @@ const formatShare = (share: number) => formatPercent(share, 2);
 
 // "34,5 Mi" no furo, como no Figma. Abaixo de mil, o número inteiro.
 const formatCentro = (niveis: NivelTotal[]) =>
-  capitalizeScale(
-    formatNumberCompact(
-      niveis.reduce((sum, { total }) => sum + total, 0),
-      1,
-    ),
+  formatNumberCompact(
+    niveis.reduce((sum, { total }) => sum + total, 0),
+    1,
   );
 
 /**

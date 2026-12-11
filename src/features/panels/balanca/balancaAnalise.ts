@@ -4,7 +4,7 @@ import {
   saldoComercial,
 } from "@/features/panels/balanca/balancaPanel";
 import { mesParcial } from "@/features/panels/balanca/balancaPeriodos";
-import { capitalizeScale, formatNumberCompact } from "@/features/panels/format";
+import { formatNumberCompact } from "@/features/panels/format";
 import type { PanelAnalysis } from "@/features/panels/panelAnalysis";
 import { MESES } from "@/features/panels/periodoMensal";
 
@@ -23,7 +23,7 @@ type BalancaAnaliseInput = {
  * @example formatUsd(-2_497_000_000) // "US$ −2,50 Bi"
  */
 export const formatUsd = (value: number): string =>
-  `US$ ${capitalizeScale(formatNumberCompact(value, 2)).replace(/^-/, "−")}`;
+  `US$ ${formatNumberCompact(value, 2).replace(/^-/, "−")}`;
 
 // INTENTIONAL: o modelo do time de dados (04/12/2026) foi escrito para um
 // município ("$desc_municipio ($sg_uf_mun) registrou"). Em recortes maiores,

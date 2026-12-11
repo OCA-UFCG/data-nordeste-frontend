@@ -77,7 +77,7 @@ describe("ProtoColumnChart", () => {
         groups={[{ label: "2022", values: [6.1] }]}
         series={[SERIES[0]]}
         valueLabel="Pessoas"
-        formatValue={(value) => `${value} mi`}
+        formatValue={(value) => `${value} Mi`}
         formatTick={format}
         showValues
         height={220}
@@ -85,7 +85,7 @@ describe("ProtoColumnChart", () => {
     );
 
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByText("6.1 mi")).toBeInTheDocument();
+    expect(screen.getByText("6.1 Mi")).toBeInTheDocument();
   });
 
   it("paints each column in its group color and names the class in the tooltip", () => {

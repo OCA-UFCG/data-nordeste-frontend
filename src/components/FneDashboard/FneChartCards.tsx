@@ -64,7 +64,7 @@ const PORTE_COLORS: Record<string, string> = {
 };
 
 // Espaço do número ao lado da barra, também no card estreito (meia largura
-// e celular): "R$ 31,90 bi" é mais largo que "1,3 mi".
+// e celular): "R$ 31,90 Bi" é mais largo que "1,3 Mi".
 const VALUE_ROOM: Record<FneVisao, HBarValueRoom> = {
   quantidade: { wide: 64, narrow: 64 },
   valor: { wide: 84, narrow: 84 },

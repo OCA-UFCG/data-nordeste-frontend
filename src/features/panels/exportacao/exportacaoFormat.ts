@@ -1,5 +1,4 @@
 import {
-  capitalizeScale,
   formatNumber,
   formatNumberAxis,
   formatNumberCompact,
@@ -12,7 +11,7 @@ import {
  * @example formatDolares(2_826_480_653) // "$2,83 Bi"
  */
 export const formatDolares = (value: number, reference = value): string =>
-  `$${capitalizeScale(formatNumberCompact(value, 2, reference))}`;
+  `$${formatNumberCompact(value, 2, reference)}`;
 
 /**
  * Valor FOB por extenso, em dólares inteiros, como no exemplo do modelo do
@@ -29,18 +28,16 @@ export const formatUsdExtenso = (value: number): string =>
  * @example formatQuilos(3_850_275_751) // "3,85 Bi"
  */
 export const formatQuilos = (value: number): string =>
-  capitalizeScale(formatNumberCompact(value, 2));
+  formatNumberCompact(value, 2);
 
 /**
  * Valor médio em US$/kg: abaixo de mil, com duas casas ("875,40"); acima,
- * compacto ("117,55 Mil"), como no Figma.
+ * compacto ("117,55 mil"), como no Figma.
  *
- * @example formatValorMedio(117_551.24) // "117,55 Mil"
+ * @example formatValorMedio(117_551.24) // "117,55 mil"
  */
 export const formatValorMedio = (value: number): string =>
-  value < 1000
-    ? formatNumber(value, 2)
-    : capitalizeScale(formatNumberCompact(value, 2));
+  value < 1000 ? formatNumber(value, 2) : formatNumberCompact(value, 2);
 
 /**
  * Tick do eixo em dólares: sem casas quando redondo na escala ("$2 Bi").
@@ -48,7 +45,7 @@ export const formatValorMedio = (value: number): string =>
  * @example formatDolaresAxis(1_500_000_000) // "$1,5 Bi"
  */
 export const formatDolaresAxis = (value: number): string =>
-  `$${capitalizeScale(formatNumberAxis(value))}`;
+  `$${formatNumberAxis(value)}`;
 
 /**
  * Nome da escala do maior valor ("bilhões"), para a nota da série mensal.

@@ -13,11 +13,7 @@ import {
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
 import type { ColumnGroup } from "@/features/panels/columnChart";
-import {
-  capitalizeScale,
-  formatNumber,
-  formatNumberAxis,
-} from "@/features/panels/format";
+import { formatNumber, formatNumberAxis } from "@/features/panels/format";
 import type { DosesPublico } from "@/features/panels/imunizacao/imunizacaoPanel";
 
 const TITLE = IMUNIZACAO_CARD_TITLES.publicos;
@@ -74,7 +70,7 @@ export const ImunizacaoPublicosCard = ({
         series={SERIES}
         valueLabel="Total"
         formatValue={(value) => formatNumber(value)}
-        formatTick={(value) => capitalizeScale(formatNumberAxis(value))}
+        formatTick={(value) => formatNumberAxis(value)}
         height={260}
         svgRef={chart.ref}
       />

@@ -50,7 +50,7 @@ const ChangeLine = ({ change }: { change: CardChange | null }) => {
  * cada card, todos ganham a mesma fonte: a maior em que esse valor cabe (os
  * cards da linha têm a mesma largura, e a fonte é relativa a ela).
  *
- * @example longestValue(["R$ 1,24 Tri", "R$ 21,56 Mil"]) // "R$ 21,56 Mil"
+ * @example longestValue(["R$ 1,24 Tri", "R$ 21,56 mil"]) // "R$ 21,56 mil"
  */
 const longestValue = (values: string[]): string =>
   values.reduce(

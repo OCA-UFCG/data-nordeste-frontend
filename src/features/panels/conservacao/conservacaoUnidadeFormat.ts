@@ -1,8 +1,4 @@
-import {
-  capitalizeScale,
-  formatNumber,
-  formatNumberCompact,
-} from "@/features/panels/format";
+import { formatNumber, formatNumberCompact } from "@/features/panels/format";
 import type { HBarRow, HBarSize } from "@/features/panels/hbarChart";
 import type { UcUnidade } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
@@ -13,14 +9,14 @@ export const UC_POPULACAO_COR = "#1f290a";
 export const UC_POPULACAO_TAMANHO: HBarSize = { row: 92, bar: 76 };
 
 /**
- * Área da UC no big number: compacta a partir de mil hectares ("31,7 Mil");
+ * Área da UC no big number: compacta a partir de mil hectares ("31,7 mil");
  * abaixo disso, com uma casa, para uma RPPN de 0,5 ha não virar "1" nem "0".
  *
- * @example formatUcArea(31661.75) // "31,7 Mil"
+ * @example formatUcArea(31661.75) // "31,7 mil"
  */
 export const formatUcArea = (hectares: number): string =>
   hectares >= 1000
-    ? capitalizeScale(formatNumberCompact(hectares, 1))
+    ? formatNumberCompact(hectares, 1)
     : formatNumber(hectares, 1);
 
 /**

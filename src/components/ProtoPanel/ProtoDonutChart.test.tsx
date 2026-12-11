@@ -34,7 +34,7 @@ const renderLateral = () =>
       variant="center"
       label="Cisternas por uso"
       slices={USO_SLICES}
-      centerValue="1,3 mi"
+      centerValue="1,3 Mi"
       centerCaption="cisternas"
       valueLabel="Cisternas"
       formatValue={(value) => value.toLocaleString("pt-BR")}

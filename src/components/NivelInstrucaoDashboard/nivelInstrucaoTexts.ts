@@ -128,8 +128,8 @@ export const NIVEL_ETAPA_CARD_INFO = {
 } as const;
 
 // Card "Áreas de formação", só do Ensino Superior.
-// WARNING: as áreas não somam o superior completo (Nordeste 2022: 4,78 mi
-// contra 4,49 mi; conferido no gamma em 07/12/2026) por dois motivos: vêm de
+// WARNING: as áreas não somam o superior completo (Nordeste 2022: 4,78 Mi
+// contra 4,49 Mi; conferido no gamma em 07/12/2026) por dois motivos: vêm de
 // outra tabela do Censo (graduados por área, sem faixa etária) e a tabela de
 // origem tem linhas repetidas e diferentes por município e área (Campestre
 // (AL) 2022: "Saúde e bem-estar" em 6 linhas, uma de 19.110 para 316 adultos

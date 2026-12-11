@@ -4,13 +4,13 @@ import { buildStatImage } from "@/features/panels/statImage";
 describe("buildStatImage", () => {
   it("draws value, caption and the variation pill like the card", () => {
     const image = buildStatImage({
-      value: "54,6 mi",
+      value: "54,6 Mi",
       caption: "em 2022",
       pill: { text: "+3,2% desde 2010", direction: "up" },
     });
 
     expect(image.svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
-    expect(image.svg).toContain(">54,6 mi</text>");
+    expect(image.svg).toContain(">54,6 Mi</text>");
     expect(image.svg).toContain(">em 2022</text>");
     expect(image.svg).toContain(">+3,2% desde 2010</text>");
     expect(image.svg).toContain('fill="#e3f7ea"');

@@ -128,7 +128,7 @@ const yearShown = (index: number, xs: number[], selectedIndex: number) => {
   );
 };
 
-// PIB total em bilhões, como pede a equipe de conteúdo; abaixo de R$ 1 bi
+// PIB total em bilhões, como pede a equipe de conteúdo; abaixo de R$ 1 Bi
 // (municípios pequenos) a unidade desce, senão o eixo sairia todo em "0,0x".
 const PIB_MAX_UNIT = 1e9;
 
@@ -137,7 +137,7 @@ const pickValue = (key: PibLineKey) => (point: PibYearPoint) =>
 
 /**
  * Unidade do eixo de cada série: o PIB em bilhões (ou menos, se a série
- * não chega a R$ 1 bi) e o per capita sempre em R$ mil.
+ * não chega a R$ 1 Bi) e o per capita sempre em R$ mil.
  *
  * @example pibLineUnits(serie).pib // { divisor: 1e9, label: "bilhões" }
  */

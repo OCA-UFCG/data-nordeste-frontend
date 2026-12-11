@@ -2,7 +2,7 @@ import type { QgisClass } from "@/features/panelMap/geodataTypes";
 import type { FneVisao } from "@/features/panels/fne/fneFilters";
 
 // Teto da faixa de cima, acima de qualquer município: o maior é Fortaleza,
-// com 49.503 contratações e R$ 1,13 bi em 2025 (conferido no gamma, 07/12/2026).
+// com 49.503 contratações e R$ 1,13 Bi em 2025 (conferido no gamma, 07/12/2026).
 const TETO = 1e13;
 
 // Cores das faixas no Figma e nos qgz do time de dados (`23QntContrat.qgz`,
@@ -33,8 +33,8 @@ const faixas = (limits: number[], labels: string[]): readonly QgisClass[] => [
 /**
  * Classes do mapa por município, uma lista por aba. Semântica do QGIS: a 1ª
  * fechada nos dois lados ([0, 0]), as outras abertas embaixo ((0, 300]...).
- * Os rótulos são os do Figma, salvo "Até R$ 5 mi": o Figma diz "R$ 1 a 5 mi",
- * mas 82 municípios ficaram abaixo de R$ 1 mi em 2025.
+ * Os rótulos são os do Figma, salvo "Até R$ 5 Mi": o Figma diz "R$ 1 a 5 Mi",
+ * mas 82 municípios ficaram abaixo de R$ 1 Mi em 2025.
  *
  * @example FNE_MAP_CLASSES.quantidade[1].label // "1 a 300"
  */
@@ -46,11 +46,11 @@ export const FNE_MAP_CLASSES: Record<FneVisao, readonly QgisClass[]> = {
   valor: faixas(
     [0, 5e6, 5e7, 2e8, 3.5e8],
     [
-      "Até R$ 5 mi",
-      "R$ 5 a 50 mi",
-      "R$ 50 a 200 mi",
-      "R$ 200 a 350 mi",
-      "Mais de R$ 350 mi",
+      "Até R$ 5 Mi",
+      "R$ 5 a 50 Mi",
+      "R$ 50 a 200 Mi",
+      "R$ 200 a 350 Mi",
+      "Mais de R$ 350 Mi",
     ],
   ),
 };

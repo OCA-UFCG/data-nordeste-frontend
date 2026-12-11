@@ -23,7 +23,6 @@ import {
   type EsgotamentoPanelData,
 } from "@/features/panels/esgotamento/esgotamentoPanel";
 import {
-  capitalizeScale,
   formatNumberCompact,
   formatPercent,
   formatPessoas,
@@ -41,8 +40,7 @@ const formatShare = (share: number) => formatPercent(share, 2);
 
 // "18,8 Mi" no furo, como no destino do lixo (o Figma escreve "19 Mi"; a casa
 // decimal distingue recortes próximos, "1,8 Mi" em vez de "2 Mi").
-const formatCentro = (total: number) =>
-  capitalizeScale(formatNumberCompact(total, 1));
+const formatCentro = (total: number) => formatNumberCompact(total, 1);
 
 /**
  * Fatias da rosca na ordem da legenda do Figma. Categoria sem domicílio no

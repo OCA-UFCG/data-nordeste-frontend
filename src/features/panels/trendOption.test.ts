@@ -34,11 +34,11 @@ const trendLabels = (width: number, selectedIndex = 2): string[] => {
 
 describe("buildTrendOption", () => {
   it("labels only the ends and the selected year on wide screens", () => {
-    expect(trendLabels(900)).toEqual(["R$ 1,24 tri", "", "R$ 1,51 tri"]);
+    expect(trendLabels(900)).toEqual(["R$ 1,24 Tri", "", "R$ 1,51 Tri"]);
     expect(trendLabels(900, 1)).toEqual([
-      "R$ 1,24 tri",
-      "R$ 1,39 tri",
-      "R$ 1,51 tri",
+      "R$ 1,24 Tri",
+      "R$ 1,39 Tri",
+      "R$ 1,51 Tri",
     ]);
   });
 
@@ -58,7 +58,7 @@ describe("buildTrendOption", () => {
     };
     const html = option.tooltip.formatter([{ dataIndex: 1 }]);
 
-    expect(html).toContain("R$ 1,39 tri");
+    expect(html).toContain("R$ 1,39 Tri");
     expect(html).toContain("+11,7% em relação a 2021");
     expect(option.tooltip.formatter([{ dataIndex: 0 }])).not.toContain(
       "em relação",
