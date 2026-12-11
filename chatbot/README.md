@@ -104,7 +104,7 @@ cita cada uma como `INC-n` no lugar onde a contorna.
 | Ferramenta | O que faz |
 |---|---|
 | `buscar_territorio` | Acha município, estado, região ou recorte pelo nome, sem acento, com UF no fim ("Patos - PB"), grafias alternativas (Assú/Açu) e erro de digitação; devolve todos os homônimos. |
-| `consultar_sql` | SELECT no tabelão (até 200 linhas, 10 s). Com `grafico`, a página desenha série, ranking ou mapa, e a saída traz um "Resumo calculado". Avisos vão junto do resultado: id de indicador errado, recorte sem filtro (que dobraria a soma), indicador só municipal, ano em curso, cobertura acima de 100%, mistura de municípios com recortes. |
+| `consultar_sql` | SELECT no tabelão (até 200 linhas, 10 s). Com `grafico`, a página desenha série, ranking ou mapa, e a saída traz um "Resumo calculado"; tabela larga (um lugar por linha, vários indicadores) traz o maior e o menor de cada coluna. Avisos vão junto do resultado: id de indicador errado, recorte sem filtro (que dobraria a soma), indicador só municipal, ano em curso, ano mais antigo que o último disponível, cobertura acima de 100%, mistura de municípios com recortes. |
 | `detalhar_indicador` | Ficha completa do indicador, com as categorias (público-alvo e meta de cada vacina). |
 | `conteudo_do_portal` | Busca nos painéis, boletins, data stories e datasets do portal. É o que responde os temas que o tabelão não tem (comex, CAGED, FNE...), apontando o painel. |
 
@@ -162,14 +162,17 @@ a avaliação.
 
 Variáveis: `DATANE_CHAT_PORTA`, `DATANE_CHAT_MOTOR` (`claude` ou `api`),
 `DATANE_CHAT_MODELOS`, `DATANE_CHAT_ESFORCO`, `DATANE_CHAT_CONFERIR=0`,
-`DATANE_CHAT_REVISAR=0`.
+`DATANE_CHAT_REVISAR=0`, `DATANE_AQUECER_MIN` (de quanto em quanto tempo o servidor relê o tabelão para mantê-lo no cache de disco; padrão 30, 0 desliga: no gamma, com o arquivo fora do cache, uma consulta levou 61 s em vez de 46 ms).
 
 ### Modo equipe (gamma)
 
 Com `DATANE_CHAT_SENHA`, a página pede a senha compartilhada antes de abrir
 (`src/chat/equipe.ts`). Quem acerta recebe um cookie assinado de 30 dias com
 um id aleatório do navegador: cada pessoa vê só as próprias conversas, e o id
-fica gravado na linha `inicio` (sem nome nem e-mail). Trocar a senha desloga
+fica gravado na linha `inicio`. A mesma tela pede "Seu nome (opcional)": o que
+a pessoa digitar vai no cookie e na linha `inicio` (campo `nome`), sem
+conferência, só para saber quem perguntou; quem já tinha entrado antes disso
+continua sem nome até entrar de novo. Trocar a senha desloga
 todos. Trinta senhas erradas no mesmo minuto, somadas de todos, fecham a
 tela de senha até o minuto passar; quem já entrou não é afetado. A conta é
 global de propósito: no gamma, o proxy da frente não repassa o IP de quem
@@ -216,7 +219,10 @@ só o Haiku. O nginx de entrada encaminha
   só para leitura) e as conversas em `/home/ubuntu/datane-chat/conversas`.
 - **Atualizar o tabelão:** gerar e conferir aqui (`npm run tabelao`,
   `npm run conferir`), copiar `dados/` para a VM com `rsync` e reiniciar o
-  contêiner (`sudo docker restart datane-chat-gamma`).
+  contêiner (`sudo docker restart datane-chat-gamma`). Os valores saem
+  arredondados para 9 casas (`src/tabelao/residuo.ts`): sem isso, 100% da área
+  em seca aparecia como 100,00000000000001 e `valor = 100` não achava. Um
+  tabelão antigo se corrige sem regerar com `npx tsx src/tabelao/residuo.ts`.
 - **Gasto:** os limites do modo equipe (100 perguntas por pessoa por dia, US$ 5
   por dia, US$ 50 por mês) valem para este contêiner. O limite da conta no
   Console da Anthropic vale para a chave toda.
