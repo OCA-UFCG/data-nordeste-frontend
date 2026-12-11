@@ -9,10 +9,11 @@ const RECORTE = ["area", "uf", "mun", "ano"] as const;
 
 // De quais filtros o dado de cada card depende (as consultas de
 // `loadQuilombolaPanel`). Como no PIB, o mapa usa os municípios da área
-// inteira e ignora Estado e Município.
+// inteira e ignora Estado e Município. O "Ranking municipal" ignora o
+// Município (feedback de 10/12/2026): escolher um município não o esmaece.
 const QUILOMBOLA_CARD_DEPENDENCIES = {
   bigNumber: RECORTE,
-  municipios: RECORTE,
+  municipios: ["area", "uf", "ano"],
   map: ["area", "ano"],
   sexo: RECORTE,
   piramide: RECORTE,

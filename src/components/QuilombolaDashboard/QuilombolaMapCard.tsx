@@ -47,7 +47,7 @@ const useQuilombolaMapProps = (
     deepest: "municipio",
     formatValue: formatShare,
     valueLabel: QUILOMBOLA_SHARE_LABEL,
-    label: `Mapa da ${TITLE.toLowerCase()}`,
+    label: `Mapa do ${TITLE.toLowerCase()}`,
     values,
     stateValues,
     classes: QUILOMBOLA_MAP_CLASSES,
@@ -55,7 +55,7 @@ const useQuilombolaMapProps = (
 };
 
 /**
- * Card "Porcentagem sobre a população geral": cada município na cor da
+ * Card "Percentual da população quilombola": cada município na cor da
  * classe do seu percentual de pessoas quilombolas. Aproximar ou clicar no
  * mapa troca Estado e Município no filtro do painel, pelo mesmo caminho da
  * barra.

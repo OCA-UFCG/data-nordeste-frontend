@@ -141,6 +141,41 @@ describe("QuilombolaDashboard", () => {
     expect(screen.getByText("84,52%")).toBeInTheDocument();
   });
 
+  // Feedback dos painéis (10/12/2026): o "Ranking municipal" lista todos os
+  // municípios (antes cortava em 14) e ignora o Município do filtro; o de
+  // percentual continua seguindo o Município.
+  it("ranks every municipality, whatever the chosen municipality", () => {
+    const ranking = Array.from({ length: 20 }, (_, index) => ({
+      ...SALVADOR,
+      cdMun: `29000${index}`,
+      nome: `Município ${index + 1} (BA)`,
+      populacao: 1000 - index,
+    }));
+
+    renderPanel({
+      ...PANEL,
+      filters: { ...PANEL.filters, uf: ["BA"], mun: ["290000"] },
+      ranking,
+    });
+
+    const list = screen.getByRole("region", { name: /^Ranking municipal em/ });
+
+    expect(list.textContent).toContain("Município 20 (BA)");
+    expect(list.getAttribute("aria-label")).not.toContain("Município 1 (BA)");
+    expect(
+      screen.getByRole("region", {
+        name: /^Percentual da população quilombola por município/,
+      }).textContent,
+    ).not.toContain("Município 2 (BA)");
+  });
+
+  it("names the quilombola share in the map tooltip and keeps the new legend", () => {
+    renderPanel();
+
+    expect(lastMap().valueLabel).toBe("Percentual da população quilombola");
+    expect(lastMap().classes?.at(-1)?.label).toBe("> 50%");
+  });
+
   it("puts the people living in a quilombola territory in the donut", () => {
     renderPanel();
 

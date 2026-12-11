@@ -89,7 +89,11 @@ export const QuilombolaGrids = ({
           <QuilombolaBigNumber {...card} state={states.bigNumber} />
         </Slot>
         <Slot className="[grid-area:mun] max-[1000px]:order-2">
-          <QuilombolaMunicipiosCard {...card} state={states.municipios} />
+          <QuilombolaMunicipiosCard
+            data={props.data}
+            onRetry={props.onRetry}
+            state={states.municipios}
+          />
         </Slot>
         <Slot className="[grid-area:map] max-[1000px]:order-3">
           <MapCard {...props} states={states} />

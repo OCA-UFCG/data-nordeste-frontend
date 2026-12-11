@@ -13,7 +13,8 @@ import { ProtoCover } from "@/components/ProtoPanel/ProtoCover";
 import { ProtoSaibaMais } from "@/components/ProtoPanel/ProtoSaibaMais";
 
 /**
- * Capa e "Saiba mais" da página da população quilombola em volta do
+ * Capa e "Saiba mais" (sempre aberto, sem "Ler mais": feedback dos painéis,
+ * 10/12/2026) da página da população quilombola em volta do
  * painel. A página e o `loading.tsx` usam a mesma moldura, como no PIB.
  *
  * @example <QuilombolaPageFrame macroTheme="Demografia" lead={QUILOMBOLA_LEAD}><QuilombolaDashboard … /></QuilombolaPageFrame>
@@ -44,6 +45,7 @@ export const QuilombolaPageFrame = ({
       title={QUILOMBOLA_SAIBA_MAIS_TITLE}
       summary={QUILOMBOLA_SAIBA_MAIS_SUMMARY}
       paragraphs={[...QUILOMBOLA_SAIBA_MAIS_PARAGRAPHS]}
+      alwaysOpen
       themeHref={getMacroThemeHref(macroTheme)}
     />
   </>
