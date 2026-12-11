@@ -21,8 +21,8 @@ import {
 
 const BRAND: ProtoFilterBarBrand = { icon: "idh", title: "IDH" };
 
-// `.fb .fb-in>.fl`: Estado e Ano dividem a barra; até 900 px o botão aperta a
-// folga da seta.
+// `.fb .fb-in>.fl`: Ano e Estado dividem a barra (Ano primeiro); até 900 px o
+// botão aperta a folga da seta.
 const BAR_FIELD_CLASS = "max-w-none min-w-0 max-[900px]:[&>div>svg]:right-2";
 const BAR_TRIGGER_CLASS = "max-[900px]:px-2.5";
 
@@ -65,17 +65,6 @@ const FilterFields = ({
   return (
     <>
       <MultiSelectCombobox
-        id={`${id}-uf`}
-        label="Estado"
-        plural="estados"
-        single
-        required
-        values={[selection.uf ?? IDH_DEFAULT_UF]}
-        options={ufs.map((uf) => ({ value: uf.sigla, label: uf.nome }))}
-        onChange={([uf]) => onChange({ ...selection, uf })}
-        {...look}
-      />
-      <MultiSelectCombobox
         id={`${id}-ano`}
         label="Ano"
         plural="anos"
@@ -87,6 +76,17 @@ const FilterFields = ({
           label: String(year),
         }))}
         onChange={([ano]) => onChange({ ...selection, ano: Number(ano) })}
+        {...look}
+      />
+      <MultiSelectCombobox
+        id={`${id}-uf`}
+        label="Estado"
+        plural="estados"
+        single
+        required
+        values={[selection.uf ?? IDH_DEFAULT_UF]}
+        options={ufs.map((uf) => ({ value: uf.sigla, label: uf.nome }))}
+        onChange={([uf]) => onChange({ ...selection, uf })}
         {...look}
       />
     </>

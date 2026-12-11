@@ -89,7 +89,7 @@ describe("IdhMapCard poster download", () => {
     });
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Mais opções: IDH por estado",
+        name: "Mais opções: IDH",
       }),
     );
     fireEvent.click(

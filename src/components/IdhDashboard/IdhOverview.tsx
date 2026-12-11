@@ -3,8 +3,10 @@
 import { IdhBigNumbers } from "@/components/IdhDashboard/IdhBigNumbers";
 import { IdhLineChart } from "@/components/IdhDashboard/IdhLineChart";
 import { IdhMapCard } from "@/components/IdhDashboard/IdhMapCard";
-import { IDH_CARD_INFO } from "@/components/IdhDashboard/idhCardTexts";
-import { IDH_SERIE_INFO } from "@/components/IdhDashboard/idhIndicatorInfo";
+import {
+  IDH_RANKING_INFO,
+  IDH_SERIE_INFO,
+} from "@/components/IdhDashboard/idhIndicatorInfo";
 import { IdhRankingBars } from "@/components/IdhDashboard/IdhRanking";
 import {
   ProtoCard,
@@ -43,7 +45,7 @@ type OverviewProps = Omit<CardProps, "state"> & {
 
 const EVOLUTION_TITLE =
   "Dinâmica anual do IDH e do IDH ajustado à desigualdade";
-const RANKING_TITLE = "Ranking do IDH por estado";
+const RANKING_TITLE = "Ranking estadual do IDH";
 
 const EvolutionCard = ({
   data,
@@ -93,7 +95,7 @@ const RankingCard = ({
     bodyClassName="flex flex-col"
     actions={
       <>
-        <ProtoCardInfo title={RANKING_TITLE} text={IDH_CARD_INFO.ranking} />
+        <ProtoCardInfo title={RANKING_TITLE} text={IDH_RANKING_INFO} />
         <ProtoCardMenu title={RANKING_TITLE} />
       </>
     }

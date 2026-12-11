@@ -10,4 +10,5 @@ export const IDH_LEAD =
 export const IDH_MACROTHEME = "Desenvolvimento Social";
 
 // Fonte da imagem baixada; na página, ela fica só na seção "Fonte dos dados".
-export const IDH_CARD_SOURCE = "Fonte: PNAD/IBGE · Data Nordeste";
+export const IDH_CARD_SOURCE =
+  "Fonte: Programa das Nações Unidas para o Desenvolvimento (PNUD), Instituto de Pesquisa Econômica Aplicada (Ipea) e Fundação João Pinheiro (FJP) · Data Nordeste";
