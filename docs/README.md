@@ -528,8 +528,9 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   on top. The filter is `classHighlightFilter` / `chipHighlightFilter`
   (`src/features/panelMap/classHighlight.ts`), built from the same
   `classCondition` as the colours: first class that matches wins, so a class
-  excludes the earlier ones (the overlapping demografia ranges), the inverted
-  "Médio" matches nothing, and "Sem dado" is "no number or no class", as in
+  excludes the earlier ones (the demografia ranges share their limits: 50 000
+  is Pequeno, 100 000 is Médio), a class with inverted limits would match
+  nothing, and "Sem dado" is "no number or no class", as in
   `countByClass`. In the aridez the raster stays as is: the chip greys out the
   municipalities with no area in that class (`classMembers`, class value →
   codes, from `aridezClassMembers` in `AridezMapCard`; `classMembersFilter`),
@@ -570,8 +571,10 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   `detailsOf` in `PanelMapTooltip.tsx`). Only the aridez sends them; without
   the prop the tooltip is name, value and rank, as before.
 - **The map does not correct data.** Values, classes and geometries are drawn
-  as delivered: the "Médio" population range with inverted limits, the
-  negative PIB lower limit and the rest show in the legend as they are. Only
+  as delivered: the negative PIB lower limit and the rest show in the legend
+  as they are. The "Médio" population range came with inverted limits (upper
+  10 000, legend "Médio (0)"). The data team fixed it in the `.qgz` on
+  11/12/2026, at the source and not here. Only
   two things are allowed: renaming properties and turning numeric text into a
   number to paint (`pop_2000`; what does not convert becomes `null`, "sem
   dado"). The Semiárido has no polygon in the Drive, so `areas.geojson` builds
@@ -864,8 +867,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   "· 0" is shown, see `withYear`/`NO_YEAR`).
 - Deliberate deviations from the prototype:
   - The map is the shared MapLibre `PanelMap` (indicator "demografia", the
-    `.qgz` classes as delivered, including the inverted "Médio" range in the
-    legend). Only the municipal map remains: the porte classes with the
+    `.qgz` classes as delivered: Pequeno ≤ 50 mil, Médio > 50 mil e ≤ 100 mil,
+    Grande > 100 mil; until 11/12/2026 the "Médio" range came inverted and the
+    legend showed 0 municipalities). Only the municipal map remains: the porte classes with the
     legend chips (`deepest: "municipio"`). The prototype's "Municípios |
     Estados" switch was removed on 24/11/2026 (user decision), together with
     the Estados view; `usePorteMapView` now only keeps the fullscreen state.

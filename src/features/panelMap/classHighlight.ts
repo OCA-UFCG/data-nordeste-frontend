@@ -51,7 +51,7 @@ function noDataFilter(
  * Feições que a classe `key` pinta no ano, com a semântica de
  * `classColorExpression` (1ª classe que casa; "nodata" = sem número ou sem
  * classe, como o "Sem dado" de `countByClass`). Classe invertida do `.qgz`
- * não casa nada, como na cor.
+ * (lower > upper) não casa nada, como na cor.
  * Ex.: `classHighlightFilter(classes, 2023, 0)` → os municípios da 1ª classe.
  */
 export function classHighlightFilter(
