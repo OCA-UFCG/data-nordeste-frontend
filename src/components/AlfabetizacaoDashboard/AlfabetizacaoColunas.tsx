@@ -1,4 +1,6 @@
 import { AlfabetizacaoLegenda } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoLegenda";
+import { colunaTip } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTips";
+import { AlfabetizacaoTooltipTarget } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoTooltipTarget";
 import {
   taxaAlfabetizacao,
   type AlfabetizacaoContagem,
@@ -21,31 +23,42 @@ const partes = (contagem: AlfabetizacaoContagem) => {
   return taxa === null
     ? null
     : [
-        { label: "Alfabetizados", value: taxa, color: COR.alfabetizados },
+        {
+          label: "Alfabetizados",
+          value: taxa,
+          color: COR.alfabetizados,
+          pessoas: contagem.alfabetizados,
+        },
         {
           label: "Não alfabetizados",
           value: Math.round(10 * (100 - taxa)) / 10,
           color: COR.naoAlfabetizados,
+          pessoas: contagem.naoAlfabetizados,
         },
       ];
 };
 
 // `.al-col` do protótipo: o valor em cima e a barra com altura proporcional à
-// do gráfico (`--al-ch`: 180 px; 150 px no celular).
+// do gráfico (`--al-ch`: 180 px; 150 px no celular). A dica mostra as pessoas
+// da coluna e a população de referência.
 const Coluna = ({
   grupo,
   label,
   value,
   color,
+  pessoas,
+  populacao,
 }: {
   grupo: string;
   label: string;
   value: number;
   color: string;
+  pessoas: number;
+  populacao: number;
 }) => (
-  <div
-    role="img"
-    aria-label={`${grupo}, ${label}: ${formatPercent(value)}`}
+  <AlfabetizacaoTooltipTarget
+    tip={colunaTip({ grupo, label, color, value, pessoas, populacao })}
+    label={`${grupo}, ${label}: ${formatPercent(value)}`}
     className="flex w-[72px] flex-col items-center gap-1 max-[700px]:w-12"
   >
     <b className="text-[12px] font-semibold tabular-nums max-[700px]:text-[11px]">
@@ -58,7 +71,7 @@ const Coluna = ({
         background: color,
       }}
     />
-  </div>
+  </AlfabetizacaoTooltipTarget>
 );
 
 // `.al-y`: 100%, 50% e 0% na altura do gráfico, com a linha no meio de cada rótulo.
@@ -94,7 +107,12 @@ const Grupo = ({
         <div className="flex min-h-[calc(var(--al-ch)+22px)] flex-1 items-end justify-center gap-3 border-b border-grey-300">
           {colunas ? (
             colunas.map((coluna) => (
-              <Coluna key={coluna.label} grupo={titulo} {...coluna} />
+              <Coluna
+                key={coluna.label}
+                grupo={titulo}
+                populacao={contagem.populacao}
+                {...coluna}
+              />
             ))
           ) : (
             <span className="self-center text-[12px] text-grey-800">

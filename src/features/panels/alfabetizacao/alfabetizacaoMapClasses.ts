@@ -8,15 +8,17 @@ import type { QgisClass } from "@/features/panelMap/geodataTypes";
  * O mapa recebe a taxa com duas casas, como o Drive: com a semântica do QGIS
  * (1ª classe fechada; as outras abertas embaixo e fechadas em cima), 64,90 cai
  * em "0,1% a 64,9%" e 64,94 na classe seguinte.
- * INTENTIONAL: "90% ou mais" no lugar do "Mais de 90%" do Figma, porque 90,0%
- * entra nessa classe. Município sem a população do painel fica "Sem dado".
+ * "> 90%" é o rótulo pedido no feedback dos painéis (12/2026), no lugar do
+ * "90% ou mais" de antes. WARNING: os limites continuam os do QGIS, então uma
+ * taxa entre 89,91% e 90,0% também cai nessa classe; o rótulo é o da equipe.
+ * Município sem a população do painel fica "Sem dados" (`mapNoDataLabel`).
  */
 const QUILOMBOLA_MAP_CLASSES: readonly QgisClass[] = [
   { lower: 0, upper: 0, label: "0%", color: "#FFD65A" },
   { lower: 0, upper: 64.9, label: "0,1% a 64,9%", color: "#F99C07" },
   { lower: 64.9, upper: 79.9, label: "65% a 79,9%", color: "#B75006" },
   { lower: 79.9, upper: 89.9, label: "80% a 89,9%", color: "#7A330D" },
-  { lower: 89.9, upper: 100, label: "90% ou mais", color: "#461902" },
+  { lower: 89.9, upper: 100, label: "> 90%", color: "#461902" },
 ];
 
 // IMPORTANT: os limites do QGIS do Drive, que o Power BI e o Figma indígenas

@@ -11,11 +11,12 @@ const pendingWith = (pending: TerritorialFilters) =>
   );
 
 describe("resolveAlfabetizacaoCardStates", () => {
-  it("keeps the map while a state is chosen", () => {
+  // Feedback dos painéis (12/2026): a taxa por estado não muda com o filtro.
+  it("keeps the map and the state rates while a state is chosen", () => {
     const states = pendingWith({ ...CURRENT, uf: ["PE"] });
 
     expect(states.map).toBe("ok");
-    expect(states.estados).toBe("stale");
+    expect(states.estados).toBe("ok");
     expect(states.bigNumbers).toBe("stale");
   });
 

@@ -20,6 +20,7 @@ import { PANEL_MAP_HINT } from "@/components/PanelMap/panelMapTexts";
 import { usePanelMapCard } from "@/components/PanelMap/usePanelMapCard";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import { ProtoMapFullscreen } from "@/components/ProtoPanel/ProtoMapFullscreen";
 import type { AlfabetizacaoPanelData } from "@/features/panels/alfabetizacao/alfabetizacaoPanel";
 import { formatPercent } from "@/features/panels/format";
@@ -70,6 +71,7 @@ const useAlfabetizacaoMapProps = (
   ...useMapValues(data),
   indicator: "valores",
   classes: texts.mapClasses,
+  noDataLabel: texts.mapNoDataLabel,
   deepest: "municipio",
   label: texts.mapLabel,
   formatValue: formatTaxa,
@@ -129,7 +131,7 @@ export const AlfabetizacaoMapCard = ({
       actions={
         <PanelMapCardActions
           title={TITLE}
-          info={texts.info.mapa}
+          info={protoInfoContent(texts.info.mapa)}
           imageSource={card.imageSource}
           engine={card.engine}
           poster={panelMapPosterInput(

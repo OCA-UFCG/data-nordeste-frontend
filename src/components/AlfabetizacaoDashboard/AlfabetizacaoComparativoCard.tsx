@@ -7,6 +7,7 @@ import { ALFABETIZACAO_CARD_TITLES } from "@/components/AlfabetizacaoDashboard/a
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 
 const TITLE = ALFABETIZACAO_CARD_TITLES.comparativo;
 
@@ -32,7 +33,10 @@ export const AlfabetizacaoComparativoCard = ({
     onRetry={onRetry}
     actions={
       <>
-        <ProtoCardInfo title={TITLE} text={texts.info.comparativo} />
+        <ProtoCardInfo
+          title={TITLE}
+          text={protoInfoContent(texts.info.comparativo)}
+        />
         <ProtoCardMenu title={TITLE} />
       </>
     }
