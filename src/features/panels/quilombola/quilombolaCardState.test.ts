@@ -26,4 +26,12 @@ describe("resolveQuilombolaCardStates", () => {
       true,
     );
   });
+
+  // O ranking municipal ignora o Município (feedback de 10/12/2026).
+  it("keeps the municipal ranking when only the municipality changes", () => {
+    const states = resolve({ ...CURRENT, mun: ["2100204"] });
+
+    expect(states.municipios).toBe("ok");
+    expect(states.percentual).toBe("stale");
+  });
 });

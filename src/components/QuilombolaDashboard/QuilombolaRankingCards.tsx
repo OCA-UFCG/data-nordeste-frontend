@@ -1,12 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
 import type { QuilombolaCardProps } from "@/components/QuilombolaDashboard/quilombolaCardProps";
 import {
   QUILOMBOLA_CARD_INFO,
   QUILOMBOLA_CARD_TITLES,
   QUILOMBOLA_PERCENTUAL_SUBTITLE,
   QUILOMBOLA_SHARE_LABEL,
-  QUILOMBOLA_VALUE_LABEL,
 } from "@/components/QuilombolaDashboard/quilombolaTexts";
 import { QUILOMBOLA_BAR_COLOR } from "@/components/QuilombolaDashboard/quilombolaTheme";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
@@ -16,16 +16,22 @@ import {
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoHBarChart } from "@/components/ProtoPanel/ProtoHBarChart";
+import { ProtoInfoParagraphs } from "@/components/ProtoPanel/ProtoInfoParagraphs";
+import { ProtoMunicipiosRankList } from "@/components/ProtoPanel/ProtoMunicipiosRankList";
 import { formatPercent, formatPessoas } from "@/features/panels/format";
 import type { QuilombolaMunicipio } from "@/features/panels/quilombola/quilombolaPanel";
 import {
+  quilombolaRankingMunicipal,
   topByPercentual,
-  topByPopulacao,
 } from "@/features/panels/quilombola/quilombolaRanking";
 import { withYear } from "@/features/panels/territorialFilters";
+import {
+  describeTerritorialPlace,
+  dropSelectedMunicipios,
+} from "@/features/panels/territorialPlace";
 
 // Nomes com a UF ("Vitória da Conquista (BA)", 25 letras): mais largos que o
-// padrão. O card de municípios fica na coluna de 360 px e usa sempre o estreito.
+// padrão.
 const LABEL_WIDTH = { wide: 180, narrow: 168 } as const;
 
 const formatShare = (value: number) => formatPercent(value, 2);
@@ -41,50 +47,62 @@ const barRows = (
   }));
 
 /**
- * Card "População por município" (`c-mun` do protótipo): os municípios com
- * mais pessoas quilombolas no recorte.
+ * Card "Ranking municipal" (antes "População por município", `c-mun` do
+ * protótipo): todos os municípios com pessoas quilombolas da Área e do
+ * Estado, do maior para o menor, com rolagem dentro do card. Como o do
+ * perfil, ignora o Município do filtro e não o nomeia no subtítulo (feedback
+ * dos painéis, 10/12/2026). A lista é HTML, então o menu não baixa imagem.
  *
- * @example <QuilombolaMunicipiosCard data={panel} place="Nordeste" state="ok" onRetry={retry} />
+ * @example <QuilombolaMunicipiosCard data={panel} state="ok" onRetry={retry} />
  */
 export const QuilombolaMunicipiosCard = ({
   data,
-  place,
   ...status
-}: QuilombolaCardProps) => {
-  const chart = useSvgChart();
+}: Omit<QuilombolaCardProps, "place">) => {
   const title = QUILOMBOLA_CARD_TITLES.municipios;
+  const subtitle = withYear(
+    describeTerritorialPlace(dropSelectedMunicipios(data)),
+    data.filters.ano,
+  );
+  const items = useMemo(
+    () => quilombolaRankingMunicipal(data.ranking),
+    [data.ranking],
+  );
 
   return (
     <ProtoCard
       {...status}
       title={title}
-      subtitle={withYear(place, data.filters.ano)}
+      subtitle={subtitle}
       kind="rank"
-      bodyClassName="flex flex-col justify-center"
+      bodyClassName="flex min-h-0 flex-col"
       actions={
         <>
-          <ProtoCardInfo title={title} text={QUILOMBOLA_CARD_INFO.municipios} />
-          <ProtoCardMenu title={title} chart={chart} />
+          <ProtoCardInfo
+            title={title}
+            text={
+              <ProtoInfoParagraphs
+                paragraphs={QUILOMBOLA_CARD_INFO.municipios}
+              />
+            }
+          />
+          <ProtoCardMenu title={title} />
         </>
       }
     >
-      <ProtoHBarChart
-        label={title}
-        rows={barRows(topByPopulacao(data.ranking), (item) => item.populacao)}
-        labelWidth={LABEL_WIDTH}
-        valueLabel={QUILOMBOLA_VALUE_LABEL}
+      <ProtoMunicipiosRankList
+        items={items}
         formatValue={formatPessoas}
-        svgRef={chart.ref}
+        label={`${title} em ${subtitle}. Role para ver mais.`}
       />
     </ProtoCard>
   );
 };
 
 /**
- * Card "Municípios com maior proporção de população quilombola" (`c-pct` do
- * protótipo): onde
- * as pessoas quilombolas pesam mais na população, com rolagem. A imagem
- * baixada leva a lista inteira.
+ * Card "Percentual da população quilombola por município" (`c-pct` do
+ * protótipo): onde as pessoas quilombolas pesam mais na população, com
+ * rolagem. Segue o Município do filtro. A imagem baixada leva a lista inteira.
  *
  * @example <QuilombolaPercentualCard data={panel} place="Nordeste" state="ok" onRetry={retry} />
  */
@@ -119,7 +137,7 @@ export const QuilombolaPercentualCard = ({
         <ProtoHBarChart
           label={title}
           rows={barRows(
-            topByPercentual(data.ranking),
+            topByPercentual(data.ranking, data.filters.mun),
             (item) => item.percentual,
           )}
           labelWidth={LABEL_WIDTH}

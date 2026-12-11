@@ -1402,12 +1402,24 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Caetité-BA) have quilombola population but zero "em" and "fora do
   território" in the source. As in the prototype, the donut uses em + fora
   (89.395 + 805.709), not the total. Fix belongs to the data team.
-- Cards: big number, top 14 municipalities by people, map of the share of the
-  population (`QUILOMBOLA_MAP_CLASSES`: exact 0% is "Sem registro", then
-  0–5, 5–20, 20–50, >50%), sex, age pyramid (10-year groups, the same
+- Cards: big number, "Ranking municipal" (every municipality with
+  quilombola people, scrolling), map "Percentual da população quilombola"
+  (`QUILOMBOLA_MAP_CLASSES`: exact 0% is "Sem registro", then 0–5, 5–20,
+  20–50, "> 50%"), sex, age pyramid (10-year groups, the same
   `FAIXAS_DECENAIS` as Perfil), top 30 by share (scrolls), territory donut.
   Shares do not add up, so the map gets `stateValues` (sum of quilombola /
   sum of population per UF).
+- **Panel feedback (10/12/2026):** card titles, ⓘ texts, the share label
+  ("Percentual da população quilombola", formerly "Participação na
+  população"), the source line and the "Saiba mais" text (always open, no
+  "Ler mais") follow the feedback document word for word. "Ranking municipal"
+  (formerly "População por município", top 14) now lists every municipality
+  of the Área and Estado with the same `ProtoMunicipiosRankList` as Perfil,
+  ignores the Município filter (the `ranking` query drops `mun`) and does not
+  fade when only the Município changes. Being an HTML list, its menu has no
+  image download, as in Perfil. The share ranking ("Percentual da população
+  quilombola por município") still follows the Município, applied on the
+  client by `topByPercentual`.
 - New shared pieces in `ProtoPanel/`: `ProtoPyramidCard` and `ProtoSexoCard`
   (taken out of Perfil, which now wraps them), `ProtoDonutChart` (one component for every panel donut: variant
   `center` here and in Lixo, `list` in Rua; geometry in `features/panels/donutChart.ts`) and `ProtoValuesMapCard` (map card of the

@@ -118,7 +118,8 @@ describe("loadQuilombolaPanel", () => {
     expect(panel.resumo).toBeNull();
   });
 
-  it("ranks only municipalities with quilombola people, inside the filter", async () => {
+  // O ranking municipal ignora o Município (feedback dos painéis, 10/12/2026).
+  it("ranks only municipalities with quilombola people of the area and state, whatever the municipality", async () => {
     const db = new QuilombolaDatabaseFake();
 
     await loadQuilombolaPanel(db.query, {
@@ -129,7 +130,7 @@ describe("loadQuilombolaPanel", () => {
 
     const ranking = db.callFor("populacao_total_quilombola > 0");
 
-    expect(ranking.params).toEqual([2022, "MA", "2100204"]);
+    expect(ranking.params).toEqual([2022, "MA"]);
   });
 
   it("draws every municipality and state of the area on the map, whatever the filter", async () => {

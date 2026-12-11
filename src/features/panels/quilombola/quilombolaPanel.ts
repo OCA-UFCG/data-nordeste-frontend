@@ -46,9 +46,10 @@ export type QuilombolaMunicipio = {
 export type QuilombolaEstado = { uf: string; percentual: number };
 
 // `resumo` é null quando o recorte não tem pessoa quilombola. `ranking`
-// segue Estado e Município do filtro e traz só quem tem população quilombola
-// (os dois rankings saem dela); `mapa` e `estados` não: são todos os
-// municípios e estados da área, como no PIB.
+// segue Área e Estado do filtro, mas não o Município, e traz só quem tem
+// população quilombola (os dois rankings saem dela; o de percentual aplica o
+// Município no cliente); `mapa` e `estados` são todos os municípios e estados
+// da área, como no PIB.
 export type QuilombolaPanelData = TerritorialSelection & {
   resumo: QuilombolaResumo | null;
   piramide: PopulacaoPorFaixa[];
@@ -177,8 +178,14 @@ const MUNICIPIO_COLUMNS = `cd_mun, sigla_uf, municipio_uf,
     AS percentual`;
 
 // Os rankings: só municípios com população quilombola, do maior para o menor.
+// O "Ranking municipal" ignora o Município do filtro (feedback dos painéis,
+// 10/12/2026, como no perfil): a consulta vai sem `mun`.
 const loadRanking = async (query: SqlQuery, filters: TerritorialFilters) => {
-  const where = whereFor(filters);
+  const where = whereFor({
+    ano: filters.ano,
+    area: filters.area,
+    uf: filters.uf,
+  });
   const rows = await query<MunicipioRow>(
     `SELECT ${MUNICIPIO_COLUMNS} FROM ${QUILOMBOLA_VIEW}
      WHERE ${where.sql} AND populacao_total_quilombola > 0

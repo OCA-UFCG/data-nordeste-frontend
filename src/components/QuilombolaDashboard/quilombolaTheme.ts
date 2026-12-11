@@ -4,8 +4,9 @@ import type { ProtoIconName } from "@/components/ProtoPanel/ProtoIcon";
 export const QUILOMBOLA_TITLE = "População quilombola";
 export const QUILOMBOLA_ICON: ProtoIconName = "users";
 
+// Redação da aba "Fontes dos painéis" do feedback dos painéis (10/12/2026).
 export const QUILOMBOLA_SOURCE =
-  "Fonte dos dados: Censo Demográfico do Instituto Brasileiro de Geografia e Estatística (IBGE, 2022).";
+  "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE, 2022).";
 
 // Selo da capa quando o Contentful não responde ("Painel de Demografia").
 export const QUILOMBOLA_MACROTHEME = "Demografia";
