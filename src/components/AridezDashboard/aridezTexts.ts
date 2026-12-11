@@ -1,55 +1,31 @@
 // Textos do painel de aridez do protótipo (aridez.html). Ficam fora dos
 // componentes para a página (servidor) e o painel (cliente) lerem a mesma redação.
 
+import { ARIDEZ_SOURCE_TEXT } from "@/components/AridezDashboard/aridezTheme";
+
 // Fallback da capa: cópia do `abovePanelDescription` do Contentful.
 export const ARIDEZ_LEAD =
   "O painel de Índice de Aridez reúne dados sobre a disponibilidade hídrica e a suscetibilidade à desertificação nos territórios abrangidos pelo Data Nordeste. As informações permitem analisar a classificação climática dos municípios, a extensão das áreas suscetíveis à desertificação e sua distribuição territorial. O exame desses dados possibilita entender os padrões de disponibilidade hídrica dos territórios, identificar áreas sob maior pressão ambiental e subsidiar estratégias de convivência com a seca e de mitigação dos processos de desertificação.";
 
 // Fonte da imagem baixada; na página, ela fica só na seção "Fonte dos dados".
-// Os dados vêm do SEDES, que calcula o índice com o BR-DWGD (Xavier et al.
-// 2022); antes eram de XAVIER et al. (2019). Redação a revisar pela equipe de
-// conteúdo.
-export const ARIDEZ_CARD_SOURCE =
-  "Fonte: XAVIER et al. (2022), via SEDES · Observatório da Caatinga e Desertificação";
+export const ARIDEZ_CARD_SOURCE = `Fonte: ${ARIDEZ_SOURCE_TEXT}`;
 
 export const ARIDEZ_MAP_TITLE = "Índice de aridez";
 
 export const ARIDEZ_MAP_MOBILE_TITLE = "Índice de aridez";
 
-export const ARIDEZ_CARD_INFO = {
-  classes:
-    "Área do território em cada classe do índice de aridez. Quanto menor o índice, mais seco é o clima: árido, semiárido, subúmido seco e úmido, em ordem crescente de disponibilidade hídrica.",
-  map: "O mapa mostra o raster do índice de aridez calculado com os 30 anos anteriores ao ano escolhido (2025 usa 1995–2024, 2021 usa 1991–2020 e assim por diante), com as classes árido, semiárido, subúmido seco e úmido. Passe o mouse sobre um estado (ou, com um estado escolhido, sobre um município) para ver o percentual da sua área na área de interesse em cada classe, o percentual suscetível à desertificação (classes árido, semiárido e subúmido seco, índice abaixo de 0,65) e a posição dele no ranking da área. Aproximar o mapa ou clicar nele filtra o painel: o primeiro clique escolhe o estado e o seguinte, um município desse estado (clicar de novo no município escolhido volta ao estado, e clicar fora do estado escolhido volta à área); a legenda conta, em cada classe, os municípios que têm alguma área nela (um município com duas classes conta nas duas, então a soma passa do total de municípios).",
-  municipios:
-    "Para cada município, a divisão da sua área entre as classes do índice de aridez, em %. Passe o mouse sobre um trecho da barra para ver a área em km².",
+// Texto do ⓘ dos dois números de destaque (feedback dos painéis, 10/12/2026):
+// o nome do número vai em negrito no ⓘ, por isso fica separado do resto.
+export const ARIDEZ_BIG_NUMBER_INFO = {
+  km2: {
+    term: "Áreas suscetíveis à desertificação (Km²)",
+    text: " corresponde à extensão territorial, em quilômetros quadrados (km²), com Índice de Aridez (IA) inferior a 0,65, abrangendo as classes hiperárida, árida, semiárida e subúmida seca, consideradas climaticamente suscetíveis à desertificação. As áreas sem dados não são consideradas no cálculo.",
+  },
+  pct: {
+    term: "Área suscetível à desertificação (%)",
+    text: " corresponde ao percentual da área territorial classificada com Índice de Aridez (IA) inferior a 0,65 em relação à área total com dados disponíveis para o recorte geográfico selecionado. As áreas sem dados não são consideradas no cálculo.",
+  },
 } as const;
-
-// Definição do índice (texto do revisor, UNCCD), mostrada no ⓘ dos três cards.
-// Mantida palavra por palavra: é a redação aprovada, não um resumo.
-export const ARIDEZ_INDEX_DEFINITION: {
-  intro: readonly string[];
-  classes: readonly string[];
-  outro: readonly string[];
-} = {
-  intro: [
-    "Índice de Aridez (IA) é um indicador climático que mensura a relação entre precipitação e evaporação potencial em uma região específica, variando de 0 a 1.",
-    "Valores próximos de 0 indicam regiões muito secas, onde a evapotranspiração potencial é muito superior à precipitação.",
-    "Valores próximos de 1 indicam regiões mais úmidas, onde a precipitação se aproxima da demanda evaporativa da atmosfera.",
-    "De acordo com os critérios estabelecidos pela Convenção das Nações Unidas de Combate à Desertificação (UNCCD), as classificações baseadas no IA são as seguintes:",
-  ],
-  classes: [
-    "Hiperárido: IA abaixo de 0,05;",
-    "Árido: IA entre 0,05 e 0,20;",
-    "Semiárido: IA entre 0,20 e 0,50;",
-    "Subúmido seco: IA entre 0,50 e 0,65; e",
-    "Úmido: IA superior a 0,65.",
-  ],
-  outro: [
-    "As áreas suscetíveis à desertificação (ASD) ocorrem quando o IA é inferior a 0,65.",
-    "Evapotranspiração potencial (ETP) é a quantidade máxima de água que poderia ser transferida da superfície terrestre para a atmosfera por evaporação e transpiração, se houver água disponível em quantidade ilimitada no solo.",
-    'Obs.: Os campos com valor "sem dados" se referem majoritariamente à regiões costeiras, onde a cobertura da terra predominante é água, de modo que a classificação de cobertura da vegetação é afetada.',
-  ],
-};
 
 export const ARIDEZ_SAIBA_MAIS_TITLE = "Saiba mais";
 

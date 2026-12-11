@@ -525,11 +525,18 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   `classCondition` as the colours: first class that matches wins, so a class
   excludes the earlier ones (the overlapping demografia ranges), the inverted
   "Médio" matches nothing, and "Sem dado" is "no number or no class", as in
-  `countByClass`. In the aridez the raster stays as is: the chip greys out the
-  municipalities with no area in that class (`classMembers`, class value →
-  codes, from `aridezClassMembers` in `AridezMapCard`; `classMembersFilter`),
-  so a municipality with two classes lights up under both chips; without
-  `classMembers` it highlights nothing. A chip with count 0 (Árido in the
+  `countByClass`. In the aridez the chip greys out the municipalities with no
+  area in that class (`classMembers`, class value → codes, from
+  `aridezClassMembers` in `AridezMapCard`; `classMembersFilter`), so a
+  municipality with two classes lights up under both chips; without
+  `classMembers` it highlights nothing. Since the panel feedback of
+  10/12/2026 the raster also shows only that class's pixels: the legend
+  reports the class value (`onPaletteClassChange`), `usePanelMapAridez` asks
+  `aridezClassImageUrl` (`src/lib/panelMap/aridezClassImage.ts`) for a copy
+  of the PNG with every other pixel transparent (`keepAridezClassPixels`,
+  nearest palette colour, so a colour shifted by the browser's decoding
+  still counts) and swaps the image source; leaving the chip puts the whole
+  PNG back. The copies are `blob:` URLs cached per PNG and class. A chip with count 0 (Árido in the
   year 1991) is inert, since its highlight would grey the whole map: faded,
   `aria-disabled`, without the hint, and mouse, focus and tap do nothing; a
   tapped chip whose class empties after a year change drops the highlight.
@@ -1070,6 +1077,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   "Veja mais", two big numbers (ASD in km² and in %), the municipal map, the
   columns by class and the per-municipality 100% bars, "Saiba mais" and
   related content from the Contentful "panels" entry `aridez`.
+- Panel feedback of 10/12/2026: "Saiba mais" always open (`alwaysOpen`, no
+  "Ler mais"); the ⓘ of the map and of both charts is only the index
+  definition, with the reviewers' bold (`AridezIndexInfo`), and each big number
+  has its own ⓘ (`ARIDEZ_BIG_NUMBER_INFO`). Chart titles: "Área por classe de
+  índice de aridez" (was "Índice de aridez (km²)") and "Percentual da área
+  municipal por classe de índice de aridez" (was "Classificação do índice de
+  aridez por município (%)"). Source: the "Fontes dos painéis" wording with the
+  year of the data in use, Xavier et al. (2022), not the 2019 the document
+  lists (`ARIDEZ_SOURCE_TEXT`).
 - Data: `meio_aridez.mv_aridez_sedes`, `fonte = 'BR-DWGD'` (`ARIDEZ_SOURCE`),
   since December 2026. It is the SEDES aridity index (Earth Engine
   FeatureCollections `Estatisticas_IA_atlas_BR_DWGD_{ano}`, Xavier et al. 2022),
@@ -1081,8 +1097,14 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (2021 = 1991–2020, 2025 = 1995–2024). Years offered: 1991, 2001, 2011, 2021
   and 2025 (the matview has every year 1991–2025). The extractor, the SQL and
   the comparison with the old data live outside this repo (local folder
-  `aridez-sedes`, December 2026). In the SEDES the four classes cover the whole
-  municipality: there is no "sem classe" row (`dn_uni` null). Fernando de
+  `aridez-sedes`, December 2026). In the SEDES there is no "sem classe" row
+  (`dn_uni` null). The two charts show "Sem dados" anyway (panel feedback,
+  10/12/2026): per municipality, `area_km2_territorio` minus the classified
+  area, floored at 0 (`unclassifiedArea`). On gamma (11/12/2026, 2025) that is
+  7,896 km² net over the Northeast, mostly coast and water (Cajapió-MA 64%,
+  Cururupu-MA 28%); raster and mesh measure area differently, so most
+  municipalities differ by under ±3% and ~600 have more classified area than
+  territory (→ 0). Fernando de
   Noronha has no value in the SEDES; the old view did not have it either (0
   rows, checked on gamma 09/12/2026), so the Northeast stays at 1,793
   municipalities.
@@ -1095,8 +1117,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   PIB view for them and made a state filter 3–10× slower on a cold cache.
   `dn_uni` 2/3/4/5 are árido, semiárido, subúmido seco and úmido
   (`ARIDEZ_CLASSES`). ASD (Área Suscetível à Desertificação) is árido +
-  semiárido + subúmido seco, index below 0.65 (UNCCD). Percentages use the
-  classified area (sum of the four classes) as the base, as the prototype does.
+  semiárido + subúmido seco, index below 0.65 (UNCCD). The big numbers and the
+  map use the classified area (sum of the four classes) as the base, as the
+  prototype does ("as áreas sem dados não são consideradas no cálculo"); the
+  two charts use the total area, "Sem dados" included (`chartShares`; tooltip
+  "Percentual da área total").
 - `dn_uni` 1 is ignored.
 - "Veja mais" (`ProtoPanel/ProtoVejaMais.tsx`, text in
   `features/panels/aridez/aridezAnalise.ts`): the prototype's expandable bar on

@@ -1,9 +1,14 @@
 // Fora do módulo "use client": a página server também usa no estado de erro.
 export const ARIDEZ_TITLE = "Índice de Aridez";
 
-// Mesma fonte de ARIDEZ_CARD_SOURCE (aridezTexts.ts).
-export const ARIDEZ_SOURCE =
-  "Fonte dos dados: XAVIER et al. (2022), processado pelo SEDES. Elaborado pelo Observatório da Caatinga e Desertificação · Data Nordeste";
+// Redação da aba "Fontes dos painéis" do documento de feedback (10/12/2026),
+// com o ano trocado: o documento diz Xavier et al. (2019), a fonte antiga; o
+// painel lê o índice que o SEDES calcula com o BR-DWGD de Xavier et al. (2022)
+// desde o PR #510 (ver ARIDEZ_SOURCE em aridezPanel.ts).
+export const ARIDEZ_SOURCE_TEXT =
+  "Adaptado de Xavier et al. (2022) e elaborado pelo Observatório da Caatinga e Desertificação (OCA/UFCG).";
+
+export const ARIDEZ_SOURCE = `Fonte dos dados: ${ARIDEZ_SOURCE_TEXT}`;
 
 // Selo da capa quando o Contentful não responde ("Painel de Meio Ambiente").
 export const ARIDEZ_MACROTHEME = "Meio Ambiente";

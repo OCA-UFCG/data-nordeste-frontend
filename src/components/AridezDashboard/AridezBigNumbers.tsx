@@ -1,5 +1,6 @@
 "use client";
 
+import { ARIDEZ_BIG_NUMBER_INFO } from "@/components/AridezDashboard/aridezTexts";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
 import {
   ProtoStatCards,
@@ -12,6 +13,18 @@ import { formatPercent } from "@/features/panels/format";
 import { describeTerritorialSelection } from "@/features/panels/territorialOptions";
 
 const ICON_CLASS = "rounded-full bg-[#e1eda9] text-[#49581c]";
+
+// O ⓘ dos números: o nome em negrito e a definição (feedback dos painéis,
+// 10/12/2026: "as duas primeiras caixas estão sem o i").
+const bigNumberInfo = ({
+  term,
+  text,
+}: (typeof ARIDEZ_BIG_NUMBER_INFO)[keyof typeof ARIDEZ_BIG_NUMBER_INFO]) => (
+  <p>
+    <b>{term}</b>
+    {text}
+  </p>
+);
 
 /**
  * Os dois números de destaque da aridez: a área suscetível à desertificação
@@ -30,12 +43,14 @@ export const aridezBigNumbers = (data: AridezPanelData): ProtoStatCell[] => {
       label: "Área suscetível à desertificação (km²)",
       caption,
       value: areas ? formatAreaKm2(asdArea(areas)) : null,
+      info: bigNumberInfo(ARIDEZ_BIG_NUMBER_INFO.km2),
     },
     {
       icon: "pct",
       label: "Área suscetível à desertificação (%)",
       caption: `da área classificada · ${caption}`,
       value: areas ? formatPercent(asdShare(areas), 0) : null,
+      info: bigNumberInfo(ARIDEZ_BIG_NUMBER_INFO.pct),
     },
   ];
 };

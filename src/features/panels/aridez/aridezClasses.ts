@@ -1,3 +1,5 @@
+import { NO_DATA_COLOR } from "@/features/panelMap/qgisPaint";
+
 // Classes do índice de aridez, da mais seca para a mais úmida. `code` é o
 // `dn_uni` de meio_aridez.vw_aridez, o mesmo que o Automatic-Reporting lê
 // (relatorios_auto.ambiente): 2 árido, 3 semiárido, 4 subúmido seco, 5 úmido.
@@ -95,3 +97,59 @@ export const rankAridezClasses = (areas: AridezAreas): RankedAridezClass[] =>
   ARIDEZ_CLASSES.map((item) => ({ item, area: areas[item.key] }))
     .filter((entry) => entry.area > 0)
     .sort((a, b) => b.area - a.area);
+
+// "Sem dados" dos dois gráficos (feedback dos painéis, 10/12/2026): a parte do
+// território que o raster não classifica, quase toda água no litoral (Cururupu
+// e Cajapió, no MA, chegam a 28% e 64%). Não é classe do índice: fica fora da
+// ASD e dos percentuais dos números de destaque, que são da área classificada.
+export const ARIDEZ_SEM_DADOS = {
+  key: "semDados",
+  label: "Sem dados",
+  color: NO_DATA_COLOR,
+  ink: "#1b1a1c",
+} as const;
+
+// As classes do índice e, por último, o "Sem dados": as colunas e as barras.
+export const ARIDEZ_CHART_CLASSES = [...ARIDEZ_CLASSES, ARIDEZ_SEM_DADOS];
+
+export type AridezChartClass = (typeof ARIDEZ_CHART_CLASSES)[number];
+
+export type AridezChartKey = AridezChartClass["key"];
+
+// Área em km² de cada classe e do "Sem dados" num território.
+export type AridezChartAreas = Record<AridezChartKey, number>;
+
+/**
+ * Área sem classe de um município: o território menos a área classificada.
+ * O raster e a malha medem a área de jeitos diferentes, e a classificada passa
+ * do território em ~600 municípios (gamma, 11/12/2026): aí, 0.
+ *
+ * @example unclassifiedArea(10, { arido: 1, semiarido: 2, subumido: 3, umido: 0 }) // 4
+ */
+export const unclassifiedArea = (
+  territorio: number,
+  areas: AridezAreas,
+): number => Math.max(0, territorio - classifiedArea(areas));
+
+/**
+ * Parte da área total (classificada mais "Sem dados") em cada classe e no
+ * "Sem dados", de 0 a 100. Sem área, 0.
+ *
+ * @example chartShares({ arido: 0, semiarido: 3, subumido: 0, umido: 0, semDados: 1 }).semDados // 25
+ */
+export const chartShares = (areas: AridezChartAreas): AridezChartAreas => {
+  const total = ARIDEZ_CHART_CLASSES.reduce(
+    (sum, { key }) => sum + areas[key],
+    0,
+  );
+  const share = (key: AridezChartKey) =>
+    total > 0 ? (areas[key] / total) * 100 : 0;
+
+  return {
+    arido: share("arido"),
+    semiarido: share("semiarido"),
+    subumido: share("subumido"),
+    umido: share("umido"),
+    semDados: share("semDados"),
+  };
+};

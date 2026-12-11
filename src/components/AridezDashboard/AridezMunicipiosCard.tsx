@@ -4,7 +4,6 @@ import { memo, useState, type PointerEvent } from "react";
 import type { AridezCardProps } from "@/components/AridezDashboard/aridezCardProps";
 import { AridezClassLegend } from "@/components/AridezDashboard/AridezClassLegend";
 import { AridezIndexInfo } from "@/components/AridezDashboard/AridezIndexInfo";
-import { ARIDEZ_CARD_INFO } from "@/components/AridezDashboard/aridezTexts";
 import { ARIDEZ_COLORS } from "@/components/AridezDashboard/aridezTheme";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
@@ -15,9 +14,9 @@ import {
 } from "@/components/ProtoPanel/ProtoTooltip";
 import { useProgressiveRows } from "@/components/ProtoPanel/useProgressiveRows";
 import {
-  ARIDEZ_CLASSES,
-  classShares,
-  type AridezClassKey,
+  ARIDEZ_CHART_CLASSES,
+  chartShares,
+  type AridezChartKey,
 } from "@/features/panels/aridez/aridezClasses";
 import {
   formatAreaKm2,
@@ -25,8 +24,15 @@ import {
 } from "@/features/panels/aridez/aridezFormat";
 import type { AridezMunicipio } from "@/features/panels/aridez/aridezPanel";
 
-const TITLE = "Classificação do índice de aridez por município (%)";
-const MOBILE_TITLE = "Classificação por município (%)";
+const TITLE = "Percentual da área municipal por classe de índice de aridez";
+const MOBILE_TITLE = "Percentual da área municipal por classe";
+
+// Áreas do município com o "Sem dados": as barras somam 100% da área total.
+const rowShares = (row: AridezMunicipio) =>
+  chartShares({ ...row.areas, semDados: row.semDados });
+
+const rowArea = (row: AridezMunicipio, key: AridezChartKey) =>
+  key === "semDados" ? row.semDados : row.areas[key];
 
 // O % só aparece dentro do trecho quando cabe (12% para cima, como no protótipo).
 const MIN_LABELED_SHARE = 12;
@@ -35,39 +41,41 @@ const ROW_CLASS =
   "grid min-h-[26px] grid-cols-[minmax(110px,170px)_1fr] items-center gap-3 [contain-intrinsic-size:auto_26px] [content-visibility:auto] max-[700px]:grid-cols-1 max-[700px]:gap-1";
 
 const describeRow = (row: AridezMunicipio) => {
-  const shares = classShares(row.areas);
+  const shares = rowShares(row);
 
-  return ARIDEZ_CLASSES.filter(({ key }) => shares[key] > 0)
+  return ARIDEZ_CHART_CLASSES.filter(({ key }) => shares[key] > 0)
     .map(({ key, label }) => `${label} ${formatSharePercent(shares[key])}`)
     .join(", ");
 };
 
 const Segments = ({ row }: { row: AridezMunicipio }) => {
-  const shares = classShares(row.areas);
+  const shares = rowShares(row);
 
-  return ARIDEZ_CLASSES.filter(({ key }) => shares[key] > 0).map((item) => (
-    <i
-      key={item.key}
-      data-mun={row.cdMun}
-      data-classe={item.key}
-      className="flex min-w-0.5 items-center justify-center overflow-hidden text-[11px] leading-none whitespace-nowrap not-italic"
-      style={{
-        flex: `${shares[item.key]} 1 0`,
-        background: item.color,
-        color: item.ink,
-        boxShadow:
-          item.key === "subumido"
-            ? `inset 0 0 0 1px ${ARIDEZ_COLORS.subumidoEdge}`
-            : undefined,
-      }}
-    >
-      {shares[item.key] >= MIN_LABELED_SHARE ? (
-        <b className="font-semibold tabular-nums">
-          {formatSharePercent(shares[item.key])}
-        </b>
-      ) : null}
-    </i>
-  ));
+  return ARIDEZ_CHART_CLASSES.filter(({ key }) => shares[key] > 0).map(
+    (item) => (
+      <i
+        key={item.key}
+        data-mun={row.cdMun}
+        data-classe={item.key}
+        className="flex min-w-0.5 items-center justify-center overflow-hidden text-[11px] leading-none whitespace-nowrap not-italic"
+        style={{
+          flex: `${shares[item.key]} 1 0`,
+          background: item.color,
+          color: item.ink,
+          boxShadow:
+            item.key === "subumido"
+              ? `inset 0 0 0 1px ${ARIDEZ_COLORS.subumidoEdge}`
+              : undefined,
+        }}
+      >
+        {shares[item.key] >= MIN_LABELED_SHARE ? (
+          <b className="font-semibold tabular-nums">
+            {formatSharePercent(shares[item.key])}
+          </b>
+        ) : null}
+      </i>
+    ),
+  );
 };
 
 const MunicipioRow = ({ row }: { row: AridezMunicipio }) => (
@@ -84,7 +92,7 @@ const MunicipioRow = ({ row }: { row: AridezMunicipio }) => (
   </li>
 );
 
-type SegmentHover = { cdMun: string; key: AridezClassKey } & TooltipAt;
+type SegmentHover = { cdMun: string; key: AridezChartKey } & TooltipAt;
 
 const segmentAt = (event: PointerEvent<HTMLElement>): SegmentHover | null => {
   const target = event.target as HTMLElement;
@@ -94,7 +102,7 @@ const segmentAt = (event: PointerEvent<HTMLElement>): SegmentHover | null => {
 
   return {
     cdMun: segment.dataset.mun,
-    key: segment.dataset.classe as AridezClassKey,
+    key: segment.dataset.classe as AridezChartKey,
     x: event.clientX,
     y: event.clientY,
   };
@@ -108,7 +116,7 @@ const SegmentTooltip = ({
   rows: AridezMunicipio[];
 }) => {
   const row = rows.find((item) => item.cdMun === hover.cdMun);
-  const item = ARIDEZ_CLASSES.find(({ key }) => key === hover.key);
+  const item = ARIDEZ_CHART_CLASSES.find(({ key }) => key === hover.key);
 
   if (!row || !item) return null;
 
@@ -120,12 +128,12 @@ const SegmentTooltip = ({
         {
           color: item.color,
           label: item.label,
-          value: formatSharePercent(classShares(row.areas)[item.key]),
+          value: formatSharePercent(rowShares(row)[item.key]),
         },
         {
           color: "transparent",
           label: "Área",
-          value: formatAreaKm2(row.areas[item.key]),
+          value: formatAreaKm2(rowArea(row, item.key)),
         },
       ]}
     />
@@ -169,9 +177,9 @@ const countHint = (count: number) =>
   `${count} município${count > 1 ? "s" : ""}${count > 10 ? " · role a lista para ver mais" : ""}.`;
 
 /**
- * Card "Classificação do índice de aridez por município (%)": para cada
- * município do recorte, a divisão da sua área entre as classes, em barras de
- * 100%.
+ * Card "Percentual da área municipal por classe de índice de aridez": para
+ * cada município do recorte, a divisão da sua área entre as classes e o "Sem
+ * dados", em barras de 100%.
  *
  * @example <AridezMunicipiosCard data={panel} place="Nordeste · Pernambuco" state="ok" onRetry={retry} />
  */
@@ -191,10 +199,7 @@ export const AridezMunicipiosCard = ({
       kind="rank"
       actions={
         <>
-          <ProtoCardInfo
-            title={TITLE}
-            text={<AridezIndexInfo lead={ARIDEZ_CARD_INFO.municipios} />}
-          />
+          <ProtoCardInfo title={TITLE} text={<AridezIndexInfo />} />
           <ProtoCardMenu title={TITLE} />
         </>
       }

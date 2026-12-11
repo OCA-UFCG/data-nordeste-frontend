@@ -20,6 +20,7 @@ const town = (
   uf,
   nome: cdMun,
   areas: { arido, semiarido, subumido, umido },
+  semDados: 0,
 });
 
 describe("aridezMapValues", () => {

@@ -37,12 +37,27 @@ const PANEL: AridezPanelData = {
   ufs: [{ sigla: "PE", nome: "Pernambuco" }],
   municipios: [{ cdMun: "2611101", nome: "Petrolina (PE)" }],
   areas: AREAS,
+  semDados: 0,
   baseAreas: AREAS,
   territorio: null,
   porMunicipio: [
-    { cdMun: "2611101", uf: "PE", nome: "Petrolina (PE)", areas: AREAS },
+    {
+      cdMun: "2611101",
+      uf: "PE",
+      nome: "Petrolina (PE)",
+      areas: AREAS,
+      semDados: 0,
+    },
   ],
-  mapa: [{ cdMun: "2611101", uf: "PE", nome: "Petrolina (PE)", areas: AREAS }],
+  mapa: [
+    {
+      cdMun: "2611101",
+      uf: "PE",
+      nome: "Petrolina (PE)",
+      areas: AREAS,
+      semDados: 0,
+    },
+  ],
 };
 
 describe("aridezBigNumbers", () => {
@@ -52,6 +67,24 @@ describe("aridezBigNumbers", () => {
     expect(km2.value).toBe("650\u00a0km²");
     expect(pct.value).toBe("65%");
     expect(pct.caption).toBe("da área classificada · Nordeste · 2021");
+  });
+
+  // Feedback dos painéis (10/12/2026): "as duas primeiras caixas estão sem o i".
+  it("explains each number in its info popover", () => {
+    const [km2, pct] = aridezBigNumbers(PANEL);
+    const { container } = render(
+      <>
+        {km2.info}
+        {pct.info}
+      </>,
+    );
+
+    expect(container).toHaveTextContent(
+      /^Áreas suscetíveis à desertificação \(Km²\) corresponde à extensão territorial/,
+    );
+    expect(container).toHaveTextContent(
+      /Área suscetível à desertificação \(%\) corresponde ao percentual da área territorial classificada/,
+    );
   });
 
   it("leaves the values empty without classified area", () => {
@@ -161,6 +194,35 @@ describe("AridezDashboard", () => {
       within(list).getByLabelText(
         "Petrolina (PE): Semiárido 65,00%, Úmido 35,00%",
       ),
+    ).toBeTruthy();
+  });
+
+  // Feedback dos painéis (10/12/2026), itens 4, 5 e 8 da aridez.
+  it("names the charts as the review asked and lists Sem dados in their legends", () => {
+    const petrolina = { ...PANEL.porMunicipio[0], semDados: 50 };
+
+    render(
+      <AridezDashboard
+        data={{ ...PANEL, semDados: 50, porMunicipio: [petrolina] }}
+        catalogHref="/catalog"
+      />,
+    );
+
+    expect(
+      screen.getAllByText("Área por classe de índice de aridez").length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(
+        "Percentual da área municipal por classe de índice de aridez",
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen
+        .getAllByLabelText("Classes do índice de aridez")
+        .every((legend) => legend.textContent?.includes("Sem dados")),
+    ).toBe(true);
+    expect(
+      screen.getByLabelText(/^Petrolina \(PE\): .*Sem dados 4,76%$/),
     ).toBeTruthy();
   });
 

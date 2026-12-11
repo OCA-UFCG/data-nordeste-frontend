@@ -1,6 +1,7 @@
 import {
   ARIDEZ_CLASSES,
   EMPTY_ARIDEZ_AREAS,
+  unclassifiedArea,
   type AridezAreas,
   type AridezClassKey,
 } from "@/features/panels/aridez/aridezClasses";
@@ -37,17 +38,20 @@ export const ARIDEZ_SOURCE = "BR-DWGD";
 export const ARIDEZ_BASE_YEAR = 1991;
 
 // `uf`: a sigla do estado; o mapa soma as áreas por estado no hover por estado.
+// `semDados`: km² do território sem classe (`unclassifiedArea`).
 export type AridezMunicipio = {
   cdMun: string;
   uf: string;
   nome: string;
   areas: AridezAreas;
+  semDados: number;
 };
 
 // Área do território e quantos municípios estão na ASD do PAB. Os dois são do
 // município e iguais em todas as linhas e anos (gamma, 04/12/2026); no recorte,
-// somas por município. No SEDES as classes cobrem o município inteiro, sem a
-// parte "sem classe" (`dn_uni` nulo) da antiga vw_aridez.
+// somas por município. No SEDES não há linha "sem classe" (`dn_uni` nulo, da
+// antiga vw_aridez): o "Sem dados" dos gráficos sai do território menos a área
+// classificada (`unclassifiedArea`).
 export type AridezTerritorio = {
   areaKm2: number;
   municipios: number;
@@ -57,9 +61,11 @@ export type AridezTerritorio = {
 // `areas` e `baseAreas` são null quando o território não tem área classificada
 // no ano (escolhido e de comparação, respectivamente). `porMunicipio` segue o
 // Estado e o Município do filtro; `mapa` não: são todos os municípios da área,
-// para o número e a legenda do mapa não mudarem a cada zoom.
+// para o número e a legenda do mapa não mudarem a cada zoom. `semDados`: km²
+// sem classe no território e ano escolhidos, a soma do `porMunicipio`.
 export type AridezPanelData = TerritorialSelection & {
   areas: AridezAreas | null;
+  semDados: number;
   baseAreas: AridezAreas | null;
   porMunicipio: AridezMunicipio[];
   mapa: AridezMunicipio[];
@@ -79,6 +85,7 @@ export const emptyAridezPanel = (
   ufs: [],
   municipios: [],
   areas: null,
+  semDados: 0,
   baseAreas: null,
   porMunicipio: [],
   mapa: [],
@@ -183,7 +190,23 @@ type MunicipioClassRow = ClassRow & {
   cd_mun: string;
   sigla_uf: string;
   municipio_uf: string;
+  territorio: NumericCell;
 };
+
+const toMunicipio = (row: MunicipioClassRow): AridezMunicipio => {
+  const areas = toAreas(row);
+
+  return {
+    cdMun: row.cd_mun.trim(),
+    uf: row.sigla_uf.trim(),
+    nome: row.municipio_uf,
+    areas,
+    semDados: unclassifiedArea(toNumber(row.territorio), areas),
+  };
+};
+
+const sumSemDados = (municipios: AridezMunicipio[]) =>
+  municipios.reduce((sum, municipio) => sum + municipio.semDados, 0);
 
 const loadMunicipios = async (
   query: SqlQuery,
@@ -194,20 +217,14 @@ const loadMunicipios = async (
     byMunicipality: true,
   });
   const rows = await query<MunicipioClassRow>(
-    `SELECT cd_mun, sigla_uf, municipio_uf, ${CLASS_SUMS} FROM ${ARIDEZ_VIEW}
+    `SELECT cd_mun, sigla_uf, municipio_uf, MAX(territorio) AS territorio,
+       ${CLASS_SUMS} FROM ${ARIDEZ_VIEW}
      WHERE ${where.sql} GROUP BY cd_mun, sigla_uf, municipio_uf
      ORDER BY municipio_uf`,
     where.params,
   );
 
-  return rows
-    .map((row) => ({
-      cdMun: row.cd_mun.trim(),
-      uf: row.sigla_uf.trim(),
-      nome: row.municipio_uf,
-      areas: toAreas(row),
-    }))
-    .filter((row) => hasArea(row.areas));
+  return rows.map(toMunicipio).filter((row) => hasArea(row.areas));
 };
 
 // Como no PIB: o mapa mostra todos os municípios da área, com ou sem estado no
@@ -251,6 +268,7 @@ export const loadAridezPanel = async (
   return {
     ...selection,
     areas: areasOrNull(byYear, filters.ano),
+    semDados: sumSemDados(porMunicipio),
     baseAreas: areasOrNull(byYear, ARIDEZ_BASE_YEAR),
     porMunicipio,
     mapa,

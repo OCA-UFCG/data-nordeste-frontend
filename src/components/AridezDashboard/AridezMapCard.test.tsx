@@ -59,6 +59,7 @@ const town = (
   uf: "PB",
   nome: cdMun,
   areas: { arido, semiarido, subumido, umido },
+  semDados: 0,
 });
 
 // A: 40% ASD, com as quatro classes. B e C: 100% ASD, semiárido e subúmido
@@ -74,6 +75,7 @@ const DATA: AridezPanelData = {
   ufs: [],
   municipios: [],
   areas: null,
+  semDados: 0,
   baseAreas: null,
   territorio: null,
   porMunicipio: [MAPA[0]],
