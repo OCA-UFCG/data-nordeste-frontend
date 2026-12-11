@@ -371,8 +371,12 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   ls /opt/datane/geodata/vector                # the five GeoJSON files
   ```
 
-  The route reads the files on each request (no restart; browsers cache them
-  for 24 h). Locally, set `GEODATA_DIR` in `.env` to `$OUT`.
+  The route reads the files on each request, so no restart is needed. It answers
+  `Cache-Control: no-cache` with an `ETag` (size and mtime): browsers keep the
+  file but revalidate it on each visit, get an empty 304 while it is unchanged,
+  and the new file right after an update. Until 11/12/2026 it was
+  `max-age=86400`, and a corrected `styles.json` took up to 24 h to reach
+  visitors. Locally, set `GEODATA_DIR` in `.env` to `$OUT`.
 
 - **Engine failure:** when MapLibre cannot be imported or cannot create the
   map (no WebGL), the engine calls `onError` and `PanelMap` shows a "Mapa

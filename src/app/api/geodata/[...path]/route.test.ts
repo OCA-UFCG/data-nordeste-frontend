@@ -39,8 +39,24 @@ describe("GET /api/geodata/[...path]", () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toBe(GEOJSON);
     expect(response.headers.get("Content-Type")).toBe("application/geo+json");
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=86400");
+    expect(response.headers.get("Cache-Control")).toBe("no-cache");
     expect(response.headers.get("ETag")).toMatch(/^"\d+-\d+"$/);
+  });
+
+  // Regression: on 11/12/2026 the corrected styles.json reached gamma, but
+  // browsers kept the old copy for up to 24 h (max-age=86400).
+  it("serves a replaced file to a browser that still holds the old etag", async () => {
+    const oldEtag = (await call(["vector", "pib.geojson"])).headers.get("ETag");
+    const replaced = '{"type":"FeatureCollection","features":[],"v":2}';
+    await writeFile(path.join(root, "vector", "pib.geojson"), replaced);
+
+    const response = await call(["vector", "pib.geojson"], {
+      "If-None-Match": oldEtag as string,
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(replaced);
+    expect(response.headers.get("ETag")).not.toBe(oldEtag);
   });
 
   it("gzips JSON when the client accepts it", async () => {
@@ -105,6 +121,7 @@ describe("GET /api/geodata/[...path]", () => {
 
     expect(response.status).toBe(304);
     expect(response.headers.get("ETag")).toBe(etag);
+    expect(response.headers.get("Cache-Control")).toBe("no-cache");
     expect(await response.text()).toBe("");
   });
 
