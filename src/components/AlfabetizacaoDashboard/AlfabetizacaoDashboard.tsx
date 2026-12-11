@@ -222,6 +222,9 @@ export const AlfabetizacaoDashboard = ({
             <AlfabetizacaoGrids {...grids} />
           )}
         </ProtoCardMenuContext.Provider>
+        <p className="mt-4 text-xs leading-4 text-grey-1100">
+          {texts.dataSource}
+        </p>
         <Link
           href={catalogHref ?? "/catalog"}
           className={cn(BUTTON, "mt-4 flex w-full")}

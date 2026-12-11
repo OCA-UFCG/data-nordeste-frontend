@@ -88,12 +88,34 @@ describe("describeEvolucao", () => {
   });
 });
 
+// As contagens só vão para os tooltips dos cards; o texto lê as taxas.
+const SEM_CONTAGEM = { alfabetizados: 0, populacao: 0 };
+const SEM_PESSOAS = { homens: SEM_CONTAGEM, mulheres: SEM_CONTAGEM };
+
 describe("describeEstados", () => {
   it("names the highest and the lowest rate", () => {
     const estados = [
-      { sigla: "AL", nome: "Alagoas", taxa: 70.2, taxaMapa: 70.2 },
-      { sigla: "BA", nome: "Bahia", taxa: 81.7, taxaMapa: 81.7 },
-      { sigla: "CE", nome: "Ceará", taxa: 73.6, taxaMapa: 73.6 },
+      {
+        sigla: "AL",
+        nome: "Alagoas",
+        taxa: 70.2,
+        taxaMapa: 70.2,
+        ...SEM_CONTAGEM,
+      },
+      {
+        sigla: "BA",
+        nome: "Bahia",
+        taxa: 81.7,
+        taxaMapa: 81.7,
+        ...SEM_CONTAGEM,
+      },
+      {
+        sigla: "CE",
+        nome: "Ceará",
+        taxa: 73.6,
+        taxaMapa: 73.6,
+        ...SEM_CONTAGEM,
+      },
     ];
 
     expect(describeEstados(estados)).toBe(
@@ -104,7 +126,13 @@ describe("describeEstados", () => {
   it("has nothing to compare with one state", () => {
     expect(
       describeEstados([
-        { sigla: "PE", nome: "Pernambuco", taxa: 74.1, taxaMapa: 74.1 },
+        {
+          sigla: "PE",
+          nome: "Pernambuco",
+          taxa: 74.1,
+          taxaMapa: 74.1,
+          ...SEM_CONTAGEM,
+        },
       ]),
     ).toBeNull();
   });
@@ -113,9 +141,24 @@ describe("describeEstados", () => {
 describe("describeFaixas", () => {
   it("shows the youngest and the oldest group", () => {
     const faixas = [
-      { faixa: "65 anos ou mais", homens: 42.3, mulheres: 40.8 },
-      { faixa: "35 a 44 anos", homens: 79.3, mulheres: 87.4 },
-      { faixa: "15 a 19 anos", homens: 95.1, mulheres: 98.1 },
+      {
+        faixa: "65 anos ou mais",
+        homens: 42.3,
+        mulheres: 40.8,
+        pessoas: SEM_PESSOAS,
+      },
+      {
+        faixa: "35 a 44 anos",
+        homens: 79.3,
+        mulheres: 87.4,
+        pessoas: SEM_PESSOAS,
+      },
+      {
+        faixa: "15 a 19 anos",
+        homens: 95.1,
+        mulheres: 98.1,
+        pessoas: SEM_PESSOAS,
+      },
     ];
 
     expect(describeFaixas(faixas)).toEqual([
@@ -126,8 +169,13 @@ describe("describeFaixas", () => {
 
   it("skips a group without a rate", () => {
     const faixas = [
-      { faixa: "65 anos ou mais", homens: null, mulheres: 40 },
-      { faixa: "15 a 19 anos", homens: 95, mulheres: 98 },
+      {
+        faixa: "65 anos ou mais",
+        homens: null,
+        mulheres: 40,
+        pessoas: SEM_PESSOAS,
+      },
+      { faixa: "15 a 19 anos", homens: 95, mulheres: 98, pessoas: SEM_PESSOAS },
     ];
 
     expect(describeFaixas(faixas)).toHaveLength(1);

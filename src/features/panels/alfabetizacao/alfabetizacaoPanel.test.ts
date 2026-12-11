@@ -139,11 +139,19 @@ describe("ordenarFaixas", () => {
       faixa: "65 anos ou mais",
       homens: null,
       mulheres: null,
+      pessoas: {
+        homens: { alfabetizados: 0, populacao: 0 },
+        mulheres: { alfabetizados: 0, populacao: 0 },
+      },
     });
     expect(faixas.at(-1)).toEqual({
       faixa: "15 a 19 anos",
       homens: 95,
       mulheres: null,
+      pessoas: {
+        homens: { alfabetizados: 95, populacao: 100 },
+        mulheres: { alfabetizados: 0, populacao: 0 },
+      },
     });
   });
 
@@ -173,6 +181,10 @@ describe("ordenarFaixas", () => {
       faixa: "15 a 24 anos",
       homens: 80,
       mulheres: 90,
+      pessoas: {
+        homens: { alfabetizados: 160, populacao: 200 },
+        mulheres: { alfabetizados: 45, populacao: 50 },
+      },
     });
   });
 });
@@ -199,6 +211,10 @@ describe("loadAlfabetizacaoPanel", () => {
       faixa: "65 anos ou mais",
       homens: 42.3,
       mulheres: 40.8,
+      pessoas: {
+        homens: { alfabetizados: 423, populacao: 1000 },
+        mulheres: { alfabetizados: 408, populacao: 1000 },
+      },
     });
     expect(panel.mapa).toEqual([
       { code: "2611606", name: "Recife", uf: "PE", taxa: 96.91 },
@@ -213,8 +229,22 @@ describe("loadAlfabetizacaoPanel", () => {
     });
 
     expect(panel.estados).toEqual([
-      { sigla: "BA", nome: "Bahia", taxa: 81.7, taxaMapa: 81.66 },
-      { sigla: "AL", nome: "Alagoas", taxa: 70.2, taxaMapa: 70.17 },
+      {
+        sigla: "BA",
+        nome: "Bahia",
+        alfabetizados: 8166,
+        populacao: 10000,
+        taxa: 81.7,
+        taxaMapa: 81.66,
+      },
+      {
+        sigla: "AL",
+        nome: "Alagoas",
+        alfabetizados: 7017,
+        populacao: 10000,
+        taxa: 70.2,
+        taxaMapa: 70.17,
+      },
     ]);
   });
 
@@ -229,7 +259,8 @@ describe("loadAlfabetizacaoPanel", () => {
     expect(db.callFor("municipio_uf FROM").sql).toContain("grupo_pop > 0");
   });
 
-  it("cuts states by area and state but not by municipality", async () => {
+  // Feedback dos painéis (12/2026): o card por estado fica parado ao filtrar.
+  it("cuts states by area only, not by state or municipality", async () => {
     const db = new AlfabetizacaoDatabaseFake();
 
     await loadAlfabetizacaoPanel(db.query, QUILOMBOLA, {
@@ -243,7 +274,8 @@ describe("loadAlfabetizacaoPanel", () => {
     const totais = db.callFor("SUM(geral_pop)");
 
     expect(estados.sql).not.toContain("cd_mun =");
-    expect(estados.params).toEqual([2022, "PE"]);
+    expect(estados.sql).not.toContain("sigla_uf =");
+    expect(estados.params).toEqual([2022]);
     expect(totais.params).toEqual([2022, "PE", "2611606"]);
   });
 

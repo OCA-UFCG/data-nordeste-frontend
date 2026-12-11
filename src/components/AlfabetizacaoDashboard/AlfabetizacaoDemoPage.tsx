@@ -1,7 +1,6 @@
 import { AlfabetizacaoDashboard } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoDashboard";
 import {
   ALFABETIZACAO_MACROTHEME,
-  ALFABETIZACAO_SAIBA_MAIS_SUMMARY,
   ALFABETIZACAO_TEXTS,
 } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTexts";
 import {
@@ -52,7 +51,8 @@ const loadPanel = async (
 /**
  * Página de demonstração de um painel de alfabetização, no mesmo layout do
  * perfil demográfico: capa, painel, "Saiba mais" e relacionados. Sem o banco,
- * os cards mostram o erro com "Tentar de novo".
+ * os cards mostram o erro com "Tentar de novo". O "Saiba mais" fica sempre
+ * aberto, sem "Ler mais" (feedback dos painéis, 12/2026).
  * INTENTIONAL: sem o Contentful, a capa usa o macrotema e o texto de abertura
  * do Figma, e some só a seção de relacionados.
  *
@@ -95,8 +95,9 @@ export const AlfabetizacaoDemoPage = async ({
       <ProtoSaibaMais
         tone="educacao"
         title={texts.saibaMaisTitle}
-        summary={ALFABETIZACAO_SAIBA_MAIS_SUMMARY}
+        summary={texts.saibaMaisSummary}
         paragraphs={[...texts.saibaMaisParagraphs]}
+        alwaysOpen
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}

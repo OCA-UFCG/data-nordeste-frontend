@@ -39,6 +39,7 @@ export function legendChips(inputs: LegendChipInputs): LegendChip[] {
     return paletteChips(styles.aridez, inputs.classCounts);
   }
   const inArea = featuresInArea(featureProps(features), indicator, area);
+  const { classes, noDataLabel } = indicatorStyle(styles, indicator);
 
-  return countByClass(inArea, indicatorStyle(styles, indicator).classes, ano);
+  return countByClass(inArea, classes, ano, noDataLabel);
 }

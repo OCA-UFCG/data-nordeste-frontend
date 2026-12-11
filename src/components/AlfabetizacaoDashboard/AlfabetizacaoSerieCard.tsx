@@ -4,6 +4,7 @@ import { ALFABETIZACAO_CARD_TITLES } from "@/components/AlfabetizacaoDashboard/a
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 
 const TITLE = ALFABETIZACAO_CARD_TITLES.serie;
 
@@ -29,7 +30,10 @@ export const AlfabetizacaoSerieCard = ({
     onRetry={onRetry}
     actions={
       <>
-        <ProtoCardInfo title={TITLE} text={texts.info.serie} />
+        <ProtoCardInfo
+          title={TITLE}
+          text={protoInfoContent(texts.info.serie)}
+        />
         <ProtoCardMenu title={TITLE} />
       </>
     }

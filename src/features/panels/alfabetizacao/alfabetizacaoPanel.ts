@@ -34,8 +34,12 @@ export type AlfabetizacaoContagem = {
 // Alfabetizados de 15 anos ou mais da população do painel, por sexo.
 export type AlfabetizadosPorSexo = { mulheres: number; homens: number };
 
+// Pessoas de 15 anos ou mais da população do painel num recorte: as
+// alfabetizadas e o total de referência da taxa (tooltips dos cards).
+export type PessoasAlfabetizacao = { alfabetizados: number; populacao: number };
+
 // `taxa` com uma casa (cards e textos); `taxaMapa` com as casas do mapa.
-export type TaxaEstado = {
+export type TaxaEstado = PessoasAlfabetizacao & {
   sigla: string;
   nome: string;
   taxa: number;
@@ -46,6 +50,7 @@ export type TaxaFaixa = {
   faixa: string;
   homens: number | null;
   mulheres: number | null;
+  pessoas: Record<"homens" | "mulheres", PessoasAlfabetizacao>;
 };
 
 export type TaxaMunicipio = {
@@ -153,17 +158,18 @@ const loadTotais = async (
 // banco devolve em ordem alfabética e o sort é estável: em empate, fica o nome.
 const porTaxaDecrescente = (a: TaxaEstado, b: TaxaEstado) => b.taxa - a.taxa;
 
-// Taxa por estado na área (e no estado escolhido); o município não recorta:
-// o card compara estados.
+// Taxa por estado na área e no ano. Estado e município não recortam: o card
+// compara os estados da área e fica parado ao filtrar (feedback dos painéis,
+// 12/2026); o tooltip do mapa também lê daqui a taxa de cada estado.
 const loadEstados = async (
   query: SqlQuery,
   rows: string,
-  filters: TerritorialFilters,
+  { ano, area }: TerritorialFilters,
 ) => {
-  const where = buildTerritorialWhere(filters, {
-    byYear: true,
-    byMunicipality: false,
-  });
+  const where = buildTerritorialWhere(
+    { ano, area },
+    { byYear: true, byMunicipality: false },
+  );
   const estados = await query<{
     sigla_uf: string;
     estado_uf: string;
@@ -181,6 +187,8 @@ const loadEstados = async (
     .map((row) => ({
       sigla: row.sigla_uf,
       nome: row.estado_uf,
+      alfabetizados: toNumber(row.alf),
+      populacao: toNumber(row.pop),
       taxa: taxaAlfabetizacao(toNumber(row.alf), toNumber(row.pop)) ?? 0,
       taxaMapa:
         taxaAlfabetizacao(
@@ -223,13 +231,33 @@ const somaFaixas = (rows: FaixaRow[], idades: readonly string[]) => {
   const soma = (coluna: Exclude<keyof FaixaRow, "idade">) =>
     linhas.reduce((total, row) => total + toNumber(row[coluna]), 0);
 
+  const pessoas = {
+    homens: {
+      alfabetizados: soma("homens_alf"),
+      populacao: soma("homens_pop"),
+    },
+    mulheres: {
+      alfabetizados: soma("mulheres_alf"),
+      populacao: soma("mulheres_pop"),
+    },
+  };
+
   return linhas.length === 0
     ? null
     : {
-        homens: taxaAlfabetizacao(soma("homens_alf"), soma("homens_pop")),
-        mulheres: taxaAlfabetizacao(soma("mulheres_alf"), soma("mulheres_pop")),
+        homens: taxaAlfabetizacao(
+          pessoas.homens.alfabetizados,
+          pessoas.homens.populacao,
+        ),
+        mulheres: taxaAlfabetizacao(
+          pessoas.mulheres.alfabetizados,
+          pessoas.mulheres.populacao,
+        ),
+        pessoas,
       };
 };
+
+const SEM_PESSOAS = { alfabetizados: 0, populacao: 0 };
 
 /**
  * Taxas de homens e mulheres por barra do card, na ordem de `faixas`. Uma
@@ -244,7 +272,11 @@ export const ordenarFaixas = (
 ): TaxaFaixa[] =>
   faixas.map(({ faixa, idades }) => ({
     faixa,
-    ...(somaFaixas(rows, idades) ?? { homens: null, mulheres: null }),
+    ...(somaFaixas(rows, idades) ?? {
+      homens: null,
+      mulheres: null,
+      pessoas: { homens: SEM_PESSOAS, mulheres: SEM_PESSOAS },
+    }),
   }));
 
 // PERF: o mapa recebe todos os municípios com a população do painel, sem

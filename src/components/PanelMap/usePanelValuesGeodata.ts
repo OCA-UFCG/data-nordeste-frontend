@@ -36,6 +36,7 @@ export type PanelValuesGeodataArgs = {
   ano: number;
   values?: ReadonlyMap<string, number>;
   classes?: readonly QgisClass[];
+  noDataLabel?: string;
 };
 
 /**
@@ -48,15 +49,20 @@ export type PanelValuesGeodataArgs = {
  */
 export function usePanelValuesGeodata(
   geodata: ReadyGeodata,
-  { indicator, ano, values, classes }: PanelValuesGeodataArgs,
+  { indicator, ano, values, classes, noDataLabel }: PanelValuesGeodataArgs,
 ): ReadyGeodata {
   const stableValues = useStableBy(values ?? NO_VALUES, sameValues);
   const stableClasses = useStableBy(classes ?? NO_CLASSES, sameClasses);
 
   return useMemo(() => {
     if (indicator !== "valores") return geodata;
-    const input = { ano, values: stableValues, classes: stableClasses };
+    const input = {
+      ano,
+      values: stableValues,
+      classes: stableClasses,
+      noDataLabel,
+    };
 
     return { ...geodata, ...withPanelValues(geodata, input) };
-  }, [geodata, indicator, ano, stableValues, stableClasses]);
+  }, [geodata, indicator, ano, stableValues, stableClasses, noDataLabel]);
 }

@@ -5,9 +5,12 @@ import {
 } from "@/components/AlfabetizacaoDashboard/alfabetizacaoCardProps";
 import { AlfabetizacaoLegenda } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoLegenda";
 import { ALFABETIZACAO_CARD_TITLES } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTexts";
+import { faixaTip } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTips";
+import { AlfabetizacaoTooltipTarget } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoTooltipTarget";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import type { TaxaFaixa } from "@/features/panels/alfabetizacao/alfabetizacaoPanel";
 import { formatPercent } from "@/features/panels/format";
 
@@ -39,23 +42,14 @@ const VALOR_CLASS = {
 const VALOR_MOBILE =
   "max-[700px]:absolute max-[700px]:inset-y-0 max-[700px]:flex max-[700px]:w-[calc(100%*var(--al-v))] max-[700px]:items-center max-[700px]:justify-center max-[700px]:p-0 max-[700px]:text-[11px] max-[700px]:text-white";
 
-const Barra = ({
-  lado,
-  taxa,
-  faixa,
-}: {
-  lado: Lado;
-  taxa: number | null;
-  faixa: string;
-}) => {
+const Barra = ({ lado, taxa }: { lado: Lado; taxa: number | null }) => {
   const valor = taxa === null ? "–" : formatPercent(taxa);
-  const rotulo = lado === "homens" ? "Homens" : "Mulheres";
   const proporcao = { "--al-v": (taxa ?? 0) / 100 } as CSSProperties;
 
+  // O rótulo acessível fica na linha da faixa (`FaixaRow`), com a dica.
   return (
     <div
-      role="img"
-      aria-label={`${rotulo}, ${faixa}: ${taxa === null ? "sem dados" : valor}`}
+      aria-hidden="true"
       className={`relative flex items-center ${LADO_CLASS[lado]}`}
       style={proporcao}
     >
@@ -72,14 +66,22 @@ const Barra = ({
   );
 };
 
+const descreveTaxa = (taxa: number | null) =>
+  taxa === null ? "sem dados" : formatPercent(taxa);
+
 // `.al-f`: rótulo à direita numa coluna de 96 px (64 px no celular), que
-// quebra em duas linhas quando precisa ("65 anos ou mais").
+// quebra em duas linhas quando precisa ("65 anos ou mais"). Passar o mouse na
+// linha mostra a taxa e as pessoas alfabetizadas de cada sexo.
 const FaixaRow = ({ item }: { item: TaxaFaixa }) => (
-  <div className="grid grid-cols-[96px_minmax(0,1fr)_minmax(0,1fr)] items-center max-[700px]:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)]">
+  <AlfabetizacaoTooltipTarget
+    tip={faixaTip(item, COR)}
+    label={`${item.faixa}: homens ${descreveTaxa(item.homens)}, mulheres ${descreveTaxa(item.mulheres)}`}
+    className="grid grid-cols-[96px_minmax(0,1fr)_minmax(0,1fr)] items-center max-[700px]:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)]"
+  >
     <span className="pr-2 text-right text-[12px]">{item.faixa}</span>
-    <Barra lado="homens" taxa={item.homens} faixa={item.faixa} />
-    <Barra lado="mulheres" taxa={item.mulheres} faixa={item.faixa} />
-  </div>
+    <Barra lado="homens" taxa={item.homens} />
+    <Barra lado="mulheres" taxa={item.mulheres} />
+  </AlfabetizacaoTooltipTarget>
 );
 
 /**
@@ -104,7 +106,10 @@ export const AlfabetizacaoFaixasCard = ({
     onRetry={onRetry}
     actions={
       <>
-        <ProtoCardInfo title={TITLE} text={texts.info.faixas} />
+        <ProtoCardInfo
+          title={TITLE}
+          text={protoInfoContent(texts.info.faixas)}
+        />
         <ProtoCardMenu title={TITLE} />
       </>
     }

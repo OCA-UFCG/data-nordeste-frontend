@@ -1265,9 +1265,19 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   ignores the Ano filter (every census of the selection).
 - Deliberate deviations from the Figma: the age card shows the bands the
   database has (15–19 and 20–24), while the quilombola Figma splits 15–17/18–19
-  and the indigenous one merges 15–24; the map legend uses "90% ou mais" and
-  tenths in the bounds; no "Fonte dos dados" line above the
-  catalog button (team request, 30/11/2026).
+  and the indigenous one merges 15–24; the map legend uses tenths in the
+  bounds.
+- **Panel feedback (12/2026):** the quilombola legend reads "> 90%" (bounds
+  unchanged, so 89,91%–90,00% also falls there) and "Sem dados" (per-panel
+  `mapNoDataLabel` → `noDataLabel` of the `valores` style; other maps keep
+  "Sem dado"). The big numbers no longer show the source ("Censo"); both
+  panels have the "Fonte dos dados" line again, from the "Fontes dos painéis"
+  tab (reverses the 30/11/2026 request). "Taxa de alfabetização por estado"
+  ignores the Estado and Município filters (only Área and Ano), bolds the
+  chosen state and also feeds the map's state tooltip. Columns, state bars and
+  age rows show a tooltip with absolute counts (`alfabetizacaoTips.ts`).
+  "Saiba mais" is always open in both panels. The indigenous copy
+  (ⓘ, Saiba mais, legend labels) still waits for its own items.
 - The map uses `indicator="valores"` (as in Analfabetismo) with the Figma
   classes in `ALFABETIZACAO_MAP_CLASSES`
   (`features/panels/alfabetizacao/alfabetizacaoMapClasses.ts`).
