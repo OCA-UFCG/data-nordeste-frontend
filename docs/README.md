@@ -285,7 +285,12 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
 - **Source of the data:** Drive folder "Mapas_painéis" (id
   `1zXWbyU02PrbuZj9JQQRjf9bwZf-GoKg6`, public by link). The data team owns the
   files; `scripts/geodata/drive_manifest.json` keeps their IDs, so replacing a
-  file in Drive keeps the ID. Geodata is never committed to this repository.
+  file in Drive keeps the ID. That holds only for "Gerenciar versões → Enviar
+  nova versão". Uploading a new file and trashing the old one gives it a new
+  ID, and `download` silently keeps fetching the trashed copy. This happened
+  with `demografia.qgz` on 11/12/2026. When a corrected file does not change
+  the output, compare the downloaded bytes and the manifest ID with the
+  folder in Drive. Geodata is never committed to this repository.
 - **Pipeline** (`scripts/geodata/`, Python 3 stdlib plus the GDAL CLIs
   `ogr2ogr`, `gdal_translate`, `gdalwarp` and `gdaldem`; no geopandas):
 
