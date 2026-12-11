@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PerfilPiramideCard } from "@/components/DemografiaDashboard/PerfilPiramideCard";
 import type { PerfilCardProps } from "@/components/DemografiaDashboard/perfilCardProps";
+import { PERFIL_PIRAMIDE_INFO } from "@/components/DemografiaDashboard/perfilTexts";
 import type { DemografiaPanelData } from "@/features/panels/demografia/demografiaPanel";
 
 // O jsdom não tem matchMedia; o ⓘ do card pergunta se a tela é de celular.
@@ -79,5 +80,15 @@ describe("PerfilPiramideCard", () => {
         name: "80+ anos: mulheres 2.000.000, homens 1.400.000",
       }),
     ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("shows the age-band text in the info balloon", async () => {
+    render(<PerfilPiramideCard {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sobre este gráfico" }));
+
+    expect(await screen.findByText(PERFIL_PIRAMIDE_INFO)).toBeInTheDocument();
+    expect(PERFIL_PIRAMIDE_INFO).toContain(
+      "A última reúne pessoas de 80 anos ou mais.",
+    );
   });
 });

@@ -146,7 +146,7 @@ const trajetoriaBlock = (censos: number): PanelAnalysisBlock | null => {
 
   return {
     title: "Trajetória da população",
-    text: `${periodo}, informação de base para o planejamento de serviços e políticas públicas.`,
+    text: `${periodo}, constituindo uma das bases de informação para o planejamento de serviços e de políticas públicas.`,
   };
 };
 

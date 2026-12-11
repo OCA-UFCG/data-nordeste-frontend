@@ -134,16 +134,25 @@ describe("census years", () => {
 });
 
 describe("populacaoPorMunicipio", () => {
-  it("keeps the chosen municipalities, most populous first, with their state", () => {
-    const regions = [
-      { code: "1", name: "Recife", uf: "PE", value: 1_488_920 },
-      { code: "2", name: "Fortaleza", uf: "CE", value: 2_428_708 },
-      { code: "3", name: "Crato", uf: "CE", value: 131_050 },
-    ];
+  const regions = [
+    { code: "1", name: "Recife", uf: "PE", value: 1_488_920 },
+    { code: "2", name: "Fortaleza", uf: "CE", value: 2_428_708 },
+    { code: "3", name: "Crato", uf: "CE", value: 131_050 },
+  ];
 
+  // A versão Power BI ainda filtra pelo Município.
+  it("keeps the chosen municipalities, most populous first, with their state", () => {
     expect(populacaoPorMunicipio(regions, ["1", "2"])).toEqual([
       { code: "2", label: "Fortaleza (CE)", value: 2_428_708 },
       { code: "1", label: "Recife (PE)", value: 1_488_920 },
+    ]);
+  });
+
+  it("ranks every municipality of the map, most populous first, with their state", () => {
+    expect(populacaoPorMunicipio(regions)).toEqual([
+      { code: "2", label: "Fortaleza (CE)", value: 2_428_708 },
+      { code: "1", label: "Recife (PE)", value: 1_488_920 },
+      { code: "3", label: "Crato (CE)", value: 131_050 },
     ]);
   });
 });

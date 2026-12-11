@@ -2,6 +2,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PerfilDemograficoDemoPage from "@/app/demo/perfil-demografico/page";
 import { DemografiaDashboard } from "@/components/DemografiaDashboard/DemografiaDashboard";
+import { ProtoSaibaMais } from "@/components/ProtoPanel/ProtoSaibaMais";
 
 // Banco em que só a consulta dos censos falha; as outras devolvem zero linhas.
 const dataDb = vi.hoisted(
@@ -55,5 +56,14 @@ describe("PerfilDemograficoDemoPage", () => {
 
     expect(findElement(page, DemografiaDashboard)?.props.failed).toBe(true);
     expect(dataDb.panelQueries).toEqual([]);
+  });
+
+  // Feedback dos painéis (10/12/2026): o texto inteiro à vista, sem "Ler mais".
+  it("keeps Saiba mais always open, without Ler mais", async () => {
+    const page = await PerfilDemograficoDemoPage({
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(findElement(page, ProtoSaibaMais)?.props.alwaysOpen).toBe(true);
   });
 });

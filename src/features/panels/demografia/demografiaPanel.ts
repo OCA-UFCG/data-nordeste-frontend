@@ -220,8 +220,10 @@ const loadMapa = async (query: SqlQuery, filters: TerritorialFilters) => {
 };
 
 /**
- * "População por município": os municípios do filtro, do mais populoso ao
- * menos. O mapa mostra a área toda; a lista fica só com os escolhidos.
+ * Municípios do `mapa` (Área, Estado e Ano do filtro), do mais populoso ao
+ * menos. Sem `mun`, todos: o "Ranking municipal" do perfil ignora o Município
+ * do filtro (feedback dos painéis, 10/12/2026). Com `mun`, só os escolhidos:
+ * a versão Power BI (`DemografiaPowerBiDashboard`) ainda filtra.
  *
  * @example populacaoPorMunicipio(mapa, ["2504009"]) // [{ code: "2504009", label: "Campina Grande (PB)", value: 419379 }]
  */

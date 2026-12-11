@@ -105,6 +105,7 @@ export default async function PerfilDemograficoDemoPage({
         title={PERFIL_SAIBA_MAIS_TITLE}
         summary={PERFIL_SAIBA_MAIS_SUMMARY}
         paragraphs={[...PERFIL_SAIBA_MAIS_PARAGRAPHS]}
+        alwaysOpen
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}

@@ -13,9 +13,12 @@ const PLACE = ["area", "uf", "mun"] as const;
 // vêm do filtro pedido (só a tabela `sr-only` do card segue a UF da consulta).
 // IMPORTANT: sem "uf" aqui — o zoom do próprio mapa troca a UF, e o mapa não
 // pode esmaecer a cada gesto (como no PIB).
+// O ranking municipal lista o `mapa` (Área, Estado e Ano) e ignora o
+// Município do filtro (feedback de 10/12/2026): sem "mun", escolher um
+// município não o esmaece.
 const PERFIL_CARD_DEPENDENCIES = {
   bigNumber: ["ano", ...PLACE],
-  municipios: ["ano", ...PLACE],
+  municipios: ["ano", "area", "uf"],
   map: ["ano", "area"],
   sexo: ["ano", ...PLACE],
   piramide: ["ano", ...PLACE],

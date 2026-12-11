@@ -851,7 +851,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   in the "perfil" tone (pink accent `#d6537f`, women `#c2395f`, men `#96b02e`)
   and the real `dem_demografia.final_demografia` data. Cover, sticky filter
   bar, the `.dg` grid (big number, municipalities, map, sex, age pyramid) and
-  `.dg2` (census series, colour or race), "Saiba mais" without glossary.
+  `.dg2` (census series, colour or race), "Saiba mais" without glossary and
+  always open (`alwaysOpen`, no "Ler mais"; panel feedback of 10/12/2026).
   Since the November redesign (PR #411) it also has the "Veja mais" bar
   (`ProtoVejaMais`, text from `buildDemografiaAnalise`), the panel identity in
   the filter bar, and the census years come from the database
@@ -878,6 +879,12 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     (`perfilChangeTone`); no pill for 2000, which has no previous census.
   - The empty state appears only when the database has no population for the
     chosen place and year.
+  - "Ranking municipal" (formerly "População por município",
+    `PerfilMunicipiosCard`) ignores the Município filter since 10/12/2026
+    (panel feedback): it ranks every municipality of the Área and Estado for
+    the year, its subtitle drops the municipalities
+    (`dropSelectedMunicipios`, as in `RuaRankingCard`), and it does not fade
+    when only the Município changes (`PERFIL_CARD_DEPENDENCIES`).
 - Field widths follow the perfil prototype (`.fb-in .fl`: flexible 110–240 px,
   Ano up to 140 px); the IDH bar keeps its fixed 204 px.
 - Image download exists for the series and the colour or race chart (SVG) and,
