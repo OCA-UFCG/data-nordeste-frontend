@@ -62,9 +62,11 @@ const PIB_CLASSES: QgisClass[] = [
   },
 ];
 
-// WARNING: o qgz traz a classe "Médio" com lower > upper; é reproduzida como veio
-// e simplesmente nunca casa (dados não são corrigidos).
-const DEMOGRAFIA_CLASSES: QgisClass[] = [
+// WARNING: classe com lower > upper é reproduzida como veio e simplesmente
+// nunca casa (dados não são corrigidos). As classes abaixo são as do
+// demografia.qgz entregue até 10/12/2026, com o "Médio" invertido. O time de
+// dados corrigiu o .qgz em 11/12/2026; o caso fica como exemplo real.
+const INVERTED_DEMOGRAFIA_CLASSES: QgisClass[] = [
   {
     lower: 0,
     upper: 50000,
@@ -117,13 +119,13 @@ describe("classForValue", () => {
     expect(classForValue(PIB_CLASSES, null)).toBeNull();
   });
 
-  it("reproduces the inverted demografia class as-is: it never matches", () => {
-    expect(classForValue(DEMOGRAFIA_CLASSES, 70000)?.label).toBe(
+  it("reproduces an inverted class as-is: it never matches", () => {
+    expect(classForValue(INVERTED_DEMOGRAFIA_CLASSES, 70000)?.label).toBe(
       "Grande (≥ 100 mil habitantes)",
     );
 
     const hits = [0, 1, 10000, 50000, 50001, 70000, 99999, 4000000].map(
-      (value) => classForValue(DEMOGRAFIA_CLASSES, value)?.label,
+      (value) => classForValue(INVERTED_DEMOGRAFIA_CLASSES, value)?.label,
     );
 
     expect(hits.some((label) => label?.startsWith("Médio"))).toBe(false);
