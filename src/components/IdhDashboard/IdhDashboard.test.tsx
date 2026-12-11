@@ -116,7 +116,10 @@ describe("IdhDashboard", () => {
 
     rerender(dashboard({ ...GERAL, visao: "cor" }));
 
-    expect(tab("Visão por cor")).toHaveAttribute("aria-selected", "true");
+    expect(tab("Visão por cor ou raça")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   it("shows the skeleton only on the cards whose data the pending state changes", () => {
@@ -127,8 +130,11 @@ describe("IdhDashboard", () => {
     rerender(dashboard(GERAL));
 
     expect(cardBody(/^Dinâmica anual/)).toHaveAttribute("aria-busy", "true");
-    expect(cardBody(/^IDH por estado/)).toHaveAttribute("aria-busy", "false");
-    expect(cardBody(/^Ranking do IDH/)).toHaveAttribute("aria-busy", "false");
+    expect(cardBody(/^IDH$/)).toHaveAttribute("aria-busy", "false");
+    expect(cardBody(/^Ranking estadual do IDH/)).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
     expect(rankingState("Pernambuco")).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -203,6 +209,32 @@ describe("IdhDashboard", () => {
     expect(dialog.textContent).toContain(
       "Pernambuco registrou, em 2021, Índice de Desenvolvimento Humano (IDH) de 0,710.",
     );
+  });
+
+  // Regressão (revisão de 25/11/2026): a escala da renda leva "R$" no 0 e no
+  // máximo, como o valor da barra; o IDH segue sem unidade.
+  it("shows R$ on both limits of the monetary scales", () => {
+    const groups = (label: string, renda: number) => ({
+      label,
+      serie: [
+        {
+          ano: 2021,
+          idh: 0.7,
+          gini: 0.5,
+          rendaPerCapita: renda,
+          rendimento: renda * 2,
+        },
+      ],
+    });
+    const data = {
+      ...idhPanelFixture({ ...GERAL, uf: "PE", visao: "sexo" }),
+      sexo: [groups("Homens", 900), groups("Mulheres", 500)],
+    };
+    render(<IdhDashboard data={data} catalogHref="/catalog" />);
+
+    // Renda per capita e rendimento dos ocupados: as duas escalas em reais.
+    expect(screen.getAllByText("R$ 0,00").length).toBeGreaterThan(0);
+    expect(screen.queryByText("0")).toBeNull();
   });
 
   // A fonte fica só na seção "Fonte dos dados" do painel, não em cada card.

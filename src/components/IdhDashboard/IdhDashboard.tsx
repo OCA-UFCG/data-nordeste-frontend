@@ -44,7 +44,7 @@ import { cn } from "@/lib/utils";
 
 // Fonte do painel no protótipo, abaixo dos cards.
 const PANEL_SOURCE =
-  "Fonte dos dados: Pesquisa Nacional por Amostra de Domicílios Contínua (PNAD/IBGE) · Data Nordeste";
+  "Fonte dos dados: Programa das Nações Unidas para o Desenvolvimento (PNUD), Instituto de Pesquisa Econômica Aplicada (Ipea) e Fundação João Pinheiro (FJP) · Data Nordeste";
 
 // `.layout` e `.panel` do protótipo: as margens do `.wrap` e 32/24/20 px no topo.
 const LAYOUT_CLASS = `${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`;

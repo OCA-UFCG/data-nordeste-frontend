@@ -812,8 +812,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   there is no previous data: retrying or navigating away from a failed query
   (`emptyIdhPanel` keeps the layout); "Tentar de novo" runs `router.refresh()`.
 - Contentful texts: the cover lead is the entry's `abovePanelDescription`
-  (`IDH_LEAD` only as fallback) and the long `description` renders before
-  "Saiba mais". The title stays `IDH_TITLE`: the "panels" entry `title` is the
+  (`IDH_LEAD` only as fallback). The long `description` is not rendered on
+  `/demo/idh`: the page shows only the "Saiba mais" block (one heading, from
+  `IDH_SAIBA_MAIS_*`). The title stays `IDH_TITLE`: the "panels" entry `title` is the
   lookup key (`"idh"`), not display text. The PIB, perfil and aridez covers
   follow the same rule (`PIB_LEAD`, `PERFIL_LEAD`, `ARIDEZ_LEAD` are copies of
   the Contentful text, used only as fallback), so every demo cover opens with

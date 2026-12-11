@@ -89,7 +89,7 @@ const RankAxis = () => (
 );
 
 /**
- * Ranking do IDH por estado (`.rk` do protótipo): barras de 0 a 1 na cor da
+ * Ranking estadual do IDH (`.rk` do protótipo): barras de 0 a 1 na cor da
  * faixa. Clicar numa linha filtra pelo estado (clicar de novo desfaz) e abre
  * o balão com o valor, que também aparece ao passar o mouse.
  *

@@ -98,7 +98,7 @@ const InfoPopoverButton = ({ text }: { text: ReactNode }) => {
 /**
  * Botão ⓘ de um card do painel: balão no desktop, folha no celular.
  *
- * @example <ProtoCardInfo title="Mapa do IDH por estado" text={IDH_CARD_INFO.map} />
+ * @example <ProtoCardInfo title="IDH" text={IDH_MAP_INFO} />
  */
 export const ProtoCardInfo = ({
   title,
