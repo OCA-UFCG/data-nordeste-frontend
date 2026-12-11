@@ -4,9 +4,9 @@ import { CircleDollarSign } from "lucide-react";
 export const PIB_TITLE = "Produto Interno Bruto (PIB)";
 export const PIB_ICON = CircleDollarSign;
 
-// Texto do rodapé do Power BI, sem alterações (página, erro e esqueleto).
+// Texto do rodapé (página, erro e esqueleto), igual ao do painel novo.
 export const PIB_SOURCE =
-  "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE) e Secretaria do Tesouro Nacional (STN) Finanças do Brasil (FINBRA) e Sistema de Informações Contábeis e Fiscais do Setor Público Brasileiro (SICONFI).";
+  "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE); Secretaria do Tesouro Nacional (STN) - Finanças do Brasil (FINBRA); e Sistema de Informações Contábeis e Fiscais do Setor Público Brasileiro (SICONFI).";
 
 // Medida "Texto Tooltip" do Power BI, no ⓘ do gráfico de participação.
 export const PIB_ATIVIDADE_TOOLTIP =

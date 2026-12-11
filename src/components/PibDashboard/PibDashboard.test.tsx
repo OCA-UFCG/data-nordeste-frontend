@@ -145,7 +145,7 @@ describe("PibDashboard", () => {
     render(<PibDashboard data={PANEL} catalogHref="/catalog" />);
 
     expect(sectorNotices()[0]).toHaveTextContent(
-      "Os dados para os anos de 2022 e 2023 ainda não foram disponibilizados.",
+      "Os dados para os anos de 2022 e 2023 ainda não foram disponibilizados. O último ano com dados disponíveis de Valor Adicionado Bruto (VAB) neste painel é 2021.",
     );
   });
 

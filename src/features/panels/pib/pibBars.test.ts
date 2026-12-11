@@ -71,13 +71,14 @@ describe("buildAtividadeBars", () => {
     { label: "Sem participação", value: 0 },
   ];
 
-  it("keeps the three largest activities on an axis of tens", () => {
+  it("ranks every activity with a share on an axis of tens", () => {
     const bars = buildAtividadeBars(atividades);
 
     expect(bars.rows.map((row) => row.label)).toEqual([
       "Demais serviços",
       "Administração pública",
       "Comércio",
+      "Indústrias de transformação",
     ]);
     expect(bars.ticks).toEqual([0, 10, 20, 30]);
     expect(bars.rows[0].share).toBeCloseTo(26.8 / 30);
