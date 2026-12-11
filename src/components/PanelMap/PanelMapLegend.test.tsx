@@ -223,3 +223,58 @@ describe("PanelMapLegend destaque na aridez", () => {
     expect(engine.setClassHighlight).toHaveBeenLastCalledWith(null);
   });
 });
+
+// Fake do adaptador que decodifica o PNG num canvas (o jsdom não tem canvas):
+// devolve uma URL que diz o PNG e a classe pedidos.
+class AridezClassImageFake {
+  readonly requests: { url: string; value: number }[] = [];
+
+  readonly imageUrl = async (url: string, _palette: unknown, value: number) => {
+    this.requests.push({ url, value });
+
+    return `blob:${url}#classe-${value}`;
+  };
+}
+
+const aridezClassImage = vi.hoisted(() => ({
+  fake: undefined as AridezClassImageFake | undefined,
+}));
+
+vi.mock("@/lib/panelMap/aridezClassImage", () => ({
+  aridezClassImageUrl: (url: string, palette: unknown, value: number) =>
+    aridezClassImage.fake?.imageUrl(url, palette, value) ??
+    Promise.resolve(url),
+}));
+
+// Feedback dos painéis (10/12/2026): o filtro da legenda mostra só os pixels
+// da classe, não o município inteiro com as outras classes.
+describe("PanelMapLegend raster da classe na aridez", () => {
+  const RASTER = "/api/geodata/raster/aridez_2020_nordeste.png";
+  const aridezMap = {
+    indicator: "aridez",
+    ano: 2021,
+    formatValue: (value: number) => `${value}%`,
+    label: "Mapa do índice de aridez",
+    classMembers: new Map([[3, [RECIFE.code]]]),
+  } as const;
+
+  it("a pílula troca o raster pelo só com os pixels da classe; sair volta ao inteiro", async () => {
+    aridezClassImage.fake = new AridezClassImageFake();
+    const { engine } = await renderPanelMap(aridezMap);
+
+    fireEvent.pointerEnter(chip(/Semiárido/), { pointerType: "mouse" });
+
+    await vi.waitFor(() =>
+      expect(engine.setAridez).toHaveBeenLastCalledWith(
+        expect.objectContaining({ url: `blob:${RASTER}#classe-3` }),
+      ),
+    );
+    expect(aridezClassImage.fake.requests).toEqual([{ url: RASTER, value: 3 }]);
+
+    fireEvent.pointerLeave(chip(/Semiárido/), { pointerType: "mouse" });
+
+    expect(engine.setAridez).toHaveBeenLastCalledWith(
+      expect.objectContaining({ url: RASTER }),
+    );
+  });
+});

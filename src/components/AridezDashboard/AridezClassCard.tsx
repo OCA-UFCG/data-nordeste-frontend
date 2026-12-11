@@ -4,7 +4,6 @@ import { type Ref, useState } from "react";
 import type { AridezCardProps } from "@/components/AridezDashboard/aridezCardProps";
 import { AridezClassLegend } from "@/components/AridezDashboard/AridezClassLegend";
 import { AridezIndexInfo } from "@/components/AridezDashboard/AridezIndexInfo";
-import { ARIDEZ_CARD_INFO } from "@/components/AridezDashboard/aridezTexts";
 import { ARIDEZ_COLORS } from "@/components/AridezDashboard/aridezTheme";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
@@ -31,7 +30,7 @@ import {
   formatSharePercent,
 } from "@/features/panels/aridez/aridezFormat";
 
-const TITLE = "Índice de aridez (km²)";
+const TITLE = "Área por classe de índice de aridez";
 
 // Medidas do `drawCls` do protótipo; abaixo de 440 px some o rótulo do eixo X
 // (a legenda acima já diz qual é cada cor). A altura acompanha o card (que se
@@ -96,7 +95,7 @@ const Column = ({
   chart: AridezColumns;
   onHover: (hover: ColumnHover | null) => void;
 }) => {
-  const slot = frame.innerWidth / 4;
+  const slot = frame.innerWidth / chart.columns.length;
   const barWidth = Math.min(64, slot * 0.58);
   const center = frame.left + slot * (index + 0.5);
   const height = Math.max(
@@ -215,7 +214,7 @@ const ColumnTooltip = ({
         },
         {
           color: "transparent",
-          label: "Participação",
+          label: "Percentual da área total",
           value: formatSharePercent(column.percent),
         },
       ]}
@@ -254,8 +253,8 @@ const MeasuredColumns = ({
 };
 
 /**
- * Card "Índice de aridez (km²)": uma coluna por classe com a área do
- * território no ano, do árido ao úmido.
+ * Card "Área por classe de índice de aridez": uma coluna por classe com a
+ * área do território no ano, do árido ao úmido, e a do "Sem dados".
  *
  * @example <AridezClassCard data={panel} place="Nordeste · Pernambuco" state="ok" onRetry={retry} />
  */
@@ -265,7 +264,10 @@ export const AridezClassCard = ({
   ...status
 }: AridezCardProps) => {
   const chart = useSvgChart();
-  const columns = buildAridezColumns(data.areas ?? EMPTY_ARIDEZ_AREAS);
+  const columns = buildAridezColumns(
+    data.areas ?? EMPTY_ARIDEZ_AREAS,
+    data.semDados,
+  );
 
   return (
     <ProtoCard
@@ -276,10 +278,7 @@ export const AridezClassCard = ({
       bodyClassName="flex flex-col"
       actions={
         <>
-          <ProtoCardInfo
-            title={TITLE}
-            text={<AridezIndexInfo lead={ARIDEZ_CARD_INFO.classes} />}
-          />
+          <ProtoCardInfo title={TITLE} text={<AridezIndexInfo />} />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

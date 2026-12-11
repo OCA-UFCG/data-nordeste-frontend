@@ -100,6 +100,7 @@ export default async function AridezDemoPage({
         title={ARIDEZ_SAIBA_MAIS_TITLE}
         summary={ARIDEZ_SAIBA_MAIS_SUMMARY}
         paragraphs={[...ARIDEZ_SAIBA_MAIS_PARAGRAPHS]}
+        alwaysOpen
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}

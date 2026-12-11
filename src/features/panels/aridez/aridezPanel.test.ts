@@ -57,12 +57,14 @@ class AridezDatabaseFake {
           cd_mun: "2611101",
           sigla_uf: "PE",
           municipio_uf: "Petrolina (PE)",
+          territorio: "4600",
           ...classRow("4560", "0"),
         },
         {
           cd_mun: "2611606",
           sigla_uf: "PE",
           municipio_uf: "Recife (PE)",
+          territorio: "218",
           ...classRow("0", "0"),
         },
       ];
@@ -105,6 +107,21 @@ describe("loadAridezPanel", () => {
     expect(panel.areas?.semiarido).toBe(800);
     expect(panel.baseAreas?.semiarido).toBe(700);
     expect(db.callFor("GROUP BY ano").params.at(-1)).toEqual([2021, 1991]);
+  });
+
+  // Feedback dos painéis (10/12/2026): os gráficos mostram o "Sem dados".
+  it("takes the unclassified area of each municipality as Sem dados", async () => {
+    const db = new AridezDatabaseFake();
+    const panel = await loadAridezPanel(db.query, {
+      ano: 2021,
+      area: "nordeste",
+    });
+
+    expect(db.callFor("GROUP BY cd_mun").sql).toContain(
+      "MAX(territorio) AS territorio",
+    );
+    expect(panel.porMunicipio[0].semDados).toBe(40);
+    expect(panel.semDados).toBe(40);
   });
 
   it("sums the territory once per municipality and counts the PAB ones", async () => {

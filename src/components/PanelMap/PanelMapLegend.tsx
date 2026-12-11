@@ -162,6 +162,10 @@ type PanelMapLegendProps = {
   classMembers?: ReadonlyMap<number, readonly string[]>;
   engine: PanelMapEngine | null;
 
+  // Aridez: o valor, na paleta, da classe em destaque (`null` sem destaque),
+  // para o raster mostrar só os pixels dela.
+  onPaletteClassChange?: (value: number | null) => void;
+
   // Sem a contagem entre parênteses ("1 a 1.000", não "1 a 1.000 (791)").
   // Padrão: true.
   showCounts?: boolean;
@@ -208,6 +212,12 @@ function useHighlightSource(props: PanelMapLegendProps) {
   );
 }
 
+const paletteClassValue = (
+  palette: readonly { value: number }[],
+  chipIndex: number | null,
+): number | null =>
+  chipIndex === null ? null : palette[chipIndex]?.value ?? null;
+
 // Recalcula com o ano do momento: trocar o ano com o mouse parado na pílula
 // atualiza o destaque. A área não entra: o motor só apaga feições da área.
 function useChipHighlight(
@@ -217,7 +227,7 @@ function useChipHighlight(
   const [state, dispatch] = useReducer(chipHighlightReducer, NO_CHIP_HIGHLIGHT);
   const chipIndex = highlightableChip(chips, activeChip(state));
   const source = useHighlightSource(props);
-  const { engine } = props;
+  const { engine, onPaletteClassChange } = props;
 
   useEffect(() => {
     const filter =
@@ -225,6 +235,11 @@ function useChipHighlight(
 
     engine?.setClassHighlight(filter);
   }, [engine, chipIndex, source]);
+
+  useEffect(() => {
+    if (source.kind !== "palette") return;
+    onPaletteClassChange?.(paletteClassValue(source.palette, chipIndex));
+  }, [onPaletteClassChange, chipIndex, source]);
 
   return dispatch;
 }
@@ -235,8 +250,9 @@ function useChipHighlight(
  * quando houver. Na aridez, a paleta do raster com as contagens que o painel
  * mandou em `classCounts` (sem elas, só as cores). Mouse, foco ou toque numa
  * pílula destaca a classe no mapa (`engine.setClassHighlight`): as feições
- * das outras classes ficam cinza sólido. A pílula com contagem 0 fica apagada
- * e não destaca.
+ * das outras classes ficam cinza sólido. Na aridez, o raster também passa a
+ * mostrar só os pixels da classe (`onPaletteClassChange`). A pílula com
+ * contagem 0 fica apagada e não destaca.
  *
  * @example <PanelMapLegend styles={styles} features={features} indicator="pib" area="nordeste" ano={2023} engine={engine} />
  */
