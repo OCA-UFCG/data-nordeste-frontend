@@ -180,13 +180,13 @@ describe("CisternasDashboard", () => {
   });
 
   // WHY: no celular as colunas viram "1,16" e a unidade vai para a nota abaixo
-  // do gráfico; o eixo continua "mi" e o subtítulo mantém o período.
+  // do gráfico; o eixo continua "Mi" e o subtítulo mantém o período.
   it("shows short labels, compact ticks and the unit note on a phone-width chart", () => {
     stubChartWidth(393);
     renderPanel();
 
     expect(screen.getByText("1,16")).toBeInTheDocument();
-    expect(screen.getAllByText(/\d mi$/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\d Mi$/).length).toBeGreaterThan(0);
     expect(
       screen.getByText("Valores sobre as colunas em milhões de cisternas."),
     ).toBeInTheDocument();

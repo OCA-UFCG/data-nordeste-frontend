@@ -168,6 +168,6 @@ describe("loadFnePanel", () => {
 describe("formatFneLabel", () => {
   it("formats each value in its own scale", () => {
     expect(formatFneLabel(35551)).toBe("35,6 mil");
-    expect(formatFneLabel(1749513)).toBe("1,7 mi");
+    expect(formatFneLabel(1749513)).toBe("1,7 Mi");
   });
 });

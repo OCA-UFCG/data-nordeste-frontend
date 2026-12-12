@@ -1,8 +1,4 @@
-import {
-  capitalizeScale,
-  formatNumberCompact,
-  formatPercent,
-} from "@/features/panels/format";
+import { formatNumberCompact, formatPercent } from "@/features/panels/format";
 
 /**
  * Percentual com uma casa, sem o ",0" quando a casa arredonda para zero,
@@ -20,7 +16,7 @@ export const formatPctCurto = (value: number): string => {
 /**
  * Adultos na escala do maior valor do gráfico, com a unidade do Figma: todas
  * as colunas e barras na mesma unidade ("0,8 Mi" ao lado de "4,5 Mi", não
- * "780,0 Mil"). Abaixo de mil, o número inteiro.
+ * "780,0 mil"). Abaixo de mil, o número inteiro.
  *
  * @example formatAdultosEscala(779_993, 4_494_747) // "0,8 Mi"
  * @example formatAdultosEscala(869_864, 1_321_145, 2) // "0,87 Mi"
@@ -29,12 +25,12 @@ export const formatAdultosEscala = (
   value: number,
   reference: number,
   digits = 1,
-): string => capitalizeScale(formatNumberCompact(value, digits, reference));
+): string => formatNumberCompact(value, digits, reference);
 
 /**
  * Marca do eixo na escala do maior valor, sem o ",0" das marcas redondas
  * ("0 Mi", "2 Mi", "2,5 Mi"). Marca acima do maior valor (o teto do eixo)
- * pode subir de escala ("1 Mi" num eixo de "800 Mil").
+ * pode subir de escala ("1 Mi" num eixo de "800 mil").
  *
  * @example formatAdultosTick(0, 4_494_747) // "0 Mi"
  */

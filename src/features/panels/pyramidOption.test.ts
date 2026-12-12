@@ -10,7 +10,7 @@ describe("buildPyramidOption", () => {
     left: { name: "Mulher", color: "#c53d69", values: [2_291_237, 4_446_912] },
     right: { name: "Homem", color: "#97b42e", values: [1_941_743, 4_060_504] },
     formatValue: (value: number) => value.toLocaleString("pt-BR"),
-    formatShort: (value: number) => `${Math.round(value / 1e5) / 10} mi`,
+    formatShort: (value: number) => `${Math.round(value / 1e5) / 10} Mi`,
   };
   const labels = (width: number) =>
     (buildPyramidOption(config, width) as PyramidOption).series

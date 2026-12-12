@@ -1,6 +1,6 @@
 import type { ProtoIconName } from "@/components/ProtoPanel/ProtoIcon";
 import type { ProtoTone } from "@/components/ProtoPanel/protoStyles";
-import { capitalizeScale, formatNumberCompact } from "@/features/panels/format";
+import { formatNumberCompact } from "@/features/panels/format";
 
 // Fora do módulo "use client": a página server também usa.
 export const CONSERVACAO_TITLE = "Unidades de Conservação";
@@ -35,4 +35,4 @@ export const CONSERVACAO_COLORS = {
  * @example formatHectares(2633545.61) // "2,63 Mi"
  */
 export const formatHectares = (value: number): string =>
-  capitalizeScale(formatNumberCompact(value));
+  formatNumberCompact(value);

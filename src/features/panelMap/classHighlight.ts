@@ -26,7 +26,7 @@ function classConditions(
 }
 
 // WHY: o `case` da cor fica com a 1ª classe que casa; com faixas sobrepostas
-// no `.qgz` (Pequeno [0, 50 mil] e Grande (10 mil, 4 mi] na demografia) o
+// no `.qgz` (Pequeno [0, 50 mil] e Grande (10 mil, 4 Mi] na demografia) o
 // destaque também precisa excluir as classes anteriores.
 function noneOf(
   conditions: ExpressionSpecification[],

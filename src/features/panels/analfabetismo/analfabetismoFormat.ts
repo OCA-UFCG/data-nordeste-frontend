@@ -27,9 +27,9 @@ export const formatPessoasExtenso = (value: number): string => {
 };
 
 /**
- * Rótulo curto de pessoas acima das colunas da série ("6,1 mi").
+ * Rótulo curto de pessoas acima das colunas da série ("6,1 Mi").
  *
- * @example formatPessoasCurto(6_123_753) // "6,1 mi"
+ * @example formatPessoasCurto(6_123_753) // "6,1 Mi"
  */
 export const formatPessoasCurto = (value: number): string =>
   formatNumberCompact(value, 1);

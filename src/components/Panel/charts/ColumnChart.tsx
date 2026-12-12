@@ -92,7 +92,7 @@ export const ColumnChart = ({
   axisName?: string;
   onSelectLabel?: (label: string) => void;
 
-  // Rótulos curtos ("13,9 bi") cabem em colunas mais estreitas.
+  // Rótulos curtos ("13,9 Bi") cabem em colunas mais estreitas.
   slotPerBar?: number;
 }) => {
   const { categories, series, formatLabel, formatValue } = config;

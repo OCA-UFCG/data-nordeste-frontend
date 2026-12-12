@@ -46,7 +46,7 @@ export type PanelMapTooltipArgs = {
   tooltipDetails?: MapTooltipDetails;
   formatValue: (value: number) => string;
 
-  // Nome do número no tooltip ("PIB: R$ 1 mi").
+  // Nome do número no tooltip ("PIB: R$ 1 Mi").
   valueLabel: string;
 };
 

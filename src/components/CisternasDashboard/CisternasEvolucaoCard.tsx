@@ -55,7 +55,7 @@ const describeMenuTitle = (escala: CisternasEscala, narrow: boolean): string =>
   narrow && escala.unidade ? `${TITLE} (${escala.unidade})` : TITLE;
 
 // WHY: só os rótulos das colunas encurtam no celular ("1,16"); o eixo segue o
-// formato compacto do desktop ("1,2 mi") e a unidade vai na nota abaixo.
+// formato compacto do desktop ("1,2 Mi") e a unidade vai na nota abaixo.
 const labelFormatter = (escala: CisternasEscala, narrow: boolean) =>
   narrow ? escala.formatLabel : undefined;
 

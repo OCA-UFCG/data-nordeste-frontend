@@ -24,6 +24,6 @@ describe("formatPessoasExtenso", () => {
 
 describe("formatPessoasCurto", () => {
   it("abbreviates millions", () => {
-    expect(formatPessoasCurto(6_123_753)).toBe("6,1 mi");
+    expect(formatPessoasCurto(6_123_753)).toBe("6,1 Mi");
   });
 });
