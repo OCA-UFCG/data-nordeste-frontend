@@ -894,6 +894,12 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     the year, its subtitle drops the municipalities
     (`dropSelectedMunicipios`, as in `RuaRankingCard`), and it does not fade
     when only the Município changes (`PERFIL_CARD_DEPENDENCIES`).
+  - "Dinâmica populacional" names the census years of the series in its
+    subtitle ("Nordeste · 2000, 2010 e 2022") since 12/12/2026 (panel
+    feedback, item 10), like the IDHM series card. The census series cards
+    (perfil, IDHM, esgotamento) share `withYearList`
+    (`territorialFilters.ts`); `withPeriod` ("2022 a 2026") is for
+    consecutive years only.
 - Field widths follow the perfil prototype (`.fb-in .fl`: flexible 110–240 px,
   Ano up to 140 px); the IDH bar keeps its fixed 204 px.
 - Image download exists for the series and the colour or race chart (SVG) and,

@@ -15,6 +15,7 @@ import {
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
 import { formatPercent } from "@/features/panels/format";
+import { withYearList } from "@/features/panels/territorialFilters";
 
 const TITLE = ESGOTAMENTO_CARD_TITLES.serie;
 
@@ -28,11 +29,6 @@ const SERIES = [
 
 // Eixo do Figma (0, 25 e 50%): o teto não desce de 50 num recorte baixo.
 const AXIS_MIN_MAX = 50;
-
-const YEARS = new Intl.ListFormat("pt-BR", {
-  style: "long",
-  type: "conjunction",
-});
 
 const formatTick = (value: number) => formatPercent(value, 0);
 
@@ -48,14 +44,15 @@ export const EsgotamentoSerieCard = ({
   ...status
 }: EsgotamentoCardProps) => {
   const chart = useSvgChart();
-  const anos = data.serie.map((point) => String(point.ano));
-  const periodo = anos.length ? ` · ${YEARS.format(anos)}` : "";
 
   return (
     <ProtoCard
       {...status}
       title={TITLE}
-      subtitle={`${place}${periodo}`}
+      subtitle={withYearList(
+        place,
+        data.serie.map((point) => point.ano),
+      )}
       kind="line"
       actions={
         <>

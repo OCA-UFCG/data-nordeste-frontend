@@ -18,6 +18,7 @@ import type { ColumnGroup } from "@/features/panels/columnChart";
 import { classifyIdhm } from "@/features/panels/idhm/idhmClasses";
 import { formatIdhm, formatIdhmTick } from "@/features/panels/idhm/idhmFormat";
 import type { IdhmPonto } from "@/features/panels/idhm/idhmPanel";
+import { withYearList } from "@/features/panels/territorialFilters";
 
 const TITLE = IDHM_CARD_TITLES.serie;
 
@@ -47,14 +48,6 @@ const useSerieHeight = () => {
   return tablet ? 250 : 400;
 };
 
-const describeYears = (serie: readonly IdhmPonto[]) => {
-  const anos = serie.map((point) => String(point.ano));
-
-  return anos.length > 1
-    ? `${anos.slice(0, -1).join(", ")} e ${anos[anos.length - 1]}`
-    : anos.join("");
-};
-
 /**
  * Card da evolução do IDHM do município nos três Censos, qualquer que seja o
  * Ano do filtro. Cada coluna leva a cor da faixa de desenvolvimento.
@@ -64,13 +57,15 @@ const describeYears = (serie: readonly IdhmPonto[]) => {
 export const IdhmSerieCard = ({ data, place, ...status }: IdhmCardProps) => {
   const chart = useSvgChart();
   const height = useSerieHeight();
-  const anos = describeYears(data.serie);
 
   return (
     <ProtoCard
       {...status}
       title={TITLE}
-      subtitle={anos ? `${place} · ${anos}` : place}
+      subtitle={withYearList(
+        place,
+        data.serie.map((point) => point.ano),
+      )}
       kind="line"
       bodyClassName="flex flex-col justify-center"
       actions={
