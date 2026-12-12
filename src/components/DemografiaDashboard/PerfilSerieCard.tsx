@@ -21,6 +21,7 @@ import {
   type SerieGeometry,
 } from "@/features/panels/demografia/perfilCharts";
 import { formatPessoas } from "@/features/panels/format";
+import { withYearList } from "@/features/panels/territorialFilters";
 
 const TITLE = "Dinâmica populacional";
 
@@ -218,7 +219,8 @@ const SerieChart = ({
 
 /**
  * Card "Dinâmica populacional": a população do território nos censos,
- * em colunas. Passar o mouse numa coluna mostra o ano e o total.
+ * em colunas. Passar o mouse numa coluna mostra o ano e o total. O subtítulo
+ * cita os censos da série, como o do IDHM (feedback de 10/12/2026).
  *
  * @example <PerfilSerieCard data={panel} place="Nordeste" state="ok" onRetry={retry} />
  */
@@ -228,7 +230,10 @@ export const PerfilSerieCard = (props: PerfilCardProps) => {
   return (
     <ProtoCard
       title={TITLE}
-      subtitle={props.place}
+      subtitle={withYearList(
+        props.place,
+        props.data.serie.map((point) => point.label),
+      )}
       kind="line"
       state={props.state}
       onRetry={props.onRetry}

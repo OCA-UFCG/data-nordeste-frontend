@@ -45,6 +45,23 @@ export const withYear = (text: string, ano: number, separator = " · ") =>
 export const withPeriod = (text: string, anos: readonly number[]): string =>
   anos.length ? `${text} · ${anos[0]} a ${anos[anos.length - 1]}` : text;
 
+const YEAR_LIST = new Intl.ListFormat("pt-BR", { type: "conjunction" });
+
+/**
+ * Põe cada ano da série depois do texto, para séries de censos, cujos anos não
+ * são seguidos (o `withPeriod` diria "2000 a 2022", como se houvesse os anos
+ * do meio). Os cards de série dos painéis citam os censos do mesmo jeito
+ * (feedback de 10/12/2026: o Perfil demográfico, como o IDHM). Sem ano, fica
+ * só o texto.
+ *
+ * @example withYearList("Nordeste", [2000, 2010, 2022]) // "Nordeste · 2000, 2010 e 2022"
+ */
+export const withYearList = (
+  text: string,
+  anos: readonly (number | string)[],
+): string =>
+  anos.length ? `${text} · ${YEAR_LIST.format(anos.map(String))}` : text;
+
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 export const listYears = ({ first, last, available }: YearRange): number[] =>

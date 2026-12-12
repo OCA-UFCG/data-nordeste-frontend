@@ -7,6 +7,7 @@ import {
   parseTerritorialFilters,
   serializeMunicipalityCodes,
   withPeriod,
+  withYearList,
 } from "@/features/panels/territorialFilters";
 
 const RANGE = { first: 2010, last: 2023 };
@@ -172,5 +173,21 @@ describe("withPeriod", () => {
 
   it("keeps only the text when the series has no year", () => {
     expect(withPeriod("Nordeste", [])).toBe("Nordeste");
+  });
+});
+
+describe("withYearList", () => {
+  it("lists every census year after the text, like the IDHM series card", () => {
+    expect(withYearList("Nordeste", [2000, 2010, 2022])).toBe(
+      "Nordeste · 2000, 2010 e 2022",
+    );
+  });
+
+  it("names a single year without a conjunction", () => {
+    expect(withYearList("Recife (PE)", [2022])).toBe("Recife (PE) · 2022");
+  });
+
+  it("keeps only the text when the series has no year", () => {
+    expect(withYearList("Nordeste", [])).toBe("Nordeste");
   });
 });
