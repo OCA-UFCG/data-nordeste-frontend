@@ -63,7 +63,7 @@ describe("UcUnidade cards", () => {
     renderCard(ConservacaoUnidadeBigNumbers);
 
     for (const value of [
-      "31,7 Mil",
+      "31,7 mil",
       "2010",
       "Uso Sustentável",
       "Área de Proteção Ambiental",

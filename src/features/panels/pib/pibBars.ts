@@ -61,24 +61,25 @@ export const buildVabBars = (vab: readonly ChartPoint[]): PibVabBars => {
   };
 };
 
-const TOP_ATIVIDADES = 3;
 const PERCENT_STEP = 10;
 const MIN_PERCENT_AXIS = 20;
 
 /**
- * Barras da "Participação da atividade com maior VAB no PIB": as três
- * atividades de maior participação (em % do PIB), num eixo de 10 em 10 que
- * vai pelo menos até 20%.
+ * Barras da "Participação da atividade com maior VAB no PIB": todas as
+ * atividades com participação (em % do PIB), da maior para a menor, num eixo
+ * de 10 em 10 que vai pelo menos até 20%.
  *
  * @example buildAtividadeBars([{ label: "Demais serviços", value: 26.8 }]).ticks // [0, 10, 20, 30]
  */
 export const buildAtividadeBars = (
   atividades: readonly ChartPoint[],
 ): PibAtividadeBars => {
+  // INTENTIONAL: o ranking inteiro, como no Power BI aprovado pela Sudene e
+  // como diz o ⓘ (revisão de conteúdo, 11/12/2026). O protótipo cortava nas
+  // três maiores, e Nordeste, estados e áreas perdiam o resto do ranking.
   const top = atividades
     .filter((point) => point.value > 0)
-    .sort((a, b) => b.value - a.value)
-    .slice(0, TOP_ATIVIDADES);
+    .sort((a, b) => b.value - a.value);
   const highest = top[0]?.value ?? 0;
   const max = Math.max(
     MIN_PERCENT_AXIS,

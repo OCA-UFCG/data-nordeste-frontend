@@ -18,7 +18,6 @@ import {
   type ProtoDonutSlice,
 } from "@/components/ProtoPanel/ProtoDonutChart";
 import {
-  capitalizeScale,
   formatNumber,
   formatPercent,
   formatNumberCompact,
@@ -45,8 +44,7 @@ const formatShare = (share: number) => formatPercent(share, 2);
 
 // "18,8 Mi" no furo (o Figma escreve "19 Mi"; a casa decimal distingue
 // recortes próximos). Abaixo de mil, o número inteiro.
-const formatCentro = (total: number) =>
-  capitalizeScale(formatNumberCompact(total, 1));
+const formatCentro = (total: number) => formatNumberCompact(total, 1);
 
 /**
  * Card "Domicílios por destino do lixo": rosca com a parte de cada destino e

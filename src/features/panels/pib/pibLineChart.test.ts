@@ -201,7 +201,7 @@ describe("pibLineUnits", () => {
     });
   });
 
-  it("drops the total to millions for a series under R$ 1 bi", () => {
+  it("drops the total to millions for a series under R$ 1 Bi", () => {
     const serie = [{ ano: 2023, pib: 3.5e8, perCapita: 12000 }];
 
     expect(pibLineUnits(serie).pib).toEqual({

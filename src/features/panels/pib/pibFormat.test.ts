@@ -10,7 +10,7 @@ describe("formatPibReais", () => {
   it("writes the value in its own scale with a capitalised unit", () => {
     expect(formatPibReais(1_513_055_000_000)).toBe("R$ 1,51 Tri");
     expect(formatPibReais(232_239_000_000)).toBe("R$ 232,24 Bi");
-    expect(formatPibReais(27_682)).toBe("R$ 27,68 Mil");
+    expect(formatPibReais(27_682)).toBe("R$ 27,68 mil");
   });
 });
 
@@ -42,7 +42,7 @@ describe("formatPibUnit", () => {
     expect(formatPibUnit(unit("trilhões"))).toBe("R$ trilhões (Tri)");
     expect(formatPibUnit(unit("bilhões"))).toBe("R$ bilhões (Bi)");
     expect(formatPibUnit(unit("milhões"))).toBe("R$ milhões (Mi)");
-    expect(formatPibUnit(unit("mil"))).toBe("R$ mil (Mil)");
+    expect(formatPibUnit(unit("mil"))).toBe("R$ mil");
     expect(formatPibUnit(unit("reais"))).toBe("R$");
   });
 });

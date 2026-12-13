@@ -1,7 +1,6 @@
 import type { ChartPoint } from "@/features/panels/chartBase";
 import type { PopulacaoPorFaixa } from "@/features/panels/demografia/demografiaPanel";
 import {
-  capitalizeScale,
   formatNumberCompact,
   formatNumberForStep,
 } from "@/features/panels/format";
@@ -15,18 +14,18 @@ const STEP_MANTISSAS = [1, 2, 2.5, 5] as const;
 const HEADROOM = 0.05;
 
 /**
- * Rótulo de pessoas compacto em pt-BR, como os do protótipo ("15 Mi", "69 Mil").
+ * Rótulo de pessoas compacto em pt-BR, como os do protótipo ("15 Mi", "69 mil").
  * Abaixo de mil, sai o inteiro puro.
  *
  * @example formatCompactPeople(14_590_000) // "15 Mi"
  */
 export const formatCompactPeople = (value: number): string =>
-  capitalizeScale(formatNumberCompact(value, 0));
+  formatNumberCompact(value, 0);
 
 // Rótulo da série: as casas seguem o passo do eixo, para dois ticks (ou dois
 // censos) próximos não saírem com o mesmo texto, como "2 Mi" em Sergipe.
 const formatPeopleForStep = (value: number, step: number): string =>
-  capitalizeScale(formatNumberForStep(value, step));
+  formatNumberForStep(value, step);
 
 // Passos de {1,2,2.5,5}×10^k em torno da ordem de grandeza do vão, em ordem crescente.
 const niceSteps = (span: number): number[] => {

@@ -48,7 +48,7 @@ export type ProtoColumnChartProps = {
   formatTick: (value: number) => string;
 
   // O valor escrito acima de cada coluna, como no protótipo, com
-  // `formatLabel` (ex.: "6,1 mi"); sem ele, `formatValue`. Com várias séries,
+  // `formatLabel` (ex.: "6,1 Mi"); sem ele, `formatValue`. Com várias séries,
   // o rótulo é menor e some da coluna estreita demais para ele (fica no
   // tooltip).
   showValues?: boolean;

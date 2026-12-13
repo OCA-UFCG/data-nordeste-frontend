@@ -73,7 +73,7 @@ describe("ConservacaoUnidadeDashboard", () => {
     expect(
       screen.getByRole("button", { name: /^Unidade de Conservação / }),
     ).toHaveTextContent("Área de Proteção Ambiental Aldeia-Beberibe");
-    expect(screen.getByText("31,7 Mil")).toBeInTheDocument();
+    expect(screen.getByText("31,7 mil")).toBeInTheDocument();
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.getByText("58.818")).toBeInTheDocument();
   });

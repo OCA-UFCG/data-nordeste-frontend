@@ -47,10 +47,11 @@ export type PibSectorCardProps = PibCardProps & {
 
 // A altura do aviso do ano padrão (sem dado setorial), que é o que a página
 // abre mostrando.
-// IMPORTANT: 214 px (286 px até 700 px) é a altura do `YearNotice` abaixo; se
+// IMPORTANT: 258 px (352 px até 700 px) é a altura do `YearNotice` abaixo; se
 // o aviso mudar de texto ou de ações, o esqueleto precisa mudar junto.
+// A frase do último ano com VAB somou duas linhas de 22 px (três no celular).
 const SECTOR_SKELETON = (
-  <ProtoSkeleton className="h-[214px] max-[700px]:h-[286px]" />
+  <ProtoSkeleton className="h-[258px] max-[700px]:h-[352px]" />
 );
 
 const Hint = ({ children }: { children: ReactNode }) => (
@@ -84,6 +85,11 @@ const YearNotice = ({
       <b>ATENÇÃO:</b> Os dados para os anos de{" "}
       {listPibYearsWithoutVab(data).join(" e ")} ainda não foram
       disponibilizados.
+      {/* Pedido do conteúdo (Jéssica, 11/12): dizer qual é o último ano com
+          VAB. O ano vem do banco para não envelhecer quando o IBGE publicar. */}
+      {vabLastYear === null
+        ? null
+        : ` O último ano com dados disponíveis de Valor Adicionado Bruto (VAB) neste painel é ${vabLastYear}.`}
     </ProtoCardNotice>
   );
 };
@@ -172,8 +178,8 @@ export const PibVabCard = (props: PibSectorCardProps) => {
 };
 
 /**
- * Card "Participação da atividade com maior VAB no PIB": as três atividades
- * de maior participação no PIB do território, em %.
+ * Card "Participação da atividade com maior VAB no PIB": o ranking das
+ * atividades por participação no PIB do território, em %.
  *
  * @example <PibAtividadeCard data={panel} place="Nordeste" state="ok" onRetry={retry} onSelectYear={showYear} onPickYear={focusYear} />
  */

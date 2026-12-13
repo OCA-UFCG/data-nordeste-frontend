@@ -27,8 +27,8 @@ const COR_RACA = [
 describe("formatCompactPeople", () => {
   it("writes millions and thousands like the prototype labels", () => {
     expect(formatCompactPeople(14_590_000)).toBe("15 Mi");
-    expect(formatCompactPeople(69_000)).toBe("69 Mil");
-    expect(formatCompactPeople(328_000)).toBe("328 Mil");
+    expect(formatCompactPeople(69_000)).toBe("69 mil");
+    expect(formatCompactPeople(328_000)).toBe("328 mil");
     expect(formatCompactPeople(54_658_515)).toBe("55 Mi");
     expect(formatCompactPeople(7_000_000)).toBe("7 Mi");
   });
@@ -147,9 +147,9 @@ describe("buildCorRacaGeometry", () => {
     const geometry = buildCorRacaGeometry({ width: 600, bars: COR_RACA });
 
     expect(geometry.bars.map((bar) => bar.valueLabel)).toEqual([
-      "69 Mil",
+      "69 mil",
       "15 Mi",
-      "328 Mil",
+      "328 mil",
       "33 Mi",
       "7 Mi",
     ]);

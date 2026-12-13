@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  capitalizeScale,
   formatEscala,
   formatNumber,
   formatPercent,
@@ -11,27 +10,19 @@ import {
   formatReaisExtenso,
 } from "@/features/panels/format";
 
-describe("capitalizeScale", () => {
-  it("writes the unit like the Power BI labels", () => {
-    expect(capitalizeScale("R$ 1,51 tri")).toBe("R$ 1,51 Tri");
-    expect(capitalizeScale("R$ 27,68 mil")).toBe("R$ 27,68 Mil");
-    expect(capitalizeScale("R$ 500")).toBe("R$ 500");
-  });
-});
-
 describe("formatReaisCompact", () => {
   it("matches the Power BI cards for Nordeste 2017 in pt-BR words", () => {
-    expect(formatReaisCompact(953_430_000_000)).toBe("R$ 953,43 bi");
+    expect(formatReaisCompact(953_430_000_000)).toBe("R$ 953,43 Bi");
     expect(formatReaisCompact(16_652.57)).toBe("R$ 16,65 mil");
   });
 
   it("keeps the unit of the reference value, like the Power BI trend labels", () => {
-    expect(formatReaisCompact(522_770_000_000, 2, 1.51e12)).toBe("R$ 0,52 tri");
+    expect(formatReaisCompact(522_770_000_000, 2, 1.51e12)).toBe("R$ 0,52 Tri");
   });
 
   it("scales to trillions and millions", () => {
-    expect(formatReaisCompact(1_513_060_000_000)).toBe("R$ 1,51 tri");
-    expect(formatReaisCompact(500_000_000, 0)).toBe("R$ 500 mi");
+    expect(formatReaisCompact(1_513_060_000_000)).toBe("R$ 1,51 Tri");
+    expect(formatReaisCompact(500_000_000, 0)).toBe("R$ 500 Mi");
   });
 
   it("keeps small values unscaled", () => {
@@ -41,9 +32,9 @@ describe("formatReaisCompact", () => {
 
 describe("formatReaisAxis", () => {
   it("drops decimals only when the tick is a whole number in its scale", () => {
-    expect(formatReaisAxis(2e12)).toBe("R$ 2 tri");
-    expect(formatReaisAxis(1.5e12)).toBe("R$ 1,5 tri");
-    expect(formatReaisAxis(900e9)).toBe("R$ 900 bi");
+    expect(formatReaisAxis(2e12)).toBe("R$ 2 Tri");
+    expect(formatReaisAxis(1.5e12)).toBe("R$ 1,5 Tri");
+    expect(formatReaisAxis(900e9)).toBe("R$ 900 Bi");
     expect(formatReaisAxis(0)).toBe("R$ 0");
   });
 });
@@ -89,16 +80,16 @@ describe("formatNumberForStep", () => {
     const ticks = [1_600_000, 1_800_000, 2_000_000, 2_200_000, 2_400_000];
 
     expect(ticks.map((tick) => formatNumberForStep(tick, 200_000))).toEqual([
-      "1,6 mi",
-      "1,8 mi",
-      "2,0 mi",
-      "2,2 mi",
-      "2,4 mi",
+      "1,6 Mi",
+      "1,8 Mi",
+      "2,0 Mi",
+      "2,2 Mi",
+      "2,4 Mi",
     ]);
   });
 
   it("keeps whole labels when the step is whole in the scale", () => {
-    expect(formatNumberForStep(45_000_000, 5_000_000)).toBe("45 mi");
+    expect(formatNumberForStep(45_000_000, 5_000_000)).toBe("45 Mi");
   });
 
   it("switches scale per value and keeps zero bare", () => {

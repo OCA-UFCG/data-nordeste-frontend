@@ -1,4 +1,4 @@
-import { capitalizeScale, formatReaisCompact } from "@/features/panels/format";
+import { formatReaisCompact } from "@/features/panels/format";
 import type { PibBarUnit } from "@/features/panels/pib/pibBars";
 
 /**
@@ -8,7 +8,7 @@ import type { PibBarUnit } from "@/features/panels/pib/pibBars";
  * @example formatPibReais(1_513_055_000_000) // "R$ 1,51 Tri"
  */
 export const formatPibReais = (value: number): string =>
-  capitalizeScale(formatReaisCompact(value));
+  formatReaisCompact(value);
 
 const tick = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 
@@ -27,17 +27,23 @@ export const formatPibTick = (value: number): string => tick.format(value);
 export const formatPibAxis = (value: number, unit: PibBarUnit): string =>
   formatPibTick(value / unit.divisor);
 
+// Sem "mil": a sigla seria a própria palavra ("R$ mil (mil)").
 const UNIT_ABBR: Record<string, string> = {
   trilhões: "Tri",
   bilhões: "Bi",
   milhões: "Mi",
-  mil: "Mil",
 };
 
 /**
  * Unidade do subtítulo, com a sigla que os rótulos de valor usam.
  *
  * @example formatPibUnit({ divisor: 1e6, label: "milhões" }) // "R$ milhões (Mi)"
+ * @example formatPibUnit({ divisor: 1e3, label: "mil" }) // "R$ mil"
  */
-export const formatPibUnit = (unit: PibBarUnit): string =>
-  UNIT_ABBR[unit.label] ? `R$ ${unit.label} (${UNIT_ABBR[unit.label]})` : "R$";
+export const formatPibUnit = (unit: PibBarUnit): string => {
+  const abbr = UNIT_ABBR[unit.label];
+
+  if (abbr) return `R$ ${unit.label} (${abbr})`;
+
+  return unit.label === "mil" ? "R$ mil" : "R$";
+};

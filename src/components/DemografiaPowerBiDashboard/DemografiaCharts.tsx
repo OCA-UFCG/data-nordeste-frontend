@@ -21,24 +21,20 @@ import type {
   DemografiaPanelData,
   PopulacaoPorFaixa,
 } from "@/features/panels/demografia/demografiaPanel";
-import {
-  capitalizeScale,
-  formatNumberCompact,
-  formatPessoas,
-} from "@/features/panels/format";
+import { formatNumberCompact, formatPessoas } from "@/features/panels/format";
 
 const MULHER_COLOR = "#c53d69";
 const HOMEM_COLOR = "#97b42e";
 const BAR_COLOR = "#e482a9";
 
-// Pirâmide estreita: "4,4 mi" e "129 mil" em vez do número completo.
+// Pirâmide estreita: "4,4 Mi" e "129 mil" em vez do número completo.
 const formatPessoasCurto = (value: number) =>
   formatNumberCompact(value, value >= 1e6 ? 1 : 0);
 
 const largestIndex = (values: number[]) => values.indexOf(Math.max(...values));
 
 // `sameScale`: todas as colunas na unidade da maior ("48 Mi" ... "55 Mi"), como
-// no Power BI; sem ele, cada uma na sua ("69 Mil", não "0 Mi", que parece zero).
+// no Power BI; sem ele, cada uma na sua ("69 mil", não "0 Mi", que parece zero).
 const columnConfig = (
   title: string,
   points: ChartPoint[],
@@ -56,9 +52,7 @@ const columnConfig = (
       },
     ],
     formatLabel: (value: number) =>
-      capitalizeScale(
-        formatNumberCompact(value, 0, sameScale ? largest : value),
-      ),
+      formatNumberCompact(value, 0, sameScale ? largest : value),
     formatValue: formatPessoas,
   };
 };

@@ -34,7 +34,7 @@ const bar = (label: string, value: number) => ({
 
 describe("formatUcArea", () => {
   it.each([
-    [31661.75, "31,7 Mil"],
+    [31661.75, "31,7 mil"],
     [1234567, "1,2 Mi"],
     [31.31, "31,3"],
     [0.45, "0,5"],

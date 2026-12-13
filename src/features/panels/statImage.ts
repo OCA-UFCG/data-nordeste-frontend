@@ -99,7 +99,7 @@ const statImageWidth = (lines: ReturnType<typeof statImageLines>) =>
  * exportação dos gráficos (um `<svg>` da página) não consegue copiar; por isso
  * ele é redesenhado aqui a partir dos mesmos dados.
  *
- * @example buildStatImage({ value: "54,6 mi", caption: "em 2022", pill: { text: "+3,2%", direction: "up" } }).svg
+ * @example buildStatImage({ value: "54,6 Mi", caption: "em 2022", pill: { text: "+3,2%", direction: "up" } }).svg
  */
 export const buildStatImage = (input: StatImageInput): StatImageMarkup => {
   const lines = statImageLines(input);

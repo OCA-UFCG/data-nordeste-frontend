@@ -33,7 +33,7 @@ const PYRAMID_AXIS_LABEL_WIDTH = 76;
 const PYRAMID_CHAR_WIDTH = 7;
 
 // Espaço guardado após a maior barra para um número de fora: completo
-// ("2.291.237") ou curto ("2,3 mi"). Abaixo de MIN_BAR_AREA, só tooltip.
+// ("2.291.237") ou curto ("2,3 Mi"). Abaixo de MIN_BAR_AREA, só tooltip.
 const PYRAMID_LABEL_ROOM = 72;
 const PYRAMID_SHORT_LABEL_ROOM = 52;
 const PYRAMID_MIN_BAR_AREA = 48;

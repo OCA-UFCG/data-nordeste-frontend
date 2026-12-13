@@ -91,20 +91,20 @@ export const FNE_FORMATTERS: Record<FneVisao, (value: number) => string> = {
 export const FNE_TOTAL_FORMATTERS: Record<FneVisao, (value: number) => string> =
   { quantidade: formatQuantidade, valor: formatReais };
 
-// Eixo dos gráficos de colunas ("500 mil", "R$ 2 bi").
+// Eixo dos gráficos de colunas ("500 mil", "R$ 2 Bi").
 export const FNE_TICK_FORMATTERS: Record<FneVisao, (value: number) => string> =
   { quantidade: formatNumberAxis, valor: formatReaisAxis };
 
 /**
  * Short label over a column, each value in its own scale so a small sector
- * never reads "0,0 mi" next to the largest one. Sem "R$": o título já diz
+ * never reads "0,0 Mi" next to the largest one. Sem "R$": o título já diz
  * "em reais" e, com ele, rótulos vizinhos se sobrepunham.
  * @example formatFneLabel(35551) // "35,6 mil"
  */
 export const formatFneLabel = (value: number): string =>
   formatNumberCompact(value, 1);
 
-// Rótulo sobre a coluna e ao lado da barra: "942,5 mil" ou "R$ 6,77 bi".
+// Rótulo sobre a coluna e ao lado da barra: "942,5 mil" ou "R$ 6,77 Bi".
 export const FNE_CHART_LABEL_FORMATTERS: Record<
   FneVisao,
   (value: number) => string

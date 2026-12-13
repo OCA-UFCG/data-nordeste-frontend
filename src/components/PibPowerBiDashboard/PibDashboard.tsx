@@ -25,11 +25,7 @@ import {
 import { PibSaibaMais } from "@/components/PibPowerBiDashboard/PibSaibaMais";
 import { PibSectorCharts } from "@/components/PibPowerBiDashboard/PibSectorCharts";
 import { PIB_ICON, PIB_TITLE } from "@/components/PibPowerBiDashboard/pibTheme";
-import {
-  capitalizeScale,
-  formatReaisAxis,
-  formatReaisCompact,
-} from "@/features/panels/format";
+import { formatReaisAxis, formatReaisCompact } from "@/features/panels/format";
 import {
   PIB_MAP_BUCKETS,
   PIB_YEAR_RANGE,
@@ -50,10 +46,10 @@ const MESH_URL = "/maps/municipios-sudene.json";
 const YEARS = listYears(PIB_YEAR_RANGE);
 const DEFAULTS = defaultTerritorialFilters(PIB_YEAR_RANGE);
 
-const reais = (value: number) => capitalizeScale(formatReaisCompact(value));
-const reaisAxis = (value: number) => capitalizeScale(formatReaisAxis(value));
+const reais = (value: number) => formatReaisCompact(value);
+const reaisAxis = (value: number) => formatReaisAxis(value);
 const reaisIn = (reference: number) => (value: number) =>
-  capitalizeScale(formatReaisCompact(value, 2, reference));
+  formatReaisCompact(value, 2, reference);
 
 const maxOf = (values: number[]) => Math.max(...values.map(Math.abs));
 

@@ -91,7 +91,7 @@ export const NIVEL_TERRITORY_VIEW = `(SELECT DISTINCT cd_mun, sigla_uf,
 /**
  * Adultos com superior completo por área de formação, com as mesmas colunas
  * de recorte. WARNING: a soma não bate com o superior completo (Nordeste
- * 2022: 4,78 mi contra 4,49 mi; Alagoas 2022: 114%) por dois motivos.
+ * 2022: 4,78 Mi contra 4,49 Mi; Alagoas 2022: 114%) por dois motivos.
  * (1) É outra tabela do Censo (graduados por área), sem faixa etária, e só
  * tem os municípios com amostra (1.794 em 2022). (2) As tabelas de origem
  * (area_formacao_2022 e area_formacao_2000) têm várias linhas diferentes

@@ -117,7 +117,7 @@ describe("downloadChartImage", () => {
 describe("svgMarkupSource", () => {
   it("downloads a big number, drawn as SVG, framed by its label", async () => {
     const download = new AnchorDownloadFake();
-    const markup = buildStatImage({ value: "54,6 mi", caption: "em 2022" });
+    const markup = buildStatImage({ value: "54,6 Mi", caption: "em 2022" });
 
     await downloadChartImage(
       svgMarkupSource(markup),
@@ -138,7 +138,7 @@ describe("svgMarkupSource", () => {
     // O número vai como imagem interna: o `href` tem o SVG dele codificado.
     const inner = /href="([^"]+)"/.exec(svg)?.[1] ?? "";
 
-    expect(decodeURIComponent(inner)).toContain(">54,6 mi</text>");
+    expect(decodeURIComponent(inner)).toContain(">54,6 Mi</text>");
   });
 });
 

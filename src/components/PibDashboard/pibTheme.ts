@@ -7,9 +7,9 @@ export const PIB_TITLE = "Produto Interno Bruto (PIB)";
 export const PIB_SHORT_TITLE = "PIB";
 export const PIB_ICON: ProtoIconName = "usd";
 
-// Texto do rodapé do painel, o mesmo do Power BI.
+// Texto do rodapé do painel, com a redação pedida no feedback de 11/12.
 export const PIB_SOURCE =
-  "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE) e Secretaria do Tesouro Nacional (STN) – Finanças do Brasil (FINBRA) e Sistema de Informações Contábeis e Fiscais do Setor Público Brasileiro (SICONFI).";
+  "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE); Secretaria do Tesouro Nacional (STN) - Finanças do Brasil (FINBRA); e Sistema de Informações Contábeis e Fiscais do Setor Público Brasileiro (SICONFI).";
 
 // Selo da capa quando o Contentful não responde ("Painel de Economia e Renda").
 export const PIB_MACROTHEME = "Economia e Renda";
