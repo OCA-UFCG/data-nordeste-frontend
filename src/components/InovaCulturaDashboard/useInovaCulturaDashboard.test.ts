@@ -166,7 +166,7 @@ describe("useInovaCulturaDashboard", () => {
     expect(result.current.mapa.inscritos.get("PE")).toBe(2);
   });
 
-  // Revisão (D9): na aba de estados, o clique no mapa escolhe a UF no filtro
+  // Revisão: na aba de estados, o clique no mapa escolhe a UF no filtro
   // e o clique fora a limpa.
   it("o recorte do mapa na aba de estados troca a UF do filtro", () => {
     const { result } = renderDashboard();

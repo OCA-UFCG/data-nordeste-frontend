@@ -45,9 +45,7 @@ export const montarInovaMapaCards = (
   return {
     inscritos: {
       valores: mapa.inscritos,
-      classes: inovaQgisClasses(INOVA_INSCRITOS_CLASSES, [
-        ...mapa.inscritos.values(),
-      ]),
+      classes: inovaQgisClasses(INOVA_INSCRITOS_CLASSES),
     },
     selecionados: {
       valores: mapa.selecionados,

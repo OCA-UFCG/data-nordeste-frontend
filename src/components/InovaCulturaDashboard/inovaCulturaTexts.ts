@@ -33,25 +33,19 @@ export const INOVA_CULTURA_INFO = {
     "Quantos projetos passaram por cada etapa do edital: inscrição, habilitação e seleção.",
 } as const;
 
-// WHY chaveado pelo modo do mapa: a aba categoria desenha bolhas (o valor está
-// no tamanho do círculo), e a aba estados pinta faixas de cor. O ⓘ tem de
-// descrever o que o leitor vê na tela.
+// O ⓘ dos selecionados é chaveado pela aba: "da categoria" só faz sentido onde
+// há uma categoria escolhida.
 export const INOVA_CULTURA_INFO_MAPA = {
-  classes: {
-    inscritos: "A cor indica a faixa de projetos inscritos em cada estado.",
-    selecionados:
-      "A cor indica a faixa de projetos selecionados em cada estado.",
-  },
-  bolhas: {
-    inscritos:
-      "O tamanho do círculo indica quantos projetos da categoria se inscreveram em cada estado.",
-    selecionados:
+  inscritos: "A cor indica a faixa de projetos inscritos em cada estado.",
+  selecionados: {
+    estados:
+      "O tamanho do círculo indica quantos projetos foram selecionados em cada estado.",
+    categoria:
       "O tamanho do círculo indica quantos projetos da categoria foram selecionados em cada estado.",
   },
 } as const;
 
 export const INOVA_CULTURA_LEGENDA_BOLHAS = {
-  inscritos: "Quanto maior o círculo, mais projetos inscritos",
   selecionados: "Quanto maior o círculo, mais projetos selecionados",
 
   // Com um estado escolhido, os círculos vão para os municípios e o tamanho

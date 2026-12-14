@@ -126,7 +126,7 @@ describe("InovaCulturaDashboard", () => {
     ).toBeGreaterThan(0);
   });
 
-  // Revisão, item 1 (D6): as duas abas mostram o mesmo par de mapas, os
+  // Revisão, item 1: as duas abas mostram o mesmo par de mapas, os
   // inscritos em faixas de cor e os selecionados em círculos.
   it("na aba categoria, inscritos seguem em cor e selecionados em círculos", () => {
     renderDashboard();
@@ -140,13 +140,25 @@ describe("InovaCulturaDashboard", () => {
     infoButtons.forEach((button) => fireEvent.mouseEnter(button));
 
     expect(
-      screen.getAllByText(INOVA_CULTURA_INFO_MAPA.classes.inscritos).length,
+      screen.getAllByText(INOVA_CULTURA_INFO_MAPA.inscritos).length,
     ).toBeGreaterThan(0);
     expect(
-      screen.getAllByText(INOVA_CULTURA_INFO_MAPA.bolhas.selecionados).length,
+      screen.getAllByText(INOVA_CULTURA_INFO_MAPA.selecionados.categoria)
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("na aba estados, o ⓘ dos selecionados não fala em categoria", () => {
+    renderDashboard();
+    screen
+      .getAllByRole("button", { name: "Sobre este gráfico" })
+      .forEach((button) => fireEvent.mouseEnter(button));
+
+    expect(
+      screen.getAllByText(INOVA_CULTURA_INFO_MAPA.selecionados.estados).length,
     ).toBeGreaterThan(0);
     expect(
-      screen.queryByText(INOVA_CULTURA_INFO_MAPA.bolhas.inscritos),
+      screen.queryByText(INOVA_CULTURA_INFO_MAPA.selecionados.categoria),
     ).not.toBeInTheDocument();
   });
 });

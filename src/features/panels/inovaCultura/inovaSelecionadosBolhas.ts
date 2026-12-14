@@ -58,7 +58,7 @@ const porMunicipio = (projetos: readonly InovaProjeto[]) =>
  * Círculos do mapa de selecionados. Sem UF no recorte: um por UF, no ponto da
  * sigla, com tamanho e número = projetos selecionados. Com UF: um por
  * município dos projetos dela, na coordenada do cadastro, com tamanho = valor
- * total e número = projetos (revisão, item 2; D1).
+ * total e número = projetos (revisão, item 2).
  *
  * @example bolhasSelecionados(new Map([["MG", 2]]), projetosPorUf, { uf: [], mun: [] }).itens.get("MG") // { value: 2, label: "2" }
  */

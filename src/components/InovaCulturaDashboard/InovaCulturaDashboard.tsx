@@ -111,7 +111,7 @@ const InovaCulturaMaps = ({
       <InovaEstadosMapCard
         titulo={INOVA_CULTURA_CARD_TITLES.inscritos}
         subtitulo={place}
-        info={INOVA_CULTURA_INFO_MAPA.classes.inscritos}
+        info={INOVA_CULTURA_INFO_MAPA.inscritos}
         valores={inscritos.valores}
         classes={inscritos.classes}
         valueLabel="Projetos inscritos"
@@ -123,7 +123,7 @@ const InovaCulturaMaps = ({
       <InovaEstadosMapCard
         titulo={INOVA_CULTURA_CARD_TITLES.selecionados}
         subtitulo={place}
-        info={INOVA_CULTURA_INFO_MAPA.bolhas.selecionados}
+        info={INOVA_CULTURA_INFO_MAPA.selecionados[dashboard.filters.visao]}
         valores={selecionados.valores}
         classes={selecionados.classes}
         valueLabel="Projetos selecionados"
