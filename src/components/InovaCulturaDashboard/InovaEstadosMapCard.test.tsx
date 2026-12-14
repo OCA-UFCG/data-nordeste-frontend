@@ -46,7 +46,7 @@ const renderCard = (
           ["PI", 5],
         ])
       }
-      classes={inovaQgisClasses(INOVA_INSCRITOS_CLASSES)}
+      classes={inovaQgisClasses(INOVA_INSCRITOS_CLASSES, [56, 5])}
       valueLabel="Projetos inscritos"
       nomeNoCartaz="número de projetos inscritos por estado"
       {...extra}

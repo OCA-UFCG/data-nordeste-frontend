@@ -2109,9 +2109,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Maps: both tabs show the same pair of `PanelMap` cards
   (`InovaEstadosMapCard`, `indicator="valores"`, `featureLevel="estado"`,
   area Sudene), with the Padrão/Satélite basemap. "Inscritos por Estado" is a
-  choropleth with the Figma classes (`inovaQgisClasses`): a UF with 0 falls in
-  no class, so it gets the neutral no-data fill and is not counted in the
-  legend; its tooltip still shows 0. The siglas turn white on the dark classes
+  choropleth with the Figma classes (`inovaQgisClasses`). When some UF has 0,
+  a "Nenhum" class (only the 0, in the neutral grey `NO_DATA_COLOR`) comes
+  first, so the legend reads "Nenhum (n)" instead of counting it as "Sem
+  dado"; without a 0 the class is not shown. The siglas turn white on the dark classes
   (`lightStateLabelsOnDark`). "Selecionados por Estado" shows circles with the
   number of projects inside (`bolhasSelecionados`), over a neutral fill and
   without siglas; with a UF chosen, one circle per municipality, placed by the
