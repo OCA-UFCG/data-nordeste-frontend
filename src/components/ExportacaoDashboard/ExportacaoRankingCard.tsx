@@ -7,6 +7,10 @@ import {
 } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import {
+  type ProtoInfoText,
+  protoInfoContent,
+} from "@/components/ProtoPanel/ProtoRichParagraphs";
+import {
   ProtoCardMenu,
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
@@ -54,7 +58,7 @@ const ScrollBox = ({
 export type ExportacaoRankingCardProps = {
   title: string;
   subtitle: string;
-  info: string;
+  info: ProtoInfoText;
   rows: readonly HBarRow[];
   valueLabel: string;
   formatValue: (value: number) => string;
@@ -100,7 +104,7 @@ export const ExportacaoRankingCard = ({
       kind="rank"
       actions={
         <>
-          <ProtoCardInfo title={title} text={info} />
+          <ProtoCardInfo title={title} text={protoInfoContent(info)} />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }

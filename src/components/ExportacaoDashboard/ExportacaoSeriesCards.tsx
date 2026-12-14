@@ -15,6 +15,7 @@ import {
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
 import { ProtoLineChart } from "@/components/ProtoPanel/ProtoLineChart";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import {
   escalaDe,
@@ -89,7 +90,10 @@ export const ExportacaoSerieAnualCard = ({
       kind="line"
       actions={
         <>
-          <ProtoCardInfo title={title} text={EXPORTACAO_INFO.serieAnual} />
+          <ProtoCardInfo
+            title={title}
+            text={protoInfoContent(EXPORTACAO_INFO.serieAnual)}
+          />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }

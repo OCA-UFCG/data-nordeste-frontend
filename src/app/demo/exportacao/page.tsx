@@ -115,6 +115,7 @@ export default async function ExportacaoDemoPage({
         title={EXPORTACAO_SAIBA_MAIS_TITLE}
         summary={EXPORTACAO_SAIBA_MAIS_SUMMARY}
         paragraphs={[...EXPORTACAO_SAIBA_MAIS_PARAGRAPHS]}
+        alwaysOpen
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}

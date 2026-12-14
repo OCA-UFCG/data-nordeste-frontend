@@ -2,7 +2,10 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { exportacaoBigNumbers } from "@/components/ExportacaoDashboard/ExportacaoBigNumbers";
 import { ExportacaoDashboard } from "@/components/ExportacaoDashboard/ExportacaoDashboard";
-import { EXPORTACAO_CARD_TITLES } from "@/components/ExportacaoDashboard/exportacaoTexts";
+import {
+  EXPORTACAO_CARD_TITLES,
+  EXPORTACAO_INFO,
+} from "@/components/ExportacaoDashboard/exportacaoTexts";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import {
   stubChartWidth,
@@ -115,6 +118,25 @@ describe("exportacaoBigNumbers", () => {
 
   // Feedback dos painéis (12/2026): sem o "(Kg)" no título, o ícone do peso
   // diz a grandeza; o cifrão fica só no valor FOB.
+  // Feedback de conteúdo (12/2026): só a aba Geral (com o domicílio fiscal)
+  // ganhou os ⓘ novos; a Produto segue com os de antes.
+  it("usa os ⓘ novos só nos big numbers da aba Geral", () => {
+    const geral = exportacaoBigNumbers(PANEL.geral.totais, "x", true);
+    const produto = exportacaoBigNumbers(PANEL.geral.totais, "x", false);
+    const { container } = render(<>{geral.map((cell) => cell.info)}</>);
+
+    expect(
+      Array.from(container.querySelectorAll("b"), (bold) => bold.textContent),
+    ).toEqual([
+      "valor líquido ",
+      "Free",
+      " on Board (FOB)",
+      "Peso líquido total",
+    ]);
+    expect(produto[0].info).toBe(EXPORTACAO_INFO.fob);
+    expect(produto[1].info).toBe(EXPORTACAO_INFO.kg);
+  });
+
   it("usa o cifrão no valor e o peso no big number do peso", () => {
     const [fob, kg] = exportacaoBigNumbers(PANEL.geral.totais, "x", true);
 
@@ -285,8 +307,11 @@ describe("ExportacaoDashboard", () => {
     const info = screen.getByRole("dialog");
 
     expect(
-      Array.from(info.querySelectorAll("b"), (bold) => bold.textContent),
-    ).toEqual(["valor líquido Free on Board (FOB)"]);
+      Array.from(info.querySelectorAll("b"), (bold) => bold.textContent).join(
+        "",
+      ),
+    ).toBe("valor líquido Free on Board (FOB)");
+    expect(info.querySelector("b > i")?.textContent).toBe("Free");
     expect(info.querySelectorAll("p")).toHaveLength(2);
     expect(info).toHaveTextContent(
       "sem incluir os custos de frete e seguro internacionais.",

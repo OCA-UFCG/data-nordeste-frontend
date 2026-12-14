@@ -10,6 +10,10 @@ import {
   type ProtoTone,
   WRAP,
 } from "@/components/ProtoPanel/protoStyles";
+import {
+  type ProtoRichParagraph,
+  ProtoRichRuns,
+} from "@/components/ProtoPanel/ProtoRichParagraphs";
 import { cn } from "@/lib/utils";
 
 export type ProtoGlossary = readonly (readonly [string, string])[];
@@ -27,6 +31,11 @@ const ThemeLink = ({
   </Link>
 );
 
+// Parágrafo do Saiba mais: texto simples ou com negrito e itálico, como os ⓘ
+// (feedback da exportação, 12/2026: o "Free" de "Free on Board" em itálico).
+// INTENTIONAL: o índice é a chave; os parágrafos são fixos e não reordenam.
+export type ProtoSaibaMaisParagraph = string | ProtoRichParagraph;
+
 // Com glossário, o texto e o glossário dividem a linha; sem ele, o texto ocupa
 // a largura toda.
 const MoreText = ({
@@ -37,7 +46,7 @@ const MoreText = ({
 }: {
   id: string;
   expanded: boolean;
-  paragraphs: string[];
+  paragraphs: readonly ProtoSaibaMaisParagraph[];
   glossary?: ProtoGlossary;
 }) => (
   <div
@@ -54,12 +63,16 @@ const MoreText = ({
         }
       >
         <div>
-          {paragraphs.map((paragraph) => (
+          {paragraphs.map((paragraph, index) => (
             <p
-              key={paragraph}
+              key={index}
               className={`mb-3 text-sm leading-[22px] ${glossary ? "max-w-[70ch]" : ""}`}
             >
-              {paragraph}
+              {typeof paragraph === "string" ? (
+                paragraph
+              ) : (
+                <ProtoRichRuns runs={paragraph} />
+              )}
             </p>
           ))}
         </div>
@@ -103,7 +116,7 @@ export const ProtoSaibaMais = ({
 }: {
   title: string;
   summary: string;
-  paragraphs: string[];
+  paragraphs: readonly ProtoSaibaMaisParagraph[];
   glossary?: ProtoGlossary;
   alwaysOpen?: boolean;
   themeHref: string | null;

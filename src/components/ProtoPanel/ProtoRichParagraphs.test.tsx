@@ -23,4 +23,28 @@ describe("protoInfoContent", () => {
       "A taxa de alfabetização é dada pela proporção.",
     );
   });
+
+  // Feedback da exportação (12/2026): "**valor líquido *Free* on Board
+  // (FOB)**", termo estrangeiro em itálico dentro do negrito.
+  it("renders italic runs, inside the bold or alone", () => {
+    const { container } = render(
+      <div>
+        {protoInfoContent([
+          [
+            { bold: "valor líquido " },
+            { bold: "Free", italic: true },
+            { bold: " on Board" },
+            " e ",
+            { italic: "drawback" },
+          ],
+        ])}
+      </div>,
+    );
+
+    expect(container.querySelector("b > i")?.textContent).toBe("Free");
+    expect(container.querySelector("p > i")?.textContent).toBe("drawback");
+    expect(container.querySelector("p")?.textContent).toBe(
+      "valor líquido Free on Board e drawback",
+    );
+  });
 });
