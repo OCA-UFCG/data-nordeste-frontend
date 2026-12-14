@@ -15,7 +15,12 @@ describe("ALFABETIZACAO_MAP_CLASSES", () => {
 
     // Riachão das Neves-BA, 64,94% em 2022: com duas casas, classe de cima.
     expect(labelFor("quilombola", 64.94)).toBe("65% a 79,9%");
-    expect(labelFor("quilombola", 90)).toBe("> 90%");
+  });
+
+  it("counts only rates strictly above 90% in the last quilombola class", () => {
+    expect(labelFor("quilombola", 89.91)).toBe("80% a 90%");
+    expect(labelFor("quilombola", 90)).toBe("80% a 90%");
+    expect(labelFor("quilombola", 90.01)).toBe("> 90%");
     expect(labelFor("quilombola", 100)).toBe("> 90%");
   });
 

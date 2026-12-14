@@ -113,6 +113,18 @@ describe("ProtoStatCards info", () => {
     expect(getByRole("dialog")).toHaveTextContent("Quantas pessoas moram ali.");
   });
 
+  it("limits long desktop hints to the space on the open side of the trigger", () => {
+    const { getByRole } = renderBigNumber("ok", "Texto longo. ".repeat(100));
+
+    fireEvent.click(getByRole("button", { name: "Sobre este gráfico" }));
+
+    // Sem layout no jsdom, verificamos o vínculo com a altura calculada pelo Radix.
+    expect(getByRole("dialog")).toHaveClass(
+      "max-h-[min(60vh,var(--radix-popover-content-available-height))]",
+      "overflow-y-auto",
+    );
+  });
+
   it("keeps the ⓘ when the big number failed to load", () => {
     const { getByRole } = renderBigNumber("error", "Texto.");
 

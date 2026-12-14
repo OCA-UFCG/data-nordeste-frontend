@@ -1214,7 +1214,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     as delivered, including "à regiões" and "sem dados" (the map says "sem
     dado"); it lists "Hiperárido", which the legend does not show (the panel
     uses classes 2 to 5). The shared `ProtoCardInfo` popover got
-    `max-h-[60vh]` with scroll, since this text can be taller than the screen.
+    a scrollable body capped at the smaller of 60vh and the available height
+    on the side chosen by Radix, with 8px of viewport padding.
     On desktop the popover opens on hover and closes when the pointer leaves
     the ⓘ button, so reading it to the end needs a click (which pins it).
   - Subtitles: "<lugar> · <ano> · área por classe de índice de aridez" (class
@@ -1296,8 +1297,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   database has (15–19 and 20–24), while the quilombola Figma splits 15–17/18–19
   and the indigenous one merges 15–24; the map legend uses tenths in the
   bounds.
-- **Panel feedback (12/2026):** the quilombola legend reads "> 90%" (bounds
-  unchanged, so 89,91%–90,00% also falls there) and "Sem dados" (per-panel
+- **Panel feedback (12/2026):** the quilombola legend reads "> 90%" (the
+  preceding class includes 90.00%, overriding the QGIS cut at 89.90%)
+  and "Sem dados" (per-panel
   `mapNoDataLabel` → `noDataLabel` of the `valores` style; other maps keep
   "Sem dado"). The big numbers no longer show the source ("Censo"); both
   panels have the "Fonte dos dados" line again, from the "Fontes dos painéis"
