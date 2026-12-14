@@ -1,8 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { CAGED_CHART_INFO } from "@/components/CagedDashboard/cagedInfo";
 import {
   CAGED_CARD_TITLES,
-  CAGED_INFO,
   CAGED_SERIES_LABELS,
   CAGED_VALUE_LABEL,
 } from "@/components/CagedDashboard/cagedTexts";
@@ -81,7 +82,7 @@ const SerieCard = ({
   ...status
 }: CagedSerieCardProps & {
   title: string;
-  info: string;
+  info: ReactNode;
   chart: ReturnType<typeof useSvgChart>;
   children: React.ReactNode;
 }) => (
@@ -102,7 +103,7 @@ const SerieCard = ({
 );
 
 /**
- * Card "Evolução mensal das admissões e desligamentos": duas linhas, um ponto
+ * Card "Dinâmica mensal das admissões e desligamentos": duas linhas, um ponto
  * por mês com dado no ano.
  *
  * @example <CagedFluxoCard data={panel} state="ok" onRetry={retry} />
@@ -113,7 +114,12 @@ export const CagedFluxoCard = (props: CagedSerieCardProps) => {
   const { serie } = props.data.geral;
 
   return (
-    <SerieCard {...props} title={title} info={CAGED_INFO.fluxo} chart={chart}>
+    <SerieCard
+      {...props}
+      title={title}
+      info={CAGED_CHART_INFO.fluxo}
+      chart={chart}
+    >
       <ProtoLineChart
         label={title}
         categories={serie.map((item) => mesCurto(item.mes))}
@@ -131,7 +137,8 @@ export const CagedFluxoCard = (props: CagedSerieCardProps) => {
             values: serie.map((item) => item.desligamentos),
           },
         ]}
-        valueLabel={CAGED_SERIES_LABELS.vinculos}
+        valueLabel={CAGED_VALUE_LABEL}
+        tooltipRowBySeries
         formatValue={formatContagem}
         formatTick={formatNumberAxis}
         height={CHART_HEIGHT}
@@ -142,7 +149,7 @@ export const CagedFluxoCard = (props: CagedSerieCardProps) => {
 };
 
 /**
- * Card "Evolução mensal do saldo de empregos": uma coluna por mês, negativa
+ * Card "Dinâmica mensal do saldo de empregos": uma coluna por mês, negativa
  * para baixo em terracota.
  *
  * @example <CagedSaldoMensalCard data={panel} state="ok" onRetry={retry} />
@@ -163,7 +170,7 @@ export const CagedSaldoMensalCard = (props: CagedSerieCardProps) => {
     <SerieCard
       {...props}
       title={title}
-      info={CAGED_INFO.saldoMensal}
+      info={CAGED_CHART_INFO.saldoMensal}
       chart={chart}
     >
       <div ref={boxRef}>
