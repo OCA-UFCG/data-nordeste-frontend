@@ -1,9 +1,9 @@
 "use client";
 
+import { MORTALIDADE_CARD_INFO } from "@/components/MortalidadeDashboard/mortalidadeInfo";
 import type { MortalidadeCardProps } from "@/components/MortalidadeDashboard/mortalidadeCardProps";
 import { MORTALIDADE_ESTADOS_LOOK } from "@/components/MortalidadeDashboard/mortalidadeChartLooks";
 import {
-  MORTALIDADE_CARD_INFO,
   MORTALIDADE_CARD_TITLES,
   MORTALIDADE_VALUE_LABELS,
 } from "@/components/MortalidadeDashboard/mortalidadeTexts";

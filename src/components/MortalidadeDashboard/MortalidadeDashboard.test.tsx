@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chooseComboboxOption } from "@/components/Panel/filters/comboboxTestHelpers";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
@@ -69,6 +69,10 @@ const PANEL: MortalidadePanelData = {
   mapa: [PARARI, JOAO_PESSOA],
 };
 
+// Trechos em negrito de um ⓘ, na ordem do texto.
+const boldTexts = (info: HTMLElement) =>
+  Array.from(info.querySelectorAll("b"), (bold) => bold.textContent);
+
 const renderPanel = (data = PANEL) =>
   render(<MortalidadeDashboard data={data} catalogHref="/catalog" />);
 
@@ -85,6 +89,22 @@ describe("mortalidadeBigNumbers", () => {
     ]);
     expect(cells[0].caption).toBe("Nordeste · 2025");
     expect(cells[2].caption).toBe("Óbitos por 1.000 nascidos vivos · 2025");
+  });
+
+  // Revisão de conteúdo (11/12): o ⓘ da taxa explica como ela é calculada,
+  // com o nome do indicador em negrito.
+  it("explains how the rate is calculated in its ⓘ", () => {
+    const { container } = render(<>{mortalidadeBigNumbers(PANEL)[2].info}</>);
+
+    expect(container).toHaveTextContent(
+      /^A taxa de mortalidade infantil expressa/,
+    );
+    expect(container).toHaveTextContent(
+      "multiplicando-se o resultado por 1.000",
+    );
+    expect(container.querySelector("b")?.textContent).toBe(
+      "taxa de mortalidade infantil",
+    );
   });
 
   it("leaves the values empty without live births", () => {
@@ -131,6 +151,100 @@ describe("MortalidadeDashboard", () => {
     renderPanel();
 
     expect(lastMapProps().valueLabel).toBe("Taxa de mortalidade infantil");
+  });
+
+  // Revisão de conteúdo (11/12): o ⓘ do ranking diz a ordem dos municípios.
+  it("tells the ranking order in the ranking ⓘ", () => {
+    renderPanel();
+
+    const card = screen
+      .getAllByText(MORTALIDADE_CARD_TITLES.ranking)[0]
+      .closest<HTMLElement>("section, article, [class*='rounded']");
+
+    fireEvent.click(
+      within(card!).getByRole("button", { name: "Sobre este gráfico" }),
+    );
+
+    const info = screen.getByRole("dialog");
+
+    expect(info).toHaveTextContent(
+      "Os municípios são ordenados da maior para a menor taxa.",
+    );
+    expect(boldTexts(info)).toEqual(["maiores taxas de mortalidade infantil"]);
+  });
+
+  // Revisão de conteúdo (11/12): o ⓘ dos estados define óbito infantil e diz
+  // a ordem das barras.
+  it("defines infant deaths and the bar order in the states ⓘ", () => {
+    renderPanel();
+
+    const card = screen
+      .getAllByText(MORTALIDADE_CARD_TITLES.estados)[0]
+      .closest<HTMLElement>("section, article, [class*='rounded']");
+
+    fireEvent.click(
+      within(card!).getByRole("button", { name: "Sobre este gráfico" }),
+    );
+
+    const info = screen.getByRole("dialog");
+
+    expect(info).toHaveTextContent("considerando o ano selecionado");
+    expect(info).toHaveTextContent("do maior para o menor número de óbitos");
+    expect(boldTexts(info)).toEqual(["óbitos infantis"]);
+  });
+
+  // Revisão de conteúdo (11/12): o ⓘ da série cita os anos que ela tem e
+  // explica o cálculo da taxa.
+  it("names the series years and the formula in the series ⓘ", () => {
+    renderPanel();
+
+    const card = screen
+      .getAllByText(MORTALIDADE_CARD_TITLES.serie)[0]
+      .closest<HTMLElement>("section, article, [class*='rounded']");
+
+    fireEvent.click(
+      within(card!).getByRole("button", { name: "Sobre este gráfico" }),
+    );
+
+    const info = screen.getByRole("dialog");
+
+    expect(info).toHaveTextContent("dados de 2010 e do período de 2020 a 2025");
+    expect(info).toHaveTextContent("multiplicando-se o resultado por 1.000");
+    expect(boldTexts(info)).toEqual(["Taxa de mortalidade infantil"]);
+  });
+
+  // Revisão de conteúdo (11/12): o ⓘ do mapa explica a taxa num parágrafo e
+  // lista as três categorias à parte, com o nome em negrito.
+  it("lists the three rate categories in bold in the map ⓘ", () => {
+    renderPanel();
+
+    const card = screen
+      .getAllByText(MORTALIDADE_CARD_TITLES.map)[0]
+      .closest<HTMLElement>("section, article, [class*='rounded']");
+
+    fireEvent.click(
+      within(card!).getByRole("button", { name: "Sobre este gráfico" }),
+    );
+
+    const info = screen.getByRole("dialog");
+
+    expect(info).toHaveTextContent("Distribuição espacial da taxa");
+    expect(
+      within(info)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      "Baixa: menos de 20 óbitos por 1.000 nascidos vivos;",
+      "Média: de 20 a menos de 50 óbitos por 1.000 nascidos vivos;",
+      "Alta: 50 ou mais óbitos por 1.000 nascidos vivos.",
+    ]);
+    expect(boldTexts(info)).toEqual([
+      "taxa de mortalidade infantil",
+      "Taxa de Mortalidade Infantil",
+      "Baixa:",
+      "Média:",
+      "Alta:",
+    ]);
   });
 
   it("sends the map zoom through the same request as the filter bar", () => {
