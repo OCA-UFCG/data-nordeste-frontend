@@ -1,3 +1,4 @@
+import { hectaresSubtitle } from "@/components/ConservacaoDashboard/ConservacaoLayout";
 import { describe, expect, it } from "vitest";
 import {
   acumuladoSubtitle,
@@ -74,6 +75,12 @@ describe("cards das Unidades de Conservação", () => {
   it("sem década no período, marca o primeiro e o último ano", () => {
     expect(decadeTicks(2021, 2025)).toEqual([2021, 2025]);
     expect(decadeTicks(2004, 2004)).toEqual([2004]);
+  });
+
+  it("cards de barras levam a unidade no subtítulo", () => {
+    expect(hectaresSubtitle("Nordeste", undefined)).toBe(
+      "Nordeste · em hectares · todos os anos",
+    );
   });
 
   it("marca de 20 em 20 anos no celular", () => {

@@ -55,7 +55,7 @@ const SCROLL_CLASS =
  * Card de barras horizontais de área em hectares: as maiores UCs e a área por
  * categoria de cada grupo de manejo.
  *
- * @example <ConservacaoBarCard title="Área por Grupo Proteção Integral (ha)" subtitle="Nordeste · todos os anos" info={info} bars={panel.integral} color="#596E1D" labelWidth={{ wide: 160, narrow: 110 }} state="ok" onRetry={retry} />
+ * @example <ConservacaoBarCard title="Área por Grupo Proteção Integral" subtitle="Nordeste · em hectares · todos os anos" info={info} bars={panel.integral} color="#596E1D" labelWidth={{ wide: 160, narrow: 110 }} state="ok" onRetry={retry} />
  */
 export const ConservacaoBarCard = ({
   title,

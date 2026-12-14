@@ -46,18 +46,12 @@ export const CONSERVACAO_BIG_NUMBER_LABELS = {
 export const CONSERVACAO_CARD_TITLES = {
   acumulado: { title: "Acumulado das áreas de Unidades de Conservação" },
   maiores: {
-    title: "Área por Unidades de Conservação (ha)",
-    mobile: "Área das Unidades de Conservação (ha)",
+    title: "Área por Unidades de Conservação",
+    mobile: "Área das Unidades de Conservação",
   },
   plano: { title: "Existência de Plano de Manejo" },
-  integral: {
-    title: "Área por Grupo Proteção Integral (ha)",
-    mobile: "Área (ha) por Grupo Proteção Integral",
-  },
-  sustentavel: {
-    title: "Área por Grupo Uso Sustentável (ha)",
-    mobile: "Área (ha) por Grupo Uso Sustentável",
-  },
+  integral: { title: "Área por Grupo Proteção Integral" },
+  sustentavel: { title: "Área por Grupo Uso Sustentável" },
 } as const;
 
 export const CONSERVACAO_CARD_INFO = {

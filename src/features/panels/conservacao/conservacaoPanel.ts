@@ -53,7 +53,7 @@ export type ConservacaoPanelData = Omit<TerritorialSelection, "filters"> & {
   nomes: string[];
 };
 
-// As 15 do Figma ("Área por Unidades de Conservação (ha)").
+// As 15 do Figma ("Área por Unidades de Conservação").
 export const CONSERVACAO_MAIORES_SIZE = 15;
 
 // DO NOT CHANGE: valores de `grupo_manejo` na view (conferido em 02/12/2026).
