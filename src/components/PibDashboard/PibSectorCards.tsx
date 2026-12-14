@@ -209,6 +209,7 @@ export const PibAtividadeCard = (props: PibSectorCardProps) => {
             color={PIB_COLORS.atividadeBar}
             formatValue={(value) => formatPercent(value)}
             formatTick={(value) => `${value}%`}
+            scrollLabel={`${ATIVIDADE_TITLE}: lista com rolagem`}
           />
         </>
       ) : (
