@@ -112,7 +112,7 @@ describe("ConservacaoUnidadeDashboard", () => {
     for (const title of [
       "Delimitação territorial da Unidade de Conservação",
       "Instrumentos de Gestão",
-      "População",
+      "População residente na Unidade de Conservação",
     ]) {
       expect(cardBody(title)).toHaveAttribute("aria-busy", "true");
     }

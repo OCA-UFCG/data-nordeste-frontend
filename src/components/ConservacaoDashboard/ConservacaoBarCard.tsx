@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ConservacaoCardActions } from "@/components/ConservacaoDashboard/ConservacaoCardActions";
 import { CONSERVACAO_AREA_LABEL } from "@/components/ConservacaoDashboard/conservacaoTexts";
 import { formatHectares } from "@/components/ConservacaoDashboard/conservacaoTheme";
@@ -19,7 +20,7 @@ export type ConservacaoBarCardProps = {
   title: string;
   mobileTitle?: string;
   subtitle: string;
-  info: string;
+  info: ReactNode;
   bars: readonly ConservacaoBar[];
   color: string;
   labelWidth: HBarLabelWidth;

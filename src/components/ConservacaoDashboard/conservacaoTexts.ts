@@ -1,3 +1,9 @@
+import {
+  CONSERVACAO_INTEGRAL_INFO,
+  CONSERVACAO_PLANO_INFO,
+  CONSERVACAO_SUSTENTAVEL_INFO,
+} from "@/components/ConservacaoDashboard/conservacaoInfo";
+
 // Textos da casca do painel de Unidades de Conservação. "Saiba mais" do
 // protótipo navegável (`ucContent()`). Fora dos componentes para a página
 // (servidor) e o `loading.tsx` lerem a mesma redação.
@@ -58,10 +64,9 @@ export const CONSERVACAO_CARD_INFO = {
   acumulado: "Soma da área das Unidades de Conservação criadas até cada ano.",
   maiores:
     "Unidades de Conservação com as maiores áreas no recorte selecionado, em hectares.",
-  plano: "Quantidade de Unidades de Conservação com e sem plano de manejo.",
-  integral: "Área em hectares de cada categoria do grupo de Proteção Integral.",
-  sustentavel:
-    "Área em hectares de cada categoria do grupo de Uso Sustentável.",
+  plano: CONSERVACAO_PLANO_INFO,
+  integral: CONSERVACAO_INTEGRAL_INFO,
+  sustentavel: CONSERVACAO_SUSTENTAVEL_INFO,
 } as const;
 
 // Rótulos do número no balão dos gráficos.
