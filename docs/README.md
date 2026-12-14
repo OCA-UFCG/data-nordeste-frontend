@@ -632,6 +632,31 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   `valores`, so the type makes it optional; read styles through
   `indicatorStyle()`, which throws a named error if the classes are missing.
   Rates do not add up: a `valores` panel must also pass `stateValues`.
+- **Optional props added for the Inova Cultura panel** (12/2026). Every one is
+  opt-in: without it the map and the poster behave as before, so the other
+  panels did not change.
+  - `featureLevel: "estado"`: paints the states of the `valores` indicator
+    (`values` keyed by sigla) instead of the municipalities; the states file is
+    the panel area's (`featureFileFor(indicator, stateArea)`).
+  - `stateLabels`: shows the state siglas outside the `flat` variant (default:
+    only in `flat`). `lightStateLabelsOnDark`: a sigla turns white with a dark
+    outline when the class colour of its state needs white text (WCAG contrast,
+    `getReadableTextColor`); `StateLabel.light` carries it to the engine.
+  - `bubbles` (`{ items, color }`): proportional circles placed by feature code
+    or by `at: [lng, lat]` (`placeBubbles` in `features/panelMap/mapBubbles.ts`).
+    The circle is a map layer, so it goes into the downloaded image; the number
+    inside is a DOM marker, like the siglas (the style has no glyphs). Engine:
+    optional `setBubbles`/`bubbleMarks`; after `map.remove()` both do nothing,
+    because React cleanup runs after the map is gone (fullscreen close).
+  - `legend`: a panel `ReactNode` instead of the class chips.
+  - `renderTooltip(target)`: the panel draws the tooltip for the feature under
+    the pointer (`code`, `level`, `name`, pointer in the window for a `fixed`
+    box); returning `null` falls back to the default tooltip. The hover carries
+    optional `clientX`/`clientY` for it.
+  - Poster: `MapPosterData.marks` writes texts over the map photo, at the photo
+    scale (the circle numbers, read with `bubbleMarks` when the image is
+    built), and `legend` (`MapPosterCardInput`, `posterLegend` on
+    `ProtoValuesMapCard`) replaces the class legend.
 - **Card pieces** (`src/components/PanelMap/`): `PanelMapCardActions` (the
   shared `ProtoFullscreenButton`, ⓘ and the menu with the basemap credit),
   `usePanelMapCard`, `PanelMapSkeleton` (the loading card keeps the map box
@@ -2081,21 +2106,24 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Big numbers: values come from the selected projects, counts from `inova`;
   "Seleção entre habilitados" = selecionados ÷ habilitados (14,86%), "—"
   without habilitados.
-- Maps are a panel-owned SVG (`InovaUfMap`), not `PanelMap`: MapLibre has no
-  state-level values layer or circles (developer decision of 03/12/2026). The
-  server projects `GEODATA_DIR/vector/estados_sudene.geojson` (11 UFs, MG and
-  ES cut to the Sudene part) with `buildUfMapGeometry` and sends the paths as
-  a prop (~88 KB), memoized per process (`loadInovaUfMap`). The backdrop is
-  `estados.geojson` minus the UFs the Sudene mesh covers whole (bbox equal
-  within 0,05°), so the non-Sudene parts of MG and ES and the neighbours show.
-  `estados_fora_sudene.geojson` is not a neighbours mesh; do not use it as
-  one. Without `GEODATA_DIR` the map cards say "Mapa indisponível" and the rest
-  works.
-- Estados tab: choropleth with the Figma classes for all 11 UFs, the chosen
-  UF highlighted and drawn last. Categoria tab: proportional bubbles per UF
-  for the chosen category. Hovering a UF opens the panels' dark
-  `ProtoTooltip` (state name and value, dot in the UF colour); the native SVG
-  `<title>` was dropped so two tooltips do not show.
+- Maps: both tabs show the same pair of `PanelMap` cards
+  (`InovaEstadosMapCard`, `indicator="valores"`, `featureLevel="estado"`,
+  area Sudene), with the Padrão/Satélite basemap. "Inscritos por Estado" is a
+  choropleth with the Figma classes (`inovaQgisClasses`): a UF with 0 falls in
+  no class, so it gets the neutral no-data fill and is not counted in the
+  legend; its tooltip still shows 0. The siglas turn white on the dark classes
+  (`lightStateLabelsOnDark`). "Selecionados por Estado" shows circles with the
+  number of projects inside (`bolhasSelecionados`), over a neutral fill and
+  without siglas; with a UF chosen, one circle per municipality, placed by the
+  project coordinates (`latitude`/`longitude` of `cult_inova.selecionados`) and
+  sized by valor total. Hovering a UF with projects opens the "Detalhes do
+  projeto" tooltip (`InovaProjetosTooltip` through `renderTooltip`). The panel
+  SVG map (`InovaUfMap`, `ufMapGeometry`, `inovaUfMapSource`) was removed.
+- Map clicks: on the estados tab a click on a UF sets the `?uf=` filter and a
+  click outside clears it (`useRecorteFilters`); on the categoria tab the click
+  only zooms (local state, reset when the tab changes).
+- Funnel tooltip: each bar shows "Etapa" and "Quantidade" in the dark
+  `ProtoTooltipBox`, on hover and on keyboard focus.
 - Funnel: SVG port of the prototype (`buildInovaFunnel`), a bar list below
   700 px. "Detalhar cada categoria" (estados tab) / "cada estado" (categoria
   tab) opens a grid of the current cut, ordered by inscritos. Counts agree in
