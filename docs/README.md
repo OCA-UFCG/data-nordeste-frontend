@@ -2075,15 +2075,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   municipality, so area and population repeat per municipality. Count and
   sum only after grouping by `cd_cnuc`.
 - Both tabs show the line "Fonte dos dados: Cadastro Nacional de Unidades de
-  Conservação - CNUC (agosto de 2026)." (`CONSERVACAO_SOURCE`), with the exact
-  text of the "Fontes dos painéis" table of the panel review (12/2026). That
+  Conservação - CNUC (dezembro de 2026)." (`CONSERVACAO_SOURCE`), the source
+  of the "Fontes dos painéis" table of the panel review (12/2026). That
   review reversed the team decision of 30/11/2026, which had dropped the line.
-  The downloaded images cite the same edition (`CONSERVACAO_CREDIT`).
-- CNUC edition: "agosto de 2026" everywhere (short form "CNUC ago/2026" in
-  the by-unit legends, `UC_CNUC_EDICAO`). WARNING: the database stores no
-  edition, and `vw_ucs` already has a unit created on 04/09/2026; the exact
-  extraction date is being checked (14/12/2026). If it changes, update
-  `UC_CNUC_EDICAO` and `CONSERVACAO_CREDIT`.
+  The downloaded images cite the short edition (`CONSERVACAO_CREDIT_SHORT`).
+- CNUC edition: December 2026, when the data team downloaded the CNUC tables
+  (confirmed by them). Long form "dezembro de 2026" in the footer; short
+  form "dez/2026" in the images and the by-unit legends ("CNUC dez/2026",
+  `UC_CNUC_EDICAO`). The database stores no edition: on each new load,
+  update `UC_CNUC_EDICAO` and `CONSERVACAO_CREDIT`.
 - "Saiba mais": title "Saiba mais" only, the four paragraphs of the review,
   always open (`ProtoSaibaMais alwaysOpen`, no "Ler mais").
 - **Visão geral** (second PR). Design and decisions:
@@ -2270,7 +2270,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   notice. The bars use the Figma's thick rows (`HBarSize` 92/76).
 - "Fonte dos dados" line in the footer, as in the overview (see above); the
   downloaded images add the Census (`UC_CARD_SOURCE`). Legends show
-  "CNUC ago/2026". The ⓘ texts of Grupo, Categoria, Bioma(s), Delimitação,
+  "CNUC dez/2026". The ⓘ texts of Grupo, Categoria, Bioma(s), Delimitação,
   Instrumentos de Gestão and População come from the panel review (12/2026),
   with CNUC spelled out; Área, Ano and Esfera keep the text written from the
   SNUC law (9.985/2000), which the review did not change. The population

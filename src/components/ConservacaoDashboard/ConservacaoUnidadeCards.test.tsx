@@ -72,7 +72,7 @@ describe("UcUnidade cards", () => {
     ]) {
       expect(screen.getByText(value)).toBeInTheDocument();
     }
-    expect(screen.getAllByText("Aldeia-Beberibe · CNUC ago/2026")).toHaveLength(
+    expect(screen.getAllByText("Aldeia-Beberibe · CNUC dez/2026")).toHaveLength(
       6,
     );
   });

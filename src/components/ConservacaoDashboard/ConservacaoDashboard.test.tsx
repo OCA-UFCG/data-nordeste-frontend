@@ -144,7 +144,7 @@ describe("ConservacaoDashboard", () => {
 
     expect(
       screen.getByText(
-        "Fonte dos dados: Cadastro Nacional de Unidades de Conservação - CNUC (agosto de 2026).",
+        "Fonte dos dados: Cadastro Nacional de Unidades de Conservação - CNUC (dezembro de 2026).",
       ),
     ).toBeInTheDocument();
   });

@@ -149,15 +149,15 @@ describe("ucLegenda", () => {
     expect(
       ucLegenda(
         { nome: "Área de Proteção Ambiental Aldeia-Beberibe", categoria: APA },
-        "CNUC ago/2026",
+        "CNUC dez/2026",
       ),
-    ).toBe("Aldeia-Beberibe · CNUC ago/2026");
+    ).toBe("Aldeia-Beberibe · CNUC dez/2026");
   });
 
-  // Carregando ou com erro não há UC: nada de " · CNUC ago/2026" solto.
+  // Carregando ou com erro não há UC: nada de " · CNUC dez/2026" solto.
   it("has no caption without a unit name", () => {
     expect(
-      ucLegenda({ nome: "", categoria: "" }, "CNUC ago/2026"),
+      ucLegenda({ nome: "", categoria: "" }, "CNUC dez/2026"),
     ).toBeUndefined();
   });
 });

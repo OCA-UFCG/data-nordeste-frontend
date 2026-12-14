@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CONSERVACAO_CREDIT } from "@/components/ConservacaoDashboard/conservacaoTexts";
+import { CONSERVACAO_CREDIT_SHORT } from "@/components/ConservacaoDashboard/conservacaoTexts";
 import {
   UC_BIOMAS_INFO,
   UC_CATEGORIA_INFO,
@@ -16,7 +16,7 @@ export const UC_FILTER_LABEL = "Unidade de Conservação";
 // linha "Fonte dos dados" desta aba; o Feedback dos painéis (12/2026) pediu a
 // fonte nas 2 páginas, e ela voltou no rodapé (`CONSERVACAO_SOURCE`). A
 // imagem leva também o Censo, de onde vem a população.
-export const UC_CARD_SOURCE = `${CONSERVACAO_CREDIT} e Censo Demográfico do IBGE (2022)`;
+export const UC_CARD_SOURCE = `${CONSERVACAO_CREDIT_SHORT} e Censo Demográfico do IBGE (2022)`;
 
 export const UC_BIG_NUMBER_TITLES = {
   area: "Área (ha)",
