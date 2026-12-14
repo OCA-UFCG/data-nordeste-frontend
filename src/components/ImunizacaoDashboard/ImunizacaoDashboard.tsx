@@ -76,9 +76,9 @@ const useImunizacaoLayout = (data: ImunizacaoPanelData, failed: boolean) => {
 
 /**
  * Painel de imunização no formato dos painéis nativos: barra de filtros,
- * "Veja mais", grade do Figma, a fonte dos dados e o botão do catálogo. `failed`: a consulta
- * falhou e os cards mostram o erro com "Tentar de novo". Sem público-alvo no
- * recorte, mostra o aviso e o mapa.
+ * "Veja mais", grade do Figma, a fonte dos dados e o botão do catálogo.
+ * `failed`: a consulta falhou e os cards mostram o erro com "Tentar de novo".
+ * Sem público-alvo no recorte, mostra o aviso e o mapa.
  *
  * @example <ImunizacaoDashboard data={panel} catalogHref="/catalog?category=saude" macroTheme="Saúde" updatedAt="05/2025" />
  */

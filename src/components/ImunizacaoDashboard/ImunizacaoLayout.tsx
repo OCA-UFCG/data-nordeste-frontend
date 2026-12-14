@@ -57,7 +57,7 @@ const MapSlot = (props: ImunizacaoGridsProps) => (
 
 /**
  * Grade do Figma da imunização: linha A (dois números), linha B (meta e doses
- * por público-alvo) e linha C (mapa + cobertura por vacina). Num ano com
+ * aplicadas por público-alvo) e linha C (mapa + cobertura por vacina). Num ano com
  * vacinas faltando, o aviso vem antes de tudo.
  *
  * @example <ImunizacaoGrids data={panel} place="Nordeste · 2025" states={states} selection={filters} onFiltersChange={request} mapView={mapView} onRetry={retry} />

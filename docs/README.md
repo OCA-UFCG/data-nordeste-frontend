@@ -1733,10 +1733,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `ProtoVejaMais` got an optional `emptyText` ("A análise deste painel ainda
   está em preparação."); other panels keep the default message.
 - The "Fonte dos dados" line stays above the catalog button, as in this
-  panel's Figma (developer decision of 01/12/2026). INTENTIONAL: this differs
-  from the team decision of 30/11/2026 followed by the literacy, immunization
-  and infant mortality panels; revisit if that decision is meant for every
-  new panel.
+  panel's Figma (developer decision of 01/12/2026). INTENTIONAL: this differed
+  from the team decision of 30/11/2026 for the new panels; the panel feedback
+  (12/2026) brought the line back to literacy, infant mortality and
+  immunization from the "Fontes dos painéis" tab, so revisit the panels still
+  without it.
 
 ## Export Panel Demo (`/demo/exportacao`)
 
