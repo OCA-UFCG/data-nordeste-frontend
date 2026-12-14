@@ -159,6 +159,19 @@ describe("ImportacaoDashboard", () => {
     );
   });
 
+  // Regressão: mesmo hook da Exportação (useComexDashboard); o mapa omite
+  // `uf` ao subir de nível, e o estado antigo não pode sobreviver.
+  it("o clique no vazio com um estado escolhido volta à área", () => {
+    renderPanel({ ...PANEL, filters: { ...PANEL.filters, uf: ["PE"] } });
+
+    act(() => panelMapRenders.at(-1)!.onRecorteChange({ uf: [], mun: [] }));
+
+    expect(replace).toHaveBeenLastCalledWith(
+      expect.not.stringMatching(/uf=/),
+      expect.anything(),
+    );
+  });
+
   // As faixas novas (≤ 10 mil … > 1 Bi) são só da Exportação (12/2026).
   it("mantém as faixas do comércio exterior na legenda do mapa", () => {
     renderPanel();

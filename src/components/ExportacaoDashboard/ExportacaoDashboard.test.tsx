@@ -199,6 +199,36 @@ describe("ExportacaoDashboard", () => {
     );
   });
 
+  // Regressão (feedback 12/2026): o mapa omite `uf` e `mun` ao subir de nível
+  // (clique no vazio com um estado escolhido), e juntar isso por cima da
+  // seleção mantinha o estado antigo. Como no analfabetismo, volta à área.
+  it("o clique no vazio com um estado escolhido volta à área", () => {
+    renderPanel({ ...PANEL, filters: { ...PANEL.filters, uf: ["BA"] } });
+    abrirAba("Mercado");
+
+    act(() => panelMapRenders.at(-1)!.onRecorteChange({ uf: [], mun: [] }));
+
+    expect(replace).toHaveBeenLastCalledWith(
+      expect.not.stringMatching(/uf=/),
+      expect.anything(),
+    );
+  });
+
+  it("clicar de novo no município escolhido volta ao estado dele", () => {
+    renderPanel({
+      ...PANEL,
+      filters: { ...PANEL.filters, uf: ["BA"], mun: ["2927408"] },
+    });
+    abrirAba("Mercado");
+
+    act(() => panelMapRenders.at(-1)!.onRecorteChange({ uf: ["BA"], mun: [] }));
+
+    expect(replace).toHaveBeenLastCalledWith(
+      expect.not.stringMatching(/mun=/),
+      expect.anything(),
+    );
+  });
+
   it("pinta o mapa municipal com o valor e soma o estado", () => {
     renderPanel();
     abrirAba("Mercado");
