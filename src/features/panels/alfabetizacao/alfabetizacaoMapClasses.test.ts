@@ -27,11 +27,11 @@ describe("ALFABETIZACAO_MAP_CLASSES", () => {
     // Bom Lugar (MA), 2022: 80,0% fica com a classe de baixo.
     expect(labelFor("indigena", 80)).toBe("65,01% a 80%");
     expect(labelFor("indigena", 90)).toBe("80,01% a 90%");
-    expect(labelFor("indigena", 90.1)).toBe("Mais de 90%");
+    expect(labelFor("indigena", 90.1)).toBe("> 90%");
 
     // Quiterianópolis-CE, Banzaê-BA e Itaparica-BA (2022), com duas casas.
     expect(labelFor("indigena", 65.04)).toBe("65,01% a 80%");
     expect(labelFor("indigena", 80.05)).toBe("80,01% a 90%");
-    expect(labelFor("indigena", 90.02)).toBe("Mais de 90%");
+    expect(labelFor("indigena", 90.02)).toBe("> 90%");
   });
 });

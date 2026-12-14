@@ -1270,7 +1270,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   numbers match the Figma for the Nordeste (indigenous 82,0% in 2022, 75,6% in
   2010, total population 85,8%; checked on 30/11/2026).
 - With more than one census (`temSerieHistorica`) the panel shows the Ano
-  filter and the "Série histórica" card next to the comparison card. The series
+  filter and the series card ("Dinâmica temporal da taxa de alfabetização",
+  formerly "Série histórica") next to the comparison card. The series
   ignores the Ano filter (every census of the selection).
 - Deliberate deviations from the Figma: the age card shows the bands the
   database has (15–19 and 20–24), while the quilombola Figma splits 15–17/18–19
@@ -1285,8 +1286,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   ignores the Estado and Município filters (only Área and Ano), bolds the
   chosen state and also feeds the map's state tooltip. Columns, state bars and
   age rows show a tooltip with absolute counts (`alfabetizacaoTips.ts`).
-  "Saiba mais" is always open in both panels. The indigenous copy
-  (ⓘ, Saiba mais, legend labels) still waits for its own items.
+  "Saiba mais" is always open in both panels. The indigenous tab of the same
+  document got its own PR: "> 90%" (exact there, since 90,00% stays in the
+  class below) and "Sem dados" in the legend, "Saiba mais" title with four
+  paragraphs, and the feedback wording for every ⓘ except the comparison one.
+  The big-number, map, state and age ⓘ copy is now the same for both
+  populations except for the group name, but it stays written out per panel
+  on purpose: each panel has its own tab
+  in the document and the texts have diverged before (#520). A test checks
+  that no text mentions the other population.
 - The map uses `indicator="valores"` (as in Analfabetismo) with the Figma
   classes in `ALFABETIZACAO_MAP_CLASSES`
   (`features/panels/alfabetizacao/alfabetizacaoMapClasses.ts`).
