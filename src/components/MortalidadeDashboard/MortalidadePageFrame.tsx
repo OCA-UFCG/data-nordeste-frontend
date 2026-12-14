@@ -39,11 +39,14 @@ export const MortalidadePageFrame = ({
       updatedAt={updatedAt}
     />
     {children}
+    {/* Revisão de conteúdo (Lucianna, 11/12): texto todo à vista, sem "Ler
+        mais", como no Perfil e na Alfabetização. */}
     <ProtoSaibaMais
       tone="saude"
       title={MORTALIDADE_SAIBA_MAIS_TITLE}
       summary={MORTALIDADE_SAIBA_MAIS_SUMMARY}
       paragraphs={[...MORTALIDADE_SAIBA_MAIS_PARAGRAPHS]}
+      alwaysOpen
       themeHref={getMacroThemeHref(macroTheme)}
     />
   </>

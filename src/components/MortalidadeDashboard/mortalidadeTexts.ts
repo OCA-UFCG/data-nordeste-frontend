@@ -28,13 +28,15 @@ export const MORTALIDADE_VALUE_LABELS = {
   obitos: "Óbitos infantis",
 } as const;
 
-export const MORTALIDADE_SAIBA_MAIS_TITLE =
-  "Saiba mais sobre a mortalidade infantil";
+// Título curto, como no IDH e no Perfil (revisão de conteúdo, Lucianna, 11/12).
+export const MORTALIDADE_SAIBA_MAIS_TITLE = "Saiba mais";
 
+// Texto da revisão de 11/12: o 1º parágrafo é o resumo e os outros dois vêm
+// logo abaixo, sem "Ler mais" (`alwaysOpen` no MortalidadePageFrame).
 export const MORTALIDADE_SAIBA_MAIS_SUMMARY =
-  "A taxa de mortalidade infantil é o número de óbitos de crianças com menos de 1 ano para cada mil nascidos vivos.";
+  "A mortalidade infantil corresponde ao número de óbitos de crianças menores de um ano de idade, constituindo um dos principais indicadores das condições de saúde. Esse indicador é calculado a partir da relação entre o número de óbitos infantis e o número de nascidos vivos, permitindo acompanhar mudanças nas condições de vida da população, no acesso aos serviços de saúde e na atenção à gestante e à criança.";
 
 export const MORTALIDADE_SAIBA_MAIS_PARAGRAPHS = [
-  "A análise permite comparar estados e municípios e acompanhar a taxa ao longo dos anos.",
-  "As informações ajudam a planejar o pré-natal, a atenção ao parto e o cuidado com os recém-nascidos.",
+  "Os dados sobre mortalidade infantil permitem analisar a distribuição dos óbitos infantis nos municípios e territórios, identificar diferenças entre localidades e acompanhar as mudanças ocorridas ao longo do tempo. Essas informações também permitem compreender como a mortalidade infantil se manifesta em diferentes contextos populacionais e territoriais.",
+  "Ao examinar esses dados, é possível ampliar a compreensão sobre as condições de saúde da população e os fatores associados à sobrevivência infantil. Além disso, essas informações também são úteis para subsidiar pesquisas, diagnósticos territoriais e ações voltadas ao planejamento, monitoramento e aprimoramento das políticas públicas de saúde.",
 ] as const;
