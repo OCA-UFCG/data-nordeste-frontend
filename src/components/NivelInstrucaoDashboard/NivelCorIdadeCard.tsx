@@ -82,7 +82,7 @@ const CorIdadeChart = ({
 );
 
 /**
- * Card "Adultos … por faixa etária e raça" da etapa: para cada cor ou raça,
+ * Card "Adultos … por faixa etária e por cor ou raça" da etapa: para cada cor ou raça,
  * como os adultos com o nível se dividem entre as faixas (as colunas de uma
  * cor somam 100%), com a legenda que esconde grupos.
  * INTENTIONAL: recorte sem ninguém com o nível (ninguém com superior completo

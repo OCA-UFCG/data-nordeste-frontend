@@ -81,40 +81,44 @@ const etapaTexts = (
 // 'bn-ni-med' e 'bn-ni-sup'. INTENTIONAL: Sem Instrução diz "sem instrução ou
 // fundamental incompleto" em todos os títulos, mesmo onde o Figma diz só "sem
 // instrução" (decisão de 08/12/2026; ver NIVEL_ETAPA_ADULTOS). A série diz
-// "Série temporal" nas quatro, como o protótipo, embora o Figma diga
-// "Dinâmica temporal" em Sem Instrução e Fundamental.
+// "Dinâmica temporal" e o card de cor ou raça diz "por faixa etária e por cor
+// ou raça" nas quatro (feedback do nível de instrução, 12/2026, itens 9, 11,
+// 15, 20, 23 e 27).
 export const NIVEL_ETAPA_TEXTS: Record<NivelKey, NivelEtapaTexts> = {
   sem: etapaTexts("sem", {
     statsLabel: "Números dos adultos sem instrução ou fundamental incompleto",
     bigNumberInfo:
       "Adultos que não têm instrução ou não concluíram o ensino fundamental.",
     serie:
-      "Série temporal do número de adultos sem instrução ou fundamental incompleto",
+      "Dinâmica temporal do número de adultos sem instrução ou fundamental incompleto",
     map: "Percentual de adultos sem instrução ou fundamental incompleto",
     corIdade:
-      "Adultos sem instrução ou fundamental incompleto por faixa etária e raça",
+      "Adultos sem instrução ou fundamental incompleto por faixa etária e por cor ou raça",
   }),
   fund: etapaTexts("fund", {
     statsLabel: "Números do ensino fundamental",
     bigNumberInfo:
       "Adultos cuja etapa mais alta concluída é o ensino fundamental.",
-    serie: "Série temporal do número de adultos com fundamental completo",
+    serie: "Dinâmica temporal do número de adultos com fundamental completo",
     map: "Percentual de adultos com ensino fundamental completo",
-    corIdade: "Adultos com ensino fundamental completo por faixa etária e raça",
+    corIdade:
+      "Adultos com ensino fundamental completo por faixa etária e por cor ou raça",
   }),
   medio: etapaTexts("medio", {
     statsLabel: "Números do ensino médio",
     bigNumberInfo: "Adultos cuja etapa mais alta concluída é o ensino médio.",
-    serie: "Série temporal do número de adultos com médio completo",
+    serie: "Dinâmica temporal do número de adultos com médio completo",
     map: "Percentual de adultos com ensino médio completo",
-    corIdade: "Adultos com ensino médio completo por faixa etária e raça",
+    corIdade:
+      "Adultos com ensino médio completo por faixa etária e por cor ou raça",
   }),
   sup: etapaTexts("sup", {
     statsLabel: "Números do ensino superior",
     bigNumberInfo: "Adultos com ensino superior completo.",
-    serie: "Série temporal do número de adultos com superior completo",
+    serie: "Dinâmica temporal do número de adultos com superior completo",
     map: "Percentual de adultos com ensino superior completo",
-    corIdade: "Adultos com ensino superior completo por faixa etária e raça",
+    corIdade:
+      "Adultos com ensino superior completo por faixa etária e por cor ou raça",
   }),
 };
 
@@ -142,7 +146,11 @@ export const NIVEL_AREAS_TEXTS = {
 
 // Fim do subtítulo de cada card, depois do lugar e do ano.
 export const NIVEL_SERIE_PERIOD = "2000, 2010 e 2022";
-export const NIVEL_CORIDADE_SUBTITLE = "% de cada cor ou raça por idade";
+
+// Feedback do nível de instrução (12/2026), item 13: "Percentual" no lugar
+// de "%", em todas as abas.
+export const NIVEL_CORIDADE_SUBTITLE =
+  "Percentual de cada cor ou raça por idade";
 
 export const NIVEL_INSTRUCAO_SAIBA_MAIS_TITLE =
   "Saiba mais sobre o nível de instrução";

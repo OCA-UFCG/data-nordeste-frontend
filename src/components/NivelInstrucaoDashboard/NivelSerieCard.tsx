@@ -32,7 +32,7 @@ const serieGroups = ({ serie }: NivelEtapaData): ColumnGroup[] =>
   }));
 
 /**
- * Card "Série temporal do número de adultos …" da etapa: uma coluna por
+ * Card "Dinâmica temporal do número de adultos …" da etapa: uma coluna por
  * censo, qualquer que seja o Ano do filtro. Rótulos e eixo na escala do maior
  * censo ("0,8 Mi", "2,0 Mi", "4,5 Mi"); o tooltip leva o número inteiro.
  *

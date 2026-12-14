@@ -138,6 +138,21 @@ describe("nivelEtapaBigNumbers", () => {
   });
 });
 
+// Feedback do nível de instrução (12/2026), itens 9, 11, 15, 20, 23 e 27.
+describe("NIVEL_ETAPA_TEXTS", () => {
+  it.each(["sem", "fund", "medio", "sup"] as const)(
+    "%s: série em Dinâmica temporal e cor ou raça com 'por cor ou raça'",
+    (nivel) => {
+      expect(NIVEL_ETAPA_TEXTS[nivel].serie).toMatch(
+        /^Dinâmica temporal do número de adultos /,
+      );
+      expect(NIVEL_ETAPA_TEXTS[nivel].corIdade).toMatch(
+        / por faixa etária e por cor ou raça$/,
+      );
+    },
+  );
+});
+
 describe("NivelSerieCard", () => {
   it("labels each census in millions, with the three years in the subtitle", () => {
     render(<NivelSerieCard nivel="sup" data={SUPERIOR} {...STATUS} />);
@@ -198,7 +213,9 @@ describe("NivelCorIdadeCard", () => {
     render(<NivelCorIdadeCard nivel="sup" data={SUPERIOR} {...STATUS} />);
 
     expect(
-      screen.getByText("Nordeste · 2022 · % de cada cor ou raça por idade"),
+      screen.getByText(
+        "Nordeste · 2022 · Percentual de cada cor ou raça por idade",
+      ),
     ).toBeInTheDocument();
     ["Amarela", "Branca", "Indígena", "Parda", "Preta"].forEach((raca) =>
       expect(screen.getAllByText(raca).length).toBeGreaterThan(0),
