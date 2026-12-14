@@ -2188,11 +2188,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 ## Education Level Panel Demo (`/demo/nivel-de-instrucao`)
 
-- Replaces the Power BI `nivel_instrucao` panel (Contentful entry
-  `nivel_instrucao`, "Painel de Educação"; tone `educacao`, icon `book`).
-  The post that gives the `/demo` card its cover has a different link,
-  `/data-panel/niveldeinstrucao` (checked 10/12/2026); the entry ID left the
-  card out of the catalog with no error.
+- Replaces the Power BI `niveldeinstrucao` panel (Contentful "panels" entry
+  `niveldeinstrucao`; tone `educacao`, icon `book`). Until 14/12/2026 the
+  demo asked for `nivel_instrucao`, which does not exist
+  (`/data-panel/nivel_instrucao` is a 404 on gamma): the cover showed the
+  fallback text, with no "Atualizado em" and no related section. The entry's
+  `abovePanelDescription` is the cover text the content team asked for in the
+  feedback; `NIVEL_INSTRUCAO_LEAD` is a copy of it (with "quatro áreas"; the
+  entry still says "quatros"). The post that gives the `/demo` card its cover
+  links to `/data-panel/niveldeinstrucao` too (checked 10/12/2026).
   Code: `features/panels/nivelInstrucao/` (data, tabs, card states, map
   classes, "Veja análise") and `components/NivelInstrucaoDashboard/` (copy in
   `nivelInstrucaoTexts.ts`); route `src/app/demo/nivel-de-instrucao/`.
@@ -2219,13 +2223,34 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Sem Instrução titles always say "sem instrução ou fundamental incompleto",
   even where the Figma says only "sem instrução": the column
   `sem_instrucao_fund_incomp` holds both groups (decided 08/12/2026; design
-  to be told). The series title reads "Série temporal…" in every etapa, as in
-  the prototype, although the Figma says "Dinâmica temporal…" for Sem
-  Instrução and Fundamental.
+  to be told). The series title reads "Dinâmica temporal…" and the race card
+  "… por faixa etária e por cor ou raça" in every etapa; the race subtitle
+  says "Percentual de cada cor ou raça por idade" and the "Veja análise"
+  block on earlier censuses is "Comparativo censitário" (feedback doc of
+  14/12/2026).
 - Map classes per level (`NIVEL_MAP_CLASSES`, prototype `NI_TAB.*.cl`):
   Fundamental 10/15/20%, Médio 15/20/30%, Superior 5/10/15%, darkest = lowest
   share (less is worse). Sem Instrução 30/45/60% **inverts** (darkest =
-  highest share, more is worse), like the illiteracy panel.
+  highest share, more is worse), like the illiteracy panel. The edge labels
+  read "≤ 5%" and "> 15%" (feedback of 14/12/2026); the middle ones keep
+  "5,1% a 10%".
+- ⓘ texts come from the content team's feedback doc (14/12/2026). Geral:
+  `nivelGeralInfo.tsx` (JSX, because they list the four categories; the list
+  has `my-1.5` since the ⓘ only spaces `p + p`). Etapas: one set per level in
+  `NIVEL_ETAPA_INFO` (`nivelEtapaInfo.ts`, `ProtoInfoText`). The note on the
+  nine-year ensino fundamental (`NIVEL_FUNDAMENTAL_OBS`, bold "Obs.:") closes
+  the Geral, Sem Instrução and Fundamental ⓘ (not their maps) and the "Saiba
+  mais"; Médio, Superior and the áreas have none, as in the doc. Calls made
+  on 14/12/2026, to be confirmed with the reviewers: the doc's Superior
+  series text was the Médio one pasted, so it was adapted to superior
+  completo; the áreas ⓘ keeps the "may not match the superior completo total"
+  sentence while the data stays duplicated (WARNING in
+  `nivelInstrucaoTexts.ts`); the Sem Instrução and Superior maps keep
+  "Participação, em cada município, no total de adultos." (the doc only
+  rewrote Fundamental and Médio).
+- "Saiba mais" is titled "Saiba mais", always open (`alwaysOpen`) and ends
+  with the bold note: `ProtoSaibaMais` takes `ProtoSaibaMaisParagraph`
+  (`string` or `ProtoRichParagraph`); plain strings render as before.
 - Percentages keep one decimal unless it rounds to zero (`formatPctCurto`):
   the big numbers read 44,6% / 12,8% / 29,6% / 13% for Nordeste 2022 where
   the Figma shows 45% / 13% / 30% / 13%. Open question for design.
