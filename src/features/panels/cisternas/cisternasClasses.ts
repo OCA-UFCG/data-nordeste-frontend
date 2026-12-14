@@ -15,7 +15,7 @@ export const CISTERNAS_MAP_CLASSES: readonly QgisClass[] = [
   {
     lower: 3000,
     upper: Number.MAX_SAFE_INTEGER,
-    label: "Mais de 3.000",
+    label: "> 3.000",
     color: "#1A6184",
   },
 ];

@@ -43,6 +43,7 @@ export const CisternasPageFrame = ({
     <ProtoSaibaMais
       tone={CISTERNAS_TONE}
       title={CISTERNAS_SAIBA_MAIS_TITLE}
+      alwaysOpen
       summary={CISTERNAS_SAIBA_MAIS_SUMMARY}
       paragraphs={[...CISTERNAS_SAIBA_MAIS_PARAGRAPHS]}
       themeHref={getMacroThemeHref(macroTheme)}

@@ -54,9 +54,19 @@ describe("CisternasDemoPage", () => {
     const dashboard = findElement(page, CisternasDashboard);
 
     expect(dashboard?.props.data).toMatchObject({
-      filters: { ano: 2026, area: "nordeste" },
+      filters: { ano: 2025, area: "nordeste" },
     });
     expect(dashboard?.props.failed).toBe(false);
+  });
+
+  it("falls back to 2025 when an old link requests 2026", async () => {
+    const page = await CisternasDemoPage({
+      searchParams: Promise.resolve({ ano: "2026" }),
+    });
+
+    expect(findElement(page, CisternasDashboard)?.props.data).toMatchObject({
+      filters: { ano: 2025 },
+    });
   });
 
   it("renders with failed set and logs the event when the query throws", async () => {

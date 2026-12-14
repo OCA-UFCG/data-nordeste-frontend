@@ -47,10 +47,6 @@ const useCisternasMapProps = (
     label: `Mapa de ${TITLE.toLowerCase()}`,
     values,
     classes: CISTERNAS_MAP_CLASSES,
-
-    // Figma "Novos painéis": o Cisternas usa o mapa chapado; os outros painéis
-    // seguem com o basemap.
-    variant: "flat",
   };
 };
 

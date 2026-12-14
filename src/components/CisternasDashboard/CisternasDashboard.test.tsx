@@ -153,19 +153,18 @@ describe("CisternasDashboard", () => {
     expect(props.stateValues).toBeUndefined();
   });
 
-  // Figma "Novos painéis": o mapa de cisternas é o chapado.
-  it("asks for the chapado map style for the cisternas card", () => {
+  it("uses the shared basemap controls for the cisternas card", () => {
     renderPanel();
 
-    expect(lastMapProps().variant).toBe("flat");
+    expect(lastMapProps().variant).not.toBe("flat");
   });
 
   it("gives the map card one title on every screen width", () => {
     renderPanel();
 
-    expect(
-      screen.getAllByText("Quantidade de cisternas entregues").length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText("Cisternas entregues").length).toBeGreaterThan(
+      0,
+    );
   });
 
   it("sends the map zoom through the same request as the filter bar", () => {
@@ -257,13 +256,17 @@ describe("CisternasDashboard", () => {
     expect(screen.queryByRole("note")).toBeNull();
   });
 
-  it("has the catalog button without the data source line above it", () => {
+  it("shows the data source and catalog button", () => {
     renderPanel();
 
     expect(
       screen.getByRole("link", { name: "Acessar o catálogo de dados" }),
     ).toBeTruthy();
-    expect(screen.queryByText(/Fonte dos dados/)).toBeNull();
+    expect(
+      screen.getByText(
+        /Fonte dos dados: Secretaria Nacional de Segurança Alimentar e Nutricional/,
+      ),
+    ).toBeInTheDocument();
   });
 
   it("says no cisterna was delivered, shows the map alone and Veja análise without text", () => {

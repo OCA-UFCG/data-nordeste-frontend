@@ -1591,21 +1591,16 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Nordeste 2026 reference totals: 1.278.849 cisternas in total, 1.108.343 for
   `i_agua_total`, 162.612 for `ii_agua` and 7.894 for `escolares`.
 - Map: ignores Estado and Município, like PIB, so the legend does not change
-  with each filter. It uses the opt-in `variant="flat"` of `PanelMap`
-  (Figma "Novos painéis"): no basemap tiles, ocean `#d3f2fa`, neighbouring
-  states grey from `estados.geojson`, white state and area outlines, opaque
-  municipality fill, state abbreviations as DOM markers
-  (`features/panelMap/stateLabels.ts`; they are not in the downloaded image),
-  no controls in the card (zoom only in fullscreen) and legend chips without
-  counts. Every other panel keeps the basemap style. Ranking, evolution and uses follow the full filter.
+  with each filter. It uses the standard and satellite basemaps with the same
+  controls as Saúde. Ranking, evolution and uses follow the full filter.
 - "Veja análise" text comes from the navigable prototype (`ciText()`), built by
   `features/panels/cisternas/cisternasAnalise.ts` from the filters: "Panorama"
   (largest use share of the total) and "Evolução" (first year, 2020 when it
   is in the series, and the selected year). Null without cisterna in the
   territory.
-- Source: SESAN. No "Fonte dos dados" line above the catalog button (team
-  decision of 30/11/2026); the source goes in the downloaded image
-  (`CISTERNAS_CARD_SOURCE`).
+- Source: SESAN, shown above the catalog button and credited in downloads.
+- The panel exposes 2010 and 2020–2025. A URL requesting 2026 falls back to 2025.
+  The evolution series ends at the selected year.
 - Zero is a real value, not missing data: the view has one row per
   municipality and year, and SESAN reports 0 explicitly (Fortaleza: rows
   "validado" with 0 from 2023 to 2026). The programme serves only rural
@@ -1658,7 +1653,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   94.348 values, no difference.
 - The "Saiba mais" is the Contentful description, copied into
   `lixoTexts.ts` with two missing spaces ("informações,as", "anose") and a
-  comma before the verb ("descartados, influencia") fixed.
+  comma before the verb ("descartados, influencia") fixed. It is shown in full.
+- IBGE is credited above the catalog button.
 
 ## Infant Mortality Panel Demo (`/demo/mortalidade-infantil`)
 
@@ -1749,9 +1745,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   axis floor 50%, ignores Ano); the donut (center "18,8 Mi" with one decimal,
   as in the waste panel); the map (`ProtoValuesMapCard`, `stateValues` per
   UF, classes exact 0% / 0–25 / 25–50 / 50–75 / over 75%, ignores Estado and
-  Município); the 13 municipalities with most households without bathroom
+  Município); the municipal ranking by share of households without bathroom
   (follows Área, Estado and Ano, ignores Município; subtitle via
-  `dropSelectedMunicipios`).
+  `dropSelectedMunicipios`). The ranking renders more rows as the user scrolls.
 - "Veja análise" is on with no text yet (decision of 01/12/2026):
   `ProtoVejaMais` got an optional `emptyText` ("A análise deste painel ainda
   está em preparação."); other panels keep the default message.

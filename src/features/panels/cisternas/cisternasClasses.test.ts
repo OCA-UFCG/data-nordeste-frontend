@@ -15,10 +15,10 @@ describe("CISTERNAS_MAP_CLASSES", () => {
     expect(labelOf(1000)).toBe("1 a 1.000");
     expect(labelOf(1001)).toBe("1.001 a 3.000");
     expect(labelOf(3000)).toBe("1.001 a 3.000");
-    expect(labelOf(3001)).toBe("Mais de 3.000");
+    expect(labelOf(3001)).toBe("> 3.000");
   });
 
   it("puts the largest municipality (Itapipoca, 12.789) in the top class", () => {
-    expect(labelOf(12789)).toBe("Mais de 3.000");
+    expect(labelOf(12789)).toBe("> 3.000");
   });
 });

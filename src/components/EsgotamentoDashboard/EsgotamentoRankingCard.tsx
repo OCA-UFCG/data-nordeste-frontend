@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo } from "react";
+import { useProgressiveRows } from "@/components/ProtoPanel/useProgressiveRows";
 import type { EsgotamentoCardProps } from "@/components/EsgotamentoDashboard/esgotamentoCardProps";
 import {
   ESGOTAMENTO_CARD_INFO,
@@ -44,8 +46,7 @@ export const esgotamentoRankingRows = ({
   }));
 
 /**
- * Card "Percentual de domicílios sem banheiro e/ou sanitário": os 13
- * municípios do recorte (Área e Estado) com maior percentual.
+ * Card com ranking dos municípios do recorte (Área e Estado).
  *
  * @example <EsgotamentoRankingCard data={panel} place="Nordeste" state="ok" onRetry={retry} />
  */
@@ -55,6 +56,11 @@ export const EsgotamentoRankingCard = ({
   ...status
 }: EsgotamentoCardProps) => {
   const chart = useSvgChart();
+  const rows = useMemo(() => esgotamentoRankingRows(data), [data]);
+  const { listRef, visibleRows, onScroll } = useProgressiveRows<
+    HBarRow,
+    HTMLDivElement
+  >(rows);
 
   return (
     <ProtoCard
@@ -62,7 +68,7 @@ export const EsgotamentoRankingCard = ({
       title={TITLE}
       subtitle={withYear(`Municípios · ${place}`, data.filters.ano)}
       kind="rank"
-      bodyClassName="flex flex-col justify-center"
+      bodyClassName="min-w-0"
       actions={
         <>
           <ProtoCardInfo title={TITLE} text={ESGOTAMENTO_CARD_INFO.ranking} />
@@ -70,14 +76,23 @@ export const EsgotamentoRankingCard = ({
         </>
       }
     >
-      <ProtoHBarChart
-        label={TITLE}
-        rows={esgotamentoRankingRows(data)}
-        labelWidth={LABEL_WIDTH}
-        valueLabel={ESGOTAMENTO_SEM_BANHEIRO_LABEL}
-        formatValue={formatBarValue}
-        svgRef={chart.ref}
-      />
+      <div
+        ref={listRef}
+        onScroll={onScroll}
+        tabIndex={0}
+        role="group"
+        aria-label="Ranking de municípios com rolagem"
+        className="max-h-[380px] overflow-y-auto pr-2 [scrollbar-width:thin]"
+      >
+        <ProtoHBarChart
+          label={TITLE}
+          rows={visibleRows}
+          labelWidth={LABEL_WIDTH}
+          valueLabel={ESGOTAMENTO_SEM_BANHEIRO_LABEL}
+          formatValue={formatBarValue}
+          svgRef={chart.ref}
+        />
+      </div>
     </ProtoCard>
   );
 };

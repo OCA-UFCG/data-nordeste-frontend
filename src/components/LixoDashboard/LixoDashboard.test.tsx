@@ -122,7 +122,7 @@ describe("LixoDashboard", () => {
     expect(props).toMatchObject({ indicator: "valores", ano: 2022 });
     expect(props.values?.get("2300101")).toBe(50.9);
     expect(props.stateValues?.get("CE")).toBe(88.4);
-    expect(props.classes?.[4].label).toBe("Mais de 75%");
+    expect(props.classes?.[4].label).toBe("> 75%");
   });
 
   it("manda o zoom do mapa pelo mesmo pedido da barra de filtros", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import {
   LixoEmptyLayout,
   LixoGrids,
@@ -9,9 +9,9 @@ import {
   LIXO_MACROTHEME,
   LIXO_SHORT_TITLE,
   LIXO_SOURCE,
+  LIXO_DATA_SOURCE,
 } from "@/components/LixoDashboard/lixoTexts";
 import {
-  BUTTON,
   PROTO_TEXT,
   protoToneStyle,
 } from "@/components/ProtoPanel/protoStyles";
@@ -37,7 +37,6 @@ import {
   describeTerritorialPlace,
   isDefaultTerritorialFilters,
 } from "@/features/panels/territorialPlace";
-import { cn } from "@/lib/utils";
 
 // `loading.tsx` da rota: todos os cards em esqueleto.
 const LOADING_STATES: LixoCardStates = {
@@ -150,12 +149,7 @@ export const LixoDashboard = ({
             <LixoGrids {...grids} />
           )}
         </ProtoCardMenuContext.Provider>
-        <Link
-          href={catalogHref ?? "/catalog"}
-          className={cn(BUTTON, "mt-4 flex w-full")}
-        >
-          Acessar o catálogo de dados
-        </Link>
+        <ProtoPanelFooter source={LIXO_DATA_SOURCE} catalogHref={catalogHref} />
       </div>
     </ProtoToneContext.Provider>
   );

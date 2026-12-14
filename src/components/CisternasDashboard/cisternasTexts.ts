@@ -7,7 +7,7 @@
 export const CISTERNAS_LEAD =
   "Veja quantas cisternas foram entregues no Nordeste, para que são usadas, como o total cresceu e em quais municípios estão.";
 
-// Fonte da imagem baixada; na página, ela fica só na seção "Fonte dos dados".
+// Crédito da imagem baixada.
 export const CISTERNAS_CARD_SOURCE = "Fonte: SESAN · Data Nordeste";
 
 // Os quatro números são estoque acumulado até o ano, não entregas do ano: as
@@ -24,13 +24,13 @@ export const CISTERNAS_BIG_NUMBER_LABELS = {
 // de uso" tem lista e fica em `CisternasUsoInfo.tsx`.
 export const CISTERNAS_BIG_NUMBER_INFO = {
   total:
-    "Indica a quantidade de cisternas entregues, uma das tecnologias sociais de acesso à água. Essas tecnologias são soluções simples, de baixo custo, criadas junto com as comunidades para garantir o armazenamento, o manejo e o uso sustentável da água em regiões onde ela é escassa ou mal distribuída, como no Semiárido brasileiro.",
+    "Número de cisternas entregues, uma das tecnologias sociais de acesso à água. Essas tecnologias são soluções simples, de baixo custo, criadas junto com as comunidades para garantir o armazenamento, o manejo e o uso sustentável da água em regiões onde ela é escassa ou mal distribuída, como no Semiárido brasileiro.",
   abastecimento:
-    "Indica a quantidade de tecnologias sociais de acesso à água destinadas ao abastecimento humano. Diferente dos demais indicadores, os valores englobam tanto as tecnologias entregues pelo MDS quanto as fornecidas por outros parceiros.",
+    "Número de cisternas entregues destinadas ao abastecimento humano.",
   producao:
-    "Indica a quantidade de tecnologias sociais de acesso à água destinadas à irrigação, para a produção de alimentos, e à dessedentação de animais, isto é, ao fornecimento de água para os animais beberem. Os valores correspondem às tecnologias entregues pelo Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome (MDS).",
+    "Número de cisternas entregues destinadas à irrigação, para a produção de alimentos, e à dessedentação de animais, isto é, ao fornecimento de água para os animais beberem.",
   escolares:
-    "Indica a quantidade de tecnologias sociais de acesso à água destinadas às atividades escolares, entregues pelo Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome (MDS).",
+    "Número de cisternas entregues destinadas às atividades escolares.",
 } as const;
 
 // Rótulos das finalidades, na legenda da rosca e das barras por município.
@@ -42,28 +42,33 @@ export const CISTERNAS_USO_LABELS = {
 
 export const CISTERNAS_CARD_TITLES = {
   evolucao: "Dinâmica temporal do número acumulado de cisternas entregues",
-  map: "Quantidade de cisternas entregues",
+  map: "Cisternas entregues",
   uso: "Cisternas entregues por categoria de uso",
   municipios: "Cisternas entregues por município",
 } as const;
 
 export const CISTERNAS_CARD_INFO = {
   evolucao:
-    "Mostra a variação do número acumulado de cisternas entregues ao longo dos anos.",
-  map: "Mostra a quantidade de cisternas entregues em cada município. Cada município é representado pela cor correspondente à sua faixa de quantidade de cisternas entregues.",
+    "Número acumulado de cisternas entregues no recorte geográfico selecionado, considerando os dados de 2010 e do período de 2020 a 2025. Os valores correspondem ao total de cisternas entregues até cada ano de referência, permitindo acompanhar a ampliação da disponibilização dessas tecnologias sociais de acesso à água ao longo do tempo.",
+  map: "Distribuição espacial do número de cisternas entregues por município, considerando o ano e o recorte geográfico selecionados.",
   municipios:
-    "Mostra a quantidade de cisternas entregues em cada município, distribuída conforme a categoria de uso da água armazenada.",
+    "Número de cisternas entregues por município, distribuídas de acordo com a finalidade de uso da água armazenada: abastecimento humano, irrigação e dessedentação de animais e atividades escolares. Os municípios são ordenados do maior para o menor número total de cisternas entregues, considerando o ano e o recorte geográfico selecionados.",
 } as const;
 
 // Rótulo do número no tooltip dos gráficos e do mapa.
 export const CISTERNAS_VALUE_LABEL = "Cisternas";
 
-export const CISTERNAS_SAIBA_MAIS_TITLE = "Saiba mais sobre as cisternas";
+export const CISTERNAS_SAIBA_MAIS_TITLE = "Saiba mais";
 
 export const CISTERNAS_SAIBA_MAIS_SUMMARY =
-  "A cisterna é um reservatório que capta e armazena água da chuva. As de 1ª água atendem o consumo humano; as de 2ª água, a produção de alimentos e os animais.";
+  "As cisternas são soluções simples e de baixo custo para ampliar o acesso, o armazenamento e o uso sustentável da água, especialmente em regiões onde sua disponibilidade é limitada ou irregular, a exemplo do Semiárido brasileiro. Construída a partir da experiência das comunidades e adaptadas às características locais, essa iniciativa contribui para fortalecer a segurança hídrica e melhorar as condições de vida da população.";
 
 export const CISTERNAS_SAIBA_MAIS_PARAGRAPHS = [
-  "O painel também traz as cisternas entregues a escolas.",
-  "As informações ajudam a planejar o acesso à água no semiárido e a acompanhar as entregas por município.",
+  "Entre essas tecnologias estão as cisternas, barragens subterrâneas, barreiros trincheira, microaçudes, microssistemas de abastecimento de água, sistemas de tratamento e reuso de água cinza e sistema pluvial multiuso. Cada uma delas atende a necessidades específicas, podendo ser utilizada para o consumo humano, a produção de alimentos, a criação de animais ou atividades desenvolvidas em escolas, comunidades e unidades produtivas",
+  "Além de ampliar a disponibilidade de água, essas tecnologias ajudam a reduzir os impactos dos períodos de estiagem, caracterizados pela redução significativa das chuvas. Sua utilização favorece a permanência das famílias em seus territórios, fortalece a segurança alimentar e contribui para o desenvolvimento de atividades produtivas, como agricultura, pecuária, indústria, comércio e prestação de serviços.",
+  "O acompanhamento dessas iniciativas permite compreender a expansão do acesso à água nos territórios e sua contribuição para o fortalecimento da segurança alimentar, da produção rural e da permanência das famílias no campo. Os dados apresentados no painel evidenciam a distribuição territorial das tecnologias sociais, sua evolução ao longo do tempo e as diferentes categorias de uso.",
+  "Na interpretação dos dados, é importante considerar que os quantitativos apresentados se referem às cisternas entregues pelo Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome (MDS). No caso das tecnologias destinadas ao abastecimento humano, os valores também incluem entregas realizadas por instituições parceiras.",
 ] as const;
+
+export const CISTERNAS_DATA_SOURCE =
+  "Fonte dos dados: Secretaria Nacional de Segurança Alimentar e Nutricional (SESAN).";
