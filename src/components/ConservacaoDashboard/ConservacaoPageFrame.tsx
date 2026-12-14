@@ -45,6 +45,7 @@ export const ConservacaoPageFrame = ({
       title={CONSERVACAO_SAIBA_MAIS_TITLE}
       summary={CONSERVACAO_SAIBA_MAIS_SUMMARY}
       paragraphs={[...CONSERVACAO_SAIBA_MAIS_PARAGRAPHS]}
+      alwaysOpen
       themeHref={getMacroThemeHref(macroTheme)}
     />
   </>
