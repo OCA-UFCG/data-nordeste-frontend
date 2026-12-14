@@ -94,6 +94,7 @@ export default async function FneDemoPage({
         title={FNE_SAIBA_MAIS_TITLE}
         summary={FNE_SAIBA_MAIS_SUMMARY}
         paragraphs={[...FNE_WHAT_IS, ...FNE_ABOUT_PANEL]}
+        alwaysOpen
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}
