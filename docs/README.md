@@ -1521,16 +1521,28 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   value widths were measured in the browser so the downloaded image does not
   cut the longest name or "115,18% (Meta: 95%)". Its values now carry a white halo and the
   reference line is drawn behind the bars (all hbar panels). `meta_cobertura`
-  is null for Hepatitis B ≤ 1/≤ 2 days, which show no note.
+  is null for Hepatitis B ≤ 1/≤ 2 days, which show no note. Since the panel
+  feedback (12/2026) the card passes no `reference`: the 100% line confused
+  readers. It passes `scaleFloor={100}` instead (opt-in prop of
+  `ProtoHBarChart`), so the scale still reaches 100% and a selection where
+  every vaccine is below it does not show a full-width bar.
 - Map: `indicator="valores"` with `IMUNIZACAO_MAP_CLASSES`, in its own card
-  (not `ProtoValuesMapCard`, which has no note under the legend nor a custom
-  poster subtitle). Poster title "Mapa da cobertura vacinal" via the new
+  (not `ProtoValuesMapCard`, which has no custom poster subtitle). No note
+  under the legend: the ⓘ already explains coverages above 100%. Poster title "Mapa da cobertura vacinal" via the new
   optional `article` of `buildMapPoster` (also used by Alfabetização); coverage reaches
   1,400% in some municipalities, so the last class has a large finite upper
-  bound. Labels close the Figma gaps ("Até 50%", "50,1% a 70%", …, "Mais de
-  110%"). Vaccine names are shown as the database spells them ("1° Dose").
-- No "Fonte dos dados" line above the catalog button (team decision of
-  30/11/2026 for the new panels).
+  bound. Labels close the Figma gaps ("Até 50%", "50,1% a 70%", …, "> 110%").
+  Vaccine names are shown as the database spells them ("1° Dose").
+- **Panel feedback (12/2026):** legend "> 110%" (was "Mais de 110%"; same
+  bounds) and no note under it; "Doses aplicadas", "Meta e doses aplicadas
+  por público-alvo" and "Cobertura vacinal por tipo de vacina" as titles; the
+  target-group ⓘ in two paragraphs with bold terms (`ProtoInfoText`); the
+  vaccine card without the 100% line, and its ⓘ without the sentence about
+  it; "Saiba mais" title, five-paragraph text and always open. The "Fonte
+  dos dados" line is back above the catalog button (`ProtoPanelFooter`, text
+  from the "Fontes dos painéis" tab), reversing the 30/11/2026 decision for
+  this panel. The mil/Mi/Bi/Tri item needed no change here: it came with
+  #524.
 
 ## Cisternas Panel Demo (`/demo/cisternas`)
 
@@ -1571,7 +1583,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   is in the series, and the selected year). Null without cisterna in the
   territory.
 - Source: SESAN. No "Fonte dos dados" line above the catalog button (team
-  decision, like Imunização); the source goes in the downloaded image
+  decision of 30/11/2026); the source goes in the downloaded image
   (`CISTERNAS_CARD_SOURCE`).
 - Zero is a real value, not missing data: the view has one row per
   municipality and year, and SESAN reports 0 explicitly (Fortaleza: rows
@@ -1723,10 +1735,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `ProtoVejaMais` got an optional `emptyText` ("A análise deste painel ainda
   está em preparação."); other panels keep the default message.
 - The "Fonte dos dados" line stays above the catalog button, as in this
-  panel's Figma (developer decision of 01/12/2026). INTENTIONAL: this differs
-  from the team decision of 30/11/2026 followed by the literacy, immunization
-  and infant mortality panels; revisit if that decision is meant for every
-  new panel.
+  panel's Figma (developer decision of 01/12/2026). INTENTIONAL: this differed
+  from the team decision of 30/11/2026 for the new panels; the panel feedback
+  (12/2026) brought the line back to literacy, infant mortality and
+  immunization from the "Fontes dos painéis" tab, so revisit the panels still
+  without it.
 
 ## Export Panel Demo (`/demo/exportacao`)
 

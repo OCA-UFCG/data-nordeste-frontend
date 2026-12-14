@@ -4,8 +4,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * Rodapé dos painéis do protótipo: a fonte dos dados e o botão do catálogo
- * (do macrotema, quando a página o conhece). Sem `source`, só o botão: os
- * painéis novos não têm a linha "Fonte dos dados" (decisão de 30/11/2026).
+ * (do macrotema, quando a página o conhece). Sem `source`, só o botão: é o
+ * caso dos painéis novos que seguem a decisão de 30/11/2026 de tirar a linha
+ * "Fonte dos dados"; o feedback dos painéis (12/2026) a devolveu a outros,
+ * como alfabetização e imunização.
  *
  * @example <ProtoPanelFooter source="Fonte dos dados: IBGE." catalogHref="/catalog?category=saude" />
  */

@@ -6,7 +6,6 @@ import {
   IMUNIZACAO_CARD_TITLES,
   IMUNIZACAO_INFO,
   IMUNIZACAO_MAP_LABEL,
-  IMUNIZACAO_MAP_NOTE,
   IMUNIZACAO_POSTER_SUBTITLE,
   IMUNIZACAO_SOURCE,
 } from "@/components/ImunizacaoDashboard/imunizacaoTexts";
@@ -89,7 +88,8 @@ export type ImunizacaoMapView = ReturnType<typeof useImunizacaoMapView>;
 
 /**
  * Card "Cobertura vacinal": mapa dos municípios pela cobertura somando todas as
- * vacinas, nas classes do Figma, com a nota sobre coberturas acima de 100%.
+ * vacinas, nas classes do Figma. Sem nota abaixo da legenda (feedback dos
+ * painéis, 12/2026): coberturas acima de 100% são explicadas no ⓘ.
  * Filtra o painel pelo zoom e pelo clique, como os outros mapas. Os valores
  * vêm do banco (`indicator="valores"`, sem geodado próprio).
  *
@@ -148,9 +148,6 @@ export const ImunizacaoMapCard = ({
       }
     >
       <PanelMap {...mapProps} {...card.mapBinding} className={MAP_BOX_CLASS} />
-      <p className="mt-3 text-[12px] leading-[18px] text-grey-800">
-        {IMUNIZACAO_MAP_NOTE}
-      </p>
     </ProtoCard>
   );
 };

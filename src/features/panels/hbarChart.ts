@@ -22,6 +22,11 @@ export type HBarChartInput = {
   // Linha tracejada vertical (ex.: a média nacional). Entra no eixo.
   reference?: number;
 
+  // Valor que o eixo sempre alcança, sem linha desenhada (ex.: 100 na
+  // cobertura vacinal): com todas as barras abaixo dele, a maior não enche o
+  // trilho e parece completa.
+  scaleFloor?: number;
+
   // Largura da coluna dos nomes, à esquerda das barras.
   labelWidth: number;
 
@@ -118,7 +123,11 @@ const trackFraction = (
 };
 
 const highestOf = (input: HBarChartInput): number =>
-  Math.max(input.reference ?? 0, ...input.rows.map((row) => row.value));
+  Math.max(
+    input.reference ?? 0,
+    input.scaleFloor ?? 0,
+    ...input.rows.map((row) => row.value),
+  );
 
 const lowestOf = (input: HBarChartInput): number =>
   Math.min(0, ...input.rows.map((row) => row.value));

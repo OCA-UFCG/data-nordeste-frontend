@@ -60,7 +60,8 @@ const loadPanel = async (filters: TerritorialFilters) => {
   }
 };
 
-// Mesmo layout da alfabetização: capa, painel, "Saiba mais" e relacionados.
+// Mesmo layout da alfabetização: capa, painel, "Saiba mais" (sempre aberto,
+// sem "Ler mais": feedback dos painéis, 12/2026) e relacionados.
 // Sem o banco, os cards mostram o erro com "Tentar de novo".
 // INTENTIONAL: sem o Contentful, a capa usa o macrotema e o texto de abertura
 // do Figma, e some só a seção de relacionados.
@@ -98,6 +99,7 @@ export default async function ImunizacaoDemoPage({
         title={IMUNIZACAO_SAIBA_MAIS_TITLE}
         summary={IMUNIZACAO_SAIBA_MAIS_SUMMARY}
         paragraphs={[...IMUNIZACAO_SAIBA_MAIS_PARAGRAPHS]}
+        alwaysOpen
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}

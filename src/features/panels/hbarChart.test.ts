@@ -79,6 +79,36 @@ describe("buildHBarGeometry", () => {
   });
 });
 
+// Piso da escala: o eixo vai pelo menos até ele, sem linha desenhada (o card
+// de vacinas da imunização tirou a linha de 100% e manteve a escala).
+describe("buildHBarGeometry com piso da escala", () => {
+  const BASE = { width: 500, labelWidth: 120 };
+  const SESSENTA = { label: "BCG", value: 60, color: "#000" };
+
+  it("stretches the scale up to the floor without drawing a line", () => {
+    const comPiso = buildHBarGeometry({
+      ...BASE,
+      rows: [SESSENTA],
+      scaleFloor: 100,
+    });
+    const ateCem = buildHBarGeometry({
+      ...BASE,
+      rows: [SESSENTA, { label: "Penta", value: 100, color: "#000" }],
+    });
+
+    expect(comPiso.rows[0].barWidth).toBeCloseTo(ateCem.rows[0].barWidth);
+    expect(comPiso.reference).toBeNull();
+  });
+
+  it("keeps a scale that already passes the floor", () => {
+    const rows = [{ label: "BCG", value: 115, color: "#000" }];
+
+    expect(
+      buildHBarGeometry({ ...BASE, rows, scaleFloor: 100 }).rows[0].barWidth,
+    ).toBeCloseTo(buildHBarGeometry({ ...BASE, rows }).rows[0].barWidth);
+  });
+});
+
 describe("buildHBarGeometry bar size", () => {
   // Barras grossas da população das UCs (Figma: linhas de 92 px, barra de 76).
   it("uses the given row and bar heights", () => {

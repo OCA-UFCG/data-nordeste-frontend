@@ -1,22 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import {
   ImunizacaoEmptyLayout,
   ImunizacaoGrids,
 } from "@/components/ImunizacaoDashboard/ImunizacaoLayout";
 import { useImunizacaoMapView } from "@/components/ImunizacaoDashboard/ImunizacaoMapCard";
 import {
+  IMUNIZACAO_DATA_SOURCE,
   IMUNIZACAO_MACROTHEME,
   IMUNIZACAO_SOURCE,
   IMUNIZACAO_TITLE,
 } from "@/components/ImunizacaoDashboard/imunizacaoTexts";
 import {
-  BUTTON,
   PROTO_TEXT,
   protoToneStyle,
 } from "@/components/ProtoPanel/protoStyles";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
+import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import type { PosterPanelInfo } from "@/components/ProtoPanel/posterBase";
 import { ProtoTerritorialFilters } from "@/components/ProtoPanel/ProtoTerritorialFilters";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
@@ -38,7 +38,6 @@ import {
   describeTerritorialPlace,
   isDefaultTerritorialFilters,
 } from "@/features/panels/territorialPlace";
-import { cn } from "@/lib/utils";
 
 // O carregamento da página é o `ImunizacaoLoading` (esqueleto próprio, sem o
 // painel); estes estados só cumprem o contrato de `useTerritorialPanel`.
@@ -77,9 +76,9 @@ const useImunizacaoLayout = (data: ImunizacaoPanelData, failed: boolean) => {
 
 /**
  * Painel de imunização no formato dos painéis nativos: barra de filtros,
- * "Veja mais", grade do Figma e o botão do catálogo. `failed`: a consulta
- * falhou e os cards mostram o erro com "Tentar de novo". Sem público-alvo no
- * recorte, mostra o aviso e o mapa.
+ * "Veja mais", grade do Figma, a fonte dos dados e o botão do catálogo.
+ * `failed`: a consulta falhou e os cards mostram o erro com "Tentar de novo".
+ * Sem público-alvo no recorte, mostra o aviso e o mapa.
  *
  * @example <ImunizacaoDashboard data={panel} catalogHref="/catalog?category=saude" macroTheme="Saúde" updatedAt="05/2025" />
  */
@@ -152,12 +151,10 @@ export const ImunizacaoDashboard = ({
             <ImunizacaoGrids {...grids} />
           )}
         </ProtoCardMenuContext.Provider>
-        <Link
-          href={catalogHref ?? "/catalog"}
-          className={cn(BUTTON, "mt-4 flex w-full")}
-        >
-          Acessar o catálogo de dados
-        </Link>
+        <ProtoPanelFooter
+          source={IMUNIZACAO_DATA_SOURCE}
+          catalogHref={catalogHref}
+        />
       </div>
     </ProtoToneContext.Provider>
   );
