@@ -2,9 +2,9 @@
 
 import { useComexMapProps } from "@/components/ExportacaoDashboard/ExportacaoMapaCard";
 import type { ImportacaoCardProps } from "@/components/ImportacaoDashboard/importacaoCardProps";
+import { IMPORTACAO_INFO } from "@/components/ImportacaoDashboard/importacaoInfo";
 import {
   IMPORTACAO_CARD_TITLES,
-  IMPORTACAO_INFO,
   IMPORTACAO_SOURCE,
 } from "@/components/ImportacaoDashboard/importacaoTexts";
 import { ProtoValuesMapCard } from "@/components/ProtoPanel/ProtoValuesMapCard";

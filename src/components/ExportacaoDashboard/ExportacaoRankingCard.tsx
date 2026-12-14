@@ -54,7 +54,7 @@ const ScrollBox = ({
 export type ExportacaoRankingCardProps = {
   title: string;
   subtitle: string;
-  info: string;
+  info: ReactNode;
   rows: readonly HBarRow[];
   valueLabel: string;
   formatValue: (value: number) => string;

@@ -6,9 +6,9 @@ import {
 } from "@/components/ExportacaoDashboard/ExportacaoSeriesCards";
 import { withSecaoSubtitle } from "@/components/ExportacaoDashboard/exportacaoCardProps";
 import type { ImportacaoCardProps } from "@/components/ImportacaoDashboard/importacaoCardProps";
+import { IMPORTACAO_INFO } from "@/components/ImportacaoDashboard/importacaoInfo";
 import {
   IMPORTACAO_CARD_TITLES,
-  IMPORTACAO_INFO,
   IMPORTACAO_VALUE_LABELS,
 } from "@/components/ImportacaoDashboard/importacaoTexts";
 import { IMPORTACAO_COLORS } from "@/components/ImportacaoDashboard/importacaoTheme";

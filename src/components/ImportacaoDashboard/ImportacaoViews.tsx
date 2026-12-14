@@ -7,6 +7,7 @@ import {
   type ExportacaoRankingCardProps,
 } from "@/components/ExportacaoDashboard/ExportacaoRankingCard";
 import { ImportacaoBigNumbers } from "@/components/ImportacaoDashboard/ImportacaoBigNumbers";
+import { IMPORTACAO_INFO } from "@/components/ImportacaoDashboard/importacaoInfo";
 import { ImportacaoMapaCard } from "@/components/ImportacaoDashboard/ImportacaoMapaCard";
 import {
   ImportacaoSerieAnualCard,
@@ -15,7 +16,6 @@ import {
 import {
   IMPORTACAO_CARD_TITLES,
   IMPORTACAO_EMPTY_RANKING,
-  IMPORTACAO_INFO,
   IMPORTACAO_VALUE_LABELS,
 } from "@/components/ImportacaoDashboard/importacaoTexts";
 import {

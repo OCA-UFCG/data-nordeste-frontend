@@ -87,6 +87,14 @@ describe("importacaoBigNumbers", () => {
     expect(kg.value).toBe("3,35 Bi");
   });
 
+  it("o ⓘ do valor FOB tem os dois parágrafos do Doc, com Free on Board em itálico", () => {
+    const [fob] = importacaoBigNumbers(PANEL.geral.totais, "x", "geral");
+    const { container } = render(<div>{fob.info}</div>);
+
+    expect(container.querySelectorAll("p")).toHaveLength(2);
+    expect(container.querySelector("i")?.textContent).toBe("Free on Board");
+  });
+
   it("sem importação, fica sem valor", () => {
     const [fob] = importacaoBigNumbers({ fob: 0, kg: 0 }, "x", "produto");
 

@@ -1,9 +1,9 @@
 "use client";
 
 import { EXPORTACAO_ICON } from "@/components/ExportacaoDashboard/exportacaoTheme";
+import { IMPORTACAO_INFO } from "@/components/ImportacaoDashboard/importacaoInfo";
 import {
   IMPORTACAO_CARD_TITLES,
-  IMPORTACAO_INFO,
   IMPORTACAO_TITLE,
 } from "@/components/ImportacaoDashboard/importacaoTexts";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
