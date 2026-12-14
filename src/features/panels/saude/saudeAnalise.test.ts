@@ -52,10 +52,10 @@ describe("buildSaudeAnalise", () => {
     );
 
     expect(panorama).toBe(
-      "Em 2025, o número de estabelecimentos de saúde cadastrados no CNES em Fortaleza (CE) foi de 7.162. O número de hospitais foi de 89, o de centros de saúde ou unidades básicas, de 136, e o de clínicas ou centros de especialidade, de 1.855.",
+      "Em 2025, o número de estabelecimentos de saúde cadastrados no CNES em Fortaleza (CE) foi de 7.162. O número de hospitais foi de 89, o de centros de saúde ou unidades básicas, de 136, e o de postos de saúde, de 11.",
     );
     expect(categorias).toBe(
-      "Categoria com maior número de estabelecimentos: Consultório isolado, com 4.457 unidades. Em 2010 (início da série), o número total de estabelecimentos havia sido de 3.864. A quantidade de unidades, isoladamente, não informa a capacidade de atendimento, a disponibilidade de profissionais ou a qualidade dos serviços.",
+      "Categoria com maior número de estabelecimentos: Consultório isolado, com 4.457 unidades. Em 2010, o número total de estabelecimentos havia sido de 3.864. A quantidade de unidades, isoladamente, não informa a capacidade de atendimento, a disponibilidade de profissionais ou a qualidade dos serviços.",
     );
   });
 
@@ -65,9 +65,11 @@ describe("buildSaudeAnalise", () => {
     expect(panorama).toContain(
       "cadastrados no CNES no recorte selecionado (Nordeste) foi de 90.966.",
     );
-    expect(panorama).toContain(
-      "e o de clínicas ou centros de especialidade, de 20.711.",
-    );
+
+    // Feedback dos painéis (12/2026): o texto cita só os números dos big
+    // numbers; as clínicas (20.711) não estão em nenhum deles.
+    expect(panorama).toContain("e o de postos de saúde, de 3.130.");
+    expect(panorama).not.toContain("20.711");
   });
 
   it("drops the 2010 comparison when the filter is already 2010", () => {
@@ -76,19 +78,23 @@ describe("buildSaudeAnalise", () => {
       "Nordeste",
     );
 
-    expect(categorias).not.toContain("início da série");
+    expect(categorias).not.toContain("Em 2010,");
     expect(categorias).toBe(
       "A quantidade de unidades, isoladamente, não informa a capacidade de atendimento, a disponibilidade de profissionais ou a qualidade dos serviços.",
     );
   });
 
-  it("counts zero clinics when the recorte has none", () => {
-    const [panorama] = textsFor(
-      panel({ ...FORTALEZA, categorias: [] }, { mun: ["2304400"] }),
-      "Fortaleza (CE)",
-    );
+  it("titles the second block with the 2010 scenario, not a series", () => {
+    const analysis = buildSaudeAnalise({
+      data: panel(NORDESTE),
+      place: "Nordeste",
+      placeFull: "Nordeste",
+    });
 
-    expect(panorama).toMatch(/centros de especialidade, de 0\.$/);
+    expect(analysis?.blocks[1].title).toBe("Categorias e cenário em 2010");
+    expect(analysis?.blocks[1].text).toContain(
+      "Em 2010, o número total de estabelecimentos havia sido de 46.687.",
+    );
   });
 
   it("returns null without establishments in the recorte", () => {
