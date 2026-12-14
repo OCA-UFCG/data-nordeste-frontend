@@ -8,10 +8,12 @@ import type {
   QgisClass,
 } from "@/features/panelMap/geodataTypes";
 import {
+  asAreaStateFeatures,
   sameClasses,
   sameValues,
   withPanelValues,
 } from "@/features/panelMap/panelValues";
+import type { TerritorialArea } from "@/features/panels/territorialFilters";
 
 const NO_VALUES: ReadonlyMap<string, number> = new Map();
 const NO_CLASSES: readonly QgisClass[] = [];
@@ -37,6 +39,9 @@ export type PanelValuesGeodataArgs = {
   values?: ReadonlyMap<string, number>;
   classes?: readonly QgisClass[];
   noDataLabel?: string;
+
+  // Feições de estado no `valores`: a área dos `estados_<area>.geojson`.
+  stateArea?: TerritorialArea;
 };
 
 /**
@@ -49,13 +54,23 @@ export type PanelValuesGeodataArgs = {
  */
 export function usePanelValuesGeodata(
   geodata: ReadyGeodata,
-  { indicator, ano, values, classes, noDataLabel }: PanelValuesGeodataArgs,
+  {
+    indicator,
+    ano,
+    values,
+    classes,
+    noDataLabel,
+    stateArea,
+  }: PanelValuesGeodataArgs,
 ): ReadyGeodata {
   const stableValues = useStableBy(values ?? NO_VALUES, sameValues);
   const stableClasses = useStableBy(classes ?? NO_CLASSES, sameClasses);
 
   return useMemo(() => {
     if (indicator !== "valores") return geodata;
+    const features = stateArea
+      ? asAreaStateFeatures(geodata.features, stateArea)
+      : geodata.features;
     const input = {
       ano,
       values: stableValues,
@@ -63,6 +78,14 @@ export function usePanelValuesGeodata(
       noDataLabel,
     };
 
-    return { ...geodata, ...withPanelValues(geodata, input) };
-  }, [geodata, indicator, ano, stableValues, stableClasses, noDataLabel]);
+    return { ...geodata, ...withPanelValues({ ...geodata, features }, input) };
+  }, [
+    geodata,
+    indicator,
+    ano,
+    stableValues,
+    stableClasses,
+    noDataLabel,
+    stateArea,
+  ]);
 }

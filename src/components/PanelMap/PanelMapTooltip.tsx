@@ -50,7 +50,26 @@ export type PanelMapTooltipArgs = {
   valueLabel: string;
 };
 
-export type PanelMapTooltipState = MapTooltipText & { x: number; y: number };
+export type PanelMapTooltipState = MapTooltipText & {
+  x: number;
+  y: number;
+
+  // A feição sob o ponteiro e o ponteiro na janela, para o `renderTooltip`.
+  code?: string;
+  level?: PanelMapHover["level"];
+  clientX?: number;
+  clientY?: number;
+};
+
+/** O que o painel recebe para desenhar o próprio tooltip. */
+export type PanelMapTooltipTarget = {
+  code: string;
+  level: PanelMapHover["level"];
+  name: string;
+
+  // Ponteiro na janela (px), para um tooltip `fixed`.
+  at: { x: number; y: number };
+};
 
 // 12 px abaixo e à direita do ponteiro.
 const TOOLTIP_OFFSET_PX = 12;
@@ -170,7 +189,36 @@ export function usePanelMapTooltip(
     tooltipDetails,
   );
 
-  return { ...text, x: hover.x, y: hover.y };
+  return {
+    ...text,
+    x: hover.x,
+    y: hover.y,
+    code: hover.props.code,
+    level: hover.level,
+    clientX: hover.clientX,
+    clientY: hover.clientY,
+  };
+}
+
+/**
+ * O alvo do tooltip do painel, ou `null` sem ponteiro na janela (o motor de
+ * teste não manda) — aí fica o tooltip padrão.
+ *
+ * @example tooltipTarget(tooltip)?.at // { x: 812, y: 430 }
+ */
+export function tooltipTarget(
+  tooltip: PanelMapTooltipState | null,
+): PanelMapTooltipTarget | null {
+  if (!tooltip?.code || !tooltip.level) return null;
+  if (tooltip.clientX === undefined || tooltip.clientY === undefined)
+    return null;
+
+  return {
+    code: tooltip.code,
+    level: tooltip.level,
+    name: tooltip.title,
+    at: { x: tooltip.clientX, y: tooltip.clientY },
+  };
 }
 
 type PanelMapTooltipProps = { tooltip: PanelMapTooltipState | null };

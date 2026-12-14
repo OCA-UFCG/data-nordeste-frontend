@@ -9,6 +9,10 @@ type MaplibreModule = typeof import("maplibre-gl");
 const LABEL_STYLE =
   "font-family: Inter, sans-serif; font-weight: 400; color: #0e2c3e; text-shadow: 0 0 2px #fff, 0 0 2px #fff; pointer-events: none";
 
+// Sigla clara (`light`): o inverso, para estados de cor escura.
+const LIGHT_LABEL_STYLE =
+  "font-family: Inter, sans-serif; font-weight: 400; color: #ffffff; text-shadow: 0 0 2px #1b1a1c, 0 0 2px #1b1a1c; pointer-events: none";
+
 // Figma: siglas de 13 px no mapa do desktop e de 9 px no do celular, onde o
 // mapa encolhe e 13 px cobririam RN, PB, PE e AL.
 const NARROW_MAP_WIDTH = 480;
@@ -16,11 +20,12 @@ const NARROW_MAP_WIDTH = 480;
 export const stateLabelFontSize = (mapWidth: number): number =>
   mapWidth < NARROW_MAP_WIDTH ? 9 : 13;
 
-function labelElement(uf: string, fontSize: number): HTMLElement {
+function labelElement(label: StateLabel, fontSize: number): HTMLElement {
   const element = document.createElement("span");
+  const style = label.light ? LIGHT_LABEL_STYLE : LABEL_STYLE;
 
-  element.textContent = uf;
-  element.style.cssText = `${LABEL_STYLE}; font-size: ${fontSize}px`;
+  element.textContent = label.uf;
+  element.style.cssText = `${style}; font-size: ${fontSize}px`;
 
   return element;
 }
@@ -53,7 +58,7 @@ export function stateLabelMarkers(maplibre: MaplibreModule, map: MaplibreMap) {
     const fontSize = stateLabelFontSize(map.getContainer().clientWidth);
 
     markers = labels.map((label) =>
-      new maplibre.Marker({ element: labelElement(label.uf, fontSize) })
+      new maplibre.Marker({ element: labelElement(label, fontSize) })
         .setLngLat([label.lng, label.lat])
         .addTo(map),
     );

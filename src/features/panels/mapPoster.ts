@@ -1,6 +1,9 @@
 import { MUTED_COLOR, TEXT_COLOR } from "@/features/panels/chartBase";
 import { escapeXml } from "@/features/panels/chartImage";
-import type { MapPosterData } from "@/features/panels/mapPosterData";
+import type {
+  MapPosterData,
+  MapPosterMark,
+} from "@/features/panels/mapPosterData";
 import { buildInsetSvg } from "@/features/panels/mapPosterInset";
 import {
   flowRows,
@@ -168,6 +171,20 @@ const chip = (
     }),
   ].join("");
 
+// Os textos sobre a foto (números dos círculos), na escala em que a foto
+// entra no cartaz; brancos, centrados no ponto, dentro do recorte do mapa.
+const mapMarks = (
+  marks: readonly MapPosterMark[] | undefined,
+  scale: number,
+  y: number,
+): string =>
+  (marks ?? [])
+    .map(
+      (mark) =>
+        `<text x="${MARGIN + mark.x * scale}" y="${y + mark.y * scale}" font-size="${mark.size * scale}" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central" clip-path="url(#poster-map-clip)">${escapeXml(mark.text)}</text>`,
+    )
+    .join("");
+
 const mapBlock = (
   data: MapPosterData,
   map: MapPosterMap,
@@ -188,6 +205,7 @@ const mapBlock = (
     svg: [
       `<clipPath id="poster-map-clip"><rect x="${MARGIN}" y="${y}" width="${CONTENT}" height="${height}" rx="4"/></clipPath>`,
       `<image href="${escapeXml(map.dataUrl)}" x="${MARGIN}" y="${y}" width="${CONTENT}" height="${height}" preserveAspectRatio="none" clip-path="url(#poster-map-clip)"/>`,
+      mapMarks(data.marks, CONTENT / map.width, y),
       inset,
     ].join(""),
     y: y + height,

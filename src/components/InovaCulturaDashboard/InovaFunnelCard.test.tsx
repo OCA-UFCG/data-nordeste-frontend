@@ -71,6 +71,25 @@ describe("InovaFunnelCard", () => {
     );
   });
 
+  it("mostra a etapa e a quantidade ao passar o mouse e no foco da barra", async () => {
+    const user = userEvent.setup();
+    render(<InovaFunnelCard {...baseProps} />);
+    const barra = screen.getByRole("img", {
+      name: "Etapa: Inscritos. Quantidade: 260.",
+    });
+
+    await user.hover(barra);
+    expect(screen.getByText("Etapa: Inscritos")).toBeInTheDocument();
+    expect(screen.getByText("Quantidade: 260")).toBeInTheDocument();
+
+    await user.unhover(barra);
+    expect(screen.queryByText("Etapa: Inscritos")).not.toBeInTheDocument();
+
+    fireEvent.focus(barra);
+    expect(barra).toHaveAttribute("tabindex", "0");
+    expect(screen.getByText("Quantidade: 260")).toBeInTheDocument();
+  });
+
   it("descreve o funil para leitor de tela", () => {
     render(<InovaFunnelCard {...baseProps} />);
 

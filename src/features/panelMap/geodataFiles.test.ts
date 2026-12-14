@@ -20,6 +20,16 @@ describe("featureFileFor", () => {
       expect(featureFileFor(indicator)).toBe("vector/municipios.geojson");
     },
   );
+
+  it("valores por estado lê os estados recortados pela área", () => {
+    expect(featureFileFor("valores", "sudene")).toBe(
+      "vector/estados_sudene.geojson",
+    );
+  });
+
+  it("a área de estado não muda os indicadores com arquivo próprio", () => {
+    expect(featureFileFor("pib", "sudene")).toBe("vector/pib.geojson");
+  });
 });
 
 describe("areaStatesFileFor", () => {

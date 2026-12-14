@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { stateLabelsFor } from "@/features/panelMap/stateLabels";
+import {
+  stateLabelsFor,
+  withLightOnDark,
+} from "@/features/panelMap/stateLabels";
 
 const ufsOf = (area: Parameters<typeof stateLabelsFor>[0]) =>
   stateLabelsFor(area).map((label) => label.uf);
@@ -32,5 +35,23 @@ describe("stateLabelsFor", () => {
     stateLabelsFor("nordeste").pop();
 
     expect(ufsOf("nordeste")).toHaveLength(9);
+  });
+});
+
+describe("withLightOnDark", () => {
+  const colorOf = (uf: string) =>
+    ({ BA: "#512522", PI: "#EBCDBD" })[uf] ?? null;
+
+  it("clareia a sigla sobre estado escuro", () => {
+    const labels = withLightOnDark(stateLabelsFor("nordeste"), colorOf);
+
+    expect(labels.find((label) => label.uf === "BA")?.light).toBe(true);
+  });
+
+  it("mantém escura a sigla sobre estado claro ou sem cor", () => {
+    const labels = withLightOnDark(stateLabelsFor("nordeste"), colorOf);
+
+    expect(labels.find((label) => label.uf === "PI")?.light).toBeUndefined();
+    expect(labels.find((label) => label.uf === "CE")?.light).toBeUndefined();
   });
 });

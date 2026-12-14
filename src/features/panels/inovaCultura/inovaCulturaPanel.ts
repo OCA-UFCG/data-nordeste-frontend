@@ -3,6 +3,7 @@ import {
   INOVA_PROJETOS_SQL,
 } from "@/features/panels/inovaCultura/inovaCulturaRows";
 import {
+  toNullableNumber,
   toNumber,
   type NumericCell,
   type SqlQuery,
@@ -27,6 +28,10 @@ export type InovaProjeto = {
   subvencao: number;
   contrapartida: number;
   valorTotal: number;
+
+  // [longitude, latitude] do município do projeto, para o círculo no mapa.
+  // Ausente quando o cadastro não tem as coordenadas.
+  posicao?: [number, number];
 };
 
 export type InovaCulturaPanelData = {
@@ -51,6 +56,8 @@ type ProjetoRow = {
   subvencao: NumericCell;
   contrapartida: NumericCell;
   valor_total: NumericCell;
+  latitude?: NumericCell;
+  longitude?: NumericCell;
 };
 
 // WARNING: uma coluna de texto pode vir NULL do banco; sem este tratamento,
@@ -69,6 +76,15 @@ const mapLinha = (row: LinhaRow): InovaLinha => ({
   selecionados: toNumber(row.selecionados),
 });
 
+// Sem latitude ou longitude, o projeto fica sem posição: o mapa não o desenha,
+// mas ele continua nos números e no detalhe.
+const posicaoDe = (row: ProjetoRow): Pick<InovaProjeto, "posicao"> => {
+  const lat = toNullableNumber(row.latitude ?? null);
+  const lng = toNullableNumber(row.longitude ?? null);
+
+  return lat === null || lng === null ? {} : { posicao: [lng, lat] };
+};
+
 const mapProjeto = (row: ProjetoRow): InovaProjeto => ({
   titulo: trimText(row.titulo_projeto),
   categoria: trimText(row.categoria),
@@ -77,6 +93,7 @@ const mapProjeto = (row: ProjetoRow): InovaProjeto => ({
   subvencao: toNumber(row.subvencao),
   contrapartida: toNumber(row.contrapartida),
   valorTotal: toNumber(row.valor_total),
+  ...posicaoDe(row),
 });
 
 const loadLinhas = async (query: SqlQuery): Promise<InovaLinha[]> => {

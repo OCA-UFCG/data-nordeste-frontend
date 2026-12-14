@@ -49,14 +49,12 @@ export async function fetchGeodataJson<Body>(
 export async function loadGeodata(
   indicator: PanelIndicator,
   fetchGeodata: GeodataFetch,
+  featureFile: string = featureFileFor(indicator),
 ): Promise<ReadyGeodata> {
   const [styles, manifest, features, states, areas] = await Promise.all([
     fetchGeodataJson<GeodataStyles>(fetchGeodata, "styles.json"),
     fetchGeodataJson<GeodataManifest>(fetchGeodata, "manifest.json"),
-    fetchGeodataJson<FeatureCollection>(
-      fetchGeodata,
-      featureFileFor(indicator),
-    ),
+    fetchGeodataJson<FeatureCollection>(fetchGeodata, featureFile),
     fetchGeodataJson<FeatureCollection>(fetchGeodata, "vector/estados.geojson"),
     fetchGeodataJson<FeatureCollection>(fetchGeodata, "vector/areas.geojson"),
   ]);
@@ -105,12 +103,14 @@ export function useStableGeodataFetch(
 /**
  * Geodados do mapa de um indicador (estilos, manifest e GeoJSONs). Qualquer
  * resposta que não seja ok, ou JSON inválido, vira `status: "error"`.
+ * `featureFile` troca o arquivo das feições (padrão: o do indicador).
  *
  * @example const geodata = useGeodata("pib"); if (geodata.status === "ready") …
  */
 export function useGeodata(
   indicator: PanelIndicator,
   fetchGeodata: GeodataFetch = globalFetch,
+  featureFile: string = featureFileFor(indicator),
 ): GeodataState {
   const [state, setState] = useState<GeodataState>({ status: "loading" });
   const stableFetch = useStableGeodataFetch(fetchGeodata);
@@ -119,12 +119,12 @@ export function useGeodata(
     let cancelled = false;
 
     setState({ status: "loading" });
-    loadGeodata(indicator, stableFetch)
+    loadGeodata(indicator, stableFetch, featureFile)
       .catch((error: unknown) => geodataFailure(indicator, error))
       .then((next) => (cancelled ? undefined : setState(next)));
 
     return () => void (cancelled = true);
-  }, [indicator, stableFetch]);
+  }, [indicator, stableFetch, featureFile]);
 
   return state;
 }
