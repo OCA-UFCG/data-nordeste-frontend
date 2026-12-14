@@ -25,12 +25,14 @@ const QUILOMBOLA_MAP_CLASSES: readonly QgisClass[] = [
 // também usam: 65, 80 e 90 fecham a classe de baixo (Bom Lugar-MA, 80,00% em
 // 2022, é "65,01% a 80%"; Banzaê-BA, 80,05%, já é "80,01% a 90%"). Com as faixas do quilombola, 57 municípios mudavam
 // de cor em 2022. Mesma semântica do QGIS: abertas embaixo, fechadas em cima.
+// "> 90%" é o rótulo do feedback dos painéis (12/2026), no lugar de "Mais de
+// 90%". Aqui ele é exato: 90,00% fica na classe de baixo.
 const INDIGENA_MAP_CLASSES: readonly QgisClass[] = [
   { lower: 0, upper: 0, label: "0%", color: "#FFD65A" },
   { lower: 0, upper: 65, label: "0,1% a 65%", color: "#F99C07" },
   { lower: 65, upper: 80, label: "65,01% a 80%", color: "#B75006" },
   { lower: 80, upper: 90, label: "80,01% a 90%", color: "#7A330D" },
-  { lower: 90, upper: 100, label: "Mais de 90%", color: "#461902" },
+  { lower: 90, upper: 100, label: "> 90%", color: "#461902" },
 ];
 
 /**

@@ -12,7 +12,9 @@ import type { QgisClass } from "@/features/panelMap/geodataTypes";
 export const ALFABETIZACAO_MACROTHEME = "Educação";
 
 export const ALFABETIZACAO_CARD_TITLES = {
-  serie: "Série histórica da taxa de alfabetização",
+  // Feedback dos painéis (12/2026), aba indígena: era "Série histórica da
+  // taxa de alfabetização". Só o indígena tem o card (dois censos).
+  serie: "Dinâmica temporal da taxa de alfabetização",
 
   // Feedback dos painéis (12/2026), pedido para os dois painéis.
   comparativo: "Comparativo alfabetização por população",
@@ -20,10 +22,6 @@ export const ALFABETIZACAO_CARD_TITLES = {
   estados: "Taxa de alfabetização por estado",
   faixas: "Alfabetização por faixa etária e sexo",
 } as const;
-
-// Resumo do "Saiba mais" indígena (o quilombola tem o texto do feedback).
-export const ALFABETIZACAO_SAIBA_MAIS_SUMMARY =
-  "É considerada alfabetizada a pessoa que sabe ler e escrever pelo menos um bilhete simples. A taxa de alfabetização é o percentual de pessoas de 15 anos ou mais nessa condição.";
 
 /** O que muda de um painel de alfabetização para o outro. */
 export type AlfabetizacaoTexts = {
@@ -74,11 +72,13 @@ const QUILOMBOLA_TAXA =
   "é dada pela proporção de pessoas quilombolas alfabetizadas em relação ao total da população de referência.";
 
 // Textos dos ⓘ, do documento "Texto base (i) painéis 2.0" (equipe, 12/2026);
-// big numbers, mapa, estados e faixas do quilombola vêm do documento de
-// feedback dos painéis (12/2026), palavra por palavra, com os parágrafos e o
-// negrito de lá. Cada população tem a sua redação: o documento não usa o mesmo
-// molde para as duas, então não há função que gere os textos a partir do nome
-// do grupo.
+// big numbers, mapa, estados e faixas vêm do documento de feedback dos painéis
+// (12/2026), palavra por palavra, com os parágrafos e o negrito de lá.
+// INTENTIONAL: no feedback esses textos ficaram iguais nos dois painéis, só
+// com outra população, mas continuam escritos à mão em cada um, sem função
+// que os gere. Cada painel tem a sua aba no documento, e os textos já mudaram
+// num painel sem mudar no outro (#520). O teste "never mentions the other
+// population" protege a cópia.
 const QUILOMBOLA_INFO = {
   alfabetizados:
     "Número de pessoas que se autodeclaram quilombolas, com 15 anos ou mais de idade, que são alfabetizadas, ou seja, que sabem ler e escrever um bilhete simples no idioma que conhecem.",
@@ -111,21 +111,40 @@ const QUILOMBOLA_INFO = {
   ],
 } as const satisfies AlfabetizacaoTexts["info"];
 
+// Taxa definida nos ⓘ indígenas, com o termo em negrito no documento.
+const INDIGENA_TAXA =
+  "é dada pela proporção de pessoas indígenas alfabetizadas em relação ao total da população de referência.";
+
+// Feedback dos painéis (12/2026), aba indígena: todos os ⓘ menos o do
+// comparativo, que o documento não pediu para mudar. No ⓘ do mapa, o
+// documento escreveu "indídena"; aqui está corrigido.
 const INDIGENA_INFO = {
   alfabetizados:
-    "Quantidade de pessoas indígenas de 15 anos ou mais que sabem ler e escrever um bilhete simples.",
+    "Número de pessoas que se autodeclaram indígenas, com 15 anos ou mais de idade, que são alfabetizadas, ou seja, que sabem ler e escrever um bilhete simples no idioma que conhecem.",
   naoAlfabetizados:
-    "Quantidade de pessoas indígenas de 15 anos ou mais que não sabem ler ou escrever um bilhete simples.",
+    "Número de pessoas que se autodeclaram indígenas, com 15 anos ou mais de idade, não alfabetizadas, ou seja, que não possuem habilidades básicas de leitura e escrita, como compreender ou redigir um bilhete simples.",
   serie:
-    "Comparação dos percentuais de pessoas indígenas de 15 anos ou mais alfabetizadas e não alfabetizadas nos Censos Demográficos de 2010 e 2022. A partir de 2010, a pergunta sobre cor ou raça passou a ser feita em todos os domicílios do censo, sendo o marco inicial da série dos dados.",
+    "Comparação das taxas de alfabetização e de analfabetismo da população indígena com 15 anos ou mais de idade, nos Censos Demográficos de 2010 e 2022. As taxas são calculadas em relação ao total da população indígena da mesma faixa etária, permitindo acompanhar as mudanças nos níveis de alfabetização entre os dois censos.",
   comparativo:
     "Comparação das taxas de alfabetização da população indígena e da população total no território e no ano selecionados, considerando as pessoas de 15 anos ou mais de cada grupo.",
-  mapa: "Percentual de pessoas indígenas de 15 anos ou mais que sabem ler e escrever um bilhete simples em cada município. Na legenda, 0% indica que o município tem pessoas indígenas nessa faixa etária e nenhuma delas foi registrada como alfabetizada. Os municípios sem população indígena aparecem como Sem dado.",
-  estados:
-    "Percentual de pessoas indígenas de 15 anos ou mais que sabem ler e escrever um bilhete simples, para cada estado da região selecionada.",
-  faixas:
-    "Percentual de pessoas indígenas alfabetizadas em cada faixa etária, entre homens e mulheres de 15 anos ou mais.",
-};
+  mapa: [
+    [
+      "Distribuição espacial da ",
+      { bold: "taxa de alfabetização" },
+      ` da população indígena por município. A taxa ${INDIGENA_TAXA}`,
+    ],
+    [
+      "Na legenda, 0% indica que o município tem pessoas indígenas nessa faixa etária e nenhuma delas foi registrada como alfabetizada. Os municípios sem população indígena aparecem como “Sem dados”.",
+    ],
+  ],
+  estados: [["A ", { bold: "taxa de alfabetização" }, ` ${INDIGENA_TAXA}`]],
+  faixas: [
+    [
+      { bold: "Taxa de alfabetização" },
+      ` da população indígena por faixa etária e sexo. A taxa de alfabetização ${INDIGENA_TAXA}`,
+    ],
+  ],
+} as const satisfies AlfabetizacaoTexts["info"];
 
 const QUILOMBOLA_TEXTS: AlfabetizacaoTexts = {
   title: "Alfabetização da população quilombola",
@@ -162,13 +181,20 @@ const INDIGENA_TEXTS: AlfabetizacaoTexts = {
     "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE).",
   mapLabel: "Mapa da taxa de alfabetização indígena por município",
   mapClasses: ALFABETIZACAO_MAP_CLASSES.indigena,
+  mapNoDataLabel: "Sem dados",
   posterSubtitle: "Municípios por taxa de alfabetização da população indígena",
   info: INDIGENA_INFO,
-  saibaMaisTitle: "Saiba mais sobre a alfabetização indígena",
-  saibaMaisSummary: ALFABETIZACAO_SAIBA_MAIS_SUMMARY,
+
+  // Feedback dos painéis (12/2026): título "Saiba mais" e o texto do
+  // documento. Ao contrário do quilombola, o documento quebra este texto em
+  // quatro parágrafos: o primeiro é o resumo, os outros vão em `paragraphs`.
+  saibaMaisTitle: "Saiba mais",
+  saibaMaisSummary:
+    "A alfabetização indica a condição das pessoas indígenas com 15 anos ou mais em relação à capacidade de ler e escrever. Segundo o Instituto Brasileiro de Geografia e Estatística - IBGE, é considerada alfabetizada a pessoa que sabe ler e escrever pelo menos um bilhete simples no idioma que conhece, inclusive em língua indígena. A pessoa que não consegue realizar essa atividade é considerada não alfabetizada.",
   saibaMaisParagraphs: [
-    "A análise permite identificar diferenças entre estados e municípios, faixas etárias e sexos, acompanhar a mudança entre os Censos de 2010 e 2022 e comparar a população indígena com a população total.",
-    "As informações ajudam a evidenciar desigualdades educacionais e a direcionar políticas públicas de educação.",
+    "A taxa de alfabetização corresponde ao percentual de pessoas indígenas com 15 anos ou mais que sabem ler e escrever. A taxa de não alfabetização representa o percentual das pessoas dessa mesma faixa etária que não possuem essas habilidades.",
+    "Para a produção desses dados, o IBGE considera indígenas as pessoas que assim se declararam no quesito de cor ou raça e aquelas que se consideraram indígenas em territórios e localidades indígenas. A população total, utilizada para comparação no painel, abrange todas as pessoas residentes no território analisado, independentemente de suas características demográficas, étnico-raciais ou socioeconômicas.",
+    "A análise desses dados permite identificar diferenças entre estados e municípios, faixas etárias e sexos, além de comparar a situação da população indígena com a da população total. Essas informações ajudam a reconhecer desigualdades educacionais e a orientar políticas adequadas às características sociais, culturais e linguísticas dos povos indígenas.",
   ],
 };
 
