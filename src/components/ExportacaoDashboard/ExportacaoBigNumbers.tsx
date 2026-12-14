@@ -5,7 +5,10 @@ import {
   EXPORTACAO_INFO,
   EXPORTACAO_TITLE,
 } from "@/components/ExportacaoDashboard/exportacaoTexts";
-import { EXPORTACAO_ICON } from "@/components/ExportacaoDashboard/exportacaoTheme";
+import {
+  EXPORTACAO_ICON,
+  EXPORTACAO_PESO_ICON,
+} from "@/components/ExportacaoDashboard/exportacaoTheme";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
 import {
   ProtoStatCards,
@@ -44,7 +47,7 @@ export const exportacaoBigNumbers = (
       info: EXPORTACAO_INFO.fob,
     },
     {
-      icon: EXPORTACAO_ICON,
+      icon: EXPORTACAO_PESO_ICON,
       label: EXPORTACAO_CARD_TITLES.kg,
       value: vazio ? null : formatQuilos(totais.kg),
       caption,

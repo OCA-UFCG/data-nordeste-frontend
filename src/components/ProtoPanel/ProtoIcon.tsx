@@ -28,6 +28,16 @@ const PATHS_24: Record<string, ReactNode> = {
     </>
   ),
 
+  // Peso (traço do `weight` da lucide), do big number do peso das exportações:
+  // o feedback dos painéis (12/2026) tirou o "(Kg)" do título e pediu um ícone
+  // de peso. Não a balança de pratos, que lembraria o painel Balança comercial.
+  peso: (
+    <>
+      <circle cx="12" cy="5" r="3" />
+      <path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z" />
+    </>
+  ),
+
   // Gota de água do macrotema Segurança Hídrica (`IC.drop` do protótipo).
   water: <path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z" />,
 

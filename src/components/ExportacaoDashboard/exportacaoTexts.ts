@@ -20,6 +20,11 @@ export const EXPORTACAO_LEAD =
 export const EXPORTACAO_SOURCE =
   "Fonte: Secretaria de Comércio Exterior (SECEX) · Data Nordeste";
 
+// Linha "Fonte dos dados" acima do botão do catálogo, do feedback dos painéis
+// (12/2026), como na imunização e no IDHM.
+export const EXPORTACAO_DATA_SOURCE =
+  "Fonte dos dados: Secretaria de Comércio Exterior (SECEX).";
+
 export const EXPORTACAO_VALUE_LABELS = {
   fob: "Valor líquido FOB (US$)",
   kg: "Quilograma líquido (Kg)",
@@ -34,7 +39,7 @@ export const EXPORTACAO_CARD_TITLES = {
   fobGeral:
     "Valor líquido FOB (US$), considerando o domicílio fiscal da empresa",
   fob: "Valor líquido FOB (US$)",
-  kg: "Quilograma líquido exportado (Kg)",
+  kg: "Peso líquido das exportações",
   mundo: "Destino das exportações por valor líquido FOB (US$)",
   serieAnual: "Dinâmica temporal do valor líquido FOB exportado (US$)",
   estados: "Valor líquido FOB das exportações por estado (US$)",
@@ -88,7 +93,7 @@ export const EXPORTACAO_INFO = {
     "Os dez países que mais receberam exportações do recorte no mês, pelo valor FOB.",
 } as const;
 
-export const EXPORTACAO_SAIBA_MAIS_TITLE = "Saiba mais sobre as exportações";
+export const EXPORTACAO_SAIBA_MAIS_TITLE = "Saiba mais";
 
 // Resumo do Figma; os parágrafos são o "Saiba mais" da entrada "exportacao"
 // do Contentful (02/12/2026).

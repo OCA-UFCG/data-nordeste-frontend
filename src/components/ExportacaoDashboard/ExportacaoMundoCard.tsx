@@ -200,7 +200,9 @@ export const ExportacaoMundoCard = ({
           onOpenChange={setFullscreen}
           title={title}
           subtitle={subtitle}
-          legend={<MapLegend buckets={LEGEND} />}
+          legend={
+            <MapLegend buckets={LEGEND} title={EXPORTACAO_VALUE_LABELS.fob} />
+          }
           hint={WORLD_HINTS[mode]}
           renderStage={(frame) => renderMap(frame, false)}
         />
@@ -221,7 +223,7 @@ export const ExportacaoMundoCard = ({
       }
     >
       <div ref={mapRef}>{renderMap(MAP_BOX_CLASS, true)}</div>
-      <MapLegend buckets={LEGEND} />
+      <MapLegend buckets={LEGEND} title={EXPORTACAO_VALUE_LABELS.fob} />
     </ProtoCard>
   );
 };

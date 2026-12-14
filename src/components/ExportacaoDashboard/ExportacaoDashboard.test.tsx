@@ -113,6 +113,15 @@ describe("exportacaoBigNumbers", () => {
     expect(kg.value).toBe("4,75 Bi");
   });
 
+  // Feedback dos painéis (12/2026): sem o "(Kg)" no título, o ícone do peso
+  // diz a grandeza; o cifrão fica só no valor FOB.
+  it("usa o cifrão no valor e o peso no big number do peso", () => {
+    const [fob, kg] = exportacaoBigNumbers(PANEL.geral.totais, "x", true);
+
+    expect(fob.icon).toBe("usd");
+    expect(kg.icon).toBe("peso");
+  });
+
   it("sem exportação, fica sem valor", () => {
     const [fob] = exportacaoBigNumbers({ fob: 0, kg: 0 }, "x", false);
 
@@ -159,6 +168,36 @@ describe("ExportacaoDashboard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Globo" }));
 
     expect(screen.queryByRole("button", { name: "Satélite" })).toBeNull();
+  });
+
+  // Feedback dos painéis (12/2026): a legenda do mapa-múndi diz que as faixas
+  // são do valor FOB em dólares.
+  it("dá título em dólares à legenda do mapa-múndi", async () => {
+    renderPanel();
+
+    const titulo = await screen.findByText("Valor líquido FOB (US$)", {
+      selector: "p",
+    });
+
+    expect(titulo.nextElementSibling).toHaveTextContent("≤ 10 mil");
+  });
+
+  // Feedback dos painéis (12/2026): a linha "Fonte dos dados" acima do botão
+  // do catálogo, como na imunização.
+  it("mostra a fonte dos dados acima do botão do catálogo", () => {
+    renderPanel();
+
+    const fonte = screen.getByText(
+      "Fonte dos dados: Secretaria de Comércio Exterior (SECEX).",
+    );
+    const catalogo = screen.getByRole("link", {
+      name: "Acessar o catálogo de dados",
+    });
+
+    expect(
+      fonte.compareDocumentPosition(catalogo) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("troca de aba sem consultar o banco e leva a aba para a URL", () => {
