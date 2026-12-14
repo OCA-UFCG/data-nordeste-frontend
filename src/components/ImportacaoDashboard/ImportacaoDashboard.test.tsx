@@ -110,6 +110,16 @@ describe("ImportacaoDashboard", () => {
     replace.mockReset();
   });
 
+  it("mostra a fonte dos dados acima do botão do catálogo", () => {
+    renderPanel();
+
+    expect(
+      screen.getByText(
+        "Fonte dos dados: Secretaria de Comércio Exterior (SECEX).",
+      ),
+    ).toBeTruthy();
+  });
+
   it("tem só as duas abas do protótipo", () => {
     renderPanel();
 

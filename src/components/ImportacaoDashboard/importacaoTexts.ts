@@ -45,16 +45,22 @@ export const IMPORTACAO_CARD_TITLES = {
   produtosKg: "Produtos importados por quilograma líquido (Kg)",
 } as const;
 
-export const IMPORTACAO_SAIBA_MAIS_TITLE = "Saiba mais sobre as importações";
+// Linha "Fonte dos dados" acima do botão do catálogo, da linha "Importação"
+// da aba "Fontes dos painéis" do Doc de revisão dos painéis (12/2026).
+export const IMPORTACAO_DATA_SOURCE =
+  "Fonte dos dados: Secretaria de Comércio Exterior (SECEX).";
 
-// Resumo e parágrafos do protótipo; quando a entrada do Contentful existir,
-// conferir se o "Saiba mais" dela é mais completo (como na exportação).
+// "Saiba mais" da revisão (seção 19 do Doc): só "Saiba mais" no título e o
+// texto inteiro à vista, sem "Ler mais".
+export const IMPORTACAO_SAIBA_MAIS_TITLE = "Saiba mais";
+
 export const IMPORTACAO_SAIBA_MAIS_SUMMARY =
-  "Importação é a compra de mercadorias de outros países. O valor FOB considera o preço da mercadoria no ponto de embarque, sem frete e seguro internacionais.";
+  "Importação corresponde à entrada de bens e serviços provenientes de outros países para abastecer o mercado interno. Esse processo faz parte das relações comerciais internacionais e permite que empresas, governos e consumidores tenham acesso a produtos, insumos, máquinas, tecnologias e matérias-primas do exterior.";
 
 export const IMPORTACAO_SAIBA_MAIS_PARAGRAPHS = [
-  "O painel permite comparar países de origem, produtos e municípios ao longo do tempo.",
-  "As informações ajudam a entender do que a economia do Nordeste depende do exterior.",
+  "Os dados de importação permitem identificar os principais produtos adquiridos no exterior, analisar a participação dos territórios no comércio internacional e acompanhar mudanças nos fluxos comerciais ao longo do tempo. Para acompanhar essas movimentações, os produtos importados são classificados segundo o Sistema Harmonizado (SH), uma nomenclatura adotada internacionalmente que organiza as mercadorias em diferentes seções e categorias, facilitando a comparação entre países e territórios.",
+  "Entre os indicadores utilizados para analisar as importações estão o valor líquido FOB e o quilograma líquido importado. O valor FOB (Free on Board) considera apenas o valor da mercadoria no país de origem, sem incluir custos de transporte e seguro internacional, possibilitando uma análise mais precisa do valor comercial dos produtos. Já o quilograma líquido importado representa a quantidade física efetivamente comercializada, desconsiderando embalagens e outros materiais que não fazem parte do produto.",
+  "Os dados de importação disponibilizados pela Secretaria de Comércio Exterior (SECEX) contribuem para compreender a inserção dos territórios no comércio internacional, identificar a dependência de determinados produtos ou mercados fornecedores e acompanhar transformações nas atividades econômicas. Essas informações são importantes para estudos sobre desenvolvimento econômico, competitividade, estrutura produtiva e planejamento de políticas voltadas ao fortalecimento das economias regionais.",
 ] as const;
 
 export const IMPORTACAO_EMPTY_RANKING = "Sem importação neste recorte.";
