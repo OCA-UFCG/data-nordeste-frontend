@@ -195,11 +195,11 @@ describe("loadConservacaoPanel", () => {
     expect(panel.plano).toEqual({ sim: 140, nao: 473, semInfo: 125 });
   });
 
-  it("lista as 15 maiores UCs da maior para a menor", async () => {
+  it("lista as 15 maiores UCs da maior para a menor, sem área por último", async () => {
     const { db, panel } = await load();
 
     expect(db.callFor("maiores").sql).toMatch(
-      /ORDER BY area_ha DESC, nm_uc\s+LIMIT 15/,
+      /ORDER BY area_ha DESC NULLS LAST, nm_uc\s+LIMIT 15/,
     );
     expect(panel.maiores[0]).toEqual({
       label: "Área de Proteção Ambiental das Reentrâncias Maranhenses",
