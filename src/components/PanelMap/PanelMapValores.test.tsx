@@ -134,3 +134,44 @@ describe("PanelMap valores por estado (featureLevel)", () => {
     await waitFor(() => expect(engine.setStateLabels).toHaveBeenCalled());
   });
 });
+
+describe("PanelMap com círculos (bubbles) e legenda própria", () => {
+  const bubbles = {
+    items: new Map([["PE", { value: 2, label: "2" }]]),
+    color: "#993F35",
+  };
+
+  it("põe o círculo da UF no ponto da sigla e manda ao motor", async () => {
+    const { engine } = await renderValoresPorEstado({ bubbles });
+
+    await waitFor(() => expect(engine.setBubbles).toHaveBeenCalled());
+    const [layer] = engine.setBubbles.mock.lastCall ?? [];
+
+    expect(layer?.color).toBe("#993F35");
+    expect(layer?.bubbles).toEqual([
+      expect.objectContaining({
+        code: "PE",
+        lng: -37.6,
+        lat: -8.4,
+        label: "2",
+      }),
+    ]);
+  });
+
+  it("sem bubbles, não chama o motor", async () => {
+    const { engine } = await renderValoresPorEstado();
+
+    expect(engine.setBubbles).not.toHaveBeenCalled();
+  });
+
+  it("a legenda do painel substitui as pílulas de classe", async () => {
+    await renderValoresPorEstado({
+      legend: <p>Quanto maior o círculo, mais projetos selecionados</p>,
+    });
+
+    expect(
+      screen.getByText("Quanto maior o círculo, mais projetos selecionados"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(CLASSES[0].label)).not.toBeInTheDocument();
+  });
+});

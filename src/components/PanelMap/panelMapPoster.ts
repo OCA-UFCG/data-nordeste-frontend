@@ -1,6 +1,7 @@
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import type { ReadyGeodata } from "@/components/PanelMap/useGeodata";
 import type { MapPosterCardInput } from "@/features/panels/mapPosterBuild";
+import type { MapPosterLegendItem } from "@/features/panels/mapPosterData";
 
 // O que é próprio de cada painel no cartaz: o indicador do título ("Mapa do
 // {name} - …", ou "da" com `article`), o texto do subtítulo e a fonte, sem o
@@ -10,6 +11,9 @@ export type PanelMapPosterTexts = {
   article?: "do" | "da";
   subtitle: string;
   source: string;
+
+  // Legenda própria do cartaz (ex.: a do tamanho dos círculos).
+  legend?: MapPosterLegendItem[];
 };
 
 /**

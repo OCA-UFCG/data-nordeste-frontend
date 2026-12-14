@@ -11,6 +11,8 @@ import type { ChartImageSource } from "@/lib/chartImage";
 import type {
   AridezOverlay,
   BasemapKind,
+  BubbleLayer,
+  BubbleMark,
   IndicatorPaint,
   PanelMapEngine,
   PanelMapEngineOptions,
@@ -44,6 +46,8 @@ export class PanelMapEngineFake implements PanelMapEngine {
   readonly setClassHighlight = vi.fn<(filter: SelectionFilter) => void>();
   readonly setAridez = vi.fn<(overlay: AridezOverlay | null) => void>();
   readonly setStateLabels = vi.fn<(labels: readonly StateLabel[]) => void>();
+  readonly setBubbles = vi.fn<(layer: BubbleLayer | null) => void>();
+  readonly bubbleMarks = vi.fn((): readonly BubbleMark[] => []);
   readonly fitTo = vi.fn<(bbox: Bounds) => void>();
   readonly setHoverLevel = vi.fn<(level: PanelMapHoverLevel) => void>();
   readonly destroy = vi.fn<() => void>();

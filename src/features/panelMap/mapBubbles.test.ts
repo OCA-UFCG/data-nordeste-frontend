@@ -95,6 +95,15 @@ describe("placeBubbles", () => {
     expect(placed.map((bubble) => bubble.code)).toEqual(["MG"]);
   });
 
+  it("com `at`, usa o ponto dado em vez do lugar do código", () => {
+    const [bubble] = placeBubbles(
+      new Map([["CE|Pacoti", { value: 1, label: "1", at: [-38.9, -4.2] }]]),
+      places,
+    );
+
+    expect(bubble).toMatchObject({ lng: -38.9, lat: -4.2 });
+  });
+
   // Os maiores primeiro: desenhados na ordem, os pequenos ficam por cima.
   it("ordena do maior para o menor", () => {
     const placed = placeBubbles(

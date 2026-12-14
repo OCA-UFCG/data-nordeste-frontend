@@ -2,8 +2,16 @@ import type { FeatureCollection, Geometry, Position } from "geojson";
 
 import type { StateLabel } from "@/features/panelMap/stateLabels";
 
-/** Círculo pedido pelo painel: `value` dá o tamanho, `label` vai dentro. */
-export type MapBubble = { value: number; label: string };
+/**
+ * Círculo pedido pelo painel: `value` dá o tamanho, `label` vai dentro. `at`
+ * ([longitude, latitude]) põe o círculo num ponto dado, em vez do lugar do
+ * código (Inova Cultura: o município de cada projeto vem com coordenadas).
+ */
+export type MapBubble = {
+  value: number;
+  label: string;
+  at?: [number, number];
+};
 
 /** Círculo pronto para desenhar: centro em graus e raio em px de tela. */
 export type PlacedBubble = {
@@ -95,7 +103,7 @@ const placeOf = (
 };
 
 /**
- * Põe cada círculo no lugar do seu `code`: a sigla de UF vai no ponto da
+ * Põe cada círculo no `at` dele ou no lugar do seu `code`: a sigla de UF vai no ponto da
  * sigla do estado (sempre dentro dele); o código IBGE, no centro do
  * município. Código sem lugar e valor zero ficam de fora. Os maiores vêm
  * primeiro, para os pequenos ficarem por cima ao desenhar na ordem.
@@ -111,7 +119,7 @@ export function placeBubbles(
   return [...items]
     .filter(([, item]) => item.value > 0)
     .flatMap(([code, item]) => {
-      const place = placeOf(code, places);
+      const place = item.at ?? placeOf(code, places);
 
       return place
         ? [

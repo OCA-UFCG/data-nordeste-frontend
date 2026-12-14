@@ -16,6 +16,10 @@ import {
 } from "@/components/PanelMap/useGeodata";
 import { useMapRecorte } from "@/components/PanelMap/useMapRecorte";
 import { usePanelMapAridez } from "@/components/PanelMap/usePanelMapAridez";
+import {
+  type PanelMapBubbles,
+  usePanelMapBubbles,
+} from "@/components/PanelMap/usePanelMapBubbles";
 import { usePanelMapControls } from "@/components/PanelMap/usePanelMapControls";
 import { usePanelMapEngine } from "@/components/PanelMap/usePanelMapEngine";
 import { usePanelMapLayers } from "@/components/PanelMap/usePanelMapLayers";
@@ -130,6 +134,14 @@ export type PanelMapProps = {
   // Siglas dos estados sobre o mapa. Padrão: só no chapado.
   stateLabels?: boolean;
 
+  // Círculos por `code` da feição (sigla ou IBGE): tamanho pelo `value`, o
+  // `label` dentro. Sem eles, nenhum círculo.
+  bubbles?: PanelMapBubbles;
+
+  // Legenda do painel no lugar das pílulas de classe (ex.: a do tamanho dos
+  // círculos). Padrão: as pílulas das classes do indicador.
+  legend?: ReactNode;
+
   // Classes do quadro do mapa (a legenda fica abaixo dele): é dele a altura,
   // então defina uma, ex.: `h-[480px]`. Sem ela, `min-h-80`.
   className?: string;
@@ -236,6 +248,7 @@ function usePanelMapStage(
     props.basemap,
   );
   const { features, states } = geodata;
+  usePanelMapBubbles(engine, props.bubbles, props.area, features);
   const tooltip = usePanelMapTooltip({ ...props, engine, features, states });
 
   const raster = usePanelMapRecorte(props, geodata, engine, level);
@@ -320,18 +333,20 @@ const PanelMapStage = ({
         <PanelMapNoDataBadge />
         <PanelMapTooltip tooltip={tooltip} />
       </div>
-      <PanelMapLegend
-        styles={geodata.styles}
-        features={geodata.features}
-        indicator={props.indicator}
-        area={props.area}
-        ano={props.ano}
-        onRasterColor={stage.onRasterColor}
-        classCounts={props.classCounts}
-        classMembers={props.classMembers}
-        engine={engine}
-        showCounts={props.variant !== "flat"}
-      />
+      {props.legend ?? (
+        <PanelMapLegend
+          styles={geodata.styles}
+          features={geodata.features}
+          indicator={props.indicator}
+          area={props.area}
+          ano={props.ano}
+          onRasterColor={stage.onRasterColor}
+          classCounts={props.classCounts}
+          classMembers={props.classMembers}
+          engine={engine}
+          showCounts={props.variant !== "flat"}
+        />
+      )}
     </div>
   );
 };
