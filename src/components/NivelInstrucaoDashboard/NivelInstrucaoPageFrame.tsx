@@ -44,8 +44,9 @@ export const NivelInstrucaoPageFrame = ({
     <ProtoSaibaMais
       tone={NIVEL_INSTRUCAO_TONE}
       title={NIVEL_INSTRUCAO_SAIBA_MAIS_TITLE}
+      alwaysOpen
       summary={NIVEL_INSTRUCAO_SAIBA_MAIS_SUMMARY}
-      paragraphs={[...NIVEL_INSTRUCAO_SAIBA_MAIS_PARAGRAPHS]}
+      paragraphs={NIVEL_INSTRUCAO_SAIBA_MAIS_PARAGRAPHS}
       themeHref={getMacroThemeHref(macroTheme)}
     />
   </>

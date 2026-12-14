@@ -14,6 +14,16 @@ const Run = ({ run }: { run: ProtoRichRun }) =>
   typeof run === "string" ? run : <b>{run.bold}</b>;
 
 /**
+ * Os trechos de um parágrafo, sem o `<p>`: para quem já tem o seu parágrafo
+ * com classe própria, como o "Saiba mais". INTENTIONAL: o índice é a chave;
+ * os textos são fixos e não reordenam.
+ *
+ * @example <p className="text-sm"><ProtoRichRuns runs={[{ bold: "Obs.:" }, " …"]} /></p>
+ */
+export const ProtoRichRuns = ({ runs }: { runs: ProtoRichParagraph }) =>
+  runs.map((run, index) => <Run key={index} run={run} />);
+
+/**
  * Corpo do ⓘ com parágrafos e termos em negrito: um `<p>` por parágrafo, sem
  * wrapper, para o balão e a folha do `ProtoCardInfo` separarem os parágrafos
  * (`p + p`). INTENTIONAL: o índice é a chave; os textos são fixos e não
@@ -28,9 +38,7 @@ export const ProtoRichParagraphs = ({
 }) =>
   paragraphs.map((runs, paragraph) => (
     <p key={paragraph}>
-      {runs.map((run, index) => (
-        <Run key={index} run={run} />
-      ))}
+      <ProtoRichRuns runs={runs} />
     </p>
   ));
 
