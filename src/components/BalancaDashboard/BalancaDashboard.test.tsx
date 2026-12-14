@@ -98,6 +98,20 @@ describe("BalancaDashboard", () => {
     expect(panelMapRenders.at(-1)?.values?.get("2927408")).toBe(5e8);
   });
 
+  // Revisão de conteúdo (Jéssica, 11/12/2026): o rodapé cita a fonte dos
+  // dados, como na aba "Fontes dos painéis", e as faixas do mapa são as da
+  // balança.
+  it("cita a SECEX no rodapé e usa as faixas próprias no mapa", () => {
+    render(<BalancaDashboard data={PANEL} catalogHref="/catalog" />);
+
+    expect(
+      screen.getByText(
+        "Fonte dos dados: Secretaria de Comércio Exterior (SECEX).",
+      ),
+    ).toBeInTheDocument();
+    expect(panelMapRenders.at(-1)?.classes?.at(-1)?.label).toBe("> 1 Bi");
+  });
+
   it("abre o Veja análise com o texto do ano escolhido", () => {
     render(<BalancaDashboard data={PANEL} catalogHref="/catalog" />);
     fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));

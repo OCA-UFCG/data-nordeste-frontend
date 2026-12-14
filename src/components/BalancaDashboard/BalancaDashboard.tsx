@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 import { BalancaFilterBar } from "@/components/BalancaDashboard/BalancaFilterBar";
 import {
@@ -9,6 +8,7 @@ import {
 } from "@/components/BalancaDashboard/BalancaLayout";
 import {
   BALANCA_MACROTHEME,
+  BALANCA_DATA_SOURCE,
   BALANCA_SOURCE,
 } from "@/components/BalancaDashboard/balancaTexts";
 import { BALANCA_ICON } from "@/components/BalancaDashboard/balancaTheme";
@@ -17,9 +17,9 @@ import {
   useBalancaDashboard,
 } from "@/components/BalancaDashboard/useBalancaDashboard";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
+import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import type { PosterPanelInfo } from "@/components/ProtoPanel/posterBase";
 import {
-  BUTTON,
   PROTO_TEXT,
   protoToneStyle,
   WRAP,
@@ -36,7 +36,6 @@ import {
 import { MESES, periodosYearRange } from "@/features/panels/periodoMensal";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
-import { cn } from "@/lib/utils";
 
 const LAYOUT_CLASS = `${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`;
 
@@ -135,12 +134,10 @@ export const BalancaDashboard = ({
             <BalancaGrids {...view} />
           )}
         </ProtoCardMenuContext.Provider>
-        <Link
-          href={catalogHref ?? "/catalog"}
-          className={cn(BUTTON, "mt-4 flex w-full")}
-        >
-          Acessar o catálogo de dados
-        </Link>
+        <ProtoPanelFooter
+          source={BALANCA_DATA_SOURCE}
+          catalogHref={catalogHref}
+        />
       </div>
     </ProtoToneContext.Provider>
   );

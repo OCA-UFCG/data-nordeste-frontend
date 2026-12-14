@@ -17,10 +17,14 @@ export const BALANCA_TITLE = "Exportação vs. Importação";
 export const BALANCA_LEAD =
   "Compare o que o Nordeste vende e compra de outros países, por mês, por ano e por município.";
 
-// Fonte da imagem baixada (o painel não repete a linha "Fonte dos dados"
-// acima do botão do catálogo, regra dos painéis novos de 30/11/2026).
+// Fonte da imagem baixada dos cards.
 export const BALANCA_SOURCE =
   "Fonte: Secretaria de Comércio Exterior (SECEX) · Data Nordeste";
+
+// Linha "Fonte dos dados" acima do botão do catálogo, da aba "Fontes dos
+// painéis" e do Power BI (revisão de conteúdo, Jéssica, 11/12/2026).
+export const BALANCA_DATA_SOURCE =
+  "Fonte dos dados: Secretaria de Comércio Exterior (SECEX).";
 
 export const BALANCA_SERIES_LABELS = {
   saldo: "Saldo da balança comercial",
@@ -60,12 +64,15 @@ export const BALANCA_INFO = {
     "Soma dos valores das exportações e das importações do território selecionado em cada ano apresentado, em dólares dos Estados Unidos. Os dois valores são apresentados separadamente para mostrar quanto cada um representa no total anual.",
 } as const;
 
-export const BALANCA_SAIBA_MAIS_TITLE = "Saiba mais sobre a balança comercial";
+// Título curto e texto da revisão de conteúdo (Jéssica, 11/12/2026): o 1º
+// parágrafo é o resumo e os outros dois vêm logo abaixo, sem "Ler mais"
+// (`alwaysOpen` na página).
+export const BALANCA_SAIBA_MAIS_TITLE = "Saiba mais";
 
 export const BALANCA_SAIBA_MAIS_SUMMARY =
-  "A balança comercial é a diferença entre exportações e importações. A corrente comercial é a soma das duas.";
+  "A relação entre importações e exportações permite compreender como estados e municípios participam do comércio internacional. Enquanto as exportações correspondem à venda de bens e serviços para outros países, as importações representam a entrada desses produtos e serviços provenientes do exterior. Em conjunto, esses fluxos revelam o grau de integração dos territórios com os mercados globais e sua inserção nas dinâmicas econômicas internacionais.";
 
 export const BALANCA_SAIBA_MAIS_PARAGRAPHS = [
-  "Quando as exportações superam as importações, há superávit. Quando acontece o contrário, há déficit.",
-  "A corrente comercial indica o tamanho das trocas com outros países.",
+  "Além dos valores do que é comercializado, a balança comercial indica a diferença entre o valor exportado e o valor importado em determinado período, o que permite identificar situações de superávit ou déficit comercial. Já a corrente comercial representa a soma das exportações e importações, sendo utilizada para medir o volume total das trocas realizadas com o mercado externo.",
+  "Em conjunto, essas informações contribuem para a análise da competitividade econômica, da estrutura produtiva e das relações comerciais dos territórios, subsidiando o fomento de estudos e criação de estratégias voltadas ao desenvolvimento econômico e à inserção internacional das economias locais.",
 ] as const;
