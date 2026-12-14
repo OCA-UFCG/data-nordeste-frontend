@@ -29,11 +29,15 @@ export const IMUNIZACAO_CARD_TITLES = {
   vacinas: "Cobertura vacinal por tipo de vacina",
 } as const;
 
-// Fonte da imagem baixada. INTENTIONAL: a página não repete a linha "Fonte dos
-// dados" acima do botão do catálogo, que o Figma tem (pedido da equipe para os
-// painéis novos, 30/11/2026).
+// Fonte da imagem baixada.
 export const IMUNIZACAO_SOURCE =
   "Fonte: Ministério da Saúde, Programa Nacional de Imunizações · Data Nordeste";
+
+// Linha "Fonte dos dados" acima do botão do catálogo, da linha "Imunização" da
+// aba "Fontes dos painéis" do documento de feedback (12/2026). Reverte o pedido
+// de 30/11/2026, que a tinha tirado dos painéis novos.
+export const IMUNIZACAO_DATA_SOURCE =
+  "Fonte dos dados: Ministério da Saúde (MS). Secretaria de Vigilância em Saúde e Ambiente (SVSA). Departamento do Programa Nacional de Imunizações (DPNI) - Cobertura Vacinal por Município de Residência.";
 
 export const IMUNIZACAO_MAP_LABEL = "Mapa da cobertura vacinal por município";
 

@@ -31,6 +31,10 @@ const PANEL: ImunizacaoPanelData = {
   mapa: [{ code: "2900207", name: "Abaré", uf: "BA", cobertura: 120 }],
 };
 
+// Linha "Imunização" da tabela "Fontes dos painéis" (feedback, 12/2026).
+const SOURCE_LINE =
+  "Fonte dos dados: Ministério da Saúde (MS). Secretaria de Vigilância em Saúde e Ambiente (SVSA). Departamento do Programa Nacional de Imunizações (DPNI) - Cobertura Vacinal por Município de Residência.";
+
 const renderPanel = (data = PANEL) =>
   render(<ImunizacaoDashboard data={data} catalogHref="/catalog" />);
 
@@ -79,5 +83,27 @@ describe("ImunizacaoDashboard", () => {
       screen.getByText("Cobertura vacinal por tipo de vacina"),
     ).toBeTruthy();
     expect(screen.queryByText(/Linha tracejada/)).toBeNull();
+  });
+
+  // Feedback dos painéis (12/2026), aba "Fontes dos painéis": a linha volta
+  // acima do botão do catálogo (reverte a decisão de 30/11/2026).
+  it("shows the data source line above the catalog button", () => {
+    renderPanel();
+
+    const line = screen.getByText(SOURCE_LINE);
+    const link = screen.getByRole("link", {
+      name: "Acessar o catálogo de dados",
+    });
+
+    expect(
+      line.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("keeps the data source line without target population", () => {
+    renderPanel(emptyImunizacaoPanel(PANEL.filters));
+
+    expect(screen.getByText(/não há dados de vacinação/)).toBeTruthy();
+    expect(screen.getByText(SOURCE_LINE)).toBeTruthy();
   });
 });

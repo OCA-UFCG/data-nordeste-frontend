@@ -147,8 +147,8 @@ export const CisternasDashboard = ({
             <CisternasGrids {...layout} />
           )}
         </ProtoCardMenuContext.Provider>
-        {/* Sem a linha "Fonte dos dados" acima do botão, como na Imunização
-        (decisão da equipe, 30/11/2026): a fonte vai na imagem baixada. */}
+        {/* Sem a linha "Fonte dos dados" acima do botão (decisão da equipe,
+        30/11/2026): a fonte vai na imagem baixada. */}
         <Link
           href={catalogHref ?? "/catalog"}
           className={cn(BUTTON, "mt-4 flex w-full")}
