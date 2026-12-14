@@ -159,6 +159,12 @@ describe("ImportacaoDashboard", () => {
       IMPORTACAO_CARD_TITLES.produtosFob,
       IMPORTACAO_CARD_TITLES.produtosKg,
     ].forEach(temCard);
+
+    // Valor médio e produtos por valor e por peso: listas inteiras com rolagem.
+    expect(screen.getAllByLabelText("Lista com rolagem")).toHaveLength(3);
+    screen
+      .getAllByLabelText("Lista com rolagem")
+      .forEach((lista) => expect(lista.style.maxHeight).toBe("450px"));
     expect(screen.getAllByText("Seção").length).toBeGreaterThan(0);
     expect(replaceState).toHaveBeenCalledWith(
       null,
