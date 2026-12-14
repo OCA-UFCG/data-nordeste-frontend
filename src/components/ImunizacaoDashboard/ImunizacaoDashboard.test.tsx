@@ -70,4 +70,14 @@ describe("ImunizacaoDashboard", () => {
       expect(screen.getAllByText(title).length).toBeGreaterThan(0);
     });
   });
+
+  // Feedback dos painéis (12/2026): a linha de 100% confundia o leitor.
+  it("draws the vaccine bars without the 100% reference line", () => {
+    renderPanel();
+
+    expect(
+      screen.getByText("Cobertura vacinal por tipo de vacina"),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Linha tracejada/)).toBeNull();
+  });
 });

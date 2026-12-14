@@ -72,8 +72,9 @@ const metaNote = (vacinas: CoberturaVacina[]) => {
 };
 
 /**
- * Card "Cobertura por imunobiológico": uma barra por vacina, da maior cobertura
- * para a menor, com a meta ao lado do valor e a linha tracejada em 100%.
+ * Card "Cobertura vacinal por tipo de vacina": uma barra por vacina, da maior
+ * cobertura para a menor, com a meta ao lado do valor. Sem a linha tracejada
+ * em 100%, que confundia o leitor (feedback dos painéis, 12/2026).
  *
  * @example <ImunizacaoVacinasCard data={panel} place="Nordeste · 2025" state="ok" onRetry={retry} />
  */
@@ -105,10 +106,6 @@ export const ImunizacaoVacinasCard = ({
         note={metaNote(data.vacinas)}
         valueRoom={VALUE_ROOM}
         labelWidth={LABEL_WIDTH}
-        reference={{
-          value: 100,
-          caption: "Linha tracejada: 100% de cobertura",
-        }}
         svgRef={chart.ref}
       />
     </ProtoCard>

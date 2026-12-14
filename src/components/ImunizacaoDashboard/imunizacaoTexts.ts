@@ -24,7 +24,9 @@ export const IMUNIZACAO_CARD_TITLES = {
   // Feedback dos painéis (12/2026): era "Meta e doses por público-alvo".
   publicos: "Meta e doses aplicadas por público-alvo",
   mapa: "Cobertura vacinal",
-  vacinas: "Cobertura por imunobiológico",
+
+  // Feedback dos painéis (12/2026): era "Cobertura por imunobiológico".
+  vacinas: "Cobertura vacinal por tipo de vacina",
 } as const;
 
 // Fonte da imagem baixada. INTENTIONAL: a página não repete a linha "Fonte dos
@@ -43,7 +45,8 @@ export const IMUNIZACAO_POSTER_SUBTITLE =
 // os números não são pessoas.
 // INTENTIONAL: textos da revisão copiados como vieram (PDF "Texto base (i)
 // painéis 2.0", 02/12/2026). O do público-alvo vem do documento de feedback
-// dos painéis (12/2026), palavra por palavra, com o enter e o negrito de lá.
+// dos painéis (12/2026), palavra por palavra, com o enter e o negrito de lá;
+// o das vacinas perdeu a frase da linha tracejada, que o mesmo feedback tirou.
 export const IMUNIZACAO_INFO = {
   doses:
     "Total de doses de todas as vacinas aplicadas no ano selecionado, contabilizadas pelo município de residência de quem as recebeu. Uma mesma pessoa pode receber várias doses e, assim, contribuir mais de uma vez para o total.",
@@ -63,7 +66,7 @@ export const IMUNIZACAO_INFO = {
   ],
   mapa: "A cobertura vacinal é a taxa calculada dividindo o total de doses aplicadas pela soma dos públicos-alvo de todas as vacinas incluídas no painel. Cada dose é contabilizada no município onde a pessoa vacinada mora, mesmo quando foi aplicada em outro município. Como a população-alvo é estimada, a taxa pode ultrapassar 100% quando o número de doses aplicadas supera essa estimativa.",
   vacinas:
-    "Taxa de cobertura de cada vacina, calculada dividindo o número de doses aplicadas pelo público-alvo correspondente. O painel mostra a meta do Ministério da Saúde para cada vacina, quando disponível. A linha tracejada marca 100%, referência em que o número de doses aplicadas iguala o tamanho do público-alvo.",
+    "Taxa de cobertura de cada vacina, calculada dividindo o número de doses aplicadas pelo público-alvo correspondente. O painel mostra a meta do Ministério da Saúde para cada vacina, quando disponível.",
 } as const satisfies Record<
   "doses" | "populacao" | "publicos" | "mapa" | "vacinas",
   ProtoInfoText

@@ -12,4 +12,9 @@ describe("IMUNIZACAO_INFO", () => {
       expect.stringMatching(/^A categoria multifaixa etária/),
     ]);
   });
+
+  // O card de vacinas não tem mais a linha tracejada de 100%.
+  it("does not mention the dashed line in the vaccine info", () => {
+    expect(IMUNIZACAO_INFO.vacinas).not.toMatch(/tracejada/);
+  });
 });
