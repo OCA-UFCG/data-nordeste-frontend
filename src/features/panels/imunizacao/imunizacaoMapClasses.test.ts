@@ -8,8 +8,8 @@ describe("IMUNIZACAO_MAP_CLASSES", () => {
     [50, "Até 50%"],
     [50.1, "50,1% a 70%"],
     [110, "90,1% a 110%"],
-    [110.1, "Mais de 110%"],
-    [1400, "Mais de 110%"],
+    [110.1, "> 110%"],
+    [1400, "> 110%"],
   ])("%s%% cai em %s", (value, label) => {
     expect(classForValue([...IMUNIZACAO_MAP_CLASSES], value)?.label).toBe(
       label,

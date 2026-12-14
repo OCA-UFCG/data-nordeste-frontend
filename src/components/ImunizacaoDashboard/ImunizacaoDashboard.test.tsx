@@ -1,0 +1,50 @@
+import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ImunizacaoDashboard } from "@/components/ImunizacaoDashboard/ImunizacaoDashboard";
+import {
+  stubChartWidth,
+  stubPanelBrowserApis,
+} from "@/components/ProtoPanel/protoBrowserFakes";
+import {
+  emptyImunizacaoPanel,
+  type ImunizacaoPanelData,
+} from "@/features/panels/imunizacao/imunizacaoPanel";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/demo/imunizacao",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+// O mapa é MapLibre (canvas); o dublê só marca onde ele fica.
+vi.mock("@/components/PanelMap/PanelMap", () => ({
+  PanelMap: () => <div data-testid="panel-map" />,
+}));
+
+// Totais do Nordeste 2025 (README); o resto reduzido a uma linha de cada.
+const PANEL: ImunizacaoPanelData = {
+  ...emptyImunizacaoPanel({ ano: 2025, area: "nordeste" }),
+  totais: { doses: 16_569_868, publico: 24_157_178 },
+  publicos: [{ publicoAlvo: "Ao nascer", doses: 1_000, publico: 1_200 }],
+  vacinas: [{ vacina: "BCG", cobertura: 115.23, meta: 90 }],
+  mapa: [{ code: "2900207", name: "Abaré", uf: "BA", cobertura: 120 }],
+};
+
+const renderPanel = (data = PANEL) =>
+  render(<ImunizacaoDashboard data={data} catalogHref="/catalog" />);
+
+describe("ImunizacaoDashboard", () => {
+  beforeEach(() => {
+    stubPanelBrowserApis();
+    stubChartWidth(640);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  // Feedback dos painéis (12/2026): a explicação já está no ⓘ do mapa.
+  it("shows no note under the map legend", () => {
+    renderPanel();
+
+    expect(screen.getByTestId("panel-map")).toBeTruthy();
+    expect(screen.queryByText(/Cobertura acima de 100%/)).toBeNull();
+  });
+});

@@ -33,10 +33,6 @@ export const IMUNIZACAO_MAP_LABEL = "Mapa da cobertura vacinal por município";
 export const IMUNIZACAO_POSTER_SUBTITLE =
   "Municípios por cobertura vacinal (todas as vacinas)";
 
-// Nota abaixo da legenda do mapa (camada "Nota" do Figma).
-export const IMUNIZACAO_MAP_NOTE =
-  "Cobertura acima de 100% é possível: o público-alvo é estimado e há quem se vacine fora do município onde mora.";
-
 // Textos dos ⓘ. IMPORTANT: doses e público-alvo somam todas as vacinas; uma
 // criança toma várias doses e entra no público-alvo de várias vacinas, então
 // os números não são pessoas.
