@@ -72,13 +72,17 @@ export const IMUNIZACAO_INFO = {
   ProtoInfoText
 >;
 
-export const IMUNIZACAO_SAIBA_MAIS_TITLE = "Saiba mais sobre imunização";
+// Feedback dos painéis (12/2026): título "Saiba mais" e o texto do
+// documento, em cinco parágrafos: o primeiro é o resumo, os outros vão em
+// `paragraphs`. Só os espaços duplos do documento viraram um espaço.
+export const IMUNIZACAO_SAIBA_MAIS_TITLE = "Saiba mais";
 
 export const IMUNIZACAO_SAIBA_MAIS_SUMMARY =
-  "A imunização é o processo de proteção do organismo contra doenças, principalmente por meio da vacinação, uma das principais políticas públicas de prevenção em saúde.";
+  "A imunização é o processo de proteção do organismo contra doenças, principalmente por meio da vacinação, sendo essa uma das principais políticas públicas de prevenção em saúde pública. Por meio da vacinação, é possível reduzir a circulação de agentes causadores de doenças, proteger indivíduos e contribuir para a proteção coletiva da população.";
 
 export const IMUNIZACAO_SAIBA_MAIS_PARAGRAPHS = [
-  "Por meio da vacinação, é possível reduzir a circulação de agentes causadores de doenças, proteger indivíduos e contribuir para a proteção coletiva da população.",
-  "Um dos principais indicadores para acompanhar esse processo é a taxa de cobertura vacinal: a proporção de doses aplicadas em relação ao público-alvo definido para cada imunizante.",
-  "Os dados de cobertura vacinal permitem identificar municípios e vacinas abaixo da meta e direcionar ações de vacinação.",
+  "Um dos principais indicadores utilizados para acompanhar esse processo é a taxa de cobertura vacinal, que representa a proporção de pessoas vacinadas em relação ao público-alvo definido para cada imunizante. Os dados de cobertura vacinal permitem analisar o alcance das ações de vacinação, comparar municípios e identificar situações em que a população pode estar mais exposta a doenças preveníveis.",
+  "A análise da cobertura vacinal deve considerar que diferentes vacinas são destinadas a grupos específicos, definidos de acordo com fatores como idade, condições de saúde e recomendações do Programa Nacional de Imunizações. Por esse motivo, os resultados podem variar entre imunobiológicos e públicos-alvo de acordo com as suas necessidades.",
+  "Os imunobiológicos, como vacinas, soros e antitoxinas, desempenham papel fundamental na prevenção, no controle e na eliminação de doenças de importância para a saúde pública.",
+  "O acompanhamento desses indicadores é valioso para identificar desafios, monitorar o alcance das metas de vacinação e apoiar ações voltadas à ampliação da proteção da população.",
 ] as const;
