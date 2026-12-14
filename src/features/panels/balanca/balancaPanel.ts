@@ -122,6 +122,10 @@ const loadSerieAnual = async (
 
 // PERF: o mapa recebe todos os municípios da área da Sudene, sem recorte de
 // lugar (como no mapa da exportação): só muda com ano e mês.
+// IMPORTANT: parte de todos os municípios da área, não da matview. Município
+// sem operação no mês não tem linha nela e aparecia "Sem dado"; sem comércio
+// exterior, a corrente é US$ 0, como no Power BI (feedback do Higor e do
+// Nathan, 11/12/2026). Antes, `HAVING SUM(fob) > 0` também tirava os zeros.
 const loadMunicipios = async (
   query: SqlQuery,
   filters: BalancaFilters,
@@ -135,8 +139,13 @@ const loadMunicipios = async (
     sigla_uf: string;
     corrente: NumericCell;
   }>(
-    `SELECT cd_mun, sigla_uf, SUM(fob) AS corrente FROM ${BALANCA_ROWS}
-     WHERE ${where.sql} GROUP BY cd_mun, sigla_uf HAVING SUM(fob) > 0`,
+    `SELECT a.cd_mun, mu.sg_uf AS sigla_uf,
+       COALESCE(somas.corrente, 0) AS corrente
+     FROM eco_comercio_exterior.areadeinteresse a
+     JOIN eco_comercio_exterior.municipios mu ON mu.co_mun = a.cd_mun
+     LEFT JOIN (SELECT cd_mun, SUM(fob) AS corrente FROM ${BALANCA_ROWS}
+       WHERE ${where.sql} GROUP BY cd_mun) somas ON somas.cd_mun = a.cd_mun
+     WHERE a.sudene = 'Sim'`,
     where.params,
   );
 
