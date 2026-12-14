@@ -1523,7 +1523,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   reference line is drawn behind the bars (all hbar panels). `meta_cobertura`
   is null for Hepatitis B ≤ 1/≤ 2 days, which show no note. Since the panel
   feedback (12/2026) the card passes no `reference`: the 100% line confused
-  readers.
+  readers. It passes `scaleFloor={100}` instead (opt-in prop of
+  `ProtoHBarChart`), so the scale still reaches 100% and a selection where
+  every vaccine is below it does not show a full-width bar.
 - Map: `indicator="valores"` with `IMUNIZACAO_MAP_CLASSES`, in its own card
   (not `ProtoValuesMapCard`, which has no custom poster subtitle). No note
   under the legend: the ⓘ already explains coverages above 100%. Poster title "Mapa da cobertura vacinal" via the new

@@ -85,6 +85,25 @@ describe("ImunizacaoDashboard", () => {
     expect(screen.queryByText(/Linha tracejada/)).toBeNull();
   });
 
+  // Sem a linha de 100%, a escala continua indo até 100%: uma vacina em 50%
+  // ocupa metade do trilho, não a largura toda.
+  it("keeps the vaccine scale up to 100% when every vaccine is below it", () => {
+    const firstBarWidth = (vacinas: ImunizacaoPanelData["vacinas"]) => {
+      const { unmount } = renderPanel({ ...PANEL, vacinas });
+      const chart = screen.getByRole("group", {
+        name: "Cobertura vacinal por tipo de vacina",
+      });
+      const width = Number(chart.querySelector("rect")?.getAttribute("width"));
+      unmount();
+
+      return width;
+    };
+    const bcg = { vacina: "BCG", cobertura: 50, meta: 90 };
+    const penta = { vacina: "Penta", cobertura: 100, meta: 95 };
+
+    expect(firstBarWidth([bcg])).toBeCloseTo(firstBarWidth([bcg, penta]));
+  });
+
   // Feedback dos painéis (12/2026), aba "Fontes dos painéis": a linha volta
   // acima do botão do catálogo (reverte a decisão de 30/11/2026).
   it("shows the data source line above the catalog button", () => {

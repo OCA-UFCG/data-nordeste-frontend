@@ -33,6 +33,11 @@ const VALUE_ROOM = 140;
 
 const formatCobertura = (value: number) => formatPercent(value, 2);
 
+// IMPORTANT: sem a linha de 100% (feedback dos painéis, 12/2026), a escala
+// ainda vai até 100%. Sem o piso, num recorte com todas as vacinas abaixo
+// disso a maior barra encheria o trilho e pareceria cobertura completa.
+const SCALE_FLOOR = 100;
+
 // Nomes curtos para o celular, pelo nome exato da vacina no banco (conferidos
 // em 01/12/2026, 2024 e 2025). Vacina nova ou renomeada mostra o nome inteiro.
 const SHORT_LABELS: Record<string, string> = {
@@ -106,6 +111,7 @@ export const ImunizacaoVacinasCard = ({
         note={metaNote(data.vacinas)}
         valueRoom={VALUE_ROOM}
         labelWidth={LABEL_WIDTH}
+        scaleFloor={SCALE_FLOOR}
         svgRef={chart.ref}
       />
     </ProtoCard>
