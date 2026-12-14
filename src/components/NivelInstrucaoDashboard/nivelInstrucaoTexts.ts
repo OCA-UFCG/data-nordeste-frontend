@@ -2,6 +2,7 @@
 // (`renderNi`, `NI_TAB`, `BN_INFO` e `niContent`). Fora dos componentes para a
 // página (servidor) e o painel (cliente) lerem a mesma redação.
 
+import type { ProtoRichParagraph } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import { NIVEL_ETAPA_ADULTOS } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
 import type { NivelKey } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
 
@@ -30,12 +31,20 @@ export const NIVEL_GERAL_CARD_TITLES = {
   municipios: "Adultos por município e nível de instrução",
 } as const;
 
-export const NIVEL_GERAL_CARD_INFO = {
-  niveis: "Distribuição dos adultos pela etapa de ensino mais alta concluída.",
-  sexo: "Número de homens e de mulheres em cada nível de instrução.",
-  municipios:
-    "Distribuição percentual dos adultos de cada município. A soma pode não dar 100% por arredondamento.",
-} as const;
+// Observação que fecha os ⓘ da Geral, de Sem Instrução e de Fundamental e o
+// "Saiba mais". Feedback do nível de instrução (12/2026), itens 2, 5–17 e
+// 18: os dados de 2000 são anteriores ao fundamental de nove anos.
+export const NIVEL_FUNDAMENTAL_OBS: readonly ProtoRichParagraph[] = [
+  [
+    { bold: "Obs.:" },
+    " No Brasil, o Ensino Fundamental passou de ",
+    { bold: "oito para nove anos de duração em 2006" },
+    ", com a publicação da Lei Federal nº 11.274, de 6 de fevereiro de 2006.",
+  ],
+  [
+    "A mudança estabeleceu o ingresso obrigatório no Ensino Fundamental aos seis anos de idade, em vez de sete. As redes de ensino tiveram até 2010 para implementar a nova estrutura.",
+  ],
+];
 
 // Texto do centro da rosca, abaixo do total ("34,5 Mi / adultos").
 export const NIVEL_DONUT_CENTER_LABEL = "adultos";

@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 import type { NivelGeralCardProps } from "@/components/NivelInstrucaoDashboard/nivelGeralCardProps";
+import { NIVEL_GERAL_INFO } from "@/components/NivelInstrucaoDashboard/nivelGeralInfo";
 import {
-  NIVEL_GERAL_CARD_INFO,
   NIVEL_GERAL_CARD_TITLES,
   NIVEL_INSTRUCAO_VALUE_LABEL,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
@@ -68,7 +68,7 @@ export const NivelSexoCard = ({
       kind="rank"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={NIVEL_GERAL_CARD_INFO.sexo} />
+          <ProtoCardInfo title={TITLE} text={NIVEL_GERAL_INFO.sexo} />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

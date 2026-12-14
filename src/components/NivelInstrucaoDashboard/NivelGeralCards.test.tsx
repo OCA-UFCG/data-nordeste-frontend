@@ -174,6 +174,29 @@ describe("NivelMunicipiosCard", () => {
   });
 });
 
+// Feedback do nível de instrução (12/2026), itens 5, 6 e 7: cada card abre o
+// seu próprio ⓘ.
+describe("ⓘ dos cards da aba Geral", () => {
+  it.each([
+    [
+      "rosca",
+      NivelDonutCard,
+      /Os percentuais representam a proporção de pessoas/,
+    ],
+    ["sexo", NivelSexoCard, /comparar a distribuição de homens e mulheres/],
+    [
+      "municípios",
+      NivelMunicipiosCard,
+      /A soma dos percentuais apresentados nos rótulos/,
+    ],
+  ])("o card de %s mostra o texto do feedback", async (_name, Card, text) => {
+    render(<Card {...props()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sobre este gráfico" }));
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+});
+
 describe("cards da aba Geral em erro", () => {
   it.each([
     ["rosca", NivelDonutCard],
