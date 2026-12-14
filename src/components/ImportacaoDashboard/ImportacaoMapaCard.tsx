@@ -9,6 +9,7 @@ import {
 } from "@/components/ImportacaoDashboard/importacaoTexts";
 import { ProtoValuesMapCard } from "@/components/ProtoPanel/ProtoValuesMapCard";
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
+import { IMPORTACAO_MAP_CLASSES } from "@/features/panels/importacao/importacaoMapClasses";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { areaLabel } from "@/features/panels/territorialOptions";
 
@@ -34,12 +35,15 @@ export const ImportacaoMapaCard = ({
   selection: ExportacaoFilters;
   onFiltersChange: (filters: TerritorialFilters) => void;
 }) => {
-  const mapProps = useComexMapProps(
-    data.geral.municipios,
-    selection,
-    onFiltersChange,
-    MAP_LABEL,
-  );
+  const mapProps = {
+    ...useComexMapProps(
+      data.geral.municipios,
+      selection,
+      onFiltersChange,
+      MAP_LABEL,
+    ),
+    classes: IMPORTACAO_MAP_CLASSES,
+  };
 
   return (
     <ProtoValuesMapCard
