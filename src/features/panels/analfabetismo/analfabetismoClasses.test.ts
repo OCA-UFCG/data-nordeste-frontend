@@ -4,6 +4,7 @@ import {
   analfabetismoMapClasses,
   classifyAnalfabetismo,
   formatMediaNacional,
+  mediaNacionalNote,
 } from "@/features/panels/analfabetismo/analfabetismoClasses";
 
 describe("classifyAnalfabetismo", () => {
@@ -30,8 +31,13 @@ describe("classifyAnalfabetismo", () => {
 });
 
 describe("ANALFABETISMO_CLASSES", () => {
-  it("writes the national average into the first label", () => {
-    expect(ANALFABETISMO_CLASSES[0].label("7%")).toBe("≤ Média nacional (7%)");
+  it("labels the classes as the panels feedback asked", () => {
+    expect(ANALFABETISMO_CLASSES.map(({ label }) => label)).toEqual([
+      "≤ Média Nacional",
+      "1 a 2x da Média",
+      "2 a 3x da Média",
+      "> 3x da Média",
+    ]);
   });
 });
 
@@ -54,9 +60,18 @@ describe("analfabetismoMapClasses", () => {
     ]);
   });
 
-  it("writes the average of the year in the first label", () => {
-    expect(analfabetismoMapClasses(12.94)[0].label).toBe(
-      "≤ Média nacional (12,94%)",
+  it("keeps the average out of the first label", () => {
+    expect(analfabetismoMapClasses(12.94)[0].label).toBe("≤ Média Nacional");
+  });
+});
+
+describe("mediaNacionalNote", () => {
+  it("writes the year and the national average", () => {
+    expect(mediaNacionalNote(2022, 7)).toBe(
+      "No ano de 2022, a taxa de analfabetismo média nacional foi de 7%.",
+    );
+    expect(mediaNacionalNote(2000, 12.94)).toBe(
+      "No ano de 2000, a taxa de analfabetismo média nacional foi de 12,94%.",
     );
   });
 });

@@ -110,7 +110,12 @@ describe("AnalfabetismoDashboard", () => {
     });
     expect(props.values?.get("2611606")).toBe(4.1);
     expect(props.stateValues?.get("PE")).toBe(11.5);
-    expect(props.classes?.[0].label).toBe("≤ Média nacional (7%)");
+    expect(props.classes?.[0].label).toBe("≤ Média Nacional");
+    expect(
+      screen.getByText(
+        "No ano de 2022, a taxa de analfabetismo média nacional foi de 7%.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("sends the map zoom through the same request as the filter bar", () => {

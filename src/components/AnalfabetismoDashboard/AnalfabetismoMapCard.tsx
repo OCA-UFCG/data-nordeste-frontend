@@ -17,7 +17,11 @@ import { usePanelMapCard } from "@/components/PanelMap/usePanelMapCard";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoMapFullscreen } from "@/components/ProtoPanel/ProtoMapFullscreen";
-import { analfabetismoMapClasses } from "@/features/panels/analfabetismo/analfabetismoClasses";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
+import {
+  analfabetismoMapClasses,
+  mediaNacionalNote,
+} from "@/features/panels/analfabetismo/analfabetismoClasses";
 import { formatTaxa } from "@/features/panels/analfabetismo/analfabetismoFormat";
 import type { AnalfabetismoPanelData } from "@/features/panels/analfabetismo/analfabetismoPanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
@@ -72,6 +76,15 @@ const useAnalfabetismoMapProps = (
   };
 };
 
+// Feedback dos painéis (12/2026), mapa item 1: a média do ano fica numa frase
+// em cinza abaixo da legenda, e não mais na pílula "≤ Média Nacional".
+const MediaNacionalNote = ({ data }: { data: AnalfabetismoPanelData }) =>
+  data.mediaNacional === null ? null : (
+    <p className="mt-2 text-xs leading-5 text-[#595557]">
+      {mediaNacionalNote(data.filters.ano, data.mediaNacional)}
+    </p>
+  );
+
 /**
  * Card "Taxa de analfabetismo": cada município na cor da sua taxa em relação
  * à média nacional do ano. Aproximar ou clicar no mapa troca Estado e
@@ -122,7 +135,7 @@ export const AnalfabetismoMapCard = ({
       actions={
         <PanelMapCardActions
           title={TITLE}
-          info={<p>{ANALFABETISMO_CARD_INFO.map}</p>}
+          info={protoInfoContent(ANALFABETISMO_CARD_INFO.map)}
           imageSource={card.imageSource}
           engine={card.engine}
           poster={panelMapPosterInput(mapProps, card.geodata, POSTER_TEXTS)}
@@ -132,6 +145,7 @@ export const AnalfabetismoMapCard = ({
       }
     >
       <PanelMap {...mapProps} {...card.mapBinding} className={MAP_BOX_CLASS} />
+      <MediaNacionalNote data={data} />
     </ProtoCard>
   );
 };

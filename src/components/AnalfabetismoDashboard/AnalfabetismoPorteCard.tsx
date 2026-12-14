@@ -13,6 +13,7 @@ import {
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoHBarChart } from "@/components/ProtoPanel/ProtoHBarChart";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import {
   classifyAnalfabetismo,
   formatMediaNacional,
@@ -65,7 +66,10 @@ export const AnalfabetismoPorteCard = ({
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={ANALFABETISMO_CARD_INFO.porte} />
+          <ProtoCardInfo
+            title={TITLE}
+            text={protoInfoContent(ANALFABETISMO_CARD_INFO.porte)}
+          />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }
