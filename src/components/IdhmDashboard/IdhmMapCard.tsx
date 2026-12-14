@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import { IDHM_MAP_INFO } from "@/components/IdhmDashboard/idhmInfo";
 import {
-  IDHM_CARD_INFO,
   IDHM_CARD_SOURCE,
   IDHM_CARD_TITLES,
   IDHM_VALUE_LABEL,
@@ -58,6 +58,11 @@ const useIdhmMapProps = (
     values,
     stateValues: NO_STATE_VALUES,
     classes: IDHM_CLASSES,
+
+    // Feedback dos painéis (12/2026, aba IDHM, mapa item 1): os municípios
+    // fora do escolhido ficam cinza, sem ladrilhos. INTENTIONAL: o chapado
+    // tira as contagens da legenda; a Rayane aceitou a troca (14/12/2026).
+    variant: "flat",
   };
 };
 
@@ -89,7 +94,7 @@ export const IdhmMapCard = ({
     <ProtoValuesMapCard
       title={TITLE}
       subtitle={`Município · ${place} · ${selection.ano}`}
-      info={IDHM_CARD_INFO.map}
+      info={IDHM_MAP_INFO}
       source={IDHM_CARD_SOURCE}
       posterName="IDHM"
       mapProps={mapProps}

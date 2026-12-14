@@ -49,7 +49,7 @@ describe("buildIdhmAnalise", () => {
 
     expect(desigualdade.title).toBe("Desigualdade e renda");
     expect(desigualdade.text).toBe(
-      "Complementarmente, o Índice de Gini, que permite avaliar o grau de desigualdade na distribuição da renda, foi de 0,68 em 2010, e a renda per capita, de R$ 1.144,26. Quanto mais próximo de 1, maior a concentração de renda.",
+      "Complementarmente, em 2010, o Índice de Gini, que mensura o grau de desigualdade na distribuição da renda, foi de 0,68, enquanto a renda per capita foi de R$ 1.144,26. O Índice de Gini varia de 0 a 1, sendo que valores mais próximos de 0 indicam maior igualdade na distribuição da renda, enquanto valores mais próximos de 1 refletem maior concentração de renda.",
     );
   });
 

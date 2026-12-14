@@ -17,49 +17,44 @@ import type {
   IdhmPanelData,
 } from "@/features/panels/idhm/idhmPanel";
 
-// Os seis números do protótipo (`ID_BN`), na ordem dele. Os índices vão de 0
-// a 1, por isso o "/1,00" depois do valor.
+// Os seis números do protótipo (`ID_BN`), na ordem dele. Feedback dos painéis
+// (12/2026, aba IDHM, ajustes gerais 1), para ficar como o IDH: sem o "/1,00",
+// sem "Censo" e com o nome do município só no IDHM.
 const IDHM_BIG_NUMBERS: readonly {
   key: keyof IdhmIndicadores;
   label: string;
   icon: ProtoStatCell["icon"];
   format: (value: number) => string;
-  unit?: string;
 }[] = [
   {
     key: "idhm",
     label: "IDHM",
     icon: "bars",
     format: formatIdhm,
-    unit: "/1,00",
   },
   {
     key: "educacao",
     label: "IDHM Educação",
     icon: "graduation",
     format: formatIdhm,
-    unit: "/1,00",
   },
   {
     key: "longevidade",
     label: "IDHM Longevidade",
     icon: "heartPulse",
     format: formatIdhm,
-    unit: "/1,00",
   },
   {
     key: "renda",
     label: "IDHM Renda",
     icon: "wallet",
     format: formatIdhm,
-    unit: "/1,00",
   },
   {
     key: "gini",
     label: "Índice de Gini",
     icon: "lorenz",
     format: formatGini,
-    unit: "/1,00",
   },
   {
     key: "rendaPerCapita",
@@ -79,16 +74,13 @@ export const idhmBigNumbers = (
   data: IdhmPanelData,
   place: string,
 ): ProtoStatCell[] => {
-  const caption = `${place} · Censo ${data.filters.ano}`;
-
-  return IDHM_BIG_NUMBERS.map(({ key, label, icon, format, unit }) => {
+  return IDHM_BIG_NUMBERS.map(({ key, label, icon, format }) => {
     const value = data.indicadores?.[key] ?? null;
 
     return {
       icon,
       label,
-      caption,
-      unit,
+      caption: key === "idhm" ? place : undefined,
       info: IDHM_BIG_NUMBER_INFO[key],
       value: value === null ? null : format(value),
     };

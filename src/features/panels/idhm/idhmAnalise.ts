@@ -73,7 +73,9 @@ const desigualdadeBlock = (
 
   return {
     title: "Desigualdade e renda",
-    text: `Complementarmente, o Índice de Gini, que permite avaliar o grau de desigualdade na distribuição da renda, foi de ${formatGini(gini)} em ${ano}, e a renda per capita, de ${formatReais(rendaPerCapita)}. Quanto mais próximo de 1, maior a concentração de renda.`,
+
+    // Redação do feedback dos painéis (12/2026, aba IDHM, ajustes gerais 8).
+    text: `Complementarmente, em ${ano}, o Índice de Gini, que mensura o grau de desigualdade na distribuição da renda, foi de ${formatGini(gini)}, enquanto a renda per capita foi de ${formatReais(rendaPerCapita)}. O Índice de Gini varia de 0 a 1, sendo que valores mais próximos de 0 indicam maior igualdade na distribuição da renda, enquanto valores mais próximos de 1 refletem maior concentração de renda.`,
   };
 };
 
