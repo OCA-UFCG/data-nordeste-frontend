@@ -39,6 +39,9 @@ const placeTooltip = (
 };
 
 // Caixa escura padrão das dicas; `ProtoTooltipBox` aceita outra largura.
+// WHY 320 px e não 240: com o valor sem quebra, a caixa cresce na horizontal
+// para o rótulo e o valor caberem lado a lado (feedback dos painéis, 12/2026:
+// "$176,62 Mi" quebrava em duas linhas).
 const TOOLTIP_BOX_CLASS =
   "pointer-events-none fixed z-[120] rounded-[8px] bg-[#1b1a1c] px-2.5 py-2 text-[12.5px] leading-[1.4] text-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)]";
 
@@ -51,7 +54,7 @@ const TOOLTIP_BOX_CLASS =
  */
 export const ProtoTooltipBox = ({
   at,
-  widthClassName = "max-w-[240px]",
+  widthClassName = "max-w-[320px]",
   children,
 }: {
   at: TooltipAt;
@@ -117,7 +120,7 @@ export const ProtoTooltip = ({
           />{" "}
           {row.label}
         </span>
-        <span>{row.value}</span>
+        <span className="whitespace-nowrap">{row.value}</span>
       </div>
     ))}
   </ProtoTooltipBox>
