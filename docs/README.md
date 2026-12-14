@@ -2039,8 +2039,18 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Data (for both tabs): `meio_ucs.vw_ucs` has one row per protected area ×
   municipality, so area and population repeat per municipality. Count and
   sum only after grouping by `cd_cnuc`.
-- Both tabs drop the "Fonte dos dados" line, following the team decision of
-  30/11/2026.
+- Both tabs show the line "Fonte dos dados: Cadastro Nacional de Unidades de
+  Conservação - CNUC (agosto de 2026)." (`CONSERVACAO_SOURCE`), with the exact
+  text of the "Fontes dos painéis" table of the panel review (12/2026). That
+  review reversed the team decision of 30/11/2026, which had dropped the line.
+  The downloaded images cite the same edition (`CONSERVACAO_CREDIT`).
+- CNUC edition: "agosto de 2026" everywhere (short form "CNUC ago/2026" in
+  the by-unit legends, `UC_CNUC_EDICAO`). WARNING: the database stores no
+  edition, and `vw_ucs` already has a unit created on 04/09/2026; the exact
+  extraction date is being checked (14/12/2026). If it changes, update
+  `UC_CNUC_EDICAO` and `CONSERVACAO_CREDIT`.
+- "Saiba mais": title "Saiba mais" only, the four paragraphs of the review,
+  always open (`ProtoSaibaMais alwaysOpen`, no "Ler mais").
 - **Visão geral** (second PR). Design and decisions:
   `docs/superpowers/specs/2026-12-02-painel-unidades-conservacao-design.md`.
   Cards: two big numbers, cumulative area, the 15 largest areas, management
@@ -2072,11 +2082,27 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     `ProtoHBarChart` `wrapLabels="narrow"` and `labelsAboveNarrow` (the
     15 largest use the `size` of the by-unit tab with 24 px rows); `ProtoDonutChart` `legend="row"` (a column on
     narrow cards). The share link uses `search` and `extraChips` of
-    `useProtoCardMenuValue`.
+    `useProtoCardMenuValue`. From the panel review (12/2026):
+    `ProtoDonutChart` `tooltipWidthClassName`, passed to `ProtoTooltip`
+    `widthClassName` and then to `ProtoTooltipBox` (which already took it).
+    Without it the tooltip keeps `max-w-[240px]`; only the management plan
+    donut sets `max-w-[290px]`, so "Unidades de Conservação 509 (64,68%)"
+    (278 px) fits on one line.
   - Nordeste, all years (02/12/2026): 738 areas, 25.058.850,15 ha; plano de
-    manejo Sim 140, Não 473, Sem informação 125, matching the Figma. ⓘ texts
-    come from the navigable prototype; "Veja análise" says the analysis is
-    in preparation.
+    manejo Sim 140, Não 473, Sem informação 125, matching the Figma. "Veja
+    análise" says the analysis is in preparation.
+  - Panel review (12/2026, section 20 of the feedback):
+    - ⓘ texts come from the review, with bold, lists and paragraphs
+      (`conservacaoInfo.tsx`); one-sentence ⓘ stay in `conservacaoTexts.ts`.
+    - The 15 largest skip units without `area_ha` (18 on 14/12/2026):
+      `WHERE area_ha IS NOT NULL`. Before, `ORDER BY area_ha DESC` put the
+      nulls first (Postgres) and the card showed only zeros.
+    - Cumulative axis: when the period has no round year (a municipality
+      with one area, e.g. Campina Grande, 2004), `decadeTicks` falls back to
+      the first and last years; the subtitle reads "2004", not "2004 a 2004".
+    - The three bar cards drop "(ha)" from the title, on phones too, and the
+      subtitle says "… · em hectares · …" (`hectaresSubtitle`), as in the
+      cumulative card.
 
 ## Inova Cultura Panel Demo (`/demo/inova-cultura`)
 
@@ -2175,8 +2201,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   ("Marinho dos Abrolhos", "Botânico do Ceará") keeps the full name, and then
   the label skips the abbreviation too. Checked over the 833 names: 11 keep
   the full name, none repeats the category.
-- Map card: the unit's silhouette in SVG (`#596E1D` on `#CCCCCC`, as in the
-  Figma), with fullscreen and "Baixar imagem"; no basemap, zoom or pan
+- Map card: the unit's silhouette in SVG (`#9db360` on `#CCCCCC`; the Figma's
+  `#596E1D` was lightened by the panel review of 12/2026, so municipal
+  borders can be drawn over it; those borders are pending while the
+  shapefile is checked), with fullscreen and "Baixar imagem"; no basemap, zoom or pan
   (developer decision of 02/12/2026). Source: `unidades_conservacao/shapefile/ucs_2025`
   in "Mapas_painéis" (CNUC). `scripts/geodata` writes one GeoJSON per unit:
   - Key: drop the dots and leading zeros of the shapefile's `cd_cnuc`
@@ -2205,10 +2233,13 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   indigenous or quilombola count drops that bar and a sentence says which is
   missing (70 units); a null total (254 units) replaces the chart with a
   notice. The bars use the Figma's thick rows (`HBarSize` 92/76).
-- No "Fonte dos dados" line (team decision of 30/11/2026), although the Figma
-  shows it; the source goes in the downloaded images (`UC_CARD_SOURCE`). The
-  ⓘ texts were written from the SNUC law (9.985/2000) and await the team's
-  review: the "Texto base (i) painéis 2.0" does not cover this tab.
+- "Fonte dos dados" line in the footer, as in the overview (see above); the
+  downloaded images add the Census (`UC_CARD_SOURCE`). Legends show
+  "CNUC ago/2026". The ⓘ texts of Grupo, Categoria, Bioma(s), Delimitação,
+  Instrumentos de Gestão and População come from the panel review (12/2026),
+  with CNUC spelled out; Área, Ano and Esfera keep the text written from the
+  SNUC law (9.985/2000), which the review did not change. The population
+  card is titled "População residente na Unidade de Conservação".
 - Shared pieces this tab added, all opt-in: `ProtoStatCell.wrapValue` (text
   values wrap), `ProtoFilterBar.phoneSummary` (the unit in bold on the phone)
   and `ProtoHBarChart`/`buildHBarGeometry` `size` (next to the shell's

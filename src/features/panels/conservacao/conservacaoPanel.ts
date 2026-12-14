@@ -53,7 +53,7 @@ export type ConservacaoPanelData = Omit<TerritorialSelection, "filters"> & {
   nomes: string[];
 };
 
-// As 15 do Figma ("Área por Unidades de Conservação (ha)").
+// As 15 do Figma ("Área por Unidades de Conservação").
 export const CONSERVACAO_MAIORES_SIZE = 15;
 
 // DO NOT CHANGE: valores de `grupo_manejo` na view (conferido em 02/12/2026).
@@ -144,12 +144,16 @@ const loadAcumulado = async (query: SqlQuery, where: Where) => {
   );
 };
 
+// IMPORTANT: 18 UCs não têm area_ha no CNUC (14/12/2026). No Postgres, DESC
+// põe os nulos primeiro e eles enchiam o top de zeros (Doc de revisão, seção
+// 20); num recorte pequeno, virariam barra de 0 ha. Ficam fora do ranking.
 const loadMaiores = async (query: SqlQuery, where: Where) => {
   const rows = await runOnUcs<{ nm_uc: string; area_ha: NumericCell }>(
     query,
     where,
     "maiores",
-    `SELECT nm_uc, area_ha FROM ucs ORDER BY area_ha DESC, nm_uc
+    `SELECT nm_uc, area_ha FROM ucs WHERE area_ha IS NOT NULL
+     ORDER BY area_ha DESC, nm_uc
      LIMIT ${CONSERVACAO_MAIORES_SIZE}`,
   );
 

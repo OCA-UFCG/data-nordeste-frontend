@@ -4,6 +4,7 @@ import { CONSERVACAO_TONE } from "@/components/ConservacaoDashboard/conservacaoT
 import { ConservacaoVisaoPanel } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
 import { ProtoCardNotice } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
+import { CONSERVACAO_SOURCE } from "@/components/ConservacaoDashboard/conservacaoTexts";
 import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
@@ -147,7 +148,10 @@ export const ConservacaoUnidadeDashboard = ({
             />
           )}
         </ProtoCardMenuContext.Provider>
-        <ProtoPanelFooter catalogHref={catalogHref} />
+        <ProtoPanelFooter
+          source={CONSERVACAO_SOURCE}
+          catalogHref={catalogHref}
+        />
       </ConservacaoVisaoPanel>
     </ProtoToneContext.Provider>
   );

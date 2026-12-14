@@ -36,17 +36,27 @@ const MAIORES_LABEL_WIDTH = { wide: 340, narrow: 150 } as const;
 // "Reserva de Desenvolvimento Sustentável" inteiro numa linha no desktop.
 const GRUPO_LABEL_WIDTH = { wide: 250, narrow: 120 } as const;
 
+/**
+ * Subtítulo dos cards de barras: a unidade sai do título e vai para a linha de
+ * baixo, como no Acumulado (Doc de revisão, seção 20).
+ *
+ * @example hectaresSubtitle("Nordeste", undefined) // "Nordeste · em hectares · todos os anos"
+ */
+export const hectaresSubtitle = (
+  place: string,
+  anos: readonly number[] | undefined,
+): string => describeConservacaoPlaceYear(`${place} · em hectares`, anos);
+
 const GrupoCards = ({
   data,
   place,
   states,
   onRetry,
 }: ConservacaoLayoutProps) => {
-  const subtitle = describeConservacaoPlaceYear(place, data.filters.anos);
+  const subtitle = hectaresSubtitle(place, data.filters.anos);
   const grupo = (key: "integral" | "sustentavel") => (
     <ConservacaoBarCard
       title={CONSERVACAO_CARD_TITLES[key].title}
-      mobileTitle={CONSERVACAO_CARD_TITLES[key].mobile}
       subtitle={subtitle}
       info={CONSERVACAO_CARD_INFO[key]}
       bars={data[key]}
@@ -83,7 +93,7 @@ export const ConservacaoGrids = (props: ConservacaoLayoutProps) => {
         <ConservacaoBarCard
           title={CONSERVACAO_CARD_TITLES.maiores.title}
           mobileTitle={CONSERVACAO_CARD_TITLES.maiores.mobile}
-          subtitle={describeConservacaoPlaceYear(place, data.filters.anos)}
+          subtitle={hectaresSubtitle(place, data.filters.anos)}
           info={CONSERVACAO_CARD_INFO.maiores}
           bars={data.maiores}
           color={CONSERVACAO_COLORS.maiores}

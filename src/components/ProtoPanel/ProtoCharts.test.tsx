@@ -203,10 +203,11 @@ describe("ProtoLineChart", () => {
 });
 
 describe("ProtoDonutChart", () => {
-  const renderDonut = () =>
+  const renderDonut = (tooltipWidthClassName?: string) =>
     render(
       <ProtoDonutChart
         variant="list"
+        tooltipWidthClassName={tooltipWidthClassName}
         label="Famílias por faixa de renda"
         slices={[
           {
@@ -242,6 +243,24 @@ describe("ProtoDonutChart", () => {
 
     expect(screen.getByRole("tooltip")).toHaveTextContent("Pobreza");
     expect(screen.getByRole("tooltip")).toHaveTextContent("49266 (87.56%)");
+  });
+
+  it("keeps the default tooltip width unless the caller widens it", () => {
+    const hoverPobreza = () =>
+      fireEvent.pointerEnter(
+        screen.getByRole("img", { name: "Pobreza: 49266 (87.56%)" }),
+        { clientX: 10, clientY: 10 },
+      );
+    const { unmount } = renderDonut();
+
+    hoverPobreza();
+    expect(screen.getByRole("tooltip")).toHaveClass("max-w-[240px]");
+    unmount();
+
+    renderDonut("max-w-[290px]");
+    hoverPobreza();
+    expect(screen.getByRole("tooltip")).toHaveClass("max-w-[290px]");
+    expect(screen.getByRole("tooltip")).not.toHaveClass("max-w-[240px]");
   });
 });
 

@@ -1,10 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConservacaoDashboard } from "@/components/ConservacaoDashboard/ConservacaoDashboard";
-import {
-  CONSERVACAO_CARD_INFO,
-  CONSERVACAO_CARD_TITLES,
-} from "@/components/ConservacaoDashboard/conservacaoTexts";
+import { CONSERVACAO_CARD_TITLES } from "@/components/ConservacaoDashboard/conservacaoTexts";
 import {
   stubChartWidth,
   stubPanelBrowserApis,
@@ -127,7 +124,7 @@ describe("ConservacaoDashboard", () => {
     ).toBeInTheDocument();
   });
 
-  it("o ⓘ do acumulado mostra o texto do protótipo", () => {
+  it("o ⓘ do acumulado mostra o texto do Doc de revisão", () => {
     renderPanel();
     const card = screen
       .getByText(CONSERVACAO_CARD_TITLES.acumulado.title)
@@ -138,8 +135,18 @@ describe("ConservacaoDashboard", () => {
     );
 
     expect(
-      screen.getAllByText(CONSERVACAO_CARD_INFO.acumulado).length,
+      screen.getAllByText(/O indicador é calculado pela soma das áreas/).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("rodapé traz a fonte dos dados do Feedback", () => {
+    renderPanel();
+
+    expect(
+      screen.getByText(
+        "Fonte dos dados: Cadastro Nacional de Unidades de Conservação - CNUC (agosto de 2026).",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("filtro tem a Esfera e o Ano Todos", () => {
