@@ -45,6 +45,7 @@ export const AnalfabetismoPageFrame = ({
       title={ANALFABETISMO_SAIBA_MAIS_TITLE}
       summary={ANALFABETISMO_SAIBA_MAIS_SUMMARY}
       paragraphs={[...ANALFABETISMO_SAIBA_MAIS_PARAGRAPHS]}
+      alwaysOpen
       themeHref={getMacroThemeHref(macroTheme)}
     />
   </>
