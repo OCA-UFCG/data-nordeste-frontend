@@ -30,6 +30,7 @@ import {
   featureLevelFor,
   recorteForLevel,
 } from "@/features/panelMap/featureLevel";
+import { featureFileFor } from "@/features/panelMap/geodataFiles";
 import type {
   PanelIndicator,
   QgisClass,
@@ -120,6 +121,14 @@ export type PanelMapProps = {
   // "flat" é o mapa chapado do Figma (Novos painéis): sem ladrilhos, vizinhos
   // cinza, contorno branco, siglas, sem controles no card. Padrão: "basemap".
   variant?: "basemap" | "flat";
+
+  // Feições de estado no indicador `valores` (os `values` por sigla): o mapa
+  // pinta os estados recortados pela `area`. Padrão: o nível do indicador
+  // (municípios; estados só no IDH).
+  featureLevel?: "estado";
+
+  // Siglas dos estados sobre o mapa. Padrão: só no chapado.
+  stateLabels?: boolean;
 
   // Classes do quadro do mapa (a legenda fica abaixo dele): é dele a altura,
   // então defina uma, ex.: `h-[480px]`. Sem ela, `min-h-80`.
@@ -220,7 +229,7 @@ function usePanelMapStage(
     createEngine: props.createEngine,
     onEngine: props.onEngine,
   });
-  usePanelMapStateLabels(engine, flat, props.area);
+  usePanelMapStateLabels(engine, props.stateLabels ?? flat, props.area);
   const controls = usePanelMapControls(
     engine,
     props.onBasemapChange,
@@ -247,12 +256,19 @@ function useReportGeodata(
   }, [geodata, onGeodata]);
 }
 
+// A área dos estados pintados quando o painel pede feições de estado.
+const stateAreaOf = (props: PanelMapProps) =>
+  props.featureLevel === "estado" ? props.area : undefined;
+
 const PanelMapStage = ({
   geodata: loaded,
   ...props
 }: PanelMapProps & { geodata: ReadyGeodata }) => {
-  const level = featureLevelFor(props.indicator);
-  const geodata = usePanelValuesGeodata(loaded, props);
+  const level = featureLevelFor(props.indicator, props.featureLevel);
+  const geodata = usePanelValuesGeodata(loaded, {
+    ...props,
+    stateArea: stateAreaOf(props),
+  });
 
   useReportGeodata(geodata, props.onGeodata);
   const stage = usePanelMapStage(props, geodata, level);
@@ -335,7 +351,11 @@ const PanelMapStage = ({
  * @example <PanelMap indicator="pib" ano={2023} area="nordeste" recorte={recorte} deepest="municipio" onRecorteChange={apply} formatValue={formatPibReais} valueLabel="PIB" label="Mapa do PIB por município" />
  */
 export const PanelMap = (props: PanelMapProps) => {
-  const geodata = useGeodata(props.indicator);
+  const geodata = useGeodata(
+    props.indicator,
+    undefined,
+    featureFileFor(props.indicator, stateAreaOf(props)),
+  );
 
   if (geodata.status === "error") {
     return (

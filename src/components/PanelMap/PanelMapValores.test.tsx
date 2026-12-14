@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import type { FeatureCollection } from "geojson";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -90,5 +90,47 @@ describe("PanelMap valores (números e classes do painel)", () => {
       [RECIFE.code]: 30,
       [PETROLINA.code]: null,
     });
+  });
+});
+
+// Inova Cultura: números só por UF, pintados nos estados recortados pela área.
+const renderValoresPorEstado = (overrides = {}) =>
+  renderPanelMap({
+    indicator: "valores",
+    featureLevel: "estado",
+    area: "sudene",
+    ano: 2022,
+    values: new Map([["PE", 52]]),
+    classes: CLASSES,
+    valueLabel: "Projetos inscritos",
+    ...overrides,
+  });
+
+describe("PanelMap valores por estado (featureLevel)", () => {
+  it("monta o motor com feições de estado", async () => {
+    const { factory } = await renderValoresPorEstado();
+
+    expect(factory.options?.municipal).toBe(false);
+  });
+
+  it("pinta os estados da área com os números por sigla", async () => {
+    const { engine } = await renderValoresPorEstado();
+
+    expect(sentValues(engine.setSources.mock.lastCall?.[0])).toEqual({
+      PE: 52,
+      PB: null,
+    });
+  });
+
+  it("sem stateLabels, não põe siglas fora do chapado", async () => {
+    const { engine } = await renderValoresPorEstado();
+
+    expect(engine.setStateLabels).not.toHaveBeenCalled();
+  });
+
+  it("com stateLabels, põe as siglas sobre o basemap", async () => {
+    const { engine } = await renderValoresPorEstado({ stateLabels: true });
+
+    await waitFor(() => expect(engine.setStateLabels).toHaveBeenCalled());
   });
 });

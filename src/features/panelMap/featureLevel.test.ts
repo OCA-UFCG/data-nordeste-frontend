@@ -11,6 +11,11 @@ describe("featureLevelFor", () => {
     expect(featureLevelFor("demografia")).toBe("municipio");
     expect(featureLevelFor("pib")).toBe("municipio");
   });
+
+  it("o nível pedido pelo painel vence o do indicador", () => {
+    expect(featureLevelFor("valores", "estado")).toBe("estado");
+    expect(featureLevelFor("valores")).toBe("municipio");
+  });
 });
 
 describe("recorteForLevel", () => {
