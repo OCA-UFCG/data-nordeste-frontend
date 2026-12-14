@@ -37,5 +37,12 @@ export type AlfabetizacaoCardStates = Record<
 export const resolveAlfabetizacaoCardStates = (
   status: PanelLoadRequest<TerritorialFilters>,
   current: TerritorialFilters,
+  fixedStates = false,
 ): AlfabetizacaoCardStates =>
-  resolveDependentCardStates(status, current, ALFABETIZACAO_CARD_DEPENDENCIES);
+  resolveDependentCardStates(
+    status,
+    current,
+    fixedStates
+      ? { ...ALFABETIZACAO_CARD_DEPENDENCIES, estados: [] }
+      : ALFABETIZACAO_CARD_DEPENDENCIES,
+  );

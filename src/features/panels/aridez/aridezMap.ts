@@ -22,10 +22,9 @@ export const aridezMapValues = (
   municipios: readonly AridezMunicipio[],
 ): Map<string, number> =>
   new Map(
-    municipios.map(({ cdMun, areas }): [string, number] => [
-      cdMun,
-      asdShare(areas),
-    ]),
+    municipios
+      .filter(({ areas }) => classifiedArea(areas) > 0)
+      .map(({ cdMun, areas }): [string, number] => [cdMun, asdShare(areas)]),
   );
 
 /**

@@ -40,6 +40,7 @@ export const QuilombolaPageFrame = ({
     />
     {children}
     <ProtoSaibaMais
+      alwaysOpen
       tone="perfil"
       title={QUILOMBOLA_SAIBA_MAIS_TITLE}
       summary={QUILOMBOLA_SAIBA_MAIS_SUMMARY}

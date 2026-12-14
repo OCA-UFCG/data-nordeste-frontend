@@ -259,6 +259,19 @@ describe("loadAlfabetizacaoPanel", () => {
     expect(db.callFor("municipio_uf FROM").sql).toContain("grupo_pop > 0");
   });
 
+  it("keeps the default state comparison separate from the map outside Nordeste", async () => {
+    const db = new AlfabetizacaoDatabaseFake();
+    const panel = await loadAlfabetizacaoPanel(db.query, QUILOMBOLA, {
+      ano: 2022,
+      area: "semiarido",
+    });
+    expect(panel.referenciaEstadual?.filters.area).toBe("nordeste");
+    expect(panel.filters.area).toBe("semiarido");
+    expect(
+      db.calls.filter((call) => call.sql.includes("GROUP BY sigla_uf")),
+    ).toHaveLength(2);
+  });
+
   // Feedback dos painéis (12/2026): o card por estado fica parado ao filtrar.
   it("cuts states by area only, not by state or municipality", async () => {
     const db = new AlfabetizacaoDatabaseFake();

@@ -96,6 +96,7 @@ export default async function AridezDemoPage({
         updatedAt={formatPanelUpdatedAt(content?.panel.date)}
       />
       <ProtoSaibaMais
+        alwaysOpen
         tone="aridez"
         title={ARIDEZ_SAIBA_MAIS_TITLE}
         summary={ARIDEZ_SAIBA_MAIS_SUMMARY}

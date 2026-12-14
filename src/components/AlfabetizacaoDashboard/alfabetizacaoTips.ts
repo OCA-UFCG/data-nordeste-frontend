@@ -1,4 +1,4 @@
-import type { AlfabetizacaoTip } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoTooltipTarget";
+import type { ProtoChartTip } from "@/components/ProtoPanel/ProtoTooltipTarget";
 import type {
   TaxaEstado,
   TaxaFaixa,
@@ -30,7 +30,7 @@ export const colunaTip = ({
   value: number;
   pessoas: number;
   populacao: number;
-}): AlfabetizacaoTip => ({
+}): ProtoChartTip => ({
   title: grupo,
   rows: [
     { color, label, value: formatPercent(value) },
@@ -48,7 +48,7 @@ export const colunaTip = ({
 export const estadoTip = (
   estado: TaxaEstado,
   color: string,
-): AlfabetizacaoTip => ({
+): ProtoChartTip => ({
   title: estado.nome,
   rows: [
     {
@@ -81,7 +81,7 @@ const taxaOuTraco = (taxa: number | null) =>
 export const faixaTip = (
   { faixa, homens, mulheres, pessoas }: TaxaFaixa,
   cores: Record<"homens" | "mulheres", string>,
-): AlfabetizacaoTip => ({
+): ProtoChartTip => ({
   title: faixa,
   rows: [
     { color: cores.homens, label: "Homens", value: taxaOuTraco(homens) },

@@ -22,6 +22,7 @@ import {
   topByPercentual,
   topByPopulacao,
 } from "@/features/panels/quilombola/quilombolaRanking";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import { withYear } from "@/features/panels/territorialFilters";
 
 // Nomes com a UF ("Vitória da Conquista (BA)", 25 letras): mais largos que o
@@ -40,72 +41,44 @@ const barRows = (
     color: QUILOMBOLA_BAR_COLOR,
   }));
 
-/**
- * Card "População por município" (`c-mun` do protótipo): os municípios com
- * mais pessoas quilombolas no recorte.
- *
- * @example <QuilombolaMunicipiosCard data={panel} place="Nordeste" state="ok" onRetry={retry} />
+/** Os dois rankings compartilham rolagem e tooltip, inclusive no celular.
+ * @example <QuilombolaRankingCard {...props} metric="municipios" />
  */
-export const QuilombolaMunicipiosCard = ({
+const QuilombolaRankingCard = ({
   data,
   place,
+  metric,
   ...status
-}: QuilombolaCardProps) => {
+}: QuilombolaCardProps & { metric: "municipios" | "percentual" }) => {
   const chart = useSvgChart();
-  const title = QUILOMBOLA_CARD_TITLES.municipios;
+  const title = QUILOMBOLA_CARD_TITLES[metric];
+  const count = metric === "municipios";
+  const territory = count
+    ? describeSelectedTerritory({
+        ...data,
+        filters: { ...data.filters, mun: [] },
+      })
+    : place;
+  const rows = count
+    ? barRows(
+        topByPopulacao(data.mapa, data.filters.uf),
+        (item) => item.populacao,
+      )
+    : barRows(topByPercentual(data.ranking), (item) => item.percentual);
 
   return (
     <ProtoCard
       {...status}
       title={title}
-      subtitle={withYear(place, data.filters.ano)}
-      kind="rank"
-      bodyClassName="flex flex-col justify-center"
-      actions={
-        <>
-          <ProtoCardInfo title={title} text={QUILOMBOLA_CARD_INFO.municipios} />
-          <ProtoCardMenu title={title} chart={chart} />
-        </>
-      }
-    >
-      <ProtoHBarChart
-        label={title}
-        rows={barRows(topByPopulacao(data.ranking), (item) => item.populacao)}
-        labelWidth={LABEL_WIDTH}
-        valueLabel={QUILOMBOLA_VALUE_LABEL}
-        formatValue={formatPessoas}
-        svgRef={chart.ref}
-      />
-    </ProtoCard>
-  );
-};
-
-/**
- * Card "Municípios com maior proporção de população quilombola" (`c-pct` do
- * protótipo): onde
- * as pessoas quilombolas pesam mais na população, com rolagem. A imagem
- * baixada leva a lista inteira.
- *
- * @example <QuilombolaPercentualCard data={panel} place="Nordeste" state="ok" onRetry={retry} />
- */
-export const QuilombolaPercentualCard = ({
-  data,
-  place,
-  ...status
-}: QuilombolaCardProps) => {
-  const chart = useSvgChart();
-  const title = QUILOMBOLA_CARD_TITLES.percentual;
-
-  return (
-    <ProtoCard
-      {...status}
-      title={title}
-      subtitle={withYear(QUILOMBOLA_PERCENTUAL_SUBTITLE, data.filters.ano)}
+      subtitle={withYear(
+        count ? territory : QUILOMBOLA_PERCENTUAL_SUBTITLE,
+        data.filters.ano,
+      )}
       kind="rank"
       bodyClassName="relative flex min-h-[320px] flex-1 flex-col"
       actions={
         <>
-          <ProtoCardInfo title={title} text={QUILOMBOLA_CARD_INFO.percentual} />
+          <ProtoCardInfo title={title} text={QUILOMBOLA_CARD_INFO[metric]} />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }
@@ -113,21 +86,25 @@ export const QuilombolaPercentualCard = ({
       <div
         tabIndex={0}
         role="region"
-        aria-label={`${title} em ${place}. Role para ver mais.`}
+        aria-label={`${title} em ${territory}. Role para ver mais.`}
         className="absolute inset-0 overflow-y-auto pr-2 [scrollbar-width:thin] max-[1000px]:static max-[1000px]:max-h-[360px]"
       >
         <ProtoHBarChart
           label={title}
-          rows={barRows(
-            topByPercentual(data.ranking),
-            (item) => item.percentual,
-          )}
+          rows={rows}
           labelWidth={LABEL_WIDTH}
-          valueLabel={QUILOMBOLA_SHARE_LABEL}
-          formatValue={formatShare}
+          valueLabel={count ? QUILOMBOLA_VALUE_LABEL : QUILOMBOLA_SHARE_LABEL}
+          formatValue={count ? formatPessoas : formatShare}
           svgRef={chart.ref}
         />
       </div>
     </ProtoCard>
   );
 };
+
+export const QuilombolaMunicipiosCard = (props: QuilombolaCardProps) => (
+  <QuilombolaRankingCard {...props} metric="municipios" />
+);
+export const QuilombolaPercentualCard = (props: QuilombolaCardProps) => (
+  <QuilombolaRankingCard {...props} metric="percentual" />
+);

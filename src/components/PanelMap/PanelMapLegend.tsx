@@ -165,6 +165,7 @@ type PanelMapLegendProps = {
   // Sem a contagem entre parênteses ("1 a 1.000", não "1 a 1.000 (791)").
   // Padrão: true.
   showCounts?: boolean;
+  onRasterColor?: (color: string | null) => void;
 };
 
 const LEGEND_HINT =
@@ -217,14 +218,18 @@ function useChipHighlight(
   const [state, dispatch] = useReducer(chipHighlightReducer, NO_CHIP_HIGHLIGHT);
   const chipIndex = highlightableChip(chips, activeChip(state));
   const source = useHighlightSource(props);
-  const { engine } = props;
+  const { engine, onRasterColor } = props;
 
   useEffect(() => {
     const filter =
       chipIndex === null ? null : chipHighlightFilter(source, chipIndex);
 
     engine?.setClassHighlight(filter);
-  }, [engine, chipIndex, source]);
+    if (source.kind === "palette")
+      onRasterColor?.(
+        chipIndex === null ? null : source.palette[chipIndex]?.color ?? null,
+      );
+  }, [engine, chipIndex, source, onRasterColor]);
 
   return dispatch;
 }

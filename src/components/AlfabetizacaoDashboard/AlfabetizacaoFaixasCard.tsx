@@ -6,7 +6,7 @@ import {
 import { AlfabetizacaoLegenda } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoLegenda";
 import { ALFABETIZACAO_CARD_TITLES } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTexts";
 import { faixaTip } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTips";
-import { AlfabetizacaoTooltipTarget } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoTooltipTarget";
+import { ProtoTooltipTarget } from "@/components/ProtoPanel/ProtoTooltipTarget";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
@@ -73,7 +73,7 @@ const descreveTaxa = (taxa: number | null) =>
 // quebra em duas linhas quando precisa ("65 anos ou mais"). Passar o mouse na
 // linha mostra a taxa e as pessoas alfabetizadas de cada sexo.
 const FaixaRow = ({ item }: { item: TaxaFaixa }) => (
-  <AlfabetizacaoTooltipTarget
+  <ProtoTooltipTarget
     tip={faixaTip(item, COR)}
     label={`${item.faixa}: homens ${descreveTaxa(item.homens)}, mulheres ${descreveTaxa(item.mulheres)}`}
     className="grid grid-cols-[96px_minmax(0,1fr)_minmax(0,1fr)] items-center max-[700px]:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)]"
@@ -81,7 +81,7 @@ const FaixaRow = ({ item }: { item: TaxaFaixa }) => (
     <span className="pr-2 text-right text-[12px]">{item.faixa}</span>
     <Barra lado="homens" taxa={item.homens} />
     <Barra lado="mulheres" taxa={item.mulheres} />
-  </AlfabetizacaoTooltipTarget>
+  </ProtoTooltipTarget>
 );
 
 /**

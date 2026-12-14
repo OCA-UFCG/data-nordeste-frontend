@@ -26,7 +26,9 @@ export type AridezClass = (typeof ARIDEZ_CLASSES)[number];
 export type AridezClassKey = AridezClass["key"];
 
 // Área em km² de cada classe num território.
-export type AridezAreas = Record<AridezClassKey, number>;
+export type AridezAreas = Record<AridezClassKey, number> & {
+  semDados?: number;
+};
 
 // IMPORTANT: Área Suscetível à Desertificação (ASD) é árido + semiárido +
 // subúmido seco, índice abaixo de 0,65 (critério da UNCCD). O úmido fica fora.
@@ -95,3 +97,21 @@ export const rankAridezClasses = (areas: AridezAreas): RankedAridezClass[] =>
   ARIDEZ_CLASSES.map((item) => ({ item, area: areas[item.key] }))
     .filter((entry) => entry.area > 0)
     .sort((a, b) => b.area - a.area);
+
+// A ausência de classificação participa apenas dos dois gráficos de área.
+export const ARIDEZ_CHART_CLASSES = [
+  ...ARIDEZ_CLASSES,
+  { key: "semDados", label: "Sem dados", color: "#dcdbdc", ink: "#1b1a1c" },
+] as const;
+
+/** Percentuais do território inteiro, sem mudar a base da ASD.
+ * @example chartShares({...EMPTY_ARIDEZ_AREAS,semDados:10}).semDados // 100
+ */
+export const chartShares = (areas: AridezAreas): Required<AridezAreas> => {
+  const total = classifiedArea(areas) + (areas.semDados ?? 0);
+  const shares = { ...EMPTY_ARIDEZ_AREAS, semDados: 0 };
+  for (const { key } of ARIDEZ_CHART_CLASSES)
+    shares[key] = total > 0 ? ((areas[key] ?? 0) / total) * 100 : 0;
+
+  return shares;
+};

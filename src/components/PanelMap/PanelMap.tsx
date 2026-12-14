@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { BasemapSwitch } from "@/components/PanelMap/BasemapSwitch";
 import { PanelMapLegend } from "@/components/PanelMap/PanelMapLegend";
@@ -180,7 +180,15 @@ function usePanelMapRecorte(
   const layers = { ...props, engine, geodata, areaStates, aridez, level };
   usePanelMapLayers(layers);
 
-  usePanelMapAridez(engine, geodata.manifest, aridez, props.ano, props.area);
+  const [color, setColor] = useState<string | null>(null);
+  const missingRaster = usePanelMapAridez(
+    engine,
+    geodata.manifest,
+    aridez,
+    props.ano,
+    props.area,
+    color,
+  );
 
   // IMPORTANT: o zoom resolve a partir do recorte que o mapa desenha. Com
   // feições de estado, um município da barra prenderia o nível em município
@@ -189,6 +197,8 @@ function usePanelMapRecorte(
 
   useMapRecorte({ ...layers, recorte });
   useHoverLevel(engine, level, props.recorte);
+
+  return { onRasterColor: setColor, missingRaster };
 }
 
 // Motor, controles, camadas e tooltip, já com os geodados em mãos.
@@ -219,9 +229,9 @@ function usePanelMapStage(
   const { features, states } = geodata;
   const tooltip = usePanelMapTooltip({ ...props, engine, features, states });
 
-  usePanelMapRecorte(props, geodata, engine, level);
+  const raster = usePanelMapRecorte(props, geodata, engine, level);
 
-  return { containerRef, engine, controls, tooltip, failed };
+  return { containerRef, engine, controls, tooltip, failed, ...raster };
 }
 
 // WARNING: `onGeodata` precisa ter identidade estável (um `setState`); uma
@@ -283,6 +293,14 @@ const PanelMapStage = ({
             onChange={controls.setBasemap}
           />
         )}
+        {stage.missingRaster && (
+          <p
+            role="status"
+            className="pointer-events-none absolute inset-x-4 bottom-8 rounded-md bg-white p-2 text-center text-sm shadow"
+          >
+            Mapa de aridez indisponível para {props.ano}. Selecione outro ano.
+          </p>
+        )}
         <PanelMapNoDataBadge />
         <PanelMapTooltip tooltip={tooltip} />
       </div>
@@ -292,6 +310,7 @@ const PanelMapStage = ({
         indicator={props.indicator}
         area={props.area}
         ano={props.ano}
+        onRasterColor={stage.onRasterColor}
         classCounts={props.classCounts}
         classMembers={props.classMembers}
         engine={engine}

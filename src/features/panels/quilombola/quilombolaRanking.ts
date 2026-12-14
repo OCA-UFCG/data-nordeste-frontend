@@ -1,19 +1,15 @@
 import type { QuilombolaMunicipio } from "@/features/panels/quilombola/quilombolaPanel";
 
-// Quantos municípios cada ranking mostra, como no protótipo (`MUNPOP` e
-// `MUNPCT`): o de população cabe no card; o de percentual rola.
-export const QUILOMBOLA_RANKING_SIZE = { populacao: 14, percentual: 30 };
-
-/**
- * Municípios com mais pessoas quilombolas, do maior para o menor. A entrada
- * já vem nessa ordem do banco; o corte fica aqui.
- *
- * @example topByPopulacao(panel.ranking)[0].nome // "Senhor do Bonfim (BA)"
+/** Todos os municípios da área ou das UFs, inclusive os sem registro.
+ * @example topByPopulacao(panel.mapa, ["MA"])
  */
 export const topByPopulacao = (
-  ranking: readonly QuilombolaMunicipio[],
-  size = QUILOMBOLA_RANKING_SIZE.populacao,
-): QuilombolaMunicipio[] => ranking.slice(0, size);
+  mapa: readonly QuilombolaMunicipio[],
+  ufs: readonly string[] = [],
+): QuilombolaMunicipio[] =>
+  mapa
+    .filter((row) => !ufs.length || ufs.includes(row.uf))
+    .sort((a, b) => b.populacao - a.populacao);
 
 /**
  * Municípios em que as pessoas quilombolas têm a maior participação na
@@ -23,7 +19,7 @@ export const topByPopulacao = (
  */
 export const topByPercentual = (
   ranking: readonly QuilombolaMunicipio[],
-  size = QUILOMBOLA_RANKING_SIZE.percentual,
+  size = ranking.length,
 ): QuilombolaMunicipio[] =>
   [...ranking]
     .sort((a, b) => b.percentual - a.percentual || b.populacao - a.populacao)

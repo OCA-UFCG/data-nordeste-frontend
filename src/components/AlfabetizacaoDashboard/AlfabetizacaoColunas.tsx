@@ -1,6 +1,6 @@
 import { AlfabetizacaoLegenda } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoLegenda";
 import { colunaTip } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTips";
-import { AlfabetizacaoTooltipTarget } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoTooltipTarget";
+import { ProtoTooltipTarget } from "@/components/ProtoPanel/ProtoTooltipTarget";
 import {
   taxaAlfabetizacao,
   type AlfabetizacaoContagem,
@@ -56,7 +56,7 @@ const Coluna = ({
   pessoas: number;
   populacao: number;
 }) => (
-  <AlfabetizacaoTooltipTarget
+  <ProtoTooltipTarget
     tip={colunaTip({ grupo, label, color, value, pessoas, populacao })}
     label={`${grupo}, ${label}: ${formatPercent(value)}`}
     className="flex w-[72px] flex-col items-center gap-1 max-[700px]:w-12"
@@ -71,7 +71,7 @@ const Coluna = ({
         background: color,
       }}
     />
-  </AlfabetizacaoTooltipTarget>
+  </ProtoTooltipTarget>
 );
 
 // `.al-y`: 100%, 50% e 0% na altura do gráfico, com a linha no meio de cada rótulo.

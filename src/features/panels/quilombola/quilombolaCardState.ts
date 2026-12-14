@@ -12,7 +12,7 @@ const RECORTE = ["area", "uf", "mun", "ano"] as const;
 // inteira e ignora Estado e Município.
 const QUILOMBOLA_CARD_DEPENDENCIES = {
   bigNumber: RECORTE,
-  municipios: RECORTE,
+  municipios: ["area", "uf", "ano"],
   map: ["area", "ano"],
   sexo: RECORTE,
   piramide: RECORTE,

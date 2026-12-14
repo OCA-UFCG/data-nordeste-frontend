@@ -1,15 +1,14 @@
 import {
-  ARIDEZ_CLASSES,
-  classShares,
+  ARIDEZ_CHART_CLASSES,
+  chartShares,
   type AridezAreas,
-  type AridezClass,
 } from "@/features/panels/aridez/aridezClasses";
 import { areaUnit, type AreaUnit } from "@/features/panels/aridez/aridezFormat";
 import { buildZeroAxis, type ZeroAxis } from "@/features/panels/zeroAxis";
 
-// `height`: altura da coluna, de 0 a 1 do eixo; `percent`: % da área classificada.
+// `height`: altura da coluna, de 0 a 1 do eixo; `percent`: % da área total.
 export type AridezColumn = {
-  item: AridezClass;
+  item: (typeof ARIDEZ_CHART_CLASSES)[number];
   area: number;
   height: number;
   percent: number;
@@ -30,18 +29,22 @@ export type AridezColumns = {
  * @example buildAridezColumns({ arido: 0, semiarido: 774_000, subumido: 230_000, umido: 540_000 }).axis.ticks // [0, 0.2, 0.4, 0.6, 0.8]
  */
 export const buildAridezColumns = (areas: AridezAreas): AridezColumns => {
-  const highest = Math.max(...ARIDEZ_CLASSES.map(({ key }) => areas[key]), 0);
+  const highest = Math.max(
+    ...ARIDEZ_CHART_CLASSES.map(({ key }) => areas[key] ?? 0),
+    0,
+  );
   const unit = areaUnit(highest);
   const axis = buildZeroAxis(highest / unit.divisor);
-  const shares = classShares(areas);
+  const shares = chartShares(areas);
 
   return {
     unit,
     axis,
-    columns: ARIDEZ_CLASSES.map((item) => ({
+    columns: ARIDEZ_CHART_CLASSES.map((item) => ({
       item,
-      area: areas[item.key],
-      height: axis.max > 0 ? areas[item.key] / unit.divisor / axis.max : 0,
+      area: areas[item.key] ?? 0,
+      height:
+        axis.max > 0 ? (areas[item.key] ?? 0) / unit.divisor / axis.max : 0,
       percent: shares[item.key],
     })),
   };

@@ -7,6 +7,7 @@ import {
 } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
+import { ProtoTooltipTarget } from "@/components/ProtoPanel/ProtoTooltipTarget";
 import { formatShare } from "@/features/panels/demografia/demografiaAnalise";
 import {
   sexColumns,
@@ -29,12 +30,24 @@ const SexColumnView = ({
   column: SexColumn;
   total: number;
 }) => (
-  <div className="flex flex-col items-center">
+  <ProtoTooltipTarget
+    className="flex flex-col items-center"
+    label={`${column.label}: ${formatPessoas(column.value)} (${formatShare(column.value, total)})`}
+    tip={{
+      title: column.label,
+      rows: [
+        {
+          color: COLUMN_COLOR[column.label],
+          label: "Pessoas",
+          value: `${formatPessoas(column.value)} (${formatShare(column.value, total)})`,
+        },
+      ],
+    }}
+  >
     <span className="text-[13px] font-semibold tabular-nums">
       {formatPessoas(column.value)}
     </span>
     <i
-      title={`${column.label}: ${formatPessoas(column.value)} (${formatShare(column.value, total)})`}
       className="w-[104px] rounded-t-[2px] max-[700px]:w-[92px]"
       style={{
         height: `calc(var(--sh) * ${column.ratio})`,
@@ -42,7 +55,7 @@ const SexColumnView = ({
       }}
     />
     <span className="mt-0.5 text-[12px]">{column.label}</span>
-  </div>
+  </ProtoTooltipTarget>
 );
 
 export type ProtoSexoCardProps = {

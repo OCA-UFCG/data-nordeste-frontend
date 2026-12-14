@@ -10,5 +10,5 @@ export const QUILOMBOLA_MAP_CLASSES: readonly QgisClass[] = [
   { lower: 0, upper: 5, label: "0% a 5%", color: "#F6D4E3" },
   { lower: 5, upper: 20, label: "5,01% a 20%", color: "#E482A9" },
   { lower: 20, upper: 50, label: "20,01% a 50%", color: "#AA2C51" },
-  { lower: 50, upper: 100, label: "Mais de 50%", color: "#76253C" },
+  { lower: 50, upper: 100, label: "> 50%", color: "#76253C" },
 ];

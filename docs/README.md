@@ -613,7 +613,7 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   `aridez` defaults to `"base"`), always on, with the PNG of the year filter's
   30-year window, named by its last year (1991 shows 1990, 2001 shows 2000,
   2025 shows 2024: `aridezRasterYear`); no checkbox or selector. Without that
-  PNG in `manifest.aridez.years` the map has no raster and the browser console
+  PNG in `manifest.aridez.years` the map displays an unavailable-year notice and the browser console
   logs `aridez_raster_missing`: falling back to the latest PNG would show
   another window beside the year's numbers (2025 showed the 2020 raster when an
   environment lacked the 2024 PNG). It shows
@@ -1178,7 +1178,11 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     tooltip shows (it hides only shares that round to 0.00%). All of these come from pure
     functions in `features/panels/aridez/aridezMap.ts` (`aridezMapValues`,
     `aridezClassMembers`, `aridezClassCounts`, `aridezTooltipDetails`),
-    memoized on `data.mapa`.
+    memoized on `data.mapa`. The active legend color also masks the PNG
+    by exact palette RGB so mixed municipalities show only matching pixels.
+    The charts include unclassified area (`dn_uni IS NULL`) in their denominator.
+    ASD keeps the classified denominator. The requested editorial credit uses
+    Xavier et al. (2019) even though the SEDES layer uses BR-DWGD (2022).
   - `AridezPanelData.mapa` replaces the old `estados`: every municipality of
     the Área and Ano, ignoring Estado and Município (same query as
     `porMunicipio`, reused when no state or municipality is chosen). Reading
@@ -1204,7 +1208,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     the sea with the nearest class colour.
 - Texts from the content team review (PR #430):
   - The ⓘ of the map, class and municipalities cards (`AridezIndexInfo`) is
-    the card's own reading (`ARIDEZ_CARD_INFO`) followed by the index
+    the shared formatted index
     definition, word for word (`ARIDEZ_INDEX_DEFINITION`: IA, the UNCCD
     classes as a list, ASD, ETP and the "Obs."). The approved wording is kept
     as delivered, including "à regiões" and "sem dados" (the map says "sem
@@ -1298,8 +1302,8 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   "Sem dado"). The big numbers no longer show the source ("Censo"); both
   panels have the "Fonte dos dados" line again, from the "Fontes dos painéis"
   tab (reverses the 30/11/2026 request). "Taxa de alfabetização por estado"
-  ignores the Estado and Município filters (only Área and Ano), bolds the
-  chosen state and also feeds the map's state tooltip. Columns, state bars and
+  stays on Nordeste 2022 for quilombolas. The state tooltip follows the
+  selected area. The indigenous chart still follows area and year. Columns, state bars and
   age rows show a tooltip with absolute counts (`alfabetizacaoTips.ts`).
   "Saiba mais" is always open in both panels. The indigenous tab of the same
   document got its own PR: "> 90%" (exact there, since 90,00% stays in the
@@ -1444,10 +1448,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Caetité-BA) have quilombola population but zero "em" and "fora do
   território" in the source. As in the prototype, the donut uses em + fora
   (89.395 + 805.709), not the total. Fix belongs to the data team.
-- Cards: big number, top 14 municipalities by people, map of the share of the
+- Cards: big number, all municipalities by people (including zero, ignoring the municipality filter), map of the share of the
   population (`QUILOMBOLA_MAP_CLASSES`: exact 0% is "Sem registro", then
   0–5, 5–20, 20–50, >50%), sex, age pyramid (10-year groups, the same
-  `FAIXAS_DECENAIS` as Perfil), top 30 by share (scrolls), territory donut.
+  `FAIXAS_DECENAIS` as Perfil), share ranking (both rankings scroll), territory donut.
   Shares do not add up, so the map gets `stateValues` (sum of quilombola /
   sum of population per UF).
 - New shared pieces in `ProtoPanel/`: `ProtoPyramidCard` and `ProtoSexoCard`
