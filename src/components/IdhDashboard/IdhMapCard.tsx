@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  IDH_CARD_INFO,
-  IDH_MAP_LABEL,
-} from "@/components/IdhDashboard/idhCardTexts";
+import { IDH_MAP_LABEL } from "@/components/IdhDashboard/idhCardTexts";
+import { IDH_MAP_INFO } from "@/components/IdhDashboard/idhIndicatorInfo";
 import { IDH_CARD_SOURCE } from "@/components/IdhDashboard/idhTheme";
 import { PanelMap, type PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { PanelMapCardActions } from "@/components/PanelMap/PanelMapCardActions";
@@ -29,7 +27,7 @@ import { formatIdhCard } from "@/features/panels/idh/idhFormat";
 import type { IdhFilters } from "@/features/panels/idh/idhPanel";
 import { withYear } from "@/features/panels/territorialFilters";
 
-const TITLE = "IDH por estado";
+const TITLE = "IDH";
 
 // O cartaz de download: "Mapa do IDH - {lugar}".
 const POSTER_TEXTS = {
@@ -64,7 +62,7 @@ const useIdhMapProps = (
 });
 
 /**
- * Card "IDH por estado": cada estado na cor da faixa do seu IDH.
+ * Card "IDH": cada estado na cor da faixa do seu IDH.
  * Aproximar ou clicar no mapa troca o Estado no filtro do painel, pelo mesmo
  * caminho da barra de filtros. O diálogo da tela cheia fica no `overlay`: no
  * corpo, o esqueleto do carregando o desmontaria a cada filtro aplicado.
@@ -102,7 +100,7 @@ export const IdhMapCard = ({
       actions={
         <PanelMapCardActions
           title={TITLE}
-          info={IDH_CARD_INFO.map}
+          info={IDH_MAP_INFO}
           imageSource={card.imageSource}
           engine={card.engine}
           poster={panelMapPosterInput(mapProps, card.geodata, POSTER_TEXTS)}
