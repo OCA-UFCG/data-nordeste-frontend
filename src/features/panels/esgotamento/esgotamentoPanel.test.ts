@@ -79,7 +79,7 @@ class EsgotamentoDatabaseFake {
   }
 
   private municipioRowsFor(sql: string): object[] {
-    if (sql.includes("LIMIT")) {
+    if (sql.includes("AS sem, total")) {
       return [{ municipio_uf: "Buriti (MA)", sem: "3211", total: "8083" }];
     }
     if (sql.includes("ORDER BY municipio_uf")) {
@@ -150,9 +150,9 @@ describe("loadEsgotamentoPanel", () => {
   it("ranks the municipalities without bathroom within the chosen states", async () => {
     const db = new EsgotamentoDatabaseFake();
     const { ranking } = await loadEsgotamentoPanel(db.query, FORTALEZA_2022);
-    const call = db.callFor("LIMIT");
+    const call = db.callFor("AS sem, total");
 
-    expect(call.sql).toContain("LIMIT 13");
+    expect(call.sql).not.toContain("LIMIT");
     expect(call.params).toContain("CE");
     expect(call.params).not.toContain("2304400");
     expect(ranking[0].nome).toBe("Buriti (MA)");

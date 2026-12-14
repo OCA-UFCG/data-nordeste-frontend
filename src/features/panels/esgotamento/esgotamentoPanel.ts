@@ -94,7 +94,6 @@ export type EsgotamentoPanelData = TerritorialSelection & {
 };
 
 // Os 13 municípios do Figma ("Percentual de domicílios sem banheiro…").
-export const ESGOTAMENTO_RANKING_SIZE = 13;
 
 /**
  * Percentual de `part` em `total`, de 0 a 100. A regra do painel: soma da
@@ -230,8 +229,7 @@ const loadRanking = async (query: SqlQuery, filters: TerritorialFilters) => {
     `SELECT municipio_uf, nao_tinham_banheiro_e_ou_sanitario AS sem, total
      FROM ${ESGOTAMENTO_VIEW} WHERE ${where.sql} AND total > 0
      ORDER BY nao_tinham_banheiro_e_ou_sanitario::numeric / total DESC,
-       municipio_uf
-     LIMIT ${ESGOTAMENTO_RANKING_SIZE}`,
+       municipio_uf`,
     where.params,
   );
 

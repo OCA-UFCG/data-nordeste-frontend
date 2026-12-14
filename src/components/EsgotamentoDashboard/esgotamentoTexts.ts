@@ -30,20 +30,21 @@ export const ESGOTAMENTO_CARD_INFO = {
     "Percentual de domicílios que não possuem banheiro nem sanitário.",
   serie:
     "Percentual de domicílios conectados à rede geral de esgoto ou à rede pluvial nos Censos Demográficos de 2000, 2010 e 2022.",
-  map: "Cada município é representado pela cor correspondente à sua faixa de percentual de domicílios com esgotamento sanitário ligado à rede geral ou pluvial.",
+  map: "Distribuição espacial do percentual de domicílios com esgotamento sanitário por rede geral ou pluvial.",
   ranking:
-    "Percentual de domicílios sem banheiro e/ou sanitário em cada município, em relação ao total de domicílios particulares permanentes ocupados do município.",
+    "Ranking dos municípios de acordo com o percentual de domicílios sem banheiro e/ou sanitário, em relação ao total de domicílios particulares permanentes ocupados do município. Os municípios são ordenados do maior para o menor percentual, permitindo identificar os territórios com maiores carências de infraestrutura sanitária.",
 } as const;
 
-// O ⓘ da rosca tem dois parágrafos; o card monta um <p> para cada.
+// A observação fica ao final do balão, com o rótulo em destaque.
 export const ESGOTAMENTO_TIPOS_INFO_PARAGRAPHS = [
   "Distribuição dos domicílios por tipo de esgotamento sanitário.",
-  "As classificações foram adaptadas entre os censos, para garantir padronização e comparabilidade, e por isso pode haver diferenças de nomenclatura e agrupamento dos dados. Municípios criados depois do ano 2000 só possuem dados a partir dos censos realizados após sua criação oficial.",
+  "As classificações foram adaptadas entre os censos, para garantir padronização e comparabilidade, e por isso pode haver diferenças de nomenclatura e agrupamento dos dados.",
 ] as const;
 
 // Rótulos do número no balão dos gráficos e do mapa.
 export const ESGOTAMENTO_VALUE_LABEL = "Domicílios";
-export const ESGOTAMENTO_REDE_LABEL = "Domicílios na rede geral ou pluvial";
+export const ESGOTAMENTO_REDE_LABEL =
+  "Domicílios com esgotamento por rede geral ou pluvial";
 export const ESGOTAMENTO_SEM_BANHEIRO_LABEL =
   "Domicílios sem banheiro e/ou sanitário";
 
@@ -53,13 +54,15 @@ export const ESGOTAMENTO_SEM_BANHEIRO_LABEL =
 export const ESGOTAMENTO_NOTA_2000 =
   "Em 2000, fossa rudimentar, vala e rio, lago ou mar estão somados em Outra forma.";
 
-export const ESGOTAMENTO_SAIBA_MAIS_TITLE =
-  "Saiba mais sobre o esgotamento sanitário";
+export const ESGOTAMENTO_SAIBA_MAIS_TITLE = "Saiba mais";
 
 export const ESGOTAMENTO_SAIBA_MAIS_SUMMARY =
-  "O esgotamento sanitário é a forma como o domicílio afasta e destina os dejetos: rede geral ou pluvial, fossa, vala, corpos de água ou outra forma.";
+  "O esgotamento sanitário corresponde ao conjunto de obras e instalações destinadas à coleta, ao transporte e à disposição final das águas residuárias, de forma adequada do ponto de vista sanitário. Esse serviço é um dos componentes fundamentais do saneamento básico, contribuindo para a saúde pública, a preservação ambiental e a qualidade de vida da população.";
 
 export const ESGOTAMENTO_SAIBA_MAIS_PARAGRAPHS = [
-  "Os dados vêm dos Censos Demográficos do IBGE de 2000, 2010 e 2022 e consideram os domicílios particulares permanentes de cada município.",
-  "Saber quantos domicílios estão ligados à rede geral e onde ainda faltam banheiro e sanitário ajuda a planejar investimentos em saneamento básico e a priorizar os municípios com maior carência.",
+  "As formas de esgotamento variam desde sistemas coletivos, como a rede geral de esgoto ou pluvial, até soluções individuais, como as fossas sépticas ou fossas-filtro. Enquanto algumas alternativas permitem o tratamento adequado dos resíduos, outras, como o lançamento em valas, corpos d’água (rios, lagos, córregos ou mar), fossas rudimentares ou buraco e outras formas (resíduos descartados em sacos, potes, etc.), podem representar riscos à saúde e ao meio ambiente.",
+  "Conhecer os dados relacionados ao tema permite entender as condições de infraestrutura dos territórios e os desafios relacionados à ampliação do acesso a serviços adequados de saneamento. Além disso, essas informações também possibilitam identificar as diferentes formas de atendimento sanitário, analisar desigualdades estruturais entre municípios e territórios e reconhecer situações de maior vulnerabilidade social e sanitária.",
 ] as const;
+
+export const ESGOTAMENTO_TIPOS_INFO_NOTE =
+  "Municípios criados depois do ano 2000 só possuem dados a partir dos censos realizados após sua criação oficial.";

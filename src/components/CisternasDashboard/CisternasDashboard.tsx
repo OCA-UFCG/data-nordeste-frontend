@@ -1,11 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import {
   CisternasEmptyLayout,
   CisternasGrids,
 } from "@/components/CisternasDashboard/CisternasLayout";
-import { CISTERNAS_CARD_SOURCE } from "@/components/CisternasDashboard/cisternasTexts";
+import {
+  CISTERNAS_CARD_SOURCE,
+  CISTERNAS_DATA_SOURCE,
+} from "@/components/CisternasDashboard/cisternasTexts";
 import {
   CISTERNAS_ICON,
   CISTERNAS_MACROTHEME,
@@ -15,7 +18,6 @@ import {
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
 import type { PosterPanelInfo } from "@/components/ProtoPanel/posterBase";
 import {
-  BUTTON,
   PROTO_TEXT,
   protoToneStyle,
   WRAP,
@@ -41,7 +43,6 @@ import {
   describeTerritorialPlace,
   isDefaultTerritorialFilters,
 } from "@/features/panels/territorialPlace";
-import { cn } from "@/lib/utils";
 
 const YEARS = listYears(CISTERNAS_YEAR_RANGE);
 
@@ -147,14 +148,10 @@ export const CisternasDashboard = ({
             <CisternasGrids {...layout} />
           )}
         </ProtoCardMenuContext.Provider>
-        {/* Sem a linha "Fonte dos dados" acima do botão (decisão da equipe,
-        30/11/2026): a fonte vai na imagem baixada. */}
-        <Link
-          href={catalogHref ?? "/catalog"}
-          className={cn(BUTTON, "mt-4 flex w-full")}
-        >
-          Acessar o catálogo de dados
-        </Link>
+        <ProtoPanelFooter
+          source={CISTERNAS_DATA_SOURCE}
+          catalogHref={catalogHref}
+        />
       </div>
     </ProtoToneContext.Provider>
   );

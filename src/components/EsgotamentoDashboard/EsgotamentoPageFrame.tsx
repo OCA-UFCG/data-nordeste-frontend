@@ -42,6 +42,7 @@ export const EsgotamentoPageFrame = ({
     <ProtoSaibaMais
       tone="infra"
       title={ESGOTAMENTO_SAIBA_MAIS_TITLE}
+      alwaysOpen
       summary={ESGOTAMENTO_SAIBA_MAIS_SUMMARY}
       paragraphs={[...ESGOTAMENTO_SAIBA_MAIS_PARAGRAPHS]}
       themeHref={getMacroThemeHref(macroTheme)}

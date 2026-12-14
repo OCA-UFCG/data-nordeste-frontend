@@ -96,6 +96,7 @@ export default async function LixoDemoPage({
       <ProtoSaibaMais
         tone="infra"
         title={LIXO_SAIBA_MAIS_TITLE}
+        alwaysOpen
         summary={LIXO_SAIBA_MAIS_SUMMARY}
         paragraphs={[...LIXO_SAIBA_MAIS_PARAGRAPHS]}
         themeHref={getMacroThemeHref(macroTheme)}

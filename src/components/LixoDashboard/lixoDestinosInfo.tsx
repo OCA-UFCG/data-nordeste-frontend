@@ -32,15 +32,20 @@ const LIXO_DESTINO_DEFINITIONS = [
   },
 ] as const;
 
-// INTENTIONAL: o documento traz "classificados como:" em minúscula, solto do
-// parágrafo de cima; só a inicial foi corrigida.
 export const LIXO_DESTINOS_INFO = (
   <>
     <p>
-      Mostra como os domicílios se distribuem conforme o destino dado ao lixo
-      gerado nas atividades domésticas.
+      Número de domicílios particulares permanentes ocupados de acordo com o
+      destino dado ao lixo gerado nas atividades domésticas, considerando o ano
+      censitário e o recorte geográfico selecionados. Os percentuais são
+      calculados em relação ao total de domicílios, permitindo identificar as
+      formas predominantes de destinação dos resíduos domiciliares.
     </p>
-    <p>Classificados como:</p>
+    <p>
+      As categorias seguem a classificação do Instituto Brasileiro de Geografia
+      e Estatística (IBGE), contemplando diferentes formas de coleta e
+      destinação do lixo.
+    </p>
     <ul className={LIST_CLASS}>
       {LIXO_DESTINO_DEFINITIONS.map(({ term, rest }) => (
         <li key={term}>

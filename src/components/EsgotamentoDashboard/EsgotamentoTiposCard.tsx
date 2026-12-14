@@ -4,6 +4,7 @@ import type { EsgotamentoCardProps } from "@/components/EsgotamentoDashboard/esg
 import {
   ESGOTAMENTO_CARD_TITLES,
   ESGOTAMENTO_NOTA_2000,
+  ESGOTAMENTO_TIPOS_INFO_NOTE,
   ESGOTAMENTO_TIPOS_INFO_PARAGRAPHS,
   ESGOTAMENTO_VALUE_LABEL,
 } from "@/components/EsgotamentoDashboard/esgotamentoTexts";
@@ -100,7 +101,17 @@ export const EsgotamentoTiposCard = ({
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={TIPOS_INFO} />
+          <ProtoCardInfo
+            title={TITLE}
+            text={
+              <>
+                {TIPOS_INFO}
+                <p>
+                  <strong>Obs.:</strong> {ESGOTAMENTO_TIPOS_INFO_NOTE}
+                </p>
+              </>
+            }
+          />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

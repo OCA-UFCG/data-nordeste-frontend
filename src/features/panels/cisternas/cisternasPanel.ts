@@ -15,11 +15,11 @@ import {
 } from "@/features/panels/territorialSql";
 
 // Os anos da view de cisternas (conferido no banco, gamma, 01/12/2026): 2010 e
-// 2020 a 2026. Ordem do mais recente ao mais antigo, como nas outras listas.
+// 2020 a 2026. A revisão do painel limita a exibição a 2025.
 export const CISTERNAS_YEAR_RANGE: YearRange = {
   first: 2010,
-  last: 2026,
-  available: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2010],
+  last: 2025,
+  available: [2025, 2024, 2023, 2022, 2021, 2020, 2010],
 };
 
 // Quantos municípios entram no ranking "Mais cisternas".
@@ -240,7 +240,7 @@ const loadMesReferencia = async (
  * Município, o total e os usos do recorte, a série até o ano, o mapa da área,
  * os municípios com mais cisternas e o último mês carregado no ano.
  *
- * @example await loadCisternasPanel(queryDataDb, { ano: 2026, area: "nordeste" })
+ * @example await loadCisternasPanel(queryDataDb, { ano: 2025, area: "nordeste" })
  */
 export const loadCisternasPanel = async (
   query: SqlQuery,
