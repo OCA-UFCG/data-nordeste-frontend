@@ -57,13 +57,23 @@ describe("cards das Unidades de Conservação", () => {
     expect(acumuladoSubtitle({ ...PANEL, acumulado: [] }, "Nordeste")).toBe(
       "Nordeste · em hectares",
     );
+    expect(
+      acumuladoSubtitle(
+        { ...PANEL, acumulado: [{ ano: 2004, areaHa: 419.52 }] },
+        "Campina Grande (PB)",
+      ),
+    ).toBe("Campina Grande (PB) · em hectares, 2004");
   });
 
   it("marca as décadas dentro do período", () => {
     expect(decadeTicks(1946, 2025)).toEqual([
       1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020,
     ]);
-    expect(decadeTicks(2021, 2025)).toEqual([]);
+  });
+
+  it("sem década no período, marca o primeiro e o último ano", () => {
+    expect(decadeTicks(2021, 2025)).toEqual([2021, 2025]);
+    expect(decadeTicks(2004, 2004)).toEqual([2004]);
   });
 
   it("marca de 20 em 20 anos no celular", () => {
