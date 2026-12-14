@@ -10,9 +10,12 @@ import type { ProtoSaibaMaisParagraph } from "@/components/ProtoPanel/ProtoSaiba
 import { NIVEL_ETAPA_ADULTOS } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
 import type { NivelKey } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
 
-// Fallback da capa quando o Contentful não tem a entrada.
+// Fallback da capa: cópia do `abovePanelDescription` da entrada
+// `niveldeinstrucao` do Contentful (feedback do nível de instrução, 12/2026,
+// Ajustes gerais 1). INTENTIONAL: "quatro áreas"; o Contentful ainda diz
+// "quatros" até a equipe de conteúdo corrigir.
 export const NIVEL_INSTRUCAO_LEAD =
-  "Veja até onde os adultos do Nordeste estudaram e como isso varia por sexo, município, idade e cor ou raça.";
+  "No painel são apresentados dados sobre os níveis de escolaridade dos adultos (25 anos ou mais) residentes nas quatro áreas abrangidas pelo Data Nordeste. Ao navegar pelas abas, é possível encontrar informações sobre o número de pessoas: sem instrução ou com fundamental incompleto, ensino fundamental, ensino médio e ensino superior. Tais conteúdos podem servir para identificar territórios ou grupos populacionais com menor escolaridade, subsidiar o planejamento de políticas públicas mais eficientes e orientar investimentos em educação, alfabetização e qualificação profissional.";
 
 // Fonte escrita nas imagens baixadas: o cartaz do menu ⋯ dos cards
 // (NivelInstrucaoShell) e o do mapa (NivelMapCard).
