@@ -161,10 +161,22 @@ export const FNE_CARD_INFO: Record<FneVisao, Record<FneTextCard, ReactNode>> = {
     estados:
       "Valor total das operações de financiamento contratadas com recursos do Fundo Constitucional de Financiamento do Nordeste (FNE) por estado, expresso em reais (R$), considerando o ano e o recorte geográfico selecionados.",
 
-    // WARNING: o item 13 da revisão traz texto do Semiárido sob o título "por
-    // estado"; esperando a editoria (14/12/2026).
-    semiarido:
-      "Valor total, em reais, das operações de crédito do FNE contratadas em municípios situados dentro e fora do Semiárido, no território e no ano selecionados.",
+    // Revisão, item 13.
+    semiarido: (
+      <>
+        <p>
+          Valor total das operações de financiamento contratadas com recursos do
+          Fundo Constitucional de Financiamento do Nordeste (FNE), expresso em
+          reais (R$), considerando o ano e o recorte geográfico selecionados.
+        </p>
+        <p>
+          Os valores contratados são agrupados de acordo com a localização dos
+          municípios em relação à delimitação oficial do Semiárido brasileiro,
+          permitindo comparar o montante de recursos financeiros contratados
+          dentro e fora dessa região.
+        </p>
+      </>
+    ),
 
     // Revisão, item 14.
     portesPopulacionais: (
@@ -223,9 +235,23 @@ export const FNE_CARD_INFO: Record<FneVisao, Record<FneTextCard, ReactNode>> = {
       </>
     ),
 
-    // WARNING: o item 17 da revisão traz texto de RIDE sob o título "tipologia
-    // PNDR"; esperando a editoria (14/12/2026).
-    rides:
-      "Valor total, em reais, das operações de crédito do FNE nos municípios que integram cada Região Integrada de Desenvolvimento (RIDE) e nos municípios fora dessas regiões. Uma RIDE reúne municípios de diferentes estados para articular ações de desenvolvimento regional.",
+    // Revisão, item 17.
+    rides: (
+      <>
+        <p>
+          Valor total das operações de financiamento contratadas com recursos do
+          Fundo Constitucional de Financiamento do Nordeste (FNE), expresso em
+          reais (R$), de acordo com a inserção dos municípios nas Regiões
+          Integradas de Desenvolvimento (RIDEs), considerando o ano e o recorte
+          geográfico selecionados.
+        </p>
+        <p>
+          As RIDEs são recortes territoriais que abrangem municípios de
+          diferentes unidades da Federação, instituídos com o objetivo de
+          articular ações administrativas e políticas públicas voltadas ao
+          desenvolvimento regional.
+        </p>
+      </>
+    ),
   },
 };
