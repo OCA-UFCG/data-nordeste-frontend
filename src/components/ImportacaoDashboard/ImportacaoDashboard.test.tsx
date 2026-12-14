@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { importacaoBigNumbers } from "@/components/ImportacaoDashboard/ImportacaoBigNumbers";
 import { ImportacaoDashboard } from "@/components/ImportacaoDashboard/ImportacaoDashboard";
 import { IMPORTACAO_CARD_TITLES } from "@/components/ImportacaoDashboard/importacaoTexts";
+import { IMPORTACAO_MUNICIPIO_COLORS } from "@/components/ImportacaoDashboard/importacaoTheme";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import {
   stubChartWidth,
@@ -10,6 +11,7 @@ import {
 } from "@/components/ProtoPanel/protoBrowserFakes";
 import {
   emptyImportacaoPanel,
+  IMPORTACAO_LIMITES,
   type ImportacaoPanelData,
 } from "@/features/panels/importacao/importacaoPanel";
 
@@ -187,5 +189,17 @@ describe("ImportacaoDashboard", () => {
 
     expect(screen.getByText(/não há importação registrada/)).toBeTruthy();
     expect(screen.getByText("Ver Nordeste · agosto de 2026")).toBeTruthy();
+  });
+});
+
+describe("IMPORTACAO_MUNICIPIO_COLORS", () => {
+  it("tem uma cor diferente para cada um dos maiores municípios", () => {
+    const cores = IMPORTACAO_MUNICIPIO_COLORS.slice(
+      0,
+      IMPORTACAO_LIMITES.municipios,
+    );
+
+    expect(cores).toHaveLength(IMPORTACAO_LIMITES.municipios);
+    expect(new Set(cores).size).toBe(cores.length);
   });
 });

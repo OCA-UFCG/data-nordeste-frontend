@@ -42,11 +42,13 @@ import {
 } from "@/features/panels/territorialSql";
 
 // Quantas linhas cada ranking da aba "Por produto" mostra: as do protótipo
-// (13 valores médios, 6 municípios, 7 produtos). Países e seções da Geral
-// vêm todos, em listas com rolagem ("Role a lista", texto do "i").
+// (13 valores médios, 7 produtos). Países e seções da Geral vêm todos, em
+// listas com rolagem ("Role a lista", texto do "i"). Os municípios eram 6 e
+// deixavam uma lacuna no card ao lado do valor médio (item 11 da seção 19 do
+// Doc de revisão dos painéis): são 13, as mesmas linhas do vizinho.
 export const IMPORTACAO_LIMITES = {
   valorMedio: 13,
-  municipios: 6,
+  municipios: 13,
   produtos: 7,
 } as const;
 
