@@ -56,7 +56,7 @@ export const importacaoBigNumbers = (
       info: fob[1],
     },
     {
-      icon: EXPORTACAO_ICON,
+      icon: "weight",
       label: kg[0],
       value: vazio ? null : formatQuilos(totais.kg),
       caption,

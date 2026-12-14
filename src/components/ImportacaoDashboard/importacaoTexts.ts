@@ -31,13 +31,13 @@ export const IMPORTACAO_VALUE_LABELS = {
 export const IMPORTACAO_CARD_TITLES = {
   fobGeral:
     "Valor líquido FOB (US$), considerando o domicílio fiscal da empresa",
-  kgGeral: "Quilograma líquido importado (Kg)",
+  kgGeral: "Peso líquido das importações (kg)",
   serieAnual: "Dinâmica temporal do valor líquido FOB importado (US$)",
   mapa: "Destinos das importações no Brasil por valor líquido FOB (US$)",
   paises: "Países de origem das importações por valor líquido FOB (US$)",
   secoes: "Valor líquido FOB importado por seção de produto (US$)",
   fob: "Valor líquido FOB (US$)",
-  kg: "Quilograma do produto (Kg)",
+  kg: "Peso do produto (kg)",
   serieValorMedio: "Dinâmica mensal do valor médio importado (US$/kg)",
   valorMedio: "Valor médio das importações por produto (US$/kg)",
   municipios: "Maiores municípios importadores por valor líquido FOB (US$)",

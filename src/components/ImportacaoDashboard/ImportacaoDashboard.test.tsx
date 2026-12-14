@@ -85,6 +85,7 @@ describe("importacaoBigNumbers", () => {
     expect(fob.label).toBe(IMPORTACAO_CARD_TITLES.fobGeral);
     expect(kg.label).toBe(IMPORTACAO_CARD_TITLES.kgGeral);
     expect(kg.value).toBe("3,35 Bi");
+    expect(kg.icon).toBe("weight");
   });
 
   it("o ⓘ do valor FOB tem os dois parágrafos do Doc, com Free on Board em itálico", () => {
