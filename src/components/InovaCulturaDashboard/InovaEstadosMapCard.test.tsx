@@ -71,6 +71,7 @@ describe("InovaEstadosMapCard", () => {
       indicator: "valores",
       featureLevel: "estado",
       stateLabels: true,
+      lightStateLabelsOnDark: true,
       area: "sudene",
       deepest: "estado",
     });
@@ -110,6 +111,14 @@ describe("InovaEstadosMapCard", () => {
     expect(lastProps().bubbles).toBe(bubbles);
     expect(lastProps().stateLabels).toBe(false);
     expect(lastProps().legend).toEqual(<p>Legenda</p>);
+  });
+
+  it("repassa o tooltip do painel ao mapa", () => {
+    const renderTooltip = () => null;
+
+    renderCard(vi.fn(), { renderTooltip });
+
+    expect(lastProps().renderTooltip).toBe(renderTooltip);
   });
 
   it("mostra o título e o subtítulo do card", () => {

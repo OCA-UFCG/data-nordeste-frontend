@@ -2,7 +2,7 @@
  * Leitor de arquivos GeoJSON falso: serve o conteúdo por caminho absoluto e
  * anota cada leitura, para os testes provarem o que foi lido (e o cache).
  *
- * @example const fake = new GeodataReaderFake(new Map([[path, json]])); await loadInovaUfMap(root, fake.read); fake.reads // [path]
+ * @example const fake = new GeodataReaderFake(new Map([[path, json]])); await readGeodataJson(root, ["vector", "estados.geojson"], fake.read); fake.reads // [path]
  */
 export class GeodataReaderFake {
   readonly reads: string[] = [];

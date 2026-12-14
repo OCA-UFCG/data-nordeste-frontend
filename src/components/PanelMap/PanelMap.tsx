@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { BasemapSwitch } from "@/components/PanelMap/BasemapSwitch";
 import { PanelMapLegend } from "@/components/PanelMap/PanelMapLegend";
@@ -8,6 +8,9 @@ import { PanelMapNoDataBadge } from "@/components/PanelMap/PanelMapNoData";
 import { useAreaStates } from "@/components/PanelMap/useAreaStates";
 import {
   PanelMapTooltip,
+  type PanelMapTooltipState,
+  type PanelMapTooltipTarget,
+  tooltipTarget,
   usePanelMapTooltip,
 } from "@/components/PanelMap/PanelMapTooltip";
 import {
@@ -35,6 +38,7 @@ import {
   recorteForLevel,
 } from "@/features/panelMap/featureLevel";
 import { featureFileFor } from "@/features/panelMap/geodataFiles";
+import { classForValue } from "@/features/panelMap/qgisPaint";
 import type {
   PanelIndicator,
   QgisClass,
@@ -134,6 +138,10 @@ export type PanelMapProps = {
   // Siglas dos estados sobre o mapa. Padrão: só no chapado.
   stateLabels?: boolean;
 
+  // Sigla clara (branca, contorno escuro) sobre estado de cor escura, pela
+  // classe do `values` da sigla. Padrão: todas escuras, como sempre.
+  lightStateLabelsOnDark?: boolean;
+
   // Círculos por `code` da feição (sigla ou IBGE): tamanho pelo `value`, o
   // `label` dentro. Sem eles, nenhum círculo.
   bubbles?: PanelMapBubbles;
@@ -141,6 +149,10 @@ export type PanelMapProps = {
   // Legenda do painel no lugar das pílulas de classe (ex.: a do tamanho dos
   // círculos). Padrão: as pílulas das classes do indicador.
   legend?: ReactNode;
+
+  // Tooltip desenhado pelo painel para a feição sob o ponteiro; `null` volta
+  // ao tooltip padrão. Sem a prop, sempre o padrão.
+  renderTooltip?: (target: PanelMapTooltipTarget) => ReactNode | null;
 
   // Classes do quadro do mapa (a legenda fica abaixo dele): é dele a altura,
   // então defina uma, ex.: `h-[480px]`. Sem ela, `min-h-80`.
@@ -222,6 +234,23 @@ function usePanelMapRecorte(
   return { onRasterColor: setColor, missingRaster };
 }
 
+// Cor de cada estado pela classe do seu número, só quando o painel pede a
+// sigla clara. PERF: memorizada, porque as siglas são refeitas quando muda.
+function useStateFillColor({
+  lightStateLabelsOnDark,
+  values,
+  classes,
+}: PanelMapProps) {
+  return useMemo(
+    () =>
+      lightStateLabelsOnDark && values && classes
+        ? (uf: string) =>
+            classForValue([...classes], values.get(uf) ?? null)?.color ?? null
+        : undefined,
+    [lightStateLabelsOnDark, values, classes],
+  );
+}
+
 // Motor, controles, camadas e tooltip, já com os geodados em mãos.
 function usePanelMapStage(
   props: PanelMapProps,
@@ -241,7 +270,12 @@ function usePanelMapStage(
     createEngine: props.createEngine,
     onEngine: props.onEngine,
   });
-  usePanelMapStateLabels(engine, props.stateLabels ?? flat, props.area);
+  usePanelMapStateLabels(
+    engine,
+    props.stateLabels ?? flat,
+    props.area,
+    useStateFillColor(props),
+  );
   const controls = usePanelMapControls(
     engine,
     props.onBasemapChange,
@@ -268,6 +302,20 @@ function useReportGeodata(
     return () => onGeodata?.(null);
   }, [geodata, onGeodata]);
 }
+
+// O tooltip do painel quando ele desenha um para a feição; senão, o padrão.
+const PanelMapStageTooltip = ({
+  tooltip,
+  renderTooltip,
+}: {
+  tooltip: PanelMapTooltipState | null;
+  renderTooltip: PanelMapProps["renderTooltip"];
+}) => {
+  const target = renderTooltip ? tooltipTarget(tooltip) : null;
+  const custom = target ? renderTooltip?.(target) : null;
+
+  return custom ?? <PanelMapTooltip tooltip={tooltip} />;
+};
 
 // A área dos estados pintados quando o painel pede feições de estado.
 const stateAreaOf = (props: PanelMapProps) =>
@@ -331,7 +379,10 @@ const PanelMapStage = ({
           </p>
         )}
         <PanelMapNoDataBadge />
-        <PanelMapTooltip tooltip={tooltip} />
+        <PanelMapStageTooltip
+          tooltip={tooltip}
+          renderTooltip={props.renderTooltip}
+        />
       </div>
       {props.legend ?? (
         <PanelMapLegend

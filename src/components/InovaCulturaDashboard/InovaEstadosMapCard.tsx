@@ -38,6 +38,9 @@ export type InovaEstadosMapCardProps = {
   bubbles?: PanelMapBubbles;
   legend?: ReactNode;
   posterLegend?: MapPosterLegendItem[];
+
+  // Selecionados: o card "Detalhes do projeto" no lugar da dica padrão.
+  renderTooltip?: PanelMapProps["renderTooltip"];
   recorte: MapRecorte;
   onRecorteChange: (recorte: MapRecorte) => void;
   state: ProtoCardState;
@@ -51,6 +54,9 @@ const inovaMapProps = (props: InovaEstadosMapCardProps): PanelMapProps => ({
   // WHY sem sigla com círculos: o número do círculo cairia sobre a sigla; o
   // print da revisão mostra o mapa de selecionados só com os círculos.
   stateLabels: !props.bubbles,
+
+  // A BA e a PE de inscritos são vinho escuro: a sigla escura sumiria nelas.
+  lightStateLabelsOnDark: true,
   area: "sudene",
   ano: INOVA_ANO,
   deepest: "estado",
@@ -60,6 +66,7 @@ const inovaMapProps = (props: InovaEstadosMapCardProps): PanelMapProps => ({
   classes: props.classes,
   bubbles: props.bubbles,
   legend: props.legend,
+  renderTooltip: props.renderTooltip,
   formatValue: formatNumber,
   valueLabel: props.valueLabel,
   label: `Mapa: ${props.titulo}`,

@@ -24,6 +24,11 @@ export type PanelMapHover = {
   props: MapFeatureProps;
   x: number;
   y: number;
+
+  // O ponteiro na janela (px): o tooltip do painel (`renderTooltip`) é
+  // `fixed` para não ser cortado pelo quadro do mapa.
+  clientX?: number;
+  clientY?: number;
 };
 
 type FeatureId = FeatureIdentifier["id"];
@@ -79,7 +84,20 @@ class FeatureHoverTracker {
     this.highlight(hovered.target);
     const { x, y } = event.point;
 
-    this.listener?.({ level: this.level, props: hovered.props, x, y });
+    // WHY o `?.`: o evento dos testes (e um disparado à mão) não traz o
+    // evento do DOM; sem ele, o tooltip do painel cai no padrão.
+    const pointer = event.originalEvent as MouseEvent | undefined;
+    const clientX = pointer?.clientX;
+    const clientY = pointer?.clientY;
+
+    this.listener?.({
+      level: this.level,
+      props: hovered.props,
+      x,
+      y,
+      clientX,
+      clientY,
+    });
   };
 
   readonly clear = () => {

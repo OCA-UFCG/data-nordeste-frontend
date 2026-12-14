@@ -16,6 +16,8 @@ import {
 import { InovaCulturaBigNumbers } from "@/components/InovaCulturaDashboard/InovaCulturaBigNumbers";
 import { InovaCulturaFilterBar } from "@/components/InovaCulturaDashboard/InovaCulturaFilterBar";
 import { InovaFunnelCard } from "@/components/InovaCulturaDashboard/InovaFunnelCard";
+import { InovaProjetosTooltip } from "@/components/InovaCulturaDashboard/InovaProjetosTooltip";
+import type { PanelMapTooltipTarget } from "@/components/PanelMap/PanelMapTooltip";
 import { InovaEstadosMapCard } from "@/components/InovaCulturaDashboard/InovaEstadosMapCard";
 import { MapLegend } from "@/components/Panel/charts/mapParts";
 import {
@@ -74,6 +76,26 @@ const legendaSelecionados = (medida: InovaMedidaBolha) => [
   },
 ];
 
+// Dica do mapa de selecionados: os "Detalhes do projeto" da UF sob o
+// ponteiro; UF sem projeto fica com a dica padrão do mapa.
+const projetosTooltip =
+  (dashboard: InovaCardsViewProps["dashboard"]) =>
+  (target: PanelMapTooltipTarget) => {
+    const projetos = dashboard.mapa.projetos.get(target.code) ?? [];
+    if (projetos.length === 0) return null;
+    const estado =
+      dashboard.ufOptions.find((opcao) => opcao.uf === target.code)?.nome ??
+      target.name;
+
+    return (
+      <InovaProjetosTooltip
+        at={target.at}
+        estado={estado}
+        projetos={projetos}
+      />
+    );
+  };
+
 // Os dois mapas lado a lado, iguais nas duas abas (revisão, item 1): inscritos
 // em faixas de cor por UF e selecionados em círculos.
 const InovaCulturaMaps = ({
@@ -116,6 +138,7 @@ const InovaCulturaMaps = ({
           />
         }
         posterLegend={legendaSelecionados(selecionados.medida)}
+        renderTooltip={projetosTooltip(dashboard)}
         {...mapaRecorte}
         state={state}
         onRetry={onRetry}

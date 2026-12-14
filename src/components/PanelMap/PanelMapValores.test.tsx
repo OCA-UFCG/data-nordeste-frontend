@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import type { FeatureCollection } from "geojson";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -9,6 +9,7 @@ import {
 } from "@/components/PanelMap/panelMapFixtures";
 import { renderPanelMap } from "@/components/PanelMap/renderPanelMap";
 import type { QgisClass } from "@/features/panelMap/geodataTypes";
+import type { StateLabel } from "@/features/panelMap/stateLabels";
 import { classColorExpression } from "@/features/panelMap/qgisPaint";
 
 afterEach(() => {
@@ -173,5 +174,79 @@ describe("PanelMap com círculos (bubbles) e legenda própria", () => {
       screen.getByText("Quanto maior o círculo, mais projetos selecionados"),
     ).toBeInTheDocument();
     expect(screen.queryByText(CLASSES[0].label)).not.toBeInTheDocument();
+  });
+});
+
+describe("PanelMap com sigla clara (lightStateLabelsOnDark)", () => {
+  // CLASSES: PE com 52 cai em "Acima da média" (#943D0C, escuro).
+  const siglaDe = (labels: readonly StateLabel[] | undefined, uf: string) =>
+    labels?.find((label) => label.uf === uf);
+
+  it("clareia a sigla do estado escuro", async () => {
+    const { engine } = await renderValoresPorEstado({
+      stateLabels: true,
+      lightStateLabelsOnDark: true,
+    });
+
+    await waitFor(() => expect(engine.setStateLabels).toHaveBeenCalled());
+    const [labels] = engine.setStateLabels.mock.lastCall ?? [];
+
+    expect(siglaDe(labels, "PE")?.light).toBe(true);
+    expect(siglaDe(labels, "PB")?.light).toBeUndefined();
+  });
+
+  it("sem a prop, todas as siglas ficam como sempre", async () => {
+    const { engine } = await renderValoresPorEstado({ stateLabels: true });
+
+    await waitFor(() => expect(engine.setStateLabels).toHaveBeenCalled());
+    const [labels] = engine.setStateLabels.mock.lastCall ?? [];
+
+    expect(labels?.some((label) => label.light)).toBe(false);
+  });
+});
+
+describe("PanelMap com tooltip do painel (renderTooltip)", () => {
+  const PE_FEATURE = { code: "PE", name: "Pernambuco", uf: "PE", sudene: 1 };
+
+  it("desenha o tooltip do painel com o alvo e o ponteiro na janela", async () => {
+    const renderTooltip = vi.fn(() => <p>Detalhes do projeto</p>);
+    const { engine } = await renderValoresPorEstado({ renderTooltip });
+
+    act(() =>
+      engine.emitHover({
+        props: PE_FEATURE,
+        x: 5,
+        y: 5,
+        clientX: 300,
+        clientY: 200,
+      }),
+    );
+
+    expect(screen.getByText("Detalhes do projeto")).toBeInTheDocument();
+    expect(renderTooltip).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        code: "PE",
+        level: "feicao",
+        at: { x: 300, y: 200 },
+      }),
+    );
+  });
+
+  it("com null do painel, fica o tooltip padrão", async () => {
+    const { engine } = await renderValoresPorEstado({
+      renderTooltip: () => null,
+    });
+
+    act(() =>
+      engine.emitHover({
+        props: PE_FEATURE,
+        x: 5,
+        y: 5,
+        clientX: 300,
+        clientY: 200,
+      }),
+    );
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Projetos inscritos");
   });
 });
