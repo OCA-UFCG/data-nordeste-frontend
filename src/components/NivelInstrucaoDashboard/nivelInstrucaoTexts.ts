@@ -6,6 +6,7 @@ import type {
   ProtoInfoText,
   ProtoRichParagraph,
 } from "@/components/ProtoPanel/ProtoRichParagraphs";
+import type { ProtoSaibaMaisParagraph } from "@/components/ProtoPanel/ProtoSaibaMais";
 import { NIVEL_ETAPA_ADULTOS } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
 import type { NivelKey } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
 
@@ -160,13 +161,19 @@ export const NIVEL_SERIE_PERIOD = "2000, 2010 e 2022";
 export const NIVEL_CORIDADE_SUBTITLE =
   "Percentual de cada cor ou raça por idade";
 
-export const NIVEL_INSTRUCAO_SAIBA_MAIS_TITLE =
-  "Saiba mais sobre o nível de instrução";
+// Feedback do nível de instrução (12/2026), itens 2 e 3: título curto, texto
+// novo e sempre aberto (`alwaysOpen` no NivelInstrucaoPageFrame). Única
+// mudança no texto do documento: "quanto as transformações" (sem crase), como
+// no `description` da entrada `niveldeinstrucao` do Contentful.
+export const NIVEL_INSTRUCAO_SAIBA_MAIS_TITLE = "Saiba mais";
 
 export const NIVEL_INSTRUCAO_SAIBA_MAIS_SUMMARY =
-  "O nível de instrução mostra a etapa de ensino mais alta que cada adulto concluiu.";
+  "O nível de instrução representa o grau mais elevado de escolaridade alcançado por uma pessoa. Esse indicador permite compreender como a população adulta está distribuída entre diferentes etapas da educação formal, desde aqueles que não concluíram a educação básica até os que possuem formação superior.";
 
-export const NIVEL_INSTRUCAO_SAIBA_MAIS_PARAGRAPHS = [
-  "As informações ajudam a identificar territórios e grupos com menor escolaridade.",
-  "Elas podem orientar investimentos em educação, alfabetização e qualificação profissional.",
-] as const;
+export const NIVEL_INSTRUCAO_SAIBA_MAIS_PARAGRAPHS: readonly ProtoSaibaMaisParagraph[] =
+  [
+    "Essa análise ajuda a identificar avanços educacionais ao longo do tempo e diferenças entre grupos populacionais e territórios. De modo geral, maiores níveis de escolaridade estão associados a melhores oportunidades de inserção no mercado de trabalho, acesso à renda e participação social.",
+    "Para fins de análise, a população é classificada conforme o nível mais alto de ensino concluído. Essa classificação inclui pessoas sem instrução ou com ensino fundamental incompleto, com ensino fundamental completo, com ensino médio completo e com ensino superior completo.",
+    "Ao interpretar os dados, é importante considerar que as mudanças observadas ao longo dos censos refletem tanto a ampliação do acesso à educação quanto as transformações sociais ocorridas entre as gerações. Dessa forma, o indicador contribui para compreender a evolução da escolaridade da população e os desafios ainda existentes para a redução das desigualdades educacionais.",
+    ...NIVEL_FUNDAMENTAL_OBS,
+  ];
