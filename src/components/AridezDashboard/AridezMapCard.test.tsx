@@ -270,7 +270,7 @@ describe("AridezMapCard", () => {
     expect(screen.getByRole("button", { name: /Tentar de novo/ })).toBeTruthy();
   });
 
-  it("turns a state zoom into the panel filters, dropping empty municipalities", () => {
+  it("turns a state zoom into the panel filters, clearing the municipality", () => {
     const onFiltersChange = vi.fn();
 
     render(ui(onFiltersChange));
@@ -280,7 +280,7 @@ describe("AridezMapCard", () => {
       ano: 2021,
       area: "semiarido",
       uf: ["PE"],
-      mun: undefined,
+      mun: [],
     });
   });
 

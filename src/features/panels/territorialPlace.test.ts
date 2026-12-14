@@ -139,6 +139,15 @@ describe("isDefaultTerritorialFilters", () => {
       isDefaultTerritorialFilters({ ano: 2022, area: "sudene" }, range),
     ).toBe(false);
   });
+
+  it("treats empty state and municipality lists as no filter", () => {
+    expect(
+      isDefaultTerritorialFilters(
+        { ano: 2022, area: "nordeste", uf: [], mun: [] },
+        DEMOGRAFIA_YEAR_RANGE,
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("describeDefaultPlaceLabel", () => {
