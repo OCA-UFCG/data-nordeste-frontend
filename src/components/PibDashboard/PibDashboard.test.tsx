@@ -166,6 +166,25 @@ describe("PibDashboard", () => {
     expect(screen.queryByText(/Participação de cada atividade/)).toBeNull();
   });
 
+  it("repeats the last VAB year under the bars of both sector cards", () => {
+    render(
+      <PibDashboard
+        data={{
+          ...PANEL,
+          ...SECTORS,
+          filters: { ano: 2021, area: "nordeste" },
+        }}
+        catalogHref="/catalog"
+      />,
+    );
+
+    expect(
+      screen.getAllByText(
+        "O último ano com dados disponíveis de Valor Adicionado Bruto (VAB) neste painel é 2021.",
+      ),
+    ).toHaveLength(2);
+  });
+
   it("shows the notice for a year without sector data, whatever the year", () => {
     render(
       <PibDashboard
