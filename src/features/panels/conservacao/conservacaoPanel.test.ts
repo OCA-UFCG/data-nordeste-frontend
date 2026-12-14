@@ -207,6 +207,15 @@ describe("loadConservacaoPanel", () => {
     });
   });
 
+  // Regressão: UC sem area_ha não entra no ranking (nem como 0 ha).
+  it("deixa fora do ranking as UCs sem área", async () => {
+    const { db } = await load();
+
+    expect(db.callFor("maiores").sql).toMatch(
+      /FROM ucs WHERE area_ha IS NOT NULL\s+ORDER BY/,
+    );
+  });
+
   it("recorte sem UC devolve resumo null", async () => {
     const { panel } = await load(NORDESTE, { total: "0", area_ha: null });
 

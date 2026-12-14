@@ -5,23 +5,26 @@
 // O balão e a folha do ⓘ espaçam parágrafos (`p + p`); a lista segue o ritmo.
 const LIST_CLASS = "mt-1.5 list-disc space-y-0.5 pl-4";
 
+// Os ⓘ do mapa, do ranking e da série repetem este texto: uma só fonte.
 const IDH_INFO = (
   <>
     <p>
-      IDH é um indicador criado pelo Programa das Nações Unidas para o
-      Desenvolvimento (PNUD) para medir o nível de desenvolvimento humano de um
-      país ou região. Ele varia de 0 a 1. Valores próximos de 1 indicam um maior
-      desenvolvimento.
+      Índice de Desenvolvimento Humano (IDH) é um indicador criado pelo Programa
+      das Nações Unidas para o Desenvolvimento (PNUD) para medir o nível de
+      desenvolvimento humano de um país ou região. Ele varia de 0 a 1. Valores
+      próximos de 1 indicam um maior desenvolvimento.
     </p>
     <p>O cálculo do IDH considera as seguintes dimensões:</p>
     <ul className={LIST_CLASS}>
       <li>
-        Educação: anos esperados de estudo e média de anos de estudo da
+        <b>Educação</b>: anos esperados de estudo e média de anos de estudo da
         população adulta;
       </li>
-      <li>Longevidade: transformação da esperança de vida ao nascer; e</li>
       <li>
-        Renda: Renda Nacional Bruta (RNB) per capita ajustada ao poder de
+        <b>Longevidade</b>: transformação da esperança de vida ao nascer; e
+      </li>
+      <li>
+        <b>Renda</b>: Renda Nacional Bruta (RNB) per capita ajustada ao poder de
         compra.
       </li>
     </ul>
@@ -30,25 +33,36 @@ const IDH_INFO = (
       desenvolvimento dos estados:
     </p>
     <ul className={LIST_CLASS}>
-      <li>Muito baixo: 0 a 0,49;</li>
-      <li>Baixo: 0,50 a 0,59;</li>
-      <li>Médio: 0,60 a 0,69;</li>
-      <li>Alto: 0,70 a 0,79; e</li>
-      <li>Muito alto: 0,80 a 1.</li>
+      <li>
+        <b>Muito baixo</b>: 0 a 0,49;
+      </li>
+      <li>
+        <b>Baixo</b>: 0,50 a 0,59;
+      </li>
+      <li>
+        <b>Médio</b>: 0,60 a 0,69;
+      </li>
+      <li>
+        <b>Alto</b>: 0,70 a 0,79; e
+      </li>
+      <li>
+        <b>Muito alto</b>: 0,80 a 1.
+      </li>
     </ul>
   </>
 );
 
-const IDHAD_INFO = (
+const IDHAD_PARAGRAPH = (
   <p>
-    IDH ajustado à desigualdade (IDHAD) é uma versão do IDH que considera as
-    desigualdades internas de um país ou região nas três dimensões básicas do
-    desenvolvimento humano (educação, longevidade e renda). Esse índice varia de
-    0 a 1 e é sempre igual ou inferior ao IDH tradicional. Assim, cada dimensão
-    do IDH é ajustado de forma que quanto maior a desigualdade, maior é a
-    redução do índice. Valores próximos a 1 indicam que há alto desenvolvimento
-    com baixa desigualdade. O IDHAD representa, portanto, o nível efetivo de
-    desenvolvimento humano, após descontar as perdas causadas pela desigualdade.
+    Índice de Desenvolvimento Humano ajustado à desigualdade (IDHAD) é uma
+    versão do IDH que considera as desigualdades internas de um país ou região
+    nas três dimensões básicas do desenvolvimento humano (educação, longevidade
+    e renda). Esse índice varia de 0 a 1 e é sempre igual ou inferior ao IDH
+    tradicional. Assim, cada dimensão do IDH é ajustado de forma que quanto
+    maior a desigualdade, maior é a redução do índice. Valores próximos a 1
+    indicam que há alto desenvolvimento com baixa desigualdade. O IDHAD
+    representa, portanto, o nível efetivo de desenvolvimento humano, após
+    descontar as perdas causadas pela desigualdade.
   </p>
 );
 
@@ -61,11 +75,12 @@ const GINI_INFO = (
     </p>
     <ul className={LIST_CLASS}>
       <li>
-        0 (zero) indica igualdade perfeita, ou seja, todos têm a mesma renda.
+        <b>0 (zero)</b> indica igualdade perfeita, ou seja, todos têm a mesma
+        renda.
       </li>
       <li>
-        1 (um) indica desigualdade máxima, ou seja, uma única pessoa detém toda
-        a renda e as demais nada possuem.
+        <b>1 (um)</b> indica desigualdade máxima, ou seja, uma única pessoa
+        detém toda a renda e as demais nada possuem.
       </li>
     </ul>
   </>
@@ -90,6 +105,26 @@ const RENDIMENTO_INFO = (
 );
 
 /**
+ * ⓘ do mapa do IDH: a mesma explicação do ⓘ do IDH na visão geral.
+ *
+ * @example <ProtoCardInfo title="IDH" text={IDH_MAP_INFO} />
+ */
+export const IDH_MAP_INFO = IDH_INFO;
+
+/**
+ * ⓘ do ranking do IDH por estado: o IDH e o IDHAD (revisão do painel,
+ * 25/11/2026).
+ *
+ * @example <ProtoCardInfo title="Ranking estadual do IDH" text={IDH_RANKING_INFO} />
+ */
+export const IDH_RANKING_INFO = (
+  <>
+    {IDH_INFO}
+    {IDHAD_PARAGRAPH}
+  </>
+);
+
+/**
  * ⓘ do card da série anual: o que são o IDH e o IDHAD, as duas linhas do
  * gráfico, e como escolher o ano (revisão do painel, 25/11/2026).
  *
@@ -98,7 +133,7 @@ const RENDIMENTO_INFO = (
 export const IDH_SERIE_INFO = (
   <>
     {IDH_INFO}
-    {IDHAD_INFO}
+    {IDHAD_PARAGRAPH}
     <p>Clique em um ponto para escolher um ano.</p>
   </>
 );
@@ -110,7 +145,7 @@ export const IDH_SERIE_INFO = (
  */
 export const IDH_INDICATOR_INFO = {
   idh: IDH_INFO,
-  idhad: IDHAD_INFO,
+  idhad: IDHAD_PARAGRAPH,
   gini: GINI_INFO,
   renda: RENDA_INFO,
   rend: RENDIMENTO_INFO,

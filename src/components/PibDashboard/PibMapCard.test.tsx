@@ -155,7 +155,7 @@ describe("PibMapCard", () => {
     expect(screen.getByText(/^PIB · .+ · 2021$/)).toBeInTheDocument();
   });
 
-  it("turns a state zoom into the panel filters, dropping empty municipalities", () => {
+  it("turns a state zoom into the panel filters, clearing the municipality", () => {
     const onFiltersChange = vi.fn();
 
     renderCard(onFiltersChange);
@@ -165,7 +165,7 @@ describe("PibMapCard", () => {
       ano: 2021,
       area: "semiarido",
       uf: ["PE"],
-      mun: undefined,
+      mun: [],
     });
   });
 

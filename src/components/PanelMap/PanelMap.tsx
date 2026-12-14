@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { BasemapSwitch } from "@/components/PanelMap/BasemapSwitch";
 import { PanelMapLegend } from "@/components/PanelMap/PanelMapLegend";
@@ -8,6 +8,9 @@ import { PanelMapNoDataBadge } from "@/components/PanelMap/PanelMapNoData";
 import { useAreaStates } from "@/components/PanelMap/useAreaStates";
 import {
   PanelMapTooltip,
+  type PanelMapTooltipState,
+  type PanelMapTooltipTarget,
+  tooltipTarget,
   usePanelMapTooltip,
 } from "@/components/PanelMap/PanelMapTooltip";
 import {
@@ -16,6 +19,10 @@ import {
 } from "@/components/PanelMap/useGeodata";
 import { useMapRecorte } from "@/components/PanelMap/useMapRecorte";
 import { usePanelMapAridez } from "@/components/PanelMap/usePanelMapAridez";
+import {
+  type PanelMapBubbles,
+  usePanelMapBubbles,
+} from "@/components/PanelMap/usePanelMapBubbles";
 import { usePanelMapControls } from "@/components/PanelMap/usePanelMapControls";
 import { usePanelMapEngine } from "@/components/PanelMap/usePanelMapEngine";
 import { usePanelMapLayers } from "@/components/PanelMap/usePanelMapLayers";
@@ -30,6 +37,8 @@ import {
   featureLevelFor,
   recorteForLevel,
 } from "@/features/panelMap/featureLevel";
+import { featureFileFor } from "@/features/panelMap/geodataFiles";
+import { classForValue } from "@/features/panelMap/qgisPaint";
 import type {
   PanelIndicator,
   QgisClass,
@@ -127,6 +136,30 @@ export type PanelMapProps = {
   flatLegendCounts?: boolean;
   flatCardZoom?: boolean;
 
+  // Feições de estado no indicador `valores` (os `values` por sigla): o mapa
+  // pinta os estados recortados pela `area`. Padrão: o nível do indicador
+  // (municípios; estados só no IDH).
+  featureLevel?: "estado";
+
+  // Siglas dos estados sobre o mapa. Padrão: só no chapado.
+  stateLabels?: boolean;
+
+  // Sigla clara (branca, contorno escuro) sobre estado de cor escura, pela
+  // classe do `values` da sigla. Padrão: todas escuras, como sempre.
+  lightStateLabelsOnDark?: boolean;
+
+  // Círculos por `code` da feição (sigla ou IBGE): tamanho pelo `value`, o
+  // `label` dentro. Sem eles, nenhum círculo.
+  bubbles?: PanelMapBubbles;
+
+  // Legenda do painel no lugar das pílulas de classe (ex.: a do tamanho dos
+  // círculos). Padrão: as pílulas das classes do indicador.
+  legend?: ReactNode;
+
+  // Tooltip desenhado pelo painel para a feição sob o ponteiro; `null` volta
+  // ao tooltip padrão. Sem a prop, sempre o padrão.
+  renderTooltip?: (target: PanelMapTooltipTarget) => ReactNode | null;
+
   // Classes do quadro do mapa (a legenda fica abaixo dele): é dele a altura,
   // então defina uma, ex.: `h-[480px]`. Sem ela, `min-h-80`.
   className?: string;
@@ -207,6 +240,23 @@ function usePanelMapRecorte(
   return { onRasterColor: setColor, missingRaster };
 }
 
+// Cor de cada estado pela classe do seu número, só quando o painel pede a
+// sigla clara. PERF: memorizada, porque as siglas são refeitas quando muda.
+function useStateFillColor({
+  lightStateLabelsOnDark,
+  values,
+  classes,
+}: PanelMapProps) {
+  return useMemo(
+    () =>
+      lightStateLabelsOnDark && values && classes
+        ? (uf: string) =>
+            classForValue([...classes], values.get(uf) ?? null)?.color ?? null
+        : undefined,
+    [lightStateLabelsOnDark, values, classes],
+  );
+}
+
 // Motor, controles, camadas e tooltip, já com os geodados em mãos.
 function usePanelMapStage(
   props: PanelMapProps,
@@ -226,13 +276,19 @@ function usePanelMapStage(
     createEngine: props.createEngine,
     onEngine: props.onEngine,
   });
-  usePanelMapStateLabels(engine, flat, props.area);
+  usePanelMapStateLabels(
+    engine,
+    props.stateLabels ?? flat,
+    props.area,
+    useStateFillColor(props),
+  );
   const controls = usePanelMapControls(
     engine,
     props.onBasemapChange,
     props.basemap,
   );
   const { features, states } = geodata;
+  usePanelMapBubbles(engine, props.bubbles, props.area, features);
   const tooltip = usePanelMapTooltip({ ...props, engine, features, states });
 
   const raster = usePanelMapRecorte(props, geodata, engine, level);
@@ -253,12 +309,33 @@ function useReportGeodata(
   }, [geodata, onGeodata]);
 }
 
+// O tooltip do painel quando ele desenha um para a feição; senão, o padrão.
+const PanelMapStageTooltip = ({
+  tooltip,
+  renderTooltip,
+}: {
+  tooltip: PanelMapTooltipState | null;
+  renderTooltip: PanelMapProps["renderTooltip"];
+}) => {
+  const target = renderTooltip ? tooltipTarget(tooltip) : null;
+  const custom = target ? renderTooltip?.(target) : null;
+
+  return custom ?? <PanelMapTooltip tooltip={tooltip} />;
+};
+
+// A área dos estados pintados quando o painel pede feições de estado.
+const stateAreaOf = (props: PanelMapProps) =>
+  props.featureLevel === "estado" ? props.area : undefined;
+
 const PanelMapStage = ({
   geodata: loaded,
   ...props
 }: PanelMapProps & { geodata: ReadyGeodata }) => {
-  const level = featureLevelFor(props.indicator);
-  const geodata = usePanelValuesGeodata(loaded, props);
+  const level = featureLevelFor(props.indicator, props.featureLevel);
+  const geodata = usePanelValuesGeodata(loaded, {
+    ...props,
+    stateArea: stateAreaOf(props),
+  });
 
   useReportGeodata(geodata, props.onGeodata);
   const stage = usePanelMapStage(props, geodata, level);
@@ -308,20 +385,27 @@ const PanelMapStage = ({
           </p>
         )}
         <PanelMapNoDataBadge />
-        <PanelMapTooltip tooltip={tooltip} />
+        <PanelMapStageTooltip
+          tooltip={tooltip}
+          renderTooltip={props.renderTooltip}
+        />
       </div>
-      <PanelMapLegend
-        styles={geodata.styles}
-        features={geodata.features}
-        indicator={props.indicator}
-        area={props.area}
-        ano={props.ano}
-        onRasterColor={stage.onRasterColor}
-        classCounts={props.classCounts}
-        classMembers={props.classMembers}
-        engine={engine}
-        showCounts={props.variant !== "flat" || props.flatLegendCounts === true}
-      />
+      {props.legend ?? (
+        <PanelMapLegend
+          styles={geodata.styles}
+          features={geodata.features}
+          indicator={props.indicator}
+          area={props.area}
+          ano={props.ano}
+          onRasterColor={stage.onRasterColor}
+          classCounts={props.classCounts}
+          classMembers={props.classMembers}
+          engine={engine}
+          showCounts={
+            props.variant !== "flat" || props.flatLegendCounts === true
+          }
+        />
+      )}
     </div>
   );
 };
@@ -341,7 +425,11 @@ const PanelMapStage = ({
  * @example <PanelMap indicator="pib" ano={2023} area="nordeste" recorte={recorte} deepest="municipio" onRecorteChange={apply} formatValue={formatPibReais} valueLabel="PIB" label="Mapa do PIB por município" />
  */
 export const PanelMap = (props: PanelMapProps) => {
-  const geodata = useGeodata(props.indicator);
+  const geodata = useGeodata(
+    props.indicator,
+    undefined,
+    featureFileFor(props.indicator, stateAreaOf(props)),
+  );
 
   if (geodata.status === "error") {
     return (

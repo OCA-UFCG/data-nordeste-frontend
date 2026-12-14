@@ -107,8 +107,9 @@ const etapaPanoramaBlock = (
 });
 
 // Só os censos anteriores ao Ano do filtro: em 2010, só 2000; em 2000, o bloco
-// some.
-const evolucaoBlock = ({
+// some. Feedback do nível de instrução (12/2026), item 4: "Comparativo
+// censitário" no lugar de "Evolução".
+const comparativoCensitarioBlock = ({
   serie,
   filters,
 }: NivelEtapaData): PanelAnalysisBlock | null => {
@@ -118,7 +119,10 @@ const evolucaoBlock = ({
 
   if (!anteriores.length) return null;
 
-  return { title: "Evolução", text: `Eram ${anteriores.join(" e ")}.` };
+  return {
+    title: "Comparativo censitário",
+    text: `Eram ${anteriores.join(" e ")}.`,
+  };
 };
 
 /**
@@ -135,12 +139,12 @@ export const buildNivelEtapaAnalise = (
   const { resumo } = input.data;
 
   if (!resumo) return null;
-  const evolucao = evolucaoBlock(input.data);
+  const comparativo = comparativoCensitarioBlock(input.data);
 
   return {
     blocks: [
       etapaPanoramaBlock(input, nivel, resumo),
-      ...(evolucao ? [evolucao] : []),
+      ...(comparativo ? [comparativo] : []),
     ],
     footnote: footnote(input),
   };

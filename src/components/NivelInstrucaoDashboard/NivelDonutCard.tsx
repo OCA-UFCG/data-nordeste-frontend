@@ -1,9 +1,9 @@
 "use client";
 
 import type { NivelGeralCardProps } from "@/components/NivelInstrucaoDashboard/nivelGeralCardProps";
+import { NIVEL_GERAL_INFO } from "@/components/NivelInstrucaoDashboard/nivelGeralInfo";
 import {
   NIVEL_DONUT_CENTER_LABEL,
-  NIVEL_GERAL_CARD_INFO,
   NIVEL_GERAL_CARD_TITLES,
   NIVEL_INSTRUCAO_VALUE_LABEL,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
@@ -73,7 +73,7 @@ export const NivelDonutCard = ({
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={NIVEL_GERAL_CARD_INFO.niveis} />
+          <ProtoCardInfo title={TITLE} text={NIVEL_GERAL_INFO.niveis} />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

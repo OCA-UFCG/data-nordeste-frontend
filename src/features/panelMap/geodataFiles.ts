@@ -4,9 +4,15 @@ import type { TerritorialArea } from "@/features/panels/territorialFilters";
 /**
  * GeoJSON das feições do indicador, relativo ao GEODATA_DIR. A aridez e os
  * `valores` usam a malha municipal sem valores: os números vêm do painel.
- * Ex.: `featureFileFor("aridez")` → `"vector/municipios.geojson"`.
+ * Com `stateArea`, os `valores` usam os estados recortados pela área.
+ * Ex.: `featureFileFor("aridez")` → `"vector/municipios.geojson"`;
+ * `featureFileFor("valores", "sudene")` → `"vector/estados_sudene.geojson"`.
  */
-export function featureFileFor(indicator: PanelIndicator): string {
+export function featureFileFor(
+  indicator: PanelIndicator,
+  stateArea?: TerritorialArea,
+): string {
+  if (indicator === "valores" && stateArea) return areaStatesFileFor(stateArea);
   const fromPanel = indicator === "aridez" || indicator === "valores";
   const name = fromPanel ? "municipios" : indicator;
 

@@ -43,6 +43,23 @@ describe("ProtoSaibaMais", () => {
     expect(readMore.textContent).toBe("Ler menos");
   });
 
+  // Feedback do nível de instrução (12/2026), item 2: a "Obs." vem em negrito.
+  it("aceita parágrafo com negrito", () => {
+    render(
+      <ProtoSaibaMais
+        tone="idh"
+        title="Saiba mais"
+        summary={SUMMARY}
+        paragraphs={[[{ bold: "Obs.:" }, " texto da observação."]]}
+        alwaysOpen
+        themeHref={null}
+      />,
+    );
+
+    expect(screen.getByText("Obs.:").tagName).toBe("B");
+    expect(screen.getByText(/texto da observação/).tagName).toBe("P");
+  });
+
   it("com alwaysOpen, mostra os parágrafos sem botão Ler mais", () => {
     renderSaibaMais(true);
     expect(

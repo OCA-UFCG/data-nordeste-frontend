@@ -21,6 +21,10 @@ import { formatNumber, formatPercent } from "@/features/panels/format";
 
 const { title: TITLE } = CONSERVACAO_CARD_TITLES.plano;
 
+// "Unidades de Conservação" e "509 (64,68%)" numa linha só: 278 px medidos no
+// navegador (14/12/2026), com folga para "100,00%" (Doc, seção 20).
+const TOOLTIP_WIDTH = "max-w-[290px]";
+
 // Ordem da legenda do Figma: Sim, Não, Sem informação.
 const PLANO_KEYS = ["sim", "nao", "semInfo"] as const;
 
@@ -77,6 +81,7 @@ export const ConservacaoPlanoCard = ({
         valueLabel={CONSERVACAO_PLANO_LABEL}
         formatValue={formatNumber}
         formatShare={(share) => formatPercent(share, 2)}
+        tooltipWidthClassName={TOOLTIP_WIDTH}
         svgRef={chart.ref}
       />
     </ProtoCard>

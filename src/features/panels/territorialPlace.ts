@@ -79,11 +79,12 @@ export const isDefaultTerritorialFilters = (
 ): boolean => {
   const defaults = defaultTerritorialFilters(range);
 
+  // Lista vazia (`[]`, do clique no mapa) é o mesmo que sem estado.
   return (
     filters.ano === defaults.ano &&
     filters.area === defaults.area &&
-    !filters.uf &&
-    !filters.mun
+    !filters.uf?.length &&
+    !filters.mun?.length
   );
 };
 

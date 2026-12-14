@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { importacaoBigNumbers } from "@/components/ImportacaoDashboard/ImportacaoBigNumbers";
 import { ImportacaoDashboard } from "@/components/ImportacaoDashboard/ImportacaoDashboard";
 import { IMPORTACAO_CARD_TITLES } from "@/components/ImportacaoDashboard/importacaoTexts";
+import { IMPORTACAO_MUNICIPIO_COLORS } from "@/components/ImportacaoDashboard/importacaoTheme";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import {
   stubChartWidth,
@@ -10,6 +11,7 @@ import {
 } from "@/components/ProtoPanel/protoBrowserFakes";
 import {
   emptyImportacaoPanel,
+  IMPORTACAO_LIMITES,
   type ImportacaoPanelData,
 } from "@/features/panels/importacao/importacaoPanel";
 
@@ -85,6 +87,15 @@ describe("importacaoBigNumbers", () => {
     expect(fob.label).toBe(IMPORTACAO_CARD_TITLES.fobGeral);
     expect(kg.label).toBe(IMPORTACAO_CARD_TITLES.kgGeral);
     expect(kg.value).toBe("3,35 Bi");
+    expect(kg.icon).toBe("weight");
+  });
+
+  it("o ⓘ do valor FOB tem os dois parágrafos do Doc, com Free on Board em itálico", () => {
+    const [fob] = importacaoBigNumbers(PANEL.geral.totais, "x", "geral");
+    const { container } = render(<div>{fob.info}</div>);
+
+    expect(container.querySelectorAll("p")).toHaveLength(2);
+    expect(container.querySelector("i")?.textContent).toBe("Free on Board");
   });
 
   it("sem importação, fica sem valor", () => {
@@ -100,6 +111,16 @@ describe("ImportacaoDashboard", () => {
     stubChartWidth(640);
     panelMapRenders.length = 0;
     replace.mockReset();
+  });
+
+  it("mostra a fonte dos dados acima do botão do catálogo", () => {
+    renderPanel();
+
+    expect(
+      screen.getByText(
+        "Fonte dos dados: Secretaria de Comércio Exterior (SECEX).",
+      ),
+    ).toBeTruthy();
   });
 
   it("tem só as duas abas do protótipo", () => {
@@ -121,6 +142,7 @@ describe("ImportacaoDashboard", () => {
       IMPORTACAO_CARD_TITLES.secoes,
     ].forEach(temCard);
     expect(screen.getAllByLabelText("Lista com rolagem")).toHaveLength(2);
+    expect(screen.queryByText(/Valores sobre as colunas/)).toBeNull();
     expect(screen.queryByLabelText("Seção")).toBeNull();
   });
 
@@ -137,6 +159,12 @@ describe("ImportacaoDashboard", () => {
       IMPORTACAO_CARD_TITLES.produtosFob,
       IMPORTACAO_CARD_TITLES.produtosKg,
     ].forEach(temCard);
+
+    // Valor médio e produtos por valor e por peso: listas inteiras com rolagem.
+    expect(screen.getAllByLabelText("Lista com rolagem")).toHaveLength(3);
+    screen
+      .getAllByLabelText("Lista com rolagem")
+      .forEach((lista) => expect(lista.style.maxHeight).toBe("450px"));
     expect(screen.getAllByText("Seção").length).toBeGreaterThan(0);
     expect(replaceState).toHaveBeenCalledWith(
       null,
@@ -167,5 +195,17 @@ describe("ImportacaoDashboard", () => {
 
     expect(screen.getByText(/não há importação registrada/)).toBeTruthy();
     expect(screen.getByText("Ver Nordeste · agosto de 2026")).toBeTruthy();
+  });
+});
+
+describe("IMPORTACAO_MUNICIPIO_COLORS", () => {
+  it("tem uma cor diferente para cada um dos maiores municípios", () => {
+    const cores = IMPORTACAO_MUNICIPIO_COLORS.slice(
+      0,
+      IMPORTACAO_LIMITES.municipios,
+    );
+
+    expect(cores).toHaveLength(IMPORTACAO_LIMITES.municipios);
+    expect(new Set(cores).size).toBe(cores.length);
   });
 });

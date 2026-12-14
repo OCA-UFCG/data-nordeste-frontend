@@ -22,7 +22,7 @@ export const FNE_ICON_NAME: ProtoIconName = "fneGrowth";
 
 export const FNE_SOURCE_LINE = "Fonte dos dados: Banco do Nordeste (BNB).";
 
-export const FNE_SAIBA_MAIS_TITLE = "Saiba mais sobre o FNE";
+export const FNE_SAIBA_MAIS_TITLE = "Saiba mais";
 
 export const FNE_SAIBA_MAIS_SUMMARY =
   "O FNE é um fundo federal que financia atividades produtivas na área de atuação da Sudene.";

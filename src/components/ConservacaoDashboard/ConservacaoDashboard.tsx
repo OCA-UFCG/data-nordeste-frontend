@@ -5,7 +5,10 @@ import { ConservacaoAnoField } from "@/components/ConservacaoDashboard/Conservac
 import { ConservacaoEsferaField } from "@/components/ConservacaoDashboard/ConservacaoEsferaField";
 import { ConservacaoBody } from "@/components/ConservacaoDashboard/ConservacaoLayout";
 import { ConservacaoVisaoPanel } from "@/components/ConservacaoDashboard/ConservacaoVisaoTabs";
-import { CONSERVACAO_CARD_SOURCE } from "@/components/ConservacaoDashboard/conservacaoTexts";
+import {
+  CONSERVACAO_CARD_SOURCE,
+  CONSERVACAO_SOURCE,
+} from "@/components/ConservacaoDashboard/conservacaoTexts";
 import {
   CONSERVACAO_ICON,
   CONSERVACAO_MACROTHEME,
@@ -193,7 +196,10 @@ export const ConservacaoDashboard = ({
             }
           />
         </ProtoCardMenuContext.Provider>
-        <ProtoPanelFooter catalogHref={catalogHref} />
+        <ProtoPanelFooter
+          source={CONSERVACAO_SOURCE}
+          catalogHref={catalogHref}
+        />
       </ConservacaoVisaoPanel>
     </ProtoToneContext.Provider>
   );

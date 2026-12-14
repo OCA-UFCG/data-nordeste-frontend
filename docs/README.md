@@ -408,6 +408,15 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   there is no feature, and the recorte stays as it is, except when zooming out
   to the area level (below the anchor minus the tolerance): that clears the
   recorte without a centre feature, since the empty recorte always round-trips.
+- **Clearing reaches the filters** (`recorteToTerritorial` in
+  `panelMapAdapters.ts`): it always returns `uf` and `mun`, as `[]` when the
+  recorte has none. Omitting them kept the old Estado/Município in the
+  `{ ...selection, ...next }` merge, so a click on the sea or a zoom out did
+  not clear the filter (Importação review, item 6; it fixed every panel on
+  the adapter). `[]` and absent mean the same filter everywhere:
+  `territorialToRecorte` reads `mun ?? []`, `sameFilterValue`
+  (`panelCardState.ts`) and `isDefaultTerritorialFilters` treat an empty
+  list as no list, so the cards do not dim and "Limpar filtros" stays off.
 - **Boundaries by zoom** (`panelMapStyle.ts`; only the municipal layer has a
   `minzoom`, from `MUNICIPAL_LINES_ZOOM` = `MUNICIPALITY_ZOOM` - 1): the map
   opens on the area of interest with its outline. State limits show at every
@@ -632,6 +641,31 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   `valores`, so the type makes it optional; read styles through
   `indicatorStyle()`, which throws a named error if the classes are missing.
   Rates do not add up: a `valores` panel must also pass `stateValues`.
+- **Optional props added for the Inova Cultura panel** (12/2026). Every one is
+  opt-in: without it the map and the poster behave as before, so the other
+  panels did not change.
+  - `featureLevel: "estado"`: paints the states of the `valores` indicator
+    (`values` keyed by sigla) instead of the municipalities; the states file is
+    the panel area's (`featureFileFor(indicator, stateArea)`).
+  - `stateLabels`: shows the state siglas outside the `flat` variant (default:
+    only in `flat`). `lightStateLabelsOnDark`: a sigla turns white with a dark
+    outline when the class colour of its state needs white text (WCAG contrast,
+    `getReadableTextColor`); `StateLabel.light` carries it to the engine.
+  - `bubbles` (`{ items, color }`): proportional circles placed by feature code
+    or by `at: [lng, lat]` (`placeBubbles` in `features/panelMap/mapBubbles.ts`).
+    The circle is a map layer, so it goes into the downloaded image; the number
+    inside is a DOM marker, like the siglas (the style has no glyphs). Engine:
+    optional `setBubbles`/`bubbleMarks`; after `map.remove()` both do nothing,
+    because React cleanup runs after the map is gone (fullscreen close).
+  - `legend`: a panel `ReactNode` instead of the class chips.
+  - `renderTooltip(target)`: the panel draws the tooltip for the feature under
+    the pointer (`code`, `level`, `name`, pointer in the window for a `fixed`
+    box); returning `null` falls back to the default tooltip. The hover carries
+    optional `clientX`/`clientY` for it.
+  - Poster: `MapPosterData.marks` writes texts over the map photo, at the photo
+    scale (the circle numbers, read with `bubbleMarks` when the image is
+    built), and `legend` (`MapPosterCardInput`, `posterLegend` on
+    `ProtoValuesMapCard`) replaces the class legend.
 - **Card pieces** (`src/components/PanelMap/`): `PanelMapCardActions` (the
   shared `ProtoFullscreenButton`, ⓘ and the menu with the basemap credit),
   `usePanelMapCard`, `PanelMapSkeleton` (the loading card keeps the map box
@@ -829,8 +863,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   there is no previous data: retrying or navigating away from a failed query
   (`emptyIdhPanel` keeps the layout); "Tentar de novo" runs `router.refresh()`.
 - Contentful texts: the cover lead is the entry's `abovePanelDescription`
-  (`IDH_LEAD` only as fallback) and the long `description` renders before
-  "Saiba mais". The title stays `IDH_TITLE`: the "panels" entry `title` is the
+  (`IDH_LEAD` only as fallback). The long `description` is not rendered on
+  `/demo/idh`: the page shows only the "Saiba mais" block (one heading, from
+  `IDH_SAIBA_MAIS_*`). The title stays `IDH_TITLE`: the "panels" entry `title` is the
   lookup key (`"idh"`), not display text. The PIB, perfil and aridez covers
   follow the same rule (`PIB_LEAD`, `PERFIL_LEAD`, `ARIDEZ_LEAD` are copies of
   the Contentful text, used only as fallback), so every demo cover opens with
@@ -1893,14 +1928,30 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `pais` is the country of origin. The month list comes from
   `loadImportacaoPeriodos` (import rows only).
 - Cards. Geral: FOB ("considerando o domicílio fiscal da empresa") and kg,
-  the selected month in each year (columns, optional card like the export
-  one), the municipal map (whole Sudene area, follows Ano and Mês only), and
-  next to it **all** origin countries and **all** sections by FOB in
-  scrolling lists (`ExportacaoRankingCard` `scroll`). Por produto: FOB and kg
-  with the section, average value US$/kg per month (sum of FOB ÷ sum of kg;
-  months without weight left out), average value per product (top 13), top 6
-  importing municipalities (new query, names from `carac_mun.novos_nomes`),
-  products by FOB and by kg (top 7 each). Limits from the prototype.
+  the selected month in each year (columns labelled "$2,76 Bi" in the scale
+  of the largest year, no scale note), the municipal map (whole Sudene area,
+  follows Ano and Mês only), and next to it **all** origin countries and
+  **all** sections by FOB in scrolling lists (`ExportacaoRankingCard`
+  `scroll`). Por produto: FOB and kg with the section, average value US$/kg
+  per month (sum of FOB ÷ sum of kg; months without weight left out), and in
+  `IMPORTACAO_LIMITES`: average value per product, products by FOB and by kg
+  (top 50 each, scrolling, `scrollMaxHeight` 450 px so each list ends with
+  the card next to it) and the top 13 importing municipalities (no scroll,
+  13 distinct colours; new query, names from `carac_mun.novos_nomes`). All
+  ~790 products doubled the tab's HTML (400 → 738 KB, one SVG bar each);
+  50 keep it at ~420 KB. Product names get a capital first letter.
+- Map: the matview only has rows for municipalities that imported in the
+  month, so the others showed "Sem dado" (1.514 in the Nordeste, 11/2026).
+  `loadMunicipiosDaSudene` lists the area
+  (`eco_comercio_exterior.areadeinteresse`) and `comZeros` fills the missing ones with $0, so they
+  fall in the first class. It goes through `semDerrubarOPainel`: if it fails,
+  the map shows the matview rows only and the log has
+  `importacao_card_query_failed` with `card: "mapaZeros"`. Classes
+  (`importacaoMapClasses.ts`): the export colours and limits with the review's
+  labels ("≤ 10 mil" … "> 1 Bi"); the last class is open (top
+  `MAX_SAFE_INTEGER`). A municipality with $0 still shows its rank
+  ("281º de 1.794"); "sem importação no mês" needs a `PanelMap` prop and is
+  pending.
 - Contentful: entry id `importacao` and link `/data-panel/importacao` (the
   prototype's) are not confirmed; without the entry the page uses the
   prototype texts and shows no related panels.
@@ -1910,10 +1961,20 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   section. Follows the **selected month** like the export text (the template
   sums `co_ano`), and "do recorte selecionado (X)" outside a single
   municipality. Differences recorded in `~/oca/vejaanalise_mudancas.md`.
-- "i" texts: sections "18) Importação página 1" and "19) Importação página 2"
-  of the "Texto base (i) painéis 2.0" Doc (04/12/2026), in `IMPORTACAO_INFO`.
-  Card titles follow that Doc where it differs from the prototype ("Dinâmica
-  temporal…", "Quilograma líquido importado (Kg)").
+- "i" texts: section "19 - Importação" of the panel review Doc (December
+  2026), in `IMPORTACAO_INFO` (`importacaoInfo.tsx`, JSX: bold, "Free on
+  Board" in italics); the older "Texto base (i) painéis 2.0" no longer
+  applies. Card titles follow the review ("Dinâmica temporal…", "Peso líquido
+  das importações (kg)", "Peso do produto (kg)", with the `weight` icon).
+- "Saiba mais" always open (`alwaysOpen`) with the review's text, and the
+  footer shows "Fonte dos dados: Secretaria de Comércio Exterior (SECEX)."
+  (`ProtoPanelFooter` `source`) above the catalog button.
+- Shared pieces from the review: `ExportacaoRankingCard` `info` is a
+  `ReactNode` and takes an optional `scrollMaxHeight` (px; default the 300 px
+  of the class, so the export panel is unchanged); `ProtoIcon` `weight` (the
+  Lucide scale); the `ProtoTooltip` value is `whitespace-nowrap`, so
+  "$362,69 Mi" no longer breaks before the unit (every panel's tooltip); and
+  `recorteToTerritorial` always sends `uf`/`mun` (see Panel Maps).
 
 ## CAGED Panel Demo (`/demo/caged`)
 
@@ -1931,6 +1992,30 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   **Mês** (`ProtoMesField`, shared with Exportação), Área, Estado, Município.
   Month logic lives in `features/panels/periodoMensal.ts` (`PeriodosMensais`,
   `pickMes`, `describeMeses`…), extracted from Exportação.
+- Panel feedback of 12/2026 (CAGED): the filter bar shows the short name
+  "CAGED" (`CAGED_SHORT_TITLE`; the cover keeps the full title); the
+  "Fonte dos dados" line is back above the catalog button
+  (`ProtoPanelFooter`); "Saiba mais" has the short title, the five-paragraph
+  text and is always open; chart ⓘ texts come word for word from the
+  document (`CAGED_CHART_TEXTS`, the two with the saldo bullet list in
+  `cagedInfo.tsx`); "Evolução mensal" cards are now "Dinâmica mensal". The
+  admissions/separations tooltips (line and sector columns) title the month
+  or sector and name the series on the row ("Jul" / "Admissões 100"), with
+  the minus sign on separations: opt-in `tooltipRowBySeries` on
+  `ProtoLineChart` and `ProtoColumnChart`, so other panels are unchanged.
+  "Veja análise" (`buildCagedAnalise`) follows the data team's model of
+  14/12/2026: admissions, separations and saldo of the month, the sector with
+  most admissions (never "Não identificado") and a fixed caveat that these
+  are formal jobs only. The model counts rows of `mvw_caged_<ano>`; we sum
+  `admissoes` from the aggregated views instead (same number, no timeout).
+  Outside a single municipality it says "no recorte selecionado (…)", as in
+  the other panels.
+- Map trap: the map sends an empty selection without `uf`/`mun` keys
+  (`recorteToTerritorial`), and `{ ...selection, ...next }` kept the old
+  state, so clicking the sea or zooming out did not go back to the area.
+  `changeTerritorial` now resets `uf`/`mun` before spreading. The shared
+  adapter fix (commit c01e86c2, branch `fix/importacao-revisao`) solves it
+  for every panel once merged; the CAGED reset is then redundant but harmless.
 - Data: aggregated views in schema `eco_caged`, **gamma only for now**
   (decision of 03/12/2026): on beta and prod the page and its `/demo` card
   show, but the cards show the error with "Tentar de novo" until the views
@@ -1955,8 +2040,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   ordered by balance with "Não identificado" last; occupations are the top 10
   by balance (`nm_cbo` comes without accents from the source).
 - Demografia tab: two numbers (balance of women and men), the municipal map
-  (`CAGED_MAP_CLASSES`, six Figma classes from "Menos de -50" to "Mais de
-  500"; like the Exportação map it brings the whole Sudene area, so only year
+  (`CAGED_MAP_CLASSES`, six Figma classes from "< -50" to "> 500"; like the Exportação map it brings the whole Sudene area, so only year
   and month change it), and bars for education and age (highest code on top,
   as in the Figma) and race/colour (IBGE order). The view's "Não
   Identificado" is shown as "Não identificado".
@@ -2013,8 +2097,18 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Data (for both tabs): `meio_ucs.vw_ucs` has one row per protected area ×
   municipality, so area and population repeat per municipality. Count and
   sum only after grouping by `cd_cnuc`.
-- Both tabs drop the "Fonte dos dados" line, following the team decision of
-  30/11/2026.
+- Both tabs show the line "Fonte dos dados: Cadastro Nacional de Unidades de
+  Conservação - CNUC (agosto de 2026)." (`CONSERVACAO_SOURCE`), with the exact
+  text of the "Fontes dos painéis" table of the panel review (12/2026). That
+  review reversed the team decision of 30/11/2026, which had dropped the line.
+  The downloaded images cite the same edition (`CONSERVACAO_CREDIT`).
+- CNUC edition: "agosto de 2026" everywhere (short form "CNUC ago/2026" in
+  the by-unit legends, `UC_CNUC_EDICAO`). WARNING: the database stores no
+  edition, and `vw_ucs` already has a unit created on 04/09/2026; the exact
+  extraction date is being checked (14/12/2026). If it changes, update
+  `UC_CNUC_EDICAO` and `CONSERVACAO_CREDIT`.
+- "Saiba mais": title "Saiba mais" only, the four paragraphs of the review,
+  always open (`ProtoSaibaMais alwaysOpen`, no "Ler mais").
 - **Visão geral** (second PR). Design and decisions:
   `docs/superpowers/specs/2026-12-02-painel-unidades-conservacao-design.md`.
   Cards: two big numbers, cumulative area, the 15 largest areas, management
@@ -2046,11 +2140,27 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     `ProtoHBarChart` `wrapLabels="narrow"` and `labelsAboveNarrow` (the
     15 largest use the `size` of the by-unit tab with 24 px rows); `ProtoDonutChart` `legend="row"` (a column on
     narrow cards). The share link uses `search` and `extraChips` of
-    `useProtoCardMenuValue`.
+    `useProtoCardMenuValue`. From the panel review (12/2026):
+    `ProtoDonutChart` `tooltipWidthClassName`, passed to `ProtoTooltip`
+    `widthClassName` and then to `ProtoTooltipBox` (which already took it).
+    Without it the tooltip keeps `max-w-[240px]`; only the management plan
+    donut sets `max-w-[290px]`, so "Unidades de Conservação 509 (64,68%)"
+    (278 px) fits on one line.
   - Nordeste, all years (02/12/2026): 738 areas, 25.058.850,15 ha; plano de
-    manejo Sim 140, Não 473, Sem informação 125, matching the Figma. ⓘ texts
-    come from the navigable prototype; "Veja análise" says the analysis is
-    in preparation.
+    manejo Sim 140, Não 473, Sem informação 125, matching the Figma. "Veja
+    análise" says the analysis is in preparation.
+  - Panel review (12/2026, section 20 of the feedback):
+    - ⓘ texts come from the review, with bold, lists and paragraphs
+      (`conservacaoInfo.tsx`); one-sentence ⓘ stay in `conservacaoTexts.ts`.
+    - The 15 largest skip units without `area_ha` (18 on 14/12/2026):
+      `WHERE area_ha IS NOT NULL`. Before, `ORDER BY area_ha DESC` put the
+      nulls first (Postgres) and the card showed only zeros.
+    - Cumulative axis: when the period has no round year (a municipality
+      with one area, e.g. Campina Grande, 2004), `decadeTicks` falls back to
+      the first and last years; the subtitle reads "2004", not "2004 a 2004".
+    - The three bar cards drop "(ha)" from the title, on phones too, and the
+      subtitle says "… · em hectares · …" (`hectaresSubtitle`), as in the
+      cumulative card.
 
 ## Inova Cultura Panel Demo (`/demo/inova-cultura`)
 
@@ -2081,21 +2191,25 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Big numbers: values come from the selected projects, counts from `inova`;
   "Seleção entre habilitados" = selecionados ÷ habilitados (14,86%), "—"
   without habilitados.
-- Maps are a panel-owned SVG (`InovaUfMap`), not `PanelMap`: MapLibre has no
-  state-level values layer or circles (developer decision of 03/12/2026). The
-  server projects `GEODATA_DIR/vector/estados_sudene.geojson` (11 UFs, MG and
-  ES cut to the Sudene part) with `buildUfMapGeometry` and sends the paths as
-  a prop (~88 KB), memoized per process (`loadInovaUfMap`). The backdrop is
-  `estados.geojson` minus the UFs the Sudene mesh covers whole (bbox equal
-  within 0,05°), so the non-Sudene parts of MG and ES and the neighbours show.
-  `estados_fora_sudene.geojson` is not a neighbours mesh; do not use it as
-  one. Without `GEODATA_DIR` the map cards say "Mapa indisponível" and the rest
-  works.
-- Estados tab: choropleth with the Figma classes for all 11 UFs, the chosen
-  UF highlighted and drawn last. Categoria tab: proportional bubbles per UF
-  for the chosen category. Hovering a UF opens the panels' dark
-  `ProtoTooltip` (state name and value, dot in the UF colour); the native SVG
-  `<title>` was dropped so two tooltips do not show.
+- Maps: both tabs show the same pair of `PanelMap` cards
+  (`InovaEstadosMapCard`, `indicator="valores"`, `featureLevel="estado"`,
+  area Sudene), with the Padrão/Satélite basemap. "Inscritos por Estado" is a
+  choropleth with the Figma classes (`inovaQgisClasses`). When some UF has 0,
+  a "Nenhum" class (only the 0, in the neutral grey `NO_DATA_COLOR`) comes
+  first, so the legend reads "Nenhum (n)" instead of counting it as "Sem
+  dado"; without a 0 the class is not shown. The siglas turn white on the dark classes
+  (`lightStateLabelsOnDark`). "Selecionados por Estado" shows circles with the
+  number of projects inside (`bolhasSelecionados`), over a neutral fill and
+  without siglas; with a UF chosen, one circle per municipality, placed by the
+  project coordinates (`latitude`/`longitude` of `cult_inova.selecionados`) and
+  sized by valor total. Hovering a UF with projects opens the "Detalhes do
+  projeto" tooltip (`InovaProjetosTooltip` through `renderTooltip`). The panel
+  SVG map (`InovaUfMap`, `ufMapGeometry`, `inovaUfMapSource`) was removed.
+- Map clicks: on the estados tab a click on a UF sets the `?uf=` filter and a
+  click outside clears it (`useRecorteFilters`); on the categoria tab the click
+  only zooms (local state, reset when the tab changes).
+- Funnel tooltip: each bar shows "Etapa" and "Quantidade" in the dark
+  `ProtoTooltipBox`, on hover and on keyboard focus.
 - Funnel: SVG port of the prototype (`buildInovaFunnel`), a bar list below
   700 px. "Detalhar cada categoria" (estados tab) / "cada estado" (categoria
   tab) opens a grid of the current cut, ordered by inscritos. Counts agree in
@@ -2145,8 +2259,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   ("Marinho dos Abrolhos", "Botânico do Ceará") keeps the full name, and then
   the label skips the abbreviation too. Checked over the 833 names: 11 keep
   the full name, none repeats the category.
-- Map card: the unit's silhouette in SVG (`#596E1D` on `#CCCCCC`, as in the
-  Figma), with fullscreen and "Baixar imagem"; no basemap, zoom or pan
+- Map card: the unit's silhouette in SVG (`#9db360` on `#CCCCCC`; the Figma's
+  `#596E1D` was lightened by the panel review of 12/2026, so municipal
+  borders can be drawn over it; those borders are pending while the
+  shapefile is checked), with fullscreen and "Baixar imagem"; no basemap, zoom or pan
   (developer decision of 02/12/2026). Source: `unidades_conservacao/shapefile/ucs_2025`
   in "Mapas_painéis" (CNUC). `scripts/geodata` writes one GeoJSON per unit:
   - Key: drop the dots and leading zeros of the shapefile's `cd_cnuc`
@@ -2175,10 +2291,13 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   indigenous or quilombola count drops that bar and a sentence says which is
   missing (70 units); a null total (254 units) replaces the chart with a
   notice. The bars use the Figma's thick rows (`HBarSize` 92/76).
-- No "Fonte dos dados" line (team decision of 30/11/2026), although the Figma
-  shows it; the source goes in the downloaded images (`UC_CARD_SOURCE`). The
-  ⓘ texts were written from the SNUC law (9.985/2000) and await the team's
-  review: the "Texto base (i) painéis 2.0" does not cover this tab.
+- "Fonte dos dados" line in the footer, as in the overview (see above); the
+  downloaded images add the Census (`UC_CARD_SOURCE`). Legends show
+  "CNUC ago/2026". The ⓘ texts of Grupo, Categoria, Bioma(s), Delimitação,
+  Instrumentos de Gestão and População come from the panel review (12/2026),
+  with CNUC spelled out; Área, Ano and Esfera keep the text written from the
+  SNUC law (9.985/2000), which the review did not change. The population
+  card is titled "População residente na Unidade de Conservação".
 - Shared pieces this tab added, all opt-in: `ProtoStatCell.wrapValue` (text
   values wrap), `ProtoFilterBar.phoneSummary` (the unit in bold on the phone)
   and `ProtoHBarChart`/`buildHBarGeometry` `size` (next to the shell's
@@ -2188,11 +2307,15 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 ## Education Level Panel Demo (`/demo/nivel-de-instrucao`)
 
-- Replaces the Power BI `nivel_instrucao` panel (Contentful entry
-  `nivel_instrucao`, "Painel de Educação"; tone `educacao`, icon `book`).
-  The post that gives the `/demo` card its cover has a different link,
-  `/data-panel/niveldeinstrucao` (checked 10/12/2026); the entry ID left the
-  card out of the catalog with no error.
+- Replaces the Power BI `niveldeinstrucao` panel (Contentful "panels" entry
+  `niveldeinstrucao`; tone `educacao`, icon `book`). Until 14/12/2026 the
+  demo asked for `nivel_instrucao`, which does not exist
+  (`/data-panel/nivel_instrucao` is a 404 on gamma): the cover showed the
+  fallback text, with no "Atualizado em" and no related section. The entry's
+  `abovePanelDescription` is the cover text the content team asked for in the
+  feedback; `NIVEL_INSTRUCAO_LEAD` is a copy of it (with "quatro áreas"; the
+  entry still says "quatros"). The post that gives the `/demo` card its cover
+  links to `/data-panel/niveldeinstrucao` too (checked 10/12/2026).
   Code: `features/panels/nivelInstrucao/` (data, tabs, card states, map
   classes, "Veja análise") and `components/NivelInstrucaoDashboard/` (copy in
   `nivelInstrucaoTexts.ts`); route `src/app/demo/nivel-de-instrucao/`.
@@ -2219,13 +2342,34 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 - Sem Instrução titles always say "sem instrução ou fundamental incompleto",
   even where the Figma says only "sem instrução": the column
   `sem_instrucao_fund_incomp` holds both groups (decided 08/12/2026; design
-  to be told). The series title reads "Série temporal…" in every etapa, as in
-  the prototype, although the Figma says "Dinâmica temporal…" for Sem
-  Instrução and Fundamental.
+  to be told). The series title reads "Dinâmica temporal…" and the race card
+  "… por faixa etária e por cor ou raça" in every etapa; the race subtitle
+  says "Percentual de cada cor ou raça por idade" and the "Veja análise"
+  block on earlier censuses is "Comparativo censitário" (feedback doc of
+  14/12/2026).
 - Map classes per level (`NIVEL_MAP_CLASSES`, prototype `NI_TAB.*.cl`):
   Fundamental 10/15/20%, Médio 15/20/30%, Superior 5/10/15%, darkest = lowest
   share (less is worse). Sem Instrução 30/45/60% **inverts** (darkest =
-  highest share, more is worse), like the illiteracy panel.
+  highest share, more is worse), like the illiteracy panel. The edge labels
+  read "≤ 5%" and "> 15%" (feedback of 14/12/2026); the middle ones keep
+  "5,1% a 10%".
+- ⓘ texts come from the content team's feedback doc (14/12/2026). Geral:
+  `nivelGeralInfo.tsx` (JSX, because they list the four categories; the list
+  has `my-1.5` since the ⓘ only spaces `p + p`). Etapas: one set per level in
+  `NIVEL_ETAPA_INFO` (`nivelEtapaInfo.ts`, `ProtoInfoText`). The note on the
+  nine-year ensino fundamental (`NIVEL_FUNDAMENTAL_OBS`, bold "Obs.:") closes
+  the Geral, Sem Instrução and Fundamental ⓘ (not their maps) and the "Saiba
+  mais"; Médio, Superior and the áreas have none, as in the doc. Calls made
+  on 14/12/2026, to be confirmed with the reviewers: the doc's Superior
+  series text was the Médio one pasted, so it was adapted to superior
+  completo; the áreas ⓘ keeps the "may not match the superior completo total"
+  sentence while the data stays duplicated (WARNING in
+  `nivelInstrucaoTexts.ts`); the Sem Instrução and Superior maps keep
+  "Participação, em cada município, no total de adultos." (the doc only
+  rewrote Fundamental and Médio).
+- "Saiba mais" is titled "Saiba mais", always open (`alwaysOpen`) and ends
+  with the bold note: `ProtoSaibaMais` takes `ProtoSaibaMaisParagraph`
+  (`string` or `ProtoRichParagraph`); plain strings render as before.
 - Percentages keep one decimal unless it rounds to zero (`formatPctCurto`):
   the big numbers read 44,6% / 12,8% / 29,6% / 13% for Nordeste 2022 where
   the Figma shows 45% / 13% / 30% / 13%. Open question for design.

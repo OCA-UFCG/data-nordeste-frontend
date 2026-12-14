@@ -18,13 +18,11 @@ import type { PanelCardState } from "@/features/panels/panelCardState";
 export const INOVA_AREA_SUDENE = "Área da Sudene";
 
 export type InovaMapaView = {
-  modo: "classes" | "bolhas";
   inscritos: ReadonlyMap<string, number>;
   selecionados: ReadonlyMap<string, number>;
 
   // Projetos selecionados por UF, para o detalhe do mapa de selecionados.
   projetos: ReadonlyMap<string, InovaProjeto[]>;
-  destaque: string | null;
 };
 
 // Nome do estado pelo código; a UF vem das linhas, então sempre existe na lista.
@@ -94,29 +92,16 @@ const mapasPorUf = (base: InovaCulturaPanelData) => {
 // WARNING: na aba de estados o mapa de classes usa todas as UFs, não o recorte,
 // para a faixa de cor não mudar quando o usuário escolhe um estado.
 /**
- * Mapa da aba: classes com todas as UFs (estados) ou bolhas do recorte
- * (categoria).
+ * Números dos mapas da aba: todas as UFs na de estados (a UF escolhida só
+ * aproxima o mapa) e as UFs da categoria escolhida na de categoria.
  *
- * @example montarInovaMapa(data, recorte, { visao: "estados", uf: "BA", categoria: null }).destaque // "BA"
+ * @example montarInovaMapa(data, recorte, { visao: "estados", uf: "BA", categoria: null }).inscritos.size // 11
  */
 export const montarInovaMapa = (
   data: InovaCulturaPanelData,
   recorte: InovaCulturaPanelData,
   filters: InovaFilters,
-): InovaMapaView => {
-  if (filters.visao === "categoria")
-    return {
-      modo: "bolhas",
-      ...mapasPorUf(recorte),
-      destaque: null,
-    };
-
-  return {
-    modo: "classes",
-    ...mapasPorUf(data),
-    destaque: filters.uf,
-  };
-};
+): InovaMapaView => mapasPorUf(filters.visao === "categoria" ? recorte : data);
 
 /**
  * Detalhe da aba (o diálogo "Detalhar"): na de estados, a lista de

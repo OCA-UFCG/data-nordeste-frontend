@@ -2,13 +2,14 @@
 
 import { useMemo } from "react";
 import type { NivelEtapaCardProps } from "@/components/NivelInstrucaoDashboard/nivelEtapaCardProps";
+import { NIVEL_ETAPA_INFO } from "@/components/NivelInstrucaoDashboard/nivelEtapaInfo";
 import {
-  NIVEL_ETAPA_CARD_INFO,
   NIVEL_ETAPA_TEXTS,
   NIVEL_INSTRUCAO_CARD_SOURCE,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import {
   PROTO_MAP_FILL_CLASS,
   ProtoValuesMapCard,
@@ -75,7 +76,7 @@ export const NivelMapCard = ({
   <ProtoValuesMapCard
     title={NIVEL_ETAPA_TEXTS[nivel].map}
     subtitle={`Municípios · ${areaLabel(selection.area)} · ${selection.ano}`}
-    info={NIVEL_ETAPA_CARD_INFO.map}
+    info={protoInfoContent(NIVEL_ETAPA_INFO[nivel].map)}
     source={NIVEL_INSTRUCAO_CARD_SOURCE}
     posterName={NIVEL_ETAPA_TEXTS[nivel].map.toLowerCase()}
     mapProps={useNivelMapProps(nivel, data, selection, onFiltersChange)}

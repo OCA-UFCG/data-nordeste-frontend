@@ -166,6 +166,26 @@ describe("PibDashboard", () => {
     expect(screen.queryByText(/Participação de cada atividade/)).toBeNull();
   });
 
+  it("scrolls only the activity ranking, keeping every activity", () => {
+    const atividades = Array.from({ length: 12 }, (_, index) => ({
+      label: `Atividade ${index + 1}`,
+      value: 20 - index,
+    }));
+
+    render(
+      <PibDashboard
+        data={{ ...PANEL, ...SECTORS, atividades, vabLastYear: 2023 }}
+        catalogHref="/catalog"
+      />,
+    );
+
+    const ranking = screen.getByRole("group", { name: /lista com rolagem$/ });
+
+    expect(ranking).toHaveClass("overflow-y-auto");
+    expect(within(ranking).getAllByRole("listitem")).toHaveLength(12);
+    expect(screen.getAllByRole("group", { name: /rolagem/ })).toHaveLength(1);
+  });
+
   it("repeats the last VAB year under the bars of both sector cards", () => {
     render(
       <PibDashboard

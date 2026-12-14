@@ -1,44 +1,49 @@
 import { describe, expect, it } from "vitest";
+import { classForValue, NO_DATA_COLOR } from "@/features/panelMap/qgisPaint";
 import {
-  classeInova,
-  INOVA_FILL_ESCURO,
   INOVA_INSCRITOS_CLASSES,
-  INOVA_SELECIONADOS_CLASSES,
-  legendaInova,
+  inovaQgisClasses,
+  TETO_DO_MAPA,
 } from "@/features/panels/inovaCultura/inovaCulturaMapClasses";
 
-describe("classeInova", () => {
-  it("põe o valor na primeira faixa cujo máximo o alcança", () => {
-    expect(classeInova(INOVA_INSCRITOS_CLASSES, 5).label).toBe("1 a 5");
-    expect(classeInova(INOVA_INSCRITOS_CLASSES, 6).label).toBe("6 a 10");
+describe("inovaQgisClasses", () => {
+  const classes = inovaQgisClasses(INOVA_INSCRITOS_CLASSES, [3, 56]);
+
+  it("monta as faixas encadeadas, com a de cima no teto do mapa", () => {
+    expect(classes[0]).toEqual({
+      lower: 1,
+      upper: 5,
+      label: "1 a 5",
+      color: "#EBCDBD",
+    });
+    expect(classes[1]).toMatchObject({ lower: 5, upper: 10 });
+    expect(classes.at(-1)).toMatchObject({ lower: 50, upper: TETO_DO_MAPA });
   });
 
-  it("dá a cor 'Nenhum' ao zero", () => {
-    expect(classeInova(INOVA_SELECIONADOS_CLASSES, 0).color).toBe("#FBF5F1");
+  it("põe cada contagem na faixa certa", () => {
+    expect(classForValue(classes, 1)?.label).toBe("1 a 5");
+    expect(classForValue(classes, 5)?.label).toBe("1 a 5");
+    expect(classForValue(classes, 6)?.label).toBe("6 a 10");
+    expect(classForValue(classes, 56)?.label).toBe("> 50");
   });
 
-  it("cai na faixa aberta para valores grandes", () => {
-    expect(classeInova(INOVA_INSCRITOS_CLASSES, 52).label).toBe("Mais de 50");
-  });
-});
-
-describe("legendaInova", () => {
-  it("omite 'Nenhum' quando nenhum valor é zero", () => {
-    const labels = legendaInova(INOVA_SELECIONADOS_CLASSES, [1, 2]).map(
-      ({ label }) => label,
-    );
-
-    expect(labels).toEqual(["1", "2", "3 ou mais"]);
+  it("sem nenhum 0, não mostra a faixa Nenhum e o 0 não cai em faixa", () => {
+    expect(classes.map((classe) => classe.label)).not.toContain("Nenhum");
+    expect(classForValue(classes, 0)).toBeNull();
   });
 
-  it("mantém 'Nenhum' quando algum valor é zero", () => {
-    expect(legendaInova(INOVA_SELECIONADOS_CLASSES, [0, 2])).toHaveLength(4);
-  });
-});
+  // Revisão do PR: a UF com 0 saía como "1 a 5" e depois como "Sem dado".
+  it("com algum 0, põe o zero na faixa Nenhum, em cinza neutro", () => {
+    const comZero = inovaQgisClasses(INOVA_INSCRITOS_CLASSES, [0, 3, 56]);
 
-describe("INOVA_FILL_ESCURO", () => {
-  it("marca as faixas escuras que pedem rótulo branco", () => {
-    expect(INOVA_FILL_ESCURO.has("#512522")).toBe(true);
-    expect(INOVA_FILL_ESCURO.has("#EBCDBD")).toBe(false);
+    expect(comZero[0]).toEqual({
+      lower: 0,
+      upper: 0,
+      label: "Nenhum",
+      color: NO_DATA_COLOR,
+    });
+    expect(classForValue(comZero, 0)?.label).toBe("Nenhum");
+    expect(classForValue(comZero, 1)?.label).toBe("1 a 5");
+    expect(classForValue(comZero, 5)?.label).toBe("1 a 5");
   });
 });

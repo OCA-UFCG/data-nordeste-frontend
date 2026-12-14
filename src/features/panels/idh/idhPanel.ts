@@ -28,7 +28,7 @@ export const IDH_MAP_BUCKETS: readonly ChoroplethBucket[] = [
 export const IDH_VISOES = [
   { key: "geral", label: "Visão geral" },
   { key: "sexo", label: "Visão por sexo" },
-  { key: "cor", label: "Visão por cor" },
+  { key: "cor", label: "Visão por cor ou raça" },
 ] as const;
 
 export type IdhVisao = (typeof IDH_VISOES)[number]["key"];

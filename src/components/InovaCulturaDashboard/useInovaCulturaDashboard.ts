@@ -1,12 +1,17 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { INOVA_CULTURA_IMAGE_SOURCE } from "@/components/InovaCulturaDashboard/inovaCulturaTexts";
 import {
   INOVA_CULTURA_ICON,
   INOVA_CULTURA_TONE,
 } from "@/components/InovaCulturaDashboard/inovaCulturaTheme";
+import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
+import {
+  type RecorteAdapter,
+  useRecorteFilters,
+} from "@/components/PanelMap/usePanelMapFilters";
 import type { ProtoCardMenuContextValue } from "@/components/ProtoPanel/ProtoCardMenu";
 import { buildPosterBase } from "@/components/ProtoPanel/posterBase";
 import {
@@ -15,6 +20,15 @@ import {
   type InovaVisao,
 } from "@/features/panels/inovaCultura/inovaCulturaFilters";
 import type { InovaCulturaPanelData } from "@/features/panels/inovaCultura/inovaCulturaPanel";
+import {
+  type InovaMapaCards,
+  montarInovaMapaCards,
+} from "@/features/panels/inovaCultura/inovaMapaCards";
+import {
+  inovaToRecorte,
+  recorteToInova,
+} from "@/features/panels/inovaCultura/inovaMapRecorte";
+import { EMPTY_RECORTE, type MapRecorte } from "@/features/panelMap/mapRecorte";
 import {
   describeInovaChips,
   describeInovaDetalhe,
@@ -44,6 +58,8 @@ export type InovaCulturaDashboardModel = {
   legenda: string;
   place: string;
   mapa: InovaMapaView;
+  mapaRecorte: InovaMapRecorte;
+  mapaCards: InovaMapaCards;
   etapas: InovaEtapa[];
   detalhe: InovaDetalheItem[];
   ufOptions: InovaUfOpcao[];
@@ -83,6 +99,42 @@ const useInovaFilters = (initialFilters: InovaFilters, pathname: string) => {
   };
 
   return [filters, commit] as const;
+};
+
+export type InovaMapRecorte = Pick<
+  PanelMapProps,
+  "recorte" | "onRecorteChange"
+>;
+
+const INOVA_RECORTE_ADAPTER: RecorteAdapter<InovaFilters> = {
+  toRecorte: inovaToRecorte,
+  fromRecorte: recorteToInova,
+};
+
+type InovaZoom = { visao: InovaVisao; recorte: MapRecorte };
+
+// Recorte dos dois mapas. Aba de estados: é a UF do filtro (clicar no mapa a
+// escolhe, escolher na barra aproxima). Aba de categoria: sem UF no filtro, o
+// zoom é só dos mapas, o mesmo para os dois; trocar de aba o zera.
+const useInovaMapRecorte = (
+  filters: InovaFilters,
+  commit: (next: InovaFilters) => void,
+): InovaMapRecorte => {
+  const porFiltro = useRecorteFilters(filters, INOVA_RECORTE_ADAPTER, commit);
+  const [zoom, setZoom] = useState<InovaZoom>({
+    visao: filters.visao,
+    recorte: EMPTY_RECORTE,
+  });
+  const onZoom = useCallback(
+    (recorte: MapRecorte) => setZoom({ visao: "categoria", recorte }),
+    [],
+  );
+
+  if (zoom.visao !== filters.visao)
+    setZoom({ visao: filters.visao, recorte: EMPTY_RECORTE });
+  if (filters.visao === "estados") return porFiltro;
+
+  return { recorte: zoom.recorte, onRecorteChange: onZoom };
 };
 
 const useInovaCardMenu = (
@@ -135,6 +187,11 @@ export const useInovaCulturaDashboard = (
     [data, recorte, filters],
   );
   const cardMenu = useInovaCardMenu(pathname, filters, ufOptions, panel);
+  const mapaRecorte = useInovaMapRecorte(filters, commit);
+  const mapaCards = useMemo(
+    () => montarInovaMapaCards(mapa, mapaRecorte.recorte),
+    [mapa, mapaRecorte.recorte],
+  );
 
   return {
     filters,
@@ -145,6 +202,8 @@ export const useInovaCulturaDashboard = (
     legenda: describeInovaLegenda(filters, ufOptions),
     place: describeInovaPlace(filters, ufOptions),
     mapa,
+    mapaRecorte,
+    mapaCards,
     etapas: etapasFunil(totais),
     detalhe: describeInovaDetalhe(filters, recorte),
     ufOptions,

@@ -100,15 +100,37 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Abre o balão do ⓘ do card (desktop, `stubPanelBrowserApis`).
+const openInfo = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Sobre este gráfico" }));
+
 describe("nivelEtapaBigNumbers", () => {
   it("shows the adults with a degree and their share of all adults", () => {
     const [adultos, pct] = nivelEtapaBigNumbers(SUPERIOR, "sup");
 
     expect(adultos.value).toBe("4.494.747");
     expect(adultos.caption).toBe("Nordeste · 2022");
-    expect(adultos.info).toBe(SUP.bigNumberInfo);
     expect(pct.label).toBe(SUP.bigNumberPct);
     expect(pct.value).toBe("13%");
+  });
+
+  // Feedback do nível de instrução (12/2026), item 26.
+  it("gives each number its own ⓘ", () => {
+    const [adultos, pct] = nivelEtapaBigNumbers(SUPERIOR, "sup");
+
+    render(
+      <>
+        <div data-testid="adultos">{adultos.info}</div>
+        <div data-testid="pct">{pct.info}</div>
+      </>,
+    );
+
+    expect(screen.getByTestId("adultos").textContent).toMatch(
+      /^Número de pessoas de 25 anos ou mais de idade que concluíram um curso de graduação \(ensino superior\)/,
+    );
+    expect(screen.getByTestId("pct").textContent).toMatch(
+      /também as pessoas que cursaram ou concluíram uma pós-graduação/,
+    );
   });
 
   it("leaves both values empty without adults in the selection", () => {
@@ -138,7 +160,33 @@ describe("nivelEtapaBigNumbers", () => {
   });
 });
 
+// Feedback do nível de instrução (12/2026), itens 9, 11, 15, 20, 23 e 27.
+describe("NIVEL_ETAPA_TEXTS", () => {
+  it.each(["sem", "fund", "medio", "sup"] as const)(
+    "%s: série em Dinâmica temporal e cor ou raça com 'por cor ou raça'",
+    (nivel) => {
+      expect(NIVEL_ETAPA_TEXTS[nivel].serie).toMatch(
+        /^Dinâmica temporal do número de adultos /,
+      );
+      expect(NIVEL_ETAPA_TEXTS[nivel].corIdade).toMatch(
+        / por faixa etária e por cor ou raça$/,
+      );
+    },
+  );
+});
+
 describe("NivelSerieCard", () => {
+  it("opens the superior series ⓘ", async () => {
+    render(<NivelSerieCard nivel="sup" data={SUPERIOR} {...STATUS} />);
+    openInfo();
+
+    expect(
+      await screen.findByText(
+        /Essa categoria contempla as pessoas que concluíram um curso de graduação/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("labels each census in millions, with the three years in the subtitle", () => {
     render(<NivelSerieCard nivel="sup" data={SUPERIOR} {...STATUS} />);
 
@@ -153,6 +201,19 @@ describe("NivelSerieCard", () => {
 });
 
 describe("NivelMapCard", () => {
+  it("opens the level's own map ⓘ", async () => {
+    render(
+      <NivelMapCard nivel="fund" data={SUPERIOR} {...MAP_PROPS} {...STATUS} />,
+    );
+    openInfo();
+
+    expect(
+      await screen.findByText(
+        /cujo nível de escolaridade mais alto concluído é o ensino fundamental/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("paints the municipalities with the four superior classes", () => {
     render(
       <NivelMapCard nivel="sup" data={SUPERIOR} {...MAP_PROPS} {...STATUS} />,
@@ -164,10 +225,10 @@ describe("NivelMapCard", () => {
     expect(props.values?.get("2927408")).toBe(21.4);
     expect(props.stateValues?.get("BA")).toBe(12.1);
     expect(props.classes?.map((item) => item.label)).toEqual([
-      "Até 5%",
+      "≤ 5%",
       "5,1% a 10%",
       "10,1% a 15%",
-      "Acima de 15%",
+      "> 15%",
     ]);
     expect(
       screen.getByText("Municípios · Nordeste · 2022"),
@@ -194,11 +255,24 @@ describe("NivelMapCard", () => {
 });
 
 describe("NivelCorIdadeCard", () => {
+  it("opens the superior race ⓘ", async () => {
+    render(<NivelCorIdadeCard nivel="sup" data={SUPERIOR} {...STATUS} />);
+    openInfo();
+
+    expect(
+      await screen.findByText(
+        /população com ensino superior completo de cada grupo de cor ou raça/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("draws one column per race in each age band", () => {
     render(<NivelCorIdadeCard nivel="sup" data={SUPERIOR} {...STATUS} />);
 
     expect(
-      screen.getByText("Nordeste · 2022 · % de cada cor ou raça por idade"),
+      screen.getByText(
+        "Nordeste · 2022 · Percentual de cada cor ou raça por idade",
+      ),
     ).toBeInTheDocument();
     ["Amarela", "Branca", "Indígena", "Parda", "Preta"].forEach((raca) =>
       expect(screen.getAllByText(raca).length).toBeGreaterThan(0),
@@ -250,6 +324,20 @@ describe("NivelCorIdadeCard", () => {
 });
 
 describe("NivelAreasCard", () => {
+  // Feedback do nível de instrução (12/2026), item 30, com o aviso de que as
+  // áreas não somam o superior completo (WARNING em nivelInstrucaoTexts.ts).
+  it("opens the áreas ⓘ with the mismatch warning", async () => {
+    render(<NivelAreasCard data={SUPERIOR} {...STATUS} />);
+    openInfo();
+
+    expect(
+      await screen.findByText(
+        /ordenadas de forma decrescente pelo número de pessoas/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/podem não bater com o total/)).toBeInTheDocument();
+  });
+
   it("writes each area in the unit of the largest one", () => {
     render(<NivelAreasCard data={SUPERIOR} {...STATUS} />);
 

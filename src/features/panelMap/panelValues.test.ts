@@ -8,6 +8,7 @@ import type {
 } from "@/features/panelMap/geodataTypes";
 import { legendChips } from "@/features/panelMap/legendChips";
 import {
+  asAreaStateFeatures,
   sameClasses,
   sameValues,
   withPanelValues,
@@ -130,5 +131,31 @@ describe("sameClasses", () => {
     expect(
       sameClasses(CLASSES, [{ ...CLASSES[0], label: "Outra" }, CLASSES[1]]),
     ).toBe(false);
+  });
+});
+
+describe("asAreaStateFeatures", () => {
+  const ESTADOS_SUDENE: FeatureCollection = {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: { code: "MG", name: "Minas Gerais" },
+        geometry: { type: "Point", coordinates: [0, 0] },
+      },
+    ],
+  };
+
+  // O preenchimento e o ranking filtram pela marca da área; o hover acha o
+  // estado pela `uf`.
+  it("copia a sigla para a uf e marca o estado na área", () => {
+    const [feature] = asAreaStateFeatures(ESTADOS_SUDENE, "sudene").features;
+
+    expect(feature.properties).toEqual({
+      code: "MG",
+      name: "Minas Gerais",
+      uf: "MG",
+      sudene: 1,
+    });
   });
 });

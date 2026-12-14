@@ -1,7 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CagedDashboard } from "@/components/CagedDashboard/CagedDashboard";
-import { CAGED_CARD_TITLES } from "@/components/CagedDashboard/cagedTexts";
+import {
+  CAGED_CARD_TITLES,
+  CAGED_SHORT_TITLE,
+  CAGED_SOURCE_LINE,
+} from "@/components/CagedDashboard/cagedTexts";
+import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import {
   stubChartWidth,
   stubPanelBrowserApis,
@@ -13,6 +18,17 @@ import {
 } from "@/features/panels/caged/cagedPanel";
 
 const replace = vi.hoisted(() => vi.fn());
+
+// O mapa municipal é MapLibre (canvas); o dublê só guarda as props.
+const panelMapRenders = vi.hoisted(() => [] as PanelMapProps[]);
+
+vi.mock("@/components/PanelMap/PanelMap", () => ({
+  PanelMap: (props: PanelMapProps) => {
+    panelMapRenders.push(props);
+
+    return <div data-testid="panel-map" />;
+  },
+}));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/demo/caged",
@@ -46,6 +62,7 @@ describe("CagedDashboard", () => {
     stubPanelBrowserApis();
     stubChartWidth(640);
     replace.mockReset();
+    panelMapRenders.length = 0;
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -93,6 +110,41 @@ describe("CagedDashboard", () => {
     );
 
     expect(replace).toHaveBeenCalledWith("/demo/caged", expect.anything());
+  });
+
+  it("mostra o nome curto na barra e a fonte dos dados acima do catálogo", () => {
+    renderPanel();
+
+    expect(screen.getAllByText(CAGED_SHORT_TITLE).length).toBeGreaterThan(0);
+    expect(screen.getByText(CAGED_SOURCE_LINE)).toBeInTheDocument();
+  });
+
+  it("escreve o Veja análise com o mês filtrado", () => {
+    renderPanel();
+
+    fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
+
+    expect(
+      screen.getByText(
+        /admissões no recorte selecionado \(Nordeste\) foi de 352\.116, e o de desligamentos, de 292\.760/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  // Regressão (feedback dos painéis, 12/2026, CAGED, mapa 2): o mapa manda o
+  // recorte vazio sem as chaves `uf` e `mun`; o estado antigo ficava.
+  it("clicar no mar com um estado escolhido volta para a área", () => {
+    renderPanel({
+      ...PANEL,
+      filters: { ...PANEL.filters, uf: ["PE"], visao: "demografia" },
+    });
+
+    act(() => panelMapRenders.at(-1)?.onRecorteChange({ uf: [], mun: [] }));
+
+    expect(replace).toHaveBeenCalledWith(
+      "/demo/caged?visao=demografia",
+      expect.anything(),
+    );
   });
 
   it("com a consulta falhando, mostra Tentar de novo", () => {

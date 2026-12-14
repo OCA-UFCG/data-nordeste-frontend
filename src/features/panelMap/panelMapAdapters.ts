@@ -7,7 +7,15 @@ export function territorialToRecorte(filters: TerritorialFilters): MapRecorte {
   return { uf: [...(filters.uf ?? [])], mun: [...(filters.mun ?? [])] };
 }
 
-/** Aplica o recorte aos filtros, mantendo `ano`/`area`; listas vazias saem do objeto. */
+/**
+ * Aplica o recorte aos filtros, mantendo `ano`/`area`.
+ *
+ * IMPORTANT: `uf` e `mun` vão sempre, vazios quando o recorte não os tem.
+ * Painéis que fazem `{ ...selection, ...next }` (Comex, Balança, CAGED,
+ * Conservação) mantinham a UF antiga quando a chave sumia: clicar no mar ou
+ * afastar o zoom não voltava para a área (item 6 da Importação no Doc de
+ * revisão dos painéis). Lista vazia e chave ausente valem o mesmo na URL.
+ */
 export function recorteToTerritorial(
   filters: TerritorialFilters,
   recorte: MapRecorte,
@@ -15,8 +23,8 @@ export function recorteToTerritorial(
   return {
     ano: filters.ano,
     area: filters.area,
-    ...(recorte.uf.length > 0 ? { uf: recorte.uf } : {}),
-    ...(recorte.mun.length > 0 ? { mun: recorte.mun } : {}),
+    uf: recorte.uf,
+    mun: recorte.mun,
   };
 }
 

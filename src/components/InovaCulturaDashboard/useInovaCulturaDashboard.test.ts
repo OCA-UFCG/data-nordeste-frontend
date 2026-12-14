@@ -128,8 +128,7 @@ describe("useInovaCulturaDashboard", () => {
       uf: null,
       categoria: null,
     });
-    expect(result.current.mapa.modo).toBe("bolhas");
-    expect(result.current.mapa.destaque).toBeNull();
+    expect(result.current.mapaRecorte.recorte).toEqual({ uf: [], mun: [] });
   });
 
   it("limpar mantém a aba aberta", () => {
@@ -149,7 +148,7 @@ describe("useInovaCulturaDashboard", () => {
     expect(result.current.filters.categoria).toBeNull();
   });
 
-  it("na aba de estados o mapa usa todas as UFs e destaca a escolhida", () => {
+  it("na aba de estados o mapa usa todas as UFs e aproxima a escolhida", () => {
     const { result } = renderDashboard();
 
     act(() =>
@@ -160,9 +159,38 @@ describe("useInovaCulturaDashboard", () => {
       }),
     );
 
-    expect(result.current.mapa.modo).toBe("classes");
-    expect(result.current.mapa.destaque).toBe("BA");
+    expect(result.current.mapaRecorte.recorte).toEqual({
+      uf: ["BA"],
+      mun: [],
+    });
     expect(result.current.mapa.inscritos.get("PE")).toBe(2);
+  });
+
+  // Revisão: na aba de estados, o clique no mapa escolhe a UF no filtro
+  // e o clique fora a limpa.
+  it("o recorte do mapa na aba de estados troca a UF do filtro", () => {
+    const { result } = renderDashboard();
+
+    act(() =>
+      result.current.mapaRecorte.onRecorteChange({ uf: ["PE"], mun: [] }),
+    );
+    expect(result.current.filters.uf).toBe("PE");
+
+    act(() => result.current.mapaRecorte.onRecorteChange({ uf: [], mun: [] }));
+    expect(result.current.filters.uf).toBeNull();
+  });
+
+  // Na aba de categoria não há UF no filtro: o zoom é só dos mapas.
+  it("na aba de categoria o zoom do mapa não mexe nos filtros", () => {
+    const { result } = renderDashboard();
+    act(() => result.current.selectVisao("categoria"));
+
+    act(() =>
+      result.current.mapaRecorte.onRecorteChange({ uf: ["PE"], mun: [] }),
+    );
+
+    expect(result.current.mapaRecorte.recorte.uf).toEqual(["PE"]);
+    expect(result.current.filters.uf).toBeNull();
   });
 
   it("descreve legenda e lugar pela aba", () => {

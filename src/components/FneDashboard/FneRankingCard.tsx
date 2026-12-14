@@ -1,8 +1,8 @@
 "use client";
 
 import type { FneCardProps } from "@/components/FneDashboard/FneChartCards";
+import { FNE_CARD_INFO } from "@/components/FneDashboard/fneCardInfo";
 import {
-  FNE_CARD_INFO,
   FNE_CARD_TITLES,
   FNE_NO_CONTRACTS,
 } from "@/components/FneDashboard/fneCardTexts";
@@ -169,9 +169,10 @@ const RankingTable = ({
 );
 
 /**
- * Card "Top 20 municípios destaque em contratações": os 20 maiores do
- * recorte e, em "Destaque para", a combinação de setor, finalidade e
- * programa que mais pesa em cada um.
+ * Card do top 20 ("20 municípios com mais operações..." ou "...com maior
+ * valor total...", conforme a aba): os 20 maiores do recorte e, em
+ * "Destaque para", a combinação de setor, finalidade e programa que mais
+ * pesa em cada um.
  *
  * @example <FneRankingCard data={panel} visao="quantidade" state="ok" onRetry={retry} />
  */

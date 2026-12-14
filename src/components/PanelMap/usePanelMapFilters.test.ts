@@ -34,7 +34,7 @@ describe("usePanelMapFilters", () => {
       ano: 2021,
       area: "semiarido",
       uf: ["PE"],
-      mun: undefined,
+      mun: [],
     });
   });
 

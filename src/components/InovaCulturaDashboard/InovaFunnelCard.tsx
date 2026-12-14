@@ -12,6 +12,11 @@ import {
   type ProtoCardImage,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoIcon } from "@/components/ProtoPanel/ProtoIcon";
+import {
+  ProtoTooltipBox,
+  tooltipAtElement,
+  type TooltipAt,
+} from "@/components/ProtoPanel/ProtoTooltip";
 import { FOCUS_RING } from "@/components/ProtoPanel/protoStyles";
 import { useElementWidth } from "@/components/ProtoPanel/useElementWidth";
 import { svgMarkupSource } from "@/lib/chartImage";
@@ -178,6 +183,51 @@ const FunilEtapaRotulos = ({
   );
 };
 
+const nomeEtapa = (etapa: InovaEtapa) =>
+  etapa.key.charAt(0).toUpperCase() + etapa.key.slice(1);
+
+// Área de uma barra que mostra a dica "Etapa / Quantidade" no mouse e no foco
+// (revisão, itens 8 e 9), em % da caixa, como o SVG esticado.
+const FunilBarraDica = ({
+  etapa,
+  bar,
+  geometry,
+}: {
+  etapa: InovaEtapa;
+  bar: InovaFunnelGeometry["steps"][number]["bar"];
+  geometry: InovaFunnelGeometry;
+}) => {
+  const [at, setAt] = useState<TooltipAt | null>(null);
+  const quantidade = formatNumber(etapa.valor);
+
+  return (
+    <div
+      role="img"
+      tabIndex={0}
+      aria-label={`Etapa: ${nomeEtapa(etapa)}. Quantidade: ${quantidade}.`}
+      className={`absolute ${FOCUS_RING}`}
+      style={{
+        left: `${(bar.x / geometry.width) * 100}%`,
+        top: `${(bar.y / geometry.height) * 100}%`,
+        width: `${(bar.width / geometry.width) * 100}%`,
+        height: `${(bar.height / geometry.height) * 100}%`,
+      }}
+      onPointerEnter={(event) => setAt({ x: event.clientX, y: event.clientY })}
+      onPointerMove={(event) => setAt({ x: event.clientX, y: event.clientY })}
+      onPointerLeave={() => setAt(null)}
+      onFocus={(event) => setAt(tooltipAtElement(event.currentTarget))}
+      onBlur={() => setAt(null)}
+    >
+      {at ? (
+        <ProtoTooltipBox at={at}>
+          <span className="block">Etapa: {nomeEtapa(etapa)}</span>
+          <span className="block">Quantidade: {quantidade}</span>
+        </ProtoTooltipBox>
+      ) : null}
+    </div>
+  );
+};
+
 // Desktop: o funil desenhado e os rótulos em HTML sobre ele, para o texto não
 // esticar com o SVG (que usa preserveAspectRatio="none").
 const FunilDesktop = ({ etapas }: { etapas: readonly InovaEtapa[] }) => {
@@ -189,20 +239,29 @@ const FunilDesktop = ({ etapas }: { etapas: readonly InovaEtapa[] }) => {
   const containerPx = width || INOVA_FUNNEL_BOX.width;
 
   return (
-    <div
-      ref={ref}
-      role="img"
-      aria-label={funilDescricao(etapas)}
-      className="relative h-[384px] w-full max-[700px]:hidden"
-    >
-      <FunilSvg geometry={geometry} />
+    <div ref={ref} className="relative h-[384px] w-full max-[700px]:hidden">
+      <div
+        role="img"
+        aria-label={funilDescricao(etapas)}
+        className="absolute inset-0"
+      >
+        <FunilSvg geometry={geometry} />
+        {etapas.map((etapa, index) => (
+          <FunilEtapaRotulos
+            key={etapa.key}
+            etapa={etapa}
+            index={index}
+            geometry={geometry}
+            containerPx={containerPx}
+          />
+        ))}
+      </div>
       {etapas.map((etapa, index) => (
-        <FunilEtapaRotulos
+        <FunilBarraDica
           key={etapa.key}
           etapa={etapa}
-          index={index}
+          bar={geometry.steps[index].bar}
           geometry={geometry}
-          containerPx={containerPx}
         />
       ))}
     </div>

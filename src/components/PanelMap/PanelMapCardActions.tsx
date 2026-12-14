@@ -11,7 +11,19 @@ import {
   buildMapPoster,
   type MapPosterCardInput,
 } from "@/features/panels/mapPosterBuild";
+import type { MapPosterData } from "@/features/panels/mapPosterData";
 import type { PanelMapEngine } from "@/lib/panelMapEngine";
+
+// Números dos círculos (Inova Cultura) lidos do motor na hora do download, na
+// escala da foto; sem círculos, o cartaz fica como sempre.
+const withBubbleMarks = (
+  data: MapPosterData,
+  engine: PanelMapEngine | null,
+): MapPosterData => {
+  const marks = engine?.bubbleMarks?.() ?? [];
+
+  return marks.length > 0 ? { ...data, marks } : data;
+};
 
 // A imagem do mapa leva o crédito do basemap ativo; os outros cards do painel
 // seguem com a fonte do contexto. O cartaz junta o que o painel deu no contexto
@@ -32,7 +44,10 @@ const MapCardMenu = ({
   const base = menu?.poster;
   const chart = {
     getSource: () => engine?.toImageSource() ?? null,
-    getPoster: base && poster ? () => buildMapPoster(base, poster) : undefined,
+    getPoster:
+      base && poster
+        ? () => withBubbleMarks(buildMapPoster(base, poster), engine)
+        : undefined,
   };
 
   return (

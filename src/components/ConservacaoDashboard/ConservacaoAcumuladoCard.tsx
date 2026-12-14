@@ -25,9 +25,11 @@ const formatAxis = (value: number) =>
 /**
  * Marcas do eixo de tempo: os anos redondos (de `step` em `step`) dentro do
  * período da série, como no Figma (1950, 1960, … 2020; no celular, de 20 em
- * 20).
+ * 20). Sem ano redondo no período (um município com uma UC só, de 2004), o
+ * primeiro e o último ano, para o eixo não ficar sem ano (Doc, seção 20).
  *
  * @example decadeTicks(1946, 2025, 20) // [1950, 1970, 1990, 2010]
+ * @example decadeTicks(2004, 2004) // [2004]
  */
 export const decadeTicks = (
   first: number,
@@ -35,11 +37,12 @@ export const decadeTicks = (
   step = 10,
 ): number[] => {
   const start = Math.ceil(first / 10) * 10;
-
-  return Array.from(
+  const ticks = Array.from(
     { length: Math.max(0, Math.floor((last - start) / step) + 1) },
     (_, index) => start + index * step,
   );
+
+  return ticks.length ? ticks : [...new Set([first, last])];
 };
 
 const timeAxisOf = ({ acumulado }: ConservacaoPanelData) => {
@@ -68,7 +71,9 @@ export const acumuladoSubtitle = (
   const first = acumulado[0].ano;
   const last = acumulado[acumulado.length - 1].ano;
 
-  return `${place} · em hectares, ${first} a ${last}`;
+  const period = first === last ? `${first}` : `${first} a ${last}`;
+
+  return `${place} · em hectares, ${period}`;
 };
 
 /**

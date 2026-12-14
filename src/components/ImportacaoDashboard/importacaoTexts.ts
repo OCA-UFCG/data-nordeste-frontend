@@ -1,6 +1,5 @@
-// Textos do painel de importação (seção "importacao" do protótipo navegável,
-// "i" das seções 18 e 19 do Doc "Texto base (i) painéis 2.0", versão de
-// 04/12/2026). Ficam fora dos componentes para a página (servidor) e o painel
+// Textos do painel de importação (seção "importacao" do protótipo navegável;
+// os ⓘ ficam em `importacaoInfo.tsx`). Ficam fora dos componentes para a página (servidor) e o painel
 // (cliente) lerem a mesma redação.
 
 // Selo da capa quando o Contentful não responde.
@@ -32,13 +31,13 @@ export const IMPORTACAO_VALUE_LABELS = {
 export const IMPORTACAO_CARD_TITLES = {
   fobGeral:
     "Valor líquido FOB (US$), considerando o domicílio fiscal da empresa",
-  kgGeral: "Quilograma líquido importado (Kg)",
+  kgGeral: "Peso líquido das importações (kg)",
   serieAnual: "Dinâmica temporal do valor líquido FOB importado (US$)",
   mapa: "Destinos das importações no Brasil por valor líquido FOB (US$)",
   paises: "Países de origem das importações por valor líquido FOB (US$)",
   secoes: "Valor líquido FOB importado por seção de produto (US$)",
   fob: "Valor líquido FOB (US$)",
-  kg: "Quilograma do produto (Kg)",
+  kg: "Peso do produto (kg)",
   serieValorMedio: "Dinâmica mensal do valor médio importado (US$/kg)",
   valorMedio: "Valor médio das importações por produto (US$/kg)",
   municipios: "Maiores municípios importadores por valor líquido FOB (US$)",
@@ -46,43 +45,22 @@ export const IMPORTACAO_CARD_TITLES = {
   produtosKg: "Produtos importados por quilograma líquido (Kg)",
 } as const;
 
-// Textos dos ⓘ (Doc, seções 18 e 19).
-export const IMPORTACAO_INFO = {
-  fobGeral:
-    "Valor total das mercadorias importadas, em dólares dos Estados Unidos, no local de embarque no exterior. FOB (Free on Board) considera o valor da mercadoria até o embarque e exclui o frete e o seguro internacionais. No painel, esse valor é atribuído ao município onde a empresa importadora está registrada para fins fiscais.",
-  kgGeral:
-    "Peso total das mercadorias importadas no território e no período selecionados, em quilogramas, descontado o peso das embalagens.",
-  serieAnual:
-    "Valor das mercadorias importadas pelo território selecionado, em dólares dos Estados Unidos, sem incluir o frete e o seguro internacionais. A comparação usa o mesmo mês em todos os anos exibidos.",
-  mapa: "Valor das importações no território e no período selecionados, em dólares dos Estados Unidos, por município de domicílio fiscal da empresa importadora. A cor de cada município indica a faixa de valor importado. O valor FOB corresponde ao valor das mercadorias no local de embarque no exterior, sem incluir o frete e o seguro internacionais.",
-  paises:
-    "Valor das importações do território e do período selecionados, em dólares dos Estados Unidos, por país de origem. Os países são ordenados do maior para o menor valor importado. Role a lista para consultar os demais países.",
-  secoes:
-    "Valor das importações de cada seção de produtos no território e no período selecionados, em dólares dos Estados Unidos, sem incluir o frete e o seguro internacionais. As seções representam grandes grupos de mercadorias. Role a lista para consultar todas as seções.",
-  fob: "Valor das mercadorias importadas no território e no período selecionados, em dólares dos Estados Unidos. A sigla FOB (Free on Board) indica que o valor é medido no local de embarque no exterior, sem incluir o frete e o seguro internacionais. O filtro de Seção permite consultar o valor importado de um grupo específico de produtos.",
-  kg: "Peso das mercadorias importadas no território e no período selecionados, em quilogramas, descontado o peso das embalagens. O filtro de Seção permite consultar o peso importado de um grupo específico de produtos.",
-  serieValorMedio:
-    "Evolução, mês a mês, do valor médio por quilograma das mercadorias importadas no território e no ano selecionados. Em cada mês, o indicador é calculado dividindo o valor FOB total pelo peso líquido total importado. O filtro de Seção permite acompanhar essa evolução para um grupo específico de produtos.",
-  valorMedio:
-    "Valor médio por quilograma de cada produto importado no território e no período selecionados, calculado dividindo o valor FOB pelo peso líquido importado. O filtro de Seção permite consultar os produtos de uma seção específica.",
-  municipios:
-    "Municípios com os maiores valores de importação no território e no período selecionados, em dólares dos Estados Unidos. O valor FOB exclui o frete e o seguro internacionais e é atribuído ao município de domicílio fiscal da empresa importadora. O filtro de Seção permite consultar os maiores importadores de um grupo específico de produtos.",
-  produtosFob:
-    "Valor das importações de cada produto no território e no período selecionados, em dólares dos Estados Unidos, sem incluir o frete e o seguro internacionais. O filtro de Seção permite comparar os valores dos produtos de uma seção específica.",
-  produtosKg:
-    "Peso líquido importado de cada produto no território e no período selecionados, em quilogramas, descontado o peso das embalagens. O filtro de Seção permite comparar o peso importado dos produtos de uma seção específica.",
-} as const;
+// Linha "Fonte dos dados" acima do botão do catálogo, da linha "Importação"
+// da aba "Fontes dos painéis" do Doc de revisão dos painéis (12/2026).
+export const IMPORTACAO_DATA_SOURCE =
+  "Fonte dos dados: Secretaria de Comércio Exterior (SECEX).";
 
-export const IMPORTACAO_SAIBA_MAIS_TITLE = "Saiba mais sobre as importações";
+// "Saiba mais" da revisão (seção 19 do Doc): só "Saiba mais" no título e o
+// texto inteiro à vista, sem "Ler mais".
+export const IMPORTACAO_SAIBA_MAIS_TITLE = "Saiba mais";
 
-// Resumo e parágrafos do protótipo; quando a entrada do Contentful existir,
-// conferir se o "Saiba mais" dela é mais completo (como na exportação).
 export const IMPORTACAO_SAIBA_MAIS_SUMMARY =
-  "Importação é a compra de mercadorias de outros países. O valor FOB considera o preço da mercadoria no ponto de embarque, sem frete e seguro internacionais.";
+  "Importação corresponde à entrada de bens e serviços provenientes de outros países para abastecer o mercado interno. Esse processo faz parte das relações comerciais internacionais e permite que empresas, governos e consumidores tenham acesso a produtos, insumos, máquinas, tecnologias e matérias-primas do exterior.";
 
 export const IMPORTACAO_SAIBA_MAIS_PARAGRAPHS = [
-  "O painel permite comparar países de origem, produtos e municípios ao longo do tempo.",
-  "As informações ajudam a entender do que a economia do Nordeste depende do exterior.",
+  "Os dados de importação permitem identificar os principais produtos adquiridos no exterior, analisar a participação dos territórios no comércio internacional e acompanhar mudanças nos fluxos comerciais ao longo do tempo. Para acompanhar essas movimentações, os produtos importados são classificados segundo o Sistema Harmonizado (SH), uma nomenclatura adotada internacionalmente que organiza as mercadorias em diferentes seções e categorias, facilitando a comparação entre países e territórios.",
+  "Entre os indicadores utilizados para analisar as importações estão o valor líquido FOB e o quilograma líquido importado. O valor FOB (Free on Board) considera apenas o valor da mercadoria no país de origem, sem incluir custos de transporte e seguro internacional, possibilitando uma análise mais precisa do valor comercial dos produtos. Já o quilograma líquido importado representa a quantidade física efetivamente comercializada, desconsiderando embalagens e outros materiais que não fazem parte do produto.",
+  "Os dados de importação disponibilizados pela Secretaria de Comércio Exterior (SECEX) contribuem para compreender a inserção dos territórios no comércio internacional, identificar a dependência de determinados produtos ou mercados fornecedores e acompanhar transformações nas atividades econômicas. Essas informações são importantes para estudos sobre desenvolvimento econômico, competitividade, estrutura produtiva e planejamento de políticas voltadas ao fortalecimento das economias regionais.",
 ] as const;
 
 export const IMPORTACAO_EMPTY_RANKING = "Sem importação neste recorte.";

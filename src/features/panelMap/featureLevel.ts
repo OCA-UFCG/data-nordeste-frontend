@@ -6,10 +6,16 @@ export type FeatureLevel = "municipio" | "estado";
 
 /**
  * Nível das feições do mapa. O IDH só existe por estado: as feições dele são
- * estados, com valores; nos outros indicadores, municípios.
- * Ex.: `featureLevelFor("idh")` → `"estado"`.
+ * estados, com valores; nos outros indicadores, municípios. O painel pode
+ * pedir estados no `valores` (Inova Cultura: números só por UF).
+ * Ex.: `featureLevelFor("idh")` → `"estado"`; `featureLevelFor("valores", "estado")` → `"estado"`.
  */
-export function featureLevelFor(indicator: PanelIndicator): FeatureLevel {
+export function featureLevelFor(
+  indicator: PanelIndicator,
+  requested?: FeatureLevel,
+): FeatureLevel {
+  if (requested) return requested;
+
   return indicator === "idh" ? "estado" : "municipio";
 }
 

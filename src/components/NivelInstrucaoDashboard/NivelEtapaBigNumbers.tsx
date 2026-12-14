@@ -1,11 +1,11 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { NivelEtapaCardProps } from "@/components/NivelInstrucaoDashboard/nivelEtapaCardProps";
-import {
-  NIVEL_ETAPA_CARD_INFO,
-  NIVEL_ETAPA_TEXTS,
-} from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
+import { NIVEL_ETAPA_INFO } from "@/components/NivelInstrucaoDashboard/nivelEtapaInfo";
+import { NIVEL_ETAPA_TEXTS } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
 import { NIVEL_INSTRUCAO_ICON } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTheme";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import {
   ProtoStatCards,
   type ProtoStatCell,
@@ -28,11 +28,12 @@ export const nivelEtapaBigNumbers = (
   nivel: NivelKey,
 ): ProtoStatCell[] => {
   const texts = NIVEL_ETAPA_TEXTS[nivel];
+  const info = NIVEL_ETAPA_INFO[nivel];
   const caption = describeTerritorialSelection(selection, true);
-  const cell = (label: string, info: string, value: string | null) => ({
+  const cell = (label: string, text: ReactNode, value: string | null) => ({
     icon: NIVEL_INSTRUCAO_ICON,
     label,
-    info,
+    info: text,
     caption,
     value,
   });
@@ -40,12 +41,12 @@ export const nivelEtapaBigNumbers = (
   return [
     cell(
       texts.bigNumber,
-      texts.bigNumberInfo,
+      protoInfoContent(info.bigNumber),
       resumo ? formatPessoas(resumo.adultos) : null,
     ),
     cell(
       texts.bigNumberPct,
-      NIVEL_ETAPA_CARD_INFO.bigNumberPct,
+      protoInfoContent(info.bigNumberPct),
       resumo ? formatPctCurto(resumo.pct) : null,
     ),
   ];

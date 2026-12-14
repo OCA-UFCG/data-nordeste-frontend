@@ -18,7 +18,6 @@ export default function InovaCulturaDemoLoading() {
         <InovaCulturaDashboard
           data={emptyInovaCulturaPanel()}
           filters={DEFAULT_INOVA_FILTERS}
-          geometry={null}
           loading
           catalogHref={getCatalogHref(INOVA_CULTURA_MACROTHEME)}
         />

@@ -12,7 +12,7 @@ describe("FNE_MAP_CLASSES", () => {
     expect(labelOf("quantidade", 300)).toBe("1 a 300");
     expect(labelOf("quantidade", 301)).toBe("301 a 600");
     expect(labelOf("quantidade", 1500)).toBe("901 a 1.500");
-    expect(labelOf("quantidade", 49503)).toBe("Mais de 1.500");
+    expect(labelOf("quantidade", 49503)).toBe("> 1.500");
   });
 
   it("usa os cortes do qgz no valor", () => {
@@ -21,7 +21,7 @@ describe("FNE_MAP_CLASSES", () => {
     expect(labelOf("valor", 5e6)).toBe("Até R$ 5 Mi");
     expect(labelOf("valor", 5e6 + 1)).toBe("R$ 5 a 50 Mi");
     expect(labelOf("valor", 3.5e8)).toBe("R$ 200 a 350 Mi");
-    expect(labelOf("valor", 1129843739.71)).toBe("Mais de R$ 350 Mi");
+    expect(labelOf("valor", 1129843739.71)).toBe("> R$ 350 Mi");
   });
 
   it("pinta a 1ª faixa de verde, como o Figma", () => {
