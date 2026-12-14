@@ -154,6 +154,8 @@ describe("IdhmDashboard", () => {
       indicator: "valores",
       ano: 2010,
       variant: "flat",
+      flatLegendCounts: true,
+      flatCardZoom: true,
     });
     expect(props.values?.get("2600054")).toBe(0.679);
     expect(props.classes?.map((item) => item.label)).toEqual([

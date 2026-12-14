@@ -130,6 +130,12 @@ export type PanelMapProps = {
   // cinza, contorno branco, siglas, sem controles no card. Padrão: "basemap".
   variant?: "basemap" | "flat";
 
+  // Só no chapado, que por padrão segue o Figma (legenda sem contagem, card
+  // sem botões de zoom). O IDHM pede os dois de volta, como nos mapas com
+  // basemap (feedback dos painéis, 12/2026). Padrão: false.
+  flatLegendCounts?: boolean;
+  flatCardZoom?: boolean;
+
   // Feições de estado no indicador `valores` (os `values` por sigla): o mapa
   // pinta os estados recortados pela `area`. Padrão: o nível do indicador
   // (municípios; estados só no IDH).
@@ -266,7 +272,7 @@ function usePanelMapStage(
     flat,
 
     // WHY controles só fora do card chapado: o card fica limpo, a tela cheia tem zoom.
-    controls: !(flat && cooperative),
+    controls: !(flat && cooperative && !props.flatCardZoom),
     createEngine: props.createEngine,
     onEngine: props.onEngine,
   });
@@ -395,7 +401,9 @@ const PanelMapStage = ({
           classCounts={props.classCounts}
           classMembers={props.classMembers}
           engine={engine}
-          showCounts={props.variant !== "flat"}
+          showCounts={
+            props.variant !== "flat" || props.flatLegendCounts === true
+          }
         />
       )}
     </div>
