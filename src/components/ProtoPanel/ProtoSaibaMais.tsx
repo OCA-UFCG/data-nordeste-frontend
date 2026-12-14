@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { ProtoIcon } from "@/components/ProtoPanel/ProtoIcon";
 import {
+  type ProtoRichParagraph,
+  ProtoRichRuns,
+} from "@/components/ProtoPanel/ProtoRichParagraphs";
+import {
   BUTTON_GHOST,
   PROTO_TEXT,
   protoToneStyle,
@@ -13,6 +17,10 @@ import {
 import { cn } from "@/lib/utils";
 
 export type ProtoGlossary = readonly (readonly [string, string])[];
+
+// Um parágrafo do "Saiba mais": texto corrido ou trechos com negrito (a
+// "Obs." do nível de instrução).
+export type ProtoSaibaMaisParagraph = string | ProtoRichParagraph;
 
 const ThemeLink = ({
   href,
@@ -37,7 +45,7 @@ const MoreText = ({
 }: {
   id: string;
   expanded: boolean;
-  paragraphs: string[];
+  paragraphs: readonly ProtoSaibaMaisParagraph[];
   glossary?: ProtoGlossary;
 }) => (
   <div
@@ -54,12 +62,18 @@ const MoreText = ({
         }
       >
         <div>
-          {paragraphs.map((paragraph) => (
+          {/* INTENTIONAL: o índice é a chave; os parágrafos são fixos e não
+              reordenam, e um parágrafo com negrito não é string. */}
+          {paragraphs.map((paragraph, index) => (
             <p
-              key={paragraph}
+              key={index}
               className={`mb-3 text-sm leading-[22px] ${glossary ? "max-w-[70ch]" : ""}`}
             >
-              {paragraph}
+              {typeof paragraph === "string" ? (
+                paragraph
+              ) : (
+                <ProtoRichRuns runs={paragraph} />
+              )}
             </p>
           ))}
         </div>
@@ -88,7 +102,8 @@ const Glossary = ({ items }: { items: ProtoGlossary }) => (
 /**
  * "Saiba mais" de um painel (`.more` do protótipo): resumo e "Ler mais" com o
  * glossário (quando há). Com `alwaysOpen`, os parágrafos ficam sempre visíveis
- * e não há "Ler mais". O `tone` vai no `style` da seção, porque a página é do servidor.
+ * e não há "Ler mais". Um parágrafo pode trazer trechos em negrito
+ * (`ProtoSaibaMaisParagraph`). O `tone` vai no `style` da seção, porque a página é do servidor.
  *
  * @example <ProtoSaibaMais tone="idh" title="Saiba mais" summary="…" paragraphs={["…"]} glossary={[["IDH", "…"]]} themeHref="/macrothemes/desenvolvimento-social" />
  */
@@ -103,7 +118,7 @@ export const ProtoSaibaMais = ({
 }: {
   title: string;
   summary: string;
-  paragraphs: string[];
+  paragraphs: readonly ProtoSaibaMaisParagraph[];
   glossary?: ProtoGlossary;
   alwaysOpen?: boolean;
   themeHref: string | null;
