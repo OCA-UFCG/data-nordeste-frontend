@@ -7,6 +7,10 @@ import type { ReactNode } from "react";
 // O balão e a folha do ⓘ espaçam parágrafos (`p + p`); a lista segue o ritmo.
 const LIST_CLASS = "mt-1.5 list-disc space-y-0.5 pl-4";
 
+// O `p + p` do ⓘ não pega o parágrafo depois de uma lista, que ficava colado
+// nela: mesma margem dos parágrafos, 12 px na folha e 8 px no balão.
+const AFTER_LIST_CLASS = "mt-3 in-data-[slot=popover-content]:mt-2";
+
 const InfoList = ({ items }: { items: readonly ReactNode[] }) => (
   <ul className={LIST_CLASS}>
     {items.map((item, index) => (
@@ -81,7 +85,7 @@ const GrupoInfo = ({
       De acordo com o {SNUC}, esse grupo compreende {quantidade} categorias:
     </p>
     <InfoList items={categorias} />
-    <p>
+    <p className={AFTER_LIST_CLASS}>
       As categorias são ordenadas de forma decrescente pela área, permitindo
       identificar aquelas com maior extensão territorial no grupo de {grupo}.
     </p>
@@ -154,7 +158,7 @@ export const UC_CATEGORIA_INFO = (
         "Refúgio de Vida Silvestre (RVS).",
       ]}
     />
-    <p>
+    <p className={AFTER_LIST_CLASS}>
       <b>Grupo de Uso Sustentável (7 categorias):</b>
     </p>
     <InfoList
@@ -168,7 +172,7 @@ export const UC_CATEGORIA_INFO = (
         "Reserva Particular do Patrimônio Natural (RPPN).",
       ]}
     />
-    <p>
+    <p className={AFTER_LIST_CLASS}>
       Cada categoria possui objetivos específicos de conservação e normas que
       orientam a gestão da área e as formas permitidas de utilização dos
       recursos naturais.
@@ -241,7 +245,7 @@ export const UC_INSTRUMENTOS_INFO = (
         </>
       ))}
     />
-    <p>
+    <p className={AFTER_LIST_CLASS}>
       A indicação “Sem informação” corresponde à ausência de dados no CNUC, não
       significando, necessariamente, a inexistência do instrumento de gestão.
     </p>
