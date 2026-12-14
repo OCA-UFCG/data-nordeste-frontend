@@ -28,7 +28,6 @@ describe("buildAridezColumns", () => {
       "Semiárido",
       "Subúmido seco",
       "Úmido",
-      "Sem dados",
     ]);
     expect(columns[1].percent).toBe(75);
   });
@@ -39,7 +38,7 @@ describe("buildAridezColumns", () => {
       arido: 30,
       semDados: 10,
     });
-    expect(columns.at(-1)?.percent).toBe(25);
+    expect(columns.map(({ item }) => item.label)).not.toContain("Sem dados");
     expect(columns[0].percent).toBe(75);
   });
   it("draws flat columns without area", () => {
