@@ -7,6 +7,7 @@ import {
   type ExportacaoRankingCardProps,
 } from "@/components/ExportacaoDashboard/ExportacaoRankingCard";
 import { ImportacaoBigNumbers } from "@/components/ImportacaoDashboard/ImportacaoBigNumbers";
+import { IMPORTACAO_INFO } from "@/components/ImportacaoDashboard/importacaoInfo";
 import { ImportacaoMapaCard } from "@/components/ImportacaoDashboard/ImportacaoMapaCard";
 import {
   ImportacaoSerieAnualCard,
@@ -15,7 +16,6 @@ import {
 import {
   IMPORTACAO_CARD_TITLES,
   IMPORTACAO_EMPTY_RANKING,
-  IMPORTACAO_INFO,
   IMPORTACAO_VALUE_LABELS,
 } from "@/components/ImportacaoDashboard/importacaoTexts";
 import {
@@ -164,7 +164,13 @@ export const ImportacaoGeralView = (props: ImportacaoViewProps) => {
   );
 };
 
-// Valor médio por produto e maiores municípios, lado a lado.
+// Altura das listas com rolagem da aba Por produto: a das 13 linhas dos
+// maiores municípios (34 px cada), para o card do valor médio terminar junto
+// com o vizinho e os de produtos terem a mesma altura.
+const LISTA_PRODUTO_ALTURA = 450;
+
+// Valor médio por produto (50 maiores, com rolagem) e maiores municípios,
+// lado a lado.
 const ProdutoMedioMunicipios = (props: ImportacaoViewProps) => {
   const { data, subtitle, onRetry } = cardBase(props);
   const comum = {
@@ -183,6 +189,8 @@ const ProdutoMedioMunicipios = (props: ImportacaoViewProps) => {
           rows={barras(data.produto.valorMedio, IMPORTACAO_COLORS.valorMedio)}
           valueLabel={IMPORTACAO_VALUE_LABELS.valorMedio}
           formatValue={formatValorMedio}
+          scroll
+          scrollMaxHeight={LISTA_PRODUTO_ALTURA}
         />
       </Slot>
       <Slot>
@@ -207,7 +215,7 @@ const ProdutoMedioMunicipios = (props: ImportacaoViewProps) => {
   );
 };
 
-// Produtos por valor e por peso, lado a lado.
+// Produtos por valor e por peso, lado a lado, nos 50 maiores com rolagem.
 const ProdutoProdutos = (props: ImportacaoViewProps) => {
   const { data, subtitle, onRetry } = cardBase(props);
   const comum = {
@@ -230,6 +238,8 @@ const ProdutoProdutos = (props: ImportacaoViewProps) => {
           )}
           valueLabel={IMPORTACAO_VALUE_LABELS.fob}
           formatValue={fmtDolares}
+          scroll
+          scrollMaxHeight={LISTA_PRODUTO_ALTURA}
         />
       </Slot>
       <Slot>
@@ -244,6 +254,8 @@ const ProdutoProdutos = (props: ImportacaoViewProps) => {
           )}
           valueLabel={IMPORTACAO_VALUE_LABELS.kg}
           formatValue={formatQuilos}
+          scroll
+          scrollMaxHeight={LISTA_PRODUTO_ALTURA}
         />
       </Slot>
     </div>

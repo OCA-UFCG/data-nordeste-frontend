@@ -31,11 +31,14 @@ const VALUE_ROOM: HBarValueRoom = { wide: 84, narrow: 72 };
 
 // Caixa com rolagem: focável, para rolar pelo teclado, e com nome para o
 // leitor de tela, como o "Role a lista" do protótipo.
+// `maxHeight` (px) troca os 300 px da classe, pelo `style`.
 const ScrollBox = ({
   scroll,
+  maxHeight,
   children,
 }: {
   scroll: boolean;
+  maxHeight?: number;
   children: ReactNode;
 }) =>
   scroll ? (
@@ -43,6 +46,7 @@ const ScrollBox = ({
       tabIndex={0}
       role="group"
       aria-label="Lista com rolagem"
+      style={maxHeight ? { maxHeight } : undefined}
       className="max-h-[300px] overflow-y-auto pr-1.5 [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-(--proto-accent-strong)"
     >
       {children}
@@ -54,7 +58,7 @@ const ScrollBox = ({
 export type ExportacaoRankingCardProps = {
   title: string;
   subtitle: string;
-  info: string;
+  info: ReactNode;
   rows: readonly HBarRow[];
   valueLabel: string;
   formatValue: (value: number) => string;
@@ -66,6 +70,10 @@ export type ExportacaoRankingCardProps = {
 
   // Lista inteira numa caixa com rolagem (países e seções da importação).
   scroll?: boolean;
+
+  // Altura máxima da caixa com rolagem, em px (padrão: 300). A importação
+  // a alinha ao card vizinho, para não sobrar lacuna embaixo da lista.
+  scrollMaxHeight?: number;
   state: ProtoCardState;
   onRetry: () => void;
 };
@@ -88,6 +96,7 @@ export const ExportacaoRankingCard = ({
   scale,
   emptyText = "Sem exportação neste recorte.",
   scroll = false,
+  scrollMaxHeight,
   ...status
 }: ExportacaoRankingCardProps) => {
   const chart = useSvgChart();
@@ -106,7 +115,7 @@ export const ExportacaoRankingCard = ({
       }
     >
       {rows.length ? (
-        <ScrollBox scroll={scroll}>
+        <ScrollBox scroll={scroll} maxHeight={scrollMaxHeight}>
           <ProtoHBarChart
             label={title}
             rows={rows}

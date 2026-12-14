@@ -29,13 +29,34 @@ describe("territorial adapters", () => {
     );
   });
 
-  it("drops empty uf/mun but keeps year and area", () => {
+  it("clears uf/mun with an empty recorte but keeps year and area", () => {
     const filters = { ano: 2021, area: "caatinga" as const, uf: ["PE"] };
-    const result = recorteToTerritorial(filters, EMPTY_RECORTE);
 
-    expect(result).toEqual({ ano: 2021, area: "caatinga" });
-    expect("uf" in result).toBe(false);
-    expect("mun" in result).toBe(false);
+    expect(recorteToTerritorial(filters, EMPTY_RECORTE)).toEqual({
+      ano: 2021,
+      area: "caatinga",
+      uf: [],
+      mun: [],
+    });
+  });
+
+  it("overrides the old state when spread over the selection (sea click)", () => {
+    const selection = { ano: 2021, area: "nordeste" as const, uf: ["PB"] };
+    const next = recorteToTerritorial(selection, EMPTY_RECORTE);
+
+    expect({ ...selection, ...next }.uf).toEqual([]);
+  });
+
+  it("drops the municipality when zooming out to the state", () => {
+    const selection = {
+      ano: 2021,
+      area: "nordeste" as const,
+      uf: ["PB"],
+      mun: ["2507507"],
+    };
+    const next = recorteToTerritorial(selection, { uf: ["PB"], mun: [] });
+
+    expect({ ...selection, ...next }.mun).toEqual([]);
   });
 
   it("applies a new recorte over the current filters", () => {
@@ -43,7 +64,7 @@ describe("territorial adapters", () => {
 
     expect(
       recorteToTerritorial(filters, { uf: ["PE", "PB"], mun: [] }),
-    ).toEqual({ ano: 2021, area: "nordeste", uf: ["PE", "PB"] });
+    ).toEqual({ ano: 2021, area: "nordeste", uf: ["PE", "PB"], mun: [] });
   });
 });
 

@@ -122,7 +122,7 @@ export const ProtoTooltip = ({
           />{" "}
           {row.label}
         </span>
-        <span>{row.value}</span>
+        <span className="whitespace-nowrap">{row.value}</span>
       </div>
     ))}
   </ProtoTooltipBox>

@@ -408,6 +408,15 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   there is no feature, and the recorte stays as it is, except when zooming out
   to the area level (below the anchor minus the tolerance): that clears the
   recorte without a centre feature, since the empty recorte always round-trips.
+- **Clearing reaches the filters** (`recorteToTerritorial` in
+  `panelMapAdapters.ts`): it always returns `uf` and `mun`, as `[]` when the
+  recorte has none. Omitting them kept the old Estado/Município in the
+  `{ ...selection, ...next }` merge, so a click on the sea or a zoom out did
+  not clear the filter (Importação review, item 6; it fixed every panel on
+  the adapter). `[]` and absent mean the same filter everywhere:
+  `territorialToRecorte` reads `mun ?? []`, `sameFilterValue`
+  (`panelCardState.ts`) and `isDefaultTerritorialFilters` treat an empty
+  list as no list, so the cards do not dim and "Limpar filtros" stays off.
 - **Boundaries by zoom** (`panelMapStyle.ts`; only the municipal layer has a
   `minzoom`, from `MUNICIPAL_LINES_ZOOM` = `MUNICIPALITY_ZOOM` - 1): the map
   opens on the area of interest with its outline. State limits show at every
@@ -1919,14 +1928,30 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `pais` is the country of origin. The month list comes from
   `loadImportacaoPeriodos` (import rows only).
 - Cards. Geral: FOB ("considerando o domicílio fiscal da empresa") and kg,
-  the selected month in each year (columns, optional card like the export
-  one), the municipal map (whole Sudene area, follows Ano and Mês only), and
-  next to it **all** origin countries and **all** sections by FOB in
-  scrolling lists (`ExportacaoRankingCard` `scroll`). Por produto: FOB and kg
-  with the section, average value US$/kg per month (sum of FOB ÷ sum of kg;
-  months without weight left out), average value per product (top 13), top 6
-  importing municipalities (new query, names from `carac_mun.novos_nomes`),
-  products by FOB and by kg (top 7 each). Limits from the prototype.
+  the selected month in each year (columns labelled "$2,76 Bi" in the scale
+  of the largest year, no scale note), the municipal map (whole Sudene area,
+  follows Ano and Mês only), and next to it **all** origin countries and
+  **all** sections by FOB in scrolling lists (`ExportacaoRankingCard`
+  `scroll`). Por produto: FOB and kg with the section, average value US$/kg
+  per month (sum of FOB ÷ sum of kg; months without weight left out), and in
+  `IMPORTACAO_LIMITES`: average value per product, products by FOB and by kg
+  (top 50 each, scrolling, `scrollMaxHeight` 450 px so each list ends with
+  the card next to it) and the top 13 importing municipalities (no scroll,
+  13 distinct colours; new query, names from `carac_mun.novos_nomes`). All
+  ~790 products doubled the tab's HTML (400 → 738 KB, one SVG bar each);
+  50 keep it at ~420 KB. Product names get a capital first letter.
+- Map: the matview only has rows for municipalities that imported in the
+  month, so the others showed "Sem dado" (1.514 in the Nordeste, 11/2026).
+  `loadMunicipiosDaSudene` lists the area
+  (`eco_comercio_exterior.areadeinteresse`) and `comZeros` fills the missing ones with $0, so they
+  fall in the first class. It goes through `semDerrubarOPainel`: if it fails,
+  the map shows the matview rows only and the log has
+  `importacao_card_query_failed` with `card: "mapaZeros"`. Classes
+  (`importacaoMapClasses.ts`): the export colours and limits with the review's
+  labels ("≤ 10 mil" … "> 1 Bi"); the last class is open (top
+  `MAX_SAFE_INTEGER`). A municipality with $0 still shows its rank
+  ("281º de 1.794"); "sem importação no mês" needs a `PanelMap` prop and is
+  pending.
 - Contentful: entry id `importacao` and link `/data-panel/importacao` (the
   prototype's) are not confirmed; without the entry the page uses the
   prototype texts and shows no related panels.
@@ -1936,10 +1961,20 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   section. Follows the **selected month** like the export text (the template
   sums `co_ano`), and "do recorte selecionado (X)" outside a single
   municipality. Differences recorded in `~/oca/vejaanalise_mudancas.md`.
-- "i" texts: sections "18) Importação página 1" and "19) Importação página 2"
-  of the "Texto base (i) painéis 2.0" Doc (04/12/2026), in `IMPORTACAO_INFO`.
-  Card titles follow that Doc where it differs from the prototype ("Dinâmica
-  temporal…", "Quilograma líquido importado (Kg)").
+- "i" texts: section "19 - Importação" of the panel review Doc (December
+  2026), in `IMPORTACAO_INFO` (`importacaoInfo.tsx`, JSX: bold, "Free on
+  Board" in italics); the older "Texto base (i) painéis 2.0" no longer
+  applies. Card titles follow the review ("Dinâmica temporal…", "Peso líquido
+  das importações (kg)", "Peso do produto (kg)", with the `weight` icon).
+- "Saiba mais" always open (`alwaysOpen`) with the review's text, and the
+  footer shows "Fonte dos dados: Secretaria de Comércio Exterior (SECEX)."
+  (`ProtoPanelFooter` `source`) above the catalog button.
+- Shared pieces from the review: `ExportacaoRankingCard` `info` is a
+  `ReactNode` and takes an optional `scrollMaxHeight` (px; default the 300 px
+  of the class, so the export panel is unchanged); `ProtoIcon` `weight` (the
+  Lucide scale); the `ProtoTooltip` value is `whitespace-nowrap`, so
+  "$362,69 Mi" no longer breaks before the unit (every panel's tooltip); and
+  `recorteToTerritorial` always sends `uf`/`mun` (see Panel Maps).
 
 ## CAGED Panel Demo (`/demo/caged`)
 

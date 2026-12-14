@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ImportacaoFilters } from "@/features/panels/importacao/importacaoFilters";
 import {
+  comMaiuscula,
+  comZeros,
   emptyImportacaoPanel,
   loadImportacaoPanel,
   valorMedioMensal,
@@ -76,6 +78,13 @@ const RESPOSTAS: [string, object[]][] = [
     ],
   ],
   ["GROUP BY cd_mun", [{ cd_mun: "2607208", sigla_uf: "PE", fob: "1000" }]],
+  [
+    "FROM eco_comercio_exterior.areadeinteresse",
+    [
+      { cd_mun: "2607208", sigla_uf: "PE" },
+      { cd_mun: "2600054", sigla_uf: "PE" },
+    ],
+  ],
 ];
 
 const TOTAIS = { fob: "3740000000", kg: "3350000000" };
@@ -136,6 +145,29 @@ describe("loadImportacaoPanel", () => {
     ]);
   });
 
+  it("o mapa traz com 0 os municípios da Sudene que não importaram", async () => {
+    const panel = await load(new ImportacaoDatabaseFake());
+
+    expect(panel.geral.municipios).toEqual([
+      { code: "2607208", uf: "PE", fob: 1000 },
+      { code: "2600054", uf: "PE", fob: 0 },
+    ]);
+  });
+
+  it("sem a lista da área, o mapa segue sem os zeros e a aba não cai", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const panel = await load(
+      new ImportacaoDatabaseFake("FROM eco_comercio_exterior.areadeinteresse"),
+    );
+
+    expect(panel.geral.municipios).toEqual([
+      { code: "2607208", uf: "PE", fob: 1000 },
+    ]);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining('"card":"mapaZeros"'),
+    );
+  });
+
   it("o mapa pede a área da Sudene inteira, sem a seção", async () => {
     const fake = new ImportacaoDatabaseFake();
     const panel = await load(fake, { ...FILTERS, uf: ["PE"], secao: "V" });
@@ -146,9 +178,11 @@ describe("loadImportacaoPanel", () => {
     expect(mapa.sql).toContain("sudene = 'Sim'");
     expect(mapa.params).not.toContain("PE");
     expect(mapa.params).not.toContain("Produtos minerais");
-    expect(panel.geral.municipios).toEqual([
-      { code: "2607208", uf: "PE", fob: 1000 },
-    ]);
+    expect(panel.geral.municipios).toContainEqual({
+      code: "2607208",
+      uf: "PE",
+      fob: 1000,
+    });
   });
 
   it("com seção, filtra a aba Por produto e deixa a Geral inteira", async () => {
@@ -211,5 +245,30 @@ describe("emptyImportacaoPanel", () => {
     expect(panel.filters).toBe(FILTERS);
     expect(panel.geral.totais).toEqual({ fob: 0, kg: 0 });
     expect(panel.produto.maioresMunicipios).toEqual([]);
+  });
+});
+
+describe("comMaiuscula", () => {
+  it("põe só a primeira letra do nome do produto em maiúscula", () => {
+    expect(
+      comMaiuscula([{ nome: "óleos brutos de petróleo", fob: 1, kg: 2 }]),
+    ).toEqual([{ nome: "Óleos brutos de petróleo", fob: 1, kg: 2 }]);
+  });
+});
+
+describe("comZeros", () => {
+  it("mantém quem importou e completa a área com 0, sem repetir", () => {
+    expect(
+      comZeros(
+        [{ code: "1", uf: "PE", fob: 9 }],
+        [
+          { code: "1", uf: "PE" },
+          { code: "2", uf: "PB" },
+        ],
+      ),
+    ).toEqual([
+      { code: "1", uf: "PE", fob: 9 },
+      { code: "2", uf: "PB", fob: 0 },
+    ]);
   });
 });

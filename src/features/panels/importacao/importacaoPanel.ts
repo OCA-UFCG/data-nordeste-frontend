@@ -41,13 +41,14 @@ import {
   toNumber,
 } from "@/features/panels/territorialSql";
 
-// Quantas linhas cada ranking da aba "Por produto" mostra: as do protótipo
-// (13 valores médios, 6 municípios, 7 produtos). Países e seções da Geral
-// vêm todos, em listas com rolagem ("Role a lista", texto do "i").
+// Quantas linhas cada ranking da aba "Por produto" mostra. Municípios: eram 6
+// e deixavam uma lacuna no card ao lado do valor médio (item 11 da seção 19
+// do Doc de revisão dos painéis), são 13. Valor médio e produtos: os 50
+// maiores, em listas com rolagem (item 20). Todos (~790) dobravam o HTML da
+// aba, porque cada barra é um SVG.
 export const IMPORTACAO_LIMITES = {
-  valorMedio: 13,
-  municipios: 6,
-  produtos: 7,
+  municipios: 13,
+  produtos: 50,
 } as const;
 
 // Valor médio (US$/kg) de um mês do ano escolhido.
@@ -100,6 +101,18 @@ export const valorMedioMensal = (
     .filter((mes) => mes.kg > 0)
     .map(({ mes, fob, kg }) => ({ mes, valor: fob / kg }));
 
+/**
+ * Nomes de produto com a primeira letra maiúscula: a SECEX os grava em
+ * minúsculas (item 21 da seção 19 do Doc de revisão dos painéis).
+ *
+ * @example comMaiuscula([{ nome: "óleos brutos", fob: 1, kg: 1 }])[0].nome // "Óleos brutos"
+ */
+export const comMaiuscula = (grupos: readonly ExportacaoGrupo[]) =>
+  grupos.map((grupo) => ({
+    ...grupo,
+    nome: grupo.nome.charAt(0).toUpperCase() + grupo.nome.slice(1),
+  }));
+
 // Os maiores municípios do recorte (com a seção), com o nome da
 // `impexp_completa` (`carac_mun.novos_nomes` antes do nome da SECEX).
 const loadMaioresMunicipios = async (
@@ -132,6 +145,43 @@ const loadMaioresMunicipios = async (
   }));
 };
 
+// Municípios da Sudene (a área do mapa), para o mapa pintar de "≤ 10 mil" quem
+// não importou no mês em vez de "Sem dado": a matview só tem linha de quem
+// importou (item 1 da seção 19 do Doc de revisão dos painéis). Tabela pequena
+// (5,6 mil linhas, PK), fora da matview do comex.
+const loadMunicipiosDaSudene = async (
+  query: SqlQuery,
+): Promise<Omit<ExportacaoMunicipio, "fob">[]> => {
+  const result = await query<{ cd_mun: string; sigla_uf: string }>(
+    `SELECT a.cd_mun, mu.sg_uf AS sigla_uf
+     FROM eco_comercio_exterior.areadeinteresse a
+     JOIN eco_comercio_exterior.municipios mu ON mu.co_mun = a.cd_mun
+     WHERE a.sudene = 'Sim'`,
+    [],
+  );
+
+  return result.map((row) => ({ code: row.cd_mun, uf: row.sigla_uf }));
+};
+
+/**
+ * Os municípios que importaram e, com valor 0, os da área que não importaram.
+ *
+ * @example comZeros([{ code: "2611606", uf: "PE", fob: 9 }], [{ code: "2611606", uf: "PE" }, { code: "2600054", uf: "PE" }]) // [..., { code: "2600054", uf: "PE", fob: 0 }]
+ */
+export const comZeros = (
+  municipios: readonly ExportacaoMunicipio[],
+  daArea: readonly Omit<ExportacaoMunicipio, "fob">[],
+): ExportacaoMunicipio[] => {
+  const importaram = new Set(municipios.map((item) => item.code));
+
+  return [
+    ...municipios,
+    ...daArea
+      .filter((item) => !importaram.has(item.code))
+      .map((item) => ({ ...item, fob: 0 })),
+  ];
+};
+
 // A série anual lê o mesmo mês em todos os anos e, a frio, pode passar do
 // tempo (ver `MES_DE_CADA_ANO`): só o card dela fica com o erro.
 const semDerrubarOPainel = <Result>(card: string, load: Promise<Result>) =>
@@ -151,7 +201,13 @@ const loadGeral = async (
     ),
     loadPaises(query, rows, filters),
     loadGrupos(query, rows, filters, "secao"),
-    loadMunicipios(query, rows, filters),
+    Promise.all([
+      loadMunicipios(query, rows, filters),
+
+      // Os zeros são um extra do mapa: se a lista da área falhar, o mapa fica
+      // como antes (sem dado para quem não importou) e a aba não cai.
+      semDerrubarOPainel("mapaZeros", loadMunicipiosDaSudene(query)),
+    ]).then(([municipios, daArea]) => comZeros(municipios, daArea ?? [])),
   ]);
 
   return {
@@ -175,14 +231,14 @@ const loadProduto = async (
       ? loadTotais(query, rows, filters, secao)
       : geral.then((g) => g.totais),
     loadSerieMensal(query, rows, filters),
-    loadGrupos(query, rows, filters, "produto", secao),
+    loadGrupos(query, rows, filters, "produto", secao).then(comMaiuscula),
     loadMaioresMunicipios(query, filters, secao),
   ]);
 
   return {
     totais,
     serieValorMedio: valorMedioMensal(meses),
-    valorMedio: valoresMedios(produtos, IMPORTACAO_LIMITES.valorMedio),
+    valorMedio: valoresMedios(produtos, IMPORTACAO_LIMITES.produtos),
     maioresMunicipios,
     produtosFob: topGrupos(produtos, "fob", IMPORTACAO_LIMITES.produtos),
     produtosKg: topGrupos(produtos, "kg", IMPORTACAO_LIMITES.produtos),
