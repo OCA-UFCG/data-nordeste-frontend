@@ -140,6 +140,7 @@ describe("ImportacaoDashboard", () => {
       IMPORTACAO_CARD_TITLES.secoes,
     ].forEach(temCard);
     expect(screen.getAllByLabelText("Lista com rolagem")).toHaveLength(2);
+    expect(screen.queryByText(/Valores sobre as colunas/)).toBeNull();
     expect(screen.queryByLabelText("Seção")).toBeNull();
   });
 
