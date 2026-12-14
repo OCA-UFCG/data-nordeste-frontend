@@ -100,6 +100,18 @@ export const valorMedioMensal = (
     .filter((mes) => mes.kg > 0)
     .map(({ mes, fob, kg }) => ({ mes, valor: fob / kg }));
 
+/**
+ * Nomes de produto com a primeira letra maiúscula: a SECEX os grava em
+ * minúsculas (item 21 da seção 19 do Doc de revisão dos painéis).
+ *
+ * @example comMaiuscula([{ nome: "óleos brutos", fob: 1, kg: 1 }])[0].nome // "Óleos brutos"
+ */
+export const comMaiuscula = (grupos: readonly ExportacaoGrupo[]) =>
+  grupos.map((grupo) => ({
+    ...grupo,
+    nome: grupo.nome.charAt(0).toUpperCase() + grupo.nome.slice(1),
+  }));
+
 // Os maiores municípios do recorte (com a seção), com o nome da
 // `impexp_completa` (`carac_mun.novos_nomes` antes do nome da SECEX).
 const loadMaioresMunicipios = async (
@@ -175,7 +187,7 @@ const loadProduto = async (
       ? loadTotais(query, rows, filters, secao)
       : geral.then((g) => g.totais),
     loadSerieMensal(query, rows, filters),
-    loadGrupos(query, rows, filters, "produto", secao),
+    loadGrupos(query, rows, filters, "produto", secao).then(comMaiuscula),
     loadMaioresMunicipios(query, filters, secao),
   ]);
 

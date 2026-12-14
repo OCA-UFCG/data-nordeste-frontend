@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ImportacaoFilters } from "@/features/panels/importacao/importacaoFilters";
 import {
+  comMaiuscula,
   emptyImportacaoPanel,
   loadImportacaoPanel,
   valorMedioMensal,
@@ -211,5 +212,13 @@ describe("emptyImportacaoPanel", () => {
     expect(panel.filters).toBe(FILTERS);
     expect(panel.geral.totais).toEqual({ fob: 0, kg: 0 });
     expect(panel.produto.maioresMunicipios).toEqual([]);
+  });
+});
+
+describe("comMaiuscula", () => {
+  it("põe só a primeira letra do nome do produto em maiúscula", () => {
+    expect(
+      comMaiuscula([{ nome: "óleos brutos de petróleo", fob: 1, kg: 2 }]),
+    ).toEqual([{ nome: "Óleos brutos de petróleo", fob: 1, kg: 2 }]);
   });
 });
