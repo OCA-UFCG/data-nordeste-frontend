@@ -10,5 +10,10 @@ export const IDH_LEAD =
 export const IDH_MACROTHEME = "Desenvolvimento Social";
 
 // Fonte da imagem baixada; na página, ela fica só na seção "Fonte dos dados".
+//
+// IMPORTANT: precisa caber em 3 linhas de 13 px numa imagem de 320 px (big
+// number; `CHART_IMAGE_TEXT.source` em features/panels/chartImage.ts), ou o
+// final vira reticências (PR #521). Por isso as siglas; os nomes completos das
+// instituições ficam no `PANEL_SOURCE` da página (IdhDashboard.tsx).
 export const IDH_CARD_SOURCE =
-  "Fonte: Programa das Nações Unidas para o Desenvolvimento (PNUD), Instituto de Pesquisa Econômica Aplicada (Ipea) e Fundação João Pinheiro (FJP) · Data Nordeste";
+  "Fonte: Atlas do Desenvolvimento Humano no Brasil (PNUD, Ipea e FJP) · Data Nordeste";
