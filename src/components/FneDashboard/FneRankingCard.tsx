@@ -1,8 +1,8 @@
 "use client";
 
 import type { FneCardProps } from "@/components/FneDashboard/FneChartCards";
+import { FNE_CARD_INFO } from "@/components/FneDashboard/fneCardInfo";
 import {
-  FNE_CARD_INFO,
   FNE_CARD_TITLES,
   FNE_NO_CONTRACTS,
 } from "@/components/FneDashboard/fneCardTexts";

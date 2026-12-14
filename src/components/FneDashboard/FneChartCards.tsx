@@ -1,8 +1,8 @@
 "use client";
 
 import { type ReactNode, type Ref, useMemo } from "react";
+import { FNE_CARD_INFO } from "@/components/FneDashboard/fneCardInfo";
 import {
-  FNE_CARD_INFO,
   FNE_CARD_TITLES,
   FNE_NO_CONTRACTS,
   FNE_VALUE_LABELS,
