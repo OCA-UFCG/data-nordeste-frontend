@@ -144,14 +144,16 @@ const loadAcumulado = async (query: SqlQuery, where: Where) => {
   );
 };
 
-// IMPORTANT: no Postgres, DESC põe os nulos primeiro. 18 UCs sem area_ha no
-// CNUC (14/12/2026) enchiam o top de zeros (Doc de revisão, seção 20).
+// IMPORTANT: 18 UCs não têm area_ha no CNUC (14/12/2026). No Postgres, DESC
+// põe os nulos primeiro e eles enchiam o top de zeros (Doc de revisão, seção
+// 20); num recorte pequeno, virariam barra de 0 ha. Ficam fora do ranking.
 const loadMaiores = async (query: SqlQuery, where: Where) => {
   const rows = await runOnUcs<{ nm_uc: string; area_ha: NumericCell }>(
     query,
     where,
     "maiores",
-    `SELECT nm_uc, area_ha FROM ucs ORDER BY area_ha DESC NULLS LAST, nm_uc
+    `SELECT nm_uc, area_ha FROM ucs WHERE area_ha IS NOT NULL
+     ORDER BY area_ha DESC, nm_uc
      LIMIT ${CONSERVACAO_MAIORES_SIZE}`,
   );
 

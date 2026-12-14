@@ -195,16 +195,25 @@ describe("loadConservacaoPanel", () => {
     expect(panel.plano).toEqual({ sim: 140, nao: 473, semInfo: 125 });
   });
 
-  it("lista as 15 maiores UCs da maior para a menor, sem área por último", async () => {
+  it("lista as 15 maiores UCs da maior para a menor", async () => {
     const { db, panel } = await load();
 
     expect(db.callFor("maiores").sql).toMatch(
-      /ORDER BY area_ha DESC NULLS LAST, nm_uc\s+LIMIT 15/,
+      /ORDER BY area_ha DESC, nm_uc\s+LIMIT 15/,
     );
     expect(panel.maiores[0]).toEqual({
       label: "Área de Proteção Ambiental das Reentrâncias Maranhenses",
       areaHa: 2630000,
     });
+  });
+
+  // Regressão: UC sem area_ha não entra no ranking (nem como 0 ha).
+  it("deixa fora do ranking as UCs sem área", async () => {
+    const { db } = await load();
+
+    expect(db.callFor("maiores").sql).toMatch(
+      /FROM ucs WHERE area_ha IS NOT NULL\s+ORDER BY/,
+    );
   });
 
   it("recorte sem UC devolve resumo null", async () => {
