@@ -49,8 +49,10 @@ export const FNE_CARD_INFO: Record<FneVisao, Record<FneTextCard, ReactNode>> = {
       "Percentual das operações de financiamento contratadas com recursos do Fundo Constitucional de Financiamento do Nordeste (FNE) por porte empresarial, considerando o ano e o recorte geográfico selecionados.",
     estados:
       "Número de operações de financiamento contratadas com recursos do Fundo Constitucional de Financiamento do Nordeste (FNE) em cada estado, considerando o território e o ano selecionados. No recorte da Sudene, a contagem inclui apenas as operações nos municípios abrangidos por sua área de atuação.",
+
+    // Revisão, item 8.
     semiarido:
-      "Número de operações de financiamento do FNE em municípios situados dentro e fora do Semiárido, no território e no ano selecionados.",
+      "Número de operações de financiamento contratadas com recursos do Fundo Constitucional de Financiamento do Nordeste (FNE), considerando o ano e o recorte geográfico selecionados. As contratações são agrupadas de acordo com a localização dos municípios em relação à delimitação oficial do Semiárido brasileiro, permitindo comparar o número de operações realizadas dentro e fora dessa região.",
 
     // Revisão, item 9.
     portesPopulacionais: (
@@ -195,8 +197,31 @@ export const FNE_CARD_INFO: Record<FneVisao, Record<FneTextCard, ReactNode>> = {
         </p>
       </>
     ),
-    tipologias:
-      "Valor total, em reais, das operações de crédito do FNE por categoria da Política Nacional de Desenvolvimento Regional (PNDR). A tipologia agrupa os territórios segundo critérios de renda e dinamismo econômico.",
+
+    // Revisão, item 15.
+    tipologias: (
+      <>
+        <p>
+          Valor total das operações de financiamento contratadas com recursos do
+          Fundo Constitucional de Financiamento do Nordeste (FNE), expresso em
+          reais (R$), segundo a tipologia da Política Nacional de
+          Desenvolvimento Regional (PNDR), considerando o ano e o recorte
+          geográfico selecionados.
+        </p>
+        <p>
+          A tipologia da PNDR é uma classificação territorial baseada em
+          critérios de renda e dinamismo econômico, que auxilia na identificação
+          das desigualdades regionais e na definição de áreas prioritárias para
+          a atuação da política.
+        </p>
+        <p>
+          As categorias são ordenadas de forma decrescente pelo valor total
+          contratado, permitindo identificar a distribuição dos recursos
+          financeiros do FNE entre territórios com diferentes características
+          socioeconômicas.
+        </p>
+      </>
+    ),
 
     // WARNING: o item 17 da revisão traz texto de RIDE sob o título "tipologia
     // PNDR"; esperando a editoria (14/12/2026).
