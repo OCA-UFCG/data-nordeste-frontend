@@ -1803,8 +1803,14 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   share of each state per year (`ProtoStackedHBarChart` with `normalize`;
   scrolls sideways on phones, as in the Figma) and top 10 destinations.
 - World map: two forms in a switch over the map (06/12/2026, after the team
-  compared three). "Mapa" is the flat lon/lat ECharts map
-  (`worldMapEchartsOption.ts`, `WorldMapChart`); "Globo" is an orthographic
+  compared three). "Mapa" was a flat lon/lat ECharts map until the panel
+  feedback of 12/2026 asked for the Padrão/Satélite basemaps of the other
+  panels: it is now MapLibre (`WorldBasemapMap`, `src/lib/worldMapEngine.ts`,
+  `src/lib/worldMap/worldMapStyle.ts`), Web Mercator, reusing the panel
+  basemaps, `BasemapSwitch`, controls, Portuguese locale and gestures; the
+  basemap lives in the card (shared with fullscreen) and the downloaded image
+  credits it. "Globo" stays without a basemap: MapLibre 4.2 has no globe
+  projection (it arrived in v5). "Globo" is an orthographic
   globe drawn on canvas with `d3-geo` (`WorldGlobeCanvas`,
   `worldProjection.ts`): drag turns it both ways with the mouse; on touch only
   sideways, the vertical belongs to the page. An Equal Earth flat map in d3
@@ -1815,9 +1821,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   (~94k points, ~390 KB gzip) fixes it and gives shape to 61 small countries
   (Singapore, Malta, Bahrain…); drag stayed at ~18 ms/frame on desktop. The
   script unwraps rings that cross the antimeridian past 180° (Russia, Fiji):
-  ECharts draws a flat lon/lat plane and would streak them across the map.
-  Russia and Fiji are shifted past 180° only for the ECharts flat drawing; d3
-  works on the sphere and accepts both.
+  the old ECharts flat lon/lat plane would streak them across the map.
+  Russia and Fiji are shifted past 180° for that flat drawing; d3 works on the
+  sphere and MapLibre wraps past 180°, so both accept either form.
 - Shared pieces: `ProtoHBarChart` `scale="log"` and a `valueRoom` object
   `{ wide, narrow }` (a plain number still applies only on wide charts);
   `ProtoStackedHBarChart` `normalize` and `segmentLabel`; `ProtoLineChart`

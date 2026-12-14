@@ -32,9 +32,17 @@ vi.mock("@/components/PanelMap/PanelMap", () => ({
   },
 }));
 
-// O mapa-múndi é ECharts em canvas, que o jsdom não desenha.
-vi.mock("@/components/EChart/EChart", () => ({
-  EChart: ({ label }: { label: string }) => <div aria-label={label} />,
+// O mapa-múndi é MapLibre (WebGL), que o jsdom não desenha: o motor nunca
+// fica pronto, e o card monta só o quadro e os botões de basemap.
+vi.mock("@/lib/worldMapEngine", () => ({
+  createWorldMapEngine: () => () => undefined,
+}));
+
+// O globo mede o quadro com ResizeObserver de verdade; aqui basta o lugar dele.
+vi.mock("@/components/ExportacaoDashboard/WorldGlobeCanvas", () => ({
+  WorldGlobeCanvas: ({ label }: { label: string }) => (
+    <div role="img" aria-label={label} />
+  ),
 }));
 
 // A malha mundial que o card baixa de /maps; vazia basta para o card montar.
@@ -138,6 +146,19 @@ describe("ExportacaoDashboard", () => {
     );
     expect(mesh.urls).toContain("/maps/mundo-50m.json");
     expect(screen.queryByText(EXPORTACAO_CARD_TITLES.fatia)).toBeNull();
+  });
+
+  // Feedback do painel (12/2026): o "Mapa" ganha o basemap dos outros
+  // painéis; o "Globo" (d3) não tem ladrilhos, então fica sem os botões.
+  it("mostra Padrão e Satélite no Mapa-múndi, e não no Globo", async () => {
+    renderPanel();
+
+    expect(
+      await screen.findByRole("button", { name: "Satélite" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Globo" }));
+
+    expect(screen.queryByRole("button", { name: "Satélite" })).toBeNull();
   });
 
   it("troca de aba sem consultar o banco e leva a aba para a URL", () => {

@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { drawWorld } from "@/components/ExportacaoDashboard/worldCanvasDraw";
+import { WorldTooltipBox } from "@/components/ExportacaoDashboard/WorldTooltipBox";
 import { cn } from "@/lib/utils";
 import type {
   WorldMapPaint,
@@ -213,36 +214,6 @@ const useWorldDrawing = (
   }, [canvasRef, view, size, features, paint, hoveredIso]);
 };
 
-// Tooltip no estilo do TOOLTIP_BASE dos gráficos; vira para a esquerda perto
-// da borda direita.
-const WorldTooltipBox = ({
-  tooltip,
-  point,
-  size,
-}: {
-  tooltip: WorldTooltip;
-  point: WorldPoint;
-  size: WorldSize;
-}) => {
-  const flip = point[0] > size.width - 220;
-
-  return (
-    <div
-      role="tooltip"
-      className="pointer-events-none absolute z-30 max-w-[240px] rounded-[8px] border border-grey-200 bg-white px-3 py-2 shadow-[0_4px_16px_rgba(41,40,41,0.12)]"
-      style={{
-        top: Math.min(point[1] + 12, size.height - 56),
-        ...(flip
-          ? { right: size.width - point[0] + 12 }
-          : { left: point[0] + 12 }),
-      }}
-    >
-      <div className="text-[13px] text-grey-700">{tooltip.title}</div>
-      <div className="text-[15px] font-bold text-grey-900">{tooltip.value}</div>
-    </div>
-  );
-};
-
 export type WorldGlobeCanvasProps = {
   features: readonly WorldFeature[];
   paint: WorldMapPaint;
@@ -253,7 +224,7 @@ export type WorldGlobeCanvasProps = {
 
 /**
  * Globo em canvas com o d3-geo (projeção ortográfica). O mapa plano do card
- * é o WorldMapChart, do ECharts.
+ * é o WorldBasemapMap, no MapLibre.
  *
  * @example <WorldGlobeCanvas features={features} paint={paint} tooltipOf={tooltipOf} label="Mapa-múndi" />
  */

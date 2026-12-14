@@ -279,14 +279,24 @@ function flatBackdropLayers(): LayerSpecification[] {
   ];
 }
 
+/**
+ * Fontes raster dos dois basemaps (Satélite e Padrão), por id de camada. O
+ * mapa-múndi da Exportação usa as mesmas dos mapas municipais.
+ *
+ * @example const sources = { ...basemapSources(), países: { type: "geojson", data } }
+ */
+export function basemapSources(): StyleSpecification["sources"] {
+  return Object.fromEntries(
+    BASEMAP_KINDS.map((kind) => [basemapLayerId(kind), basemapSource(kind)]),
+  );
+}
+
 function panelMapSources(flat: boolean): StyleSpecification["sources"] {
   // WHY sem fontes de basemap no chapado: nenhum ladrilho é pedido nem creditado.
-  const basemaps = flat
-    ? []
-    : BASEMAP_KINDS.map((kind) => [basemapLayerId(kind), basemapSource(kind)]);
+  const basemaps = flat ? {} : basemapSources();
 
   return {
-    ...Object.fromEntries(basemaps),
+    ...basemaps,
     [PANEL_MAP_SOURCE.features]: featureSource(),
     [PANEL_MAP_SOURCE.states]: featureSource(),
     [PANEL_MAP_SOURCE.areaStates]: featureSource(),
@@ -321,6 +331,12 @@ export function panelMapStyle(
   };
 }
 
-function basemapLayers(basemap: BasemapKind): LayerSpecification[] {
+/**
+ * Camadas raster dos dois basemaps, só `basemap` visível; a troca é o
+ * `showBasemap` (visibilidade), sem recarregar o estilo.
+ *
+ * @example basemapLayers("satelite").map((layer) => layer.id) // ["basemap-satelite", "basemap-padrao"]
+ */
+export function basemapLayers(basemap: BasemapKind): LayerSpecification[] {
   return BASEMAP_KINDS.map((kind) => basemapLayer(kind, basemap));
 }

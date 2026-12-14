@@ -1,6 +1,10 @@
 import { DEFAULT_BASEMAP } from "@/components/PanelMap/usePanelMapEngine";
 import { BASEMAPS, type BasemapKind } from "@/lib/panelMapEngine";
 
+// Aviso no lugar do mapa quando o MapLibre não carrega (ex.: sem WebGL).
+export const ENGINE_UNAVAILABLE =
+  "Mapa indisponível: este navegador não conseguiu desenhar o mapa.";
+
 // Dica da tela cheia dos painéis com o mapa MapLibre: o zoom e o clique mudam
 // o filtro do painel.
 export const PANEL_MAP_HINT =

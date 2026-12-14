@@ -11,7 +11,7 @@ export type WorldFeature = Feature<Polygon | MultiPolygon, { name: string }>;
 
 // O globo é a projeção ortográfica, a Terra vista de longe: o centro da tela
 // é o ponto sem deformação, e arrastar gira o globo. O mapa plano do card é
-// o do ECharts (worldMapEchartsOption.ts), não passa por aqui.
+// o do MapLibre (WorldBasemapMap), não passa por aqui.
 // `lambda`/`phi`: rotação da projeção, em graus (o centro da tela fica em
 // -lambda, -phi).
 export type WorldView = {

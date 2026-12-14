@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from "react";
 
 import { BasemapSwitch } from "@/components/PanelMap/BasemapSwitch";
 import { PanelMapLegend } from "@/components/PanelMap/PanelMapLegend";
+import { ENGINE_UNAVAILABLE } from "@/components/PanelMap/panelMapTexts";
 import { PanelMapNoDataBadge } from "@/components/PanelMap/PanelMapNoData";
 import { useAreaStates } from "@/components/PanelMap/useAreaStates";
 import {
@@ -46,8 +47,7 @@ import type {
 
 export const GEODATA_UNAVAILABLE =
   "Mapa indisponível: os geodados não foram encontrados neste ambiente.";
-export const ENGINE_UNAVAILABLE =
-  "Mapa indisponível: este navegador não conseguiu desenhar o mapa.";
+export { ENGINE_UNAVAILABLE };
 
 export type PanelMapProps = {
   indicator: PanelIndicator;
