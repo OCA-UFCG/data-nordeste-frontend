@@ -150,6 +150,9 @@ export const AlfabetizacaoEmptyLayout = ({
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
+    {props.data.referenciaEstadual && (
+      <AlfabetizacaoEstadosCard {...props} state={props.states.estados} />
+    )}
     <PanelMapNoDataProvider
       place={`${props.place} · ${props.data.filters.ano}`}
     >

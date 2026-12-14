@@ -15,6 +15,6 @@ describe("QUILOMBOLA_MAP_CLASSES", () => {
     expect(labelOf(5)).toBe("0% a 5%");
     expect(labelOf(5.01)).toBe("5,01% a 20%");
     expect(labelOf(50)).toBe("20,01% a 50%");
-    expect(labelOf(84.52)).toBe("Mais de 50%");
+    expect(labelOf(84.52)).toBe("> 50%");
   });
 });

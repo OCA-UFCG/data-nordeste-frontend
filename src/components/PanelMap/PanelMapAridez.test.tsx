@@ -102,6 +102,9 @@ describe("PanelMap aridez como camada principal", () => {
     const { engine } = await renderPanelMap({ aridez: "base", ano: 2025 });
 
     expect(engine.setAridez).toHaveBeenLastCalledWith(null);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Mapa de aridez indisponível para 2025",
+    );
     expect(JSON.parse(warn.mock.lastCall?.[0])).toEqual({
       event: "aridez_raster_missing",
       ano: 2025,

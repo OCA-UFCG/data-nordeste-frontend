@@ -1,6 +1,7 @@
 import {
   rankAridezClasses,
   type AridezAreas,
+  type AridezClassKey,
 } from "@/features/panels/aridez/aridezClasses";
 import { formatAreaKm2Full } from "@/features/panels/aridez/aridezFormat";
 import {
@@ -38,7 +39,7 @@ const describeLugar = ({ municipio, place }: AridezAnaliseInput) =>
 // classe árida só aparece em 2021: em 1991 não havia área nela.
 const inicioSentence = (
   { ano, baseAreas }: AridezAnaliseInput,
-  key: keyof AridezAreas,
+  key: AridezClassKey,
 ): string | null => {
   if (!baseAreas || ano === ARIDEZ_BASE_YEAR) return null;
   const periodo = `No período consolidado em ${ARIDEZ_BASE_YEAR} (primeiro da série)`;

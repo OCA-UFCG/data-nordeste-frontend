@@ -141,6 +141,21 @@ describe("QuilombolaDashboard", () => {
     expect(screen.getByText("84,52%")).toBeInTheDocument();
   });
 
+  it("keeps other municipalities in the scrollable population ranking", () => {
+    renderPanel({
+      ...PANEL,
+      filters: { ...PANEL.filters, mun: [ALCANTARA.cdMun] },
+      ranking: [ALCANTARA],
+    });
+    expect(
+      screen.getByRole("region", { name: /Ranking municipal em Nordeste/ }),
+    ).toHaveTextContent("15.897");
+  });
+  it("shows counts and shares on keyboard focus in the sex chart", () => {
+    renderPanel();
+    fireEvent.focus(screen.getByRole("img", { name: /^Homem: 451.784/ }));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("451.784 (49,8%)");
+  });
   it("puts the people living in a quilombola territory in the donut", () => {
     renderPanel();
 

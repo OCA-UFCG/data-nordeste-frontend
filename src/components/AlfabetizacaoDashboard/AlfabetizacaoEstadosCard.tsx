@@ -4,7 +4,7 @@ import {
 } from "@/components/AlfabetizacaoDashboard/alfabetizacaoCardProps";
 import { ALFABETIZACAO_CARD_TITLES } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTexts";
 import { estadoTip } from "@/components/AlfabetizacaoDashboard/alfabetizacaoTips";
-import { AlfabetizacaoTooltipTarget } from "@/components/AlfabetizacaoDashboard/AlfabetizacaoTooltipTarget";
+import { ProtoTooltipTarget } from "@/components/ProtoPanel/ProtoTooltipTarget";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
@@ -35,7 +35,7 @@ const EstadoRow = ({
   maior: number;
   escolhido: boolean;
 }) => (
-  <AlfabetizacaoTooltipTarget
+  <ProtoTooltipTarget
     tip={estadoTip(estado, BAR_COLOR)}
     label={`${estado.nome}: ${formatPercent(estado.taxa)}`}
     className="grid grid-cols-[132px_minmax(0,1fr)] items-center gap-2 text-[12px] max-[700px]:grid-cols-[112px_minmax(0,1fr)]"
@@ -52,7 +52,7 @@ const EstadoRow = ({
         {formatPercent(estado.taxa)}
       </span>
     </div>
-  </AlfabetizacaoTooltipTarget>
+  </ProtoTooltipTarget>
 );
 
 /**
@@ -69,13 +69,14 @@ export const AlfabetizacaoEstadosCard = ({
   state,
   onRetry,
 }: AlfabetizacaoCardProps) => {
-  const maior = Math.max(0, ...data.estados.map(({ taxa }) => taxa));
-  const escolhidos = new Set(data.filters.uf ?? []);
+  const { filters, estados } = data.referenciaEstadual ?? data;
+  const maior = Math.max(0, ...estados.map(({ taxa }) => taxa));
+  const escolhidos = new Set(filters.uf ?? []);
 
   return (
     <ProtoCard
       title={TITLE}
-      subtitle={cardSubtitle(areaLabel(data.filters.area), data.filters.ano)}
+      subtitle={cardSubtitle(areaLabel(filters.area), filters.ano)}
       kind="rank"
       state={state}
       onRetry={onRetry}
@@ -90,7 +91,7 @@ export const AlfabetizacaoEstadosCard = ({
       }
     >
       <div className="flex flex-col gap-2.5 pt-2">
-        {data.estados.map((estado) => (
+        {estados.map((estado) => (
           <EstadoRow
             key={estado.sigla}
             estado={estado}

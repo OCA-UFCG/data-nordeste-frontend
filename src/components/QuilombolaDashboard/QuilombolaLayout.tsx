@@ -136,6 +136,12 @@ export const QuilombolaEmptyLayout = ({
         <b>{`${props.place} · ${props.data.filters.ano}`}</b>.
       </ProtoCardNotice>
     </article>
+    <QuilombolaMunicipiosCard
+      data={props.data}
+      place={props.place}
+      state={props.states.municipios}
+      onRetry={props.onRetry}
+    />
     <PanelMapNoDataProvider
       place={`${props.place} · ${props.data.filters.ano}`}
     >

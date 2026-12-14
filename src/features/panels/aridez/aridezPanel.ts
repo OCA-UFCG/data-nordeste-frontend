@@ -105,17 +105,19 @@ const ARIDEZ_TERRITORY_VIEW = `(SELECT DISTINCT cd_mun, sigla_uf, estado_uf,
   FROM ${ARIDEZ_VIEW}) aridez_municipios`;
 
 // DO NOT CHANGE: os códigos vêm de ARIDEZ_CLASSES (constante), nunca da URL.
-const CLASS_SUMS = ARIDEZ_CLASSES.map(
+const CLASS_SUMS = `COALESCE(SUM(area) FILTER (WHERE classe IS NULL), 0) AS sem_dados, ${ARIDEZ_CLASSES.map(
   ({ key, code }) =>
     `COALESCE(SUM(area) FILTER (WHERE classe = '${code}'), 0) AS ${key}`,
-).join(", ");
+).join(", ")}`;
 
-type ClassRow = Record<AridezClassKey, NumericCell>;
+type ClassRow = Record<AridezClassKey, NumericCell> & {
+  sem_dados: NumericCell;
+};
 
 const toAreas = (row: ClassRow): AridezAreas =>
   ARIDEZ_CLASSES.reduce<AridezAreas>(
     (areas, { key }) => ({ ...areas, [key]: toNumber(row[key]) }),
-    EMPTY_ARIDEZ_AREAS,
+    { ...EMPTY_ARIDEZ_AREAS, semDados: toNumber(row.sem_dados ?? null) },
   );
 
 const hasArea = (areas: AridezAreas) =>

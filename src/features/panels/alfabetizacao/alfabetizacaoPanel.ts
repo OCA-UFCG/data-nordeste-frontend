@@ -4,7 +4,10 @@ import {
   type AlfabetizacaoGrupo,
   type FaixaEtaria,
 } from "@/features/panels/alfabetizacao/alfabetizacaoGrupos";
-import type { TerritorialFilters } from "@/features/panels/territorialFilters";
+import {
+  defaultTerritorialFilters,
+  type TerritorialFilters,
+} from "@/features/panels/territorialFilters";
 import {
   resolveTerritorialSelection,
   type TerritorialSelection,
@@ -73,6 +76,7 @@ export type AlfabetizacaoPanelData = TerritorialSelection & {
   geral: AlfabetizacaoContagem;
   alfabetizadosPorSexo: AlfabetizadosPorSexo;
   estados: TaxaEstado[];
+  referenciaEstadual?: { filters: TerritorialFilters; estados: TaxaEstado[] };
   faixas: TaxaFaixa[];
   mapa: TaxaMunicipio[];
   serie: AlfabetizacaoCenso[];
@@ -356,15 +360,33 @@ export const loadAlfabetizacaoPanel = async (
     requested,
   );
   const { filters } = selection;
-  const [totais, estados, faixas, mapa, serie] = await Promise.all([
+
+  // O mapa continua usando as taxas da área escolhida. Só o gráfico quilombola é fixo.
+  const defaults = defaultTerritorialFilters(grupo.years);
+  const reference = grupo.id === "quilombola" && filters.area !== defaults.area;
+  const [totais, estados, faixas, mapa, serie, fixos] = await Promise.all([
     loadTotais(query, rows, filters),
     loadEstados(query, rows, filters),
     loadFaixas(query, rows, filters, grupo.faixas),
     loadMapa(query, rows, filters.ano),
     temSerieHistorica(grupo) ? loadSerie(query, rows, filters) : [],
+    reference ? loadEstados(query, rows, defaults) : undefined,
   ]);
 
-  return { ...selection, ...totais, estados, faixas, mapa, serie };
+  const referenciaEstadual =
+    grupo.id === "quilombola"
+      ? { filters: defaults, estados: fixos ?? estados }
+      : undefined;
+
+  return {
+    ...selection,
+    ...totais,
+    estados,
+    faixas,
+    mapa,
+    serie,
+    referenciaEstadual,
+  };
 };
 
 const SEM_CONTAGEM: AlfabetizacaoContagem = {

@@ -8,24 +8,24 @@ import {
   type TooltipRow,
 } from "@/components/ProtoPanel/ProtoTooltip";
 
-export type AlfabetizacaoTip = { title: string; rows: TooltipRow[] };
+export type ProtoChartTip = { title: string; rows: TooltipRow[] };
 
 /**
- * Barra ou coluna dos gráficos da alfabetização com a dica escura ao passar o
+ * Barra ou coluna dos gráficos dos painéis com a dica escura ao passar o
  * mouse, tocar ou levar o foco, como nos outros gráficos dos painéis. Feedback
  * dos painéis (12/2026): os gráficos não respondiam ao mouse e não mostravam
  * os valores absolutos.
  *
- * @example <AlfabetizacaoTooltipTarget tip={{ title: "Bahia", rows }} label="Bahia: 81,7%"><i /></AlfabetizacaoTooltipTarget>
+ * @example <ProtoTooltipTarget tip={{ title: "Bahia", rows }} label="Bahia: 81,7%"><i /></ProtoTooltipTarget>
  */
-export const AlfabetizacaoTooltipTarget = ({
+export const ProtoTooltipTarget = ({
   tip,
   label,
   className,
   style,
   children,
 }: {
-  tip: AlfabetizacaoTip;
+  tip: ProtoChartTip;
   label: string;
   className?: string;
   style?: CSSProperties;

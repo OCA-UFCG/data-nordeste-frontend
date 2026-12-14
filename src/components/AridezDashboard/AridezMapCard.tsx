@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import type { AridezCardProps } from "@/components/AridezDashboard/aridezCardProps";
 import { AridezIndexInfo } from "@/components/AridezDashboard/AridezIndexInfo";
 import {
-  ARIDEZ_CARD_INFO,
   ARIDEZ_CARD_SOURCE,
   ARIDEZ_MAP_MOBILE_TITLE,
   ARIDEZ_MAP_TITLE,
@@ -130,7 +129,7 @@ export const AridezMapCard = ({
       actions={
         <PanelMapCardActions
           title={ARIDEZ_MAP_TITLE}
-          info={<AridezIndexInfo lead={ARIDEZ_CARD_INFO.map} />}
+          info={<AridezIndexInfo />}
           imageSource={card.imageSource}
           engine={card.engine}
           poster={panelMapPosterInput(mapProps, card.geodata, POSTER_TEXTS)}

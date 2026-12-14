@@ -47,7 +47,7 @@ export type QuilombolaEstado = { uf: string; percentual: number };
 
 // `resumo` é null quando o recorte não tem pessoa quilombola. `ranking`
 // segue Estado e Município do filtro e traz só quem tem população quilombola
-// (os dois rankings saem dela); `mapa` e `estados` não: são todos os
+// (ranking percentual, o absoluto usa mapa); `mapa` e `estados` não: são todos os
 // municípios e estados da área, como no PIB.
 export type QuilombolaPanelData = TerritorialSelection & {
   resumo: QuilombolaResumo | null;

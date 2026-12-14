@@ -40,6 +40,7 @@ function addAridez(map: MaplibreMap, overlay: AridezOverlay): void {
     {
       id: PANEL_MAP_LAYER.aridez,
       type: "raster",
+      paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 },
       source: PANEL_MAP_SOURCE.aridez,
     },
     PANEL_MAP_LAYER.indicatorFill,

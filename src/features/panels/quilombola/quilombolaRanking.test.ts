@@ -26,10 +26,14 @@ const RANKING = [
 ];
 
 describe("topByPopulacao", () => {
-  it("keeps the database order and cuts at the size", () => {
-    expect(topByPopulacao(RANKING, 2).map((item) => item.nome)).toEqual([
+  it("orders the whole area independently of the municipal selection", () => {
+    expect(
+      topByPopulacao([...RANKING].reverse()).map((item) => item.nome),
+    ).toEqual([
       "Senhor do Bonfim (BA)",
       "Salvador (BA)",
+      "Alcântara (MA)",
+      "Bonito (BA)",
     ]);
   });
 });

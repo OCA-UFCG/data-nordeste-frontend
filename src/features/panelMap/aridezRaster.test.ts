@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  maskAridezPixels,
   aridezModeFor,
   aridezRasterFile,
   aridezRasterYear,
@@ -60,4 +61,12 @@ describe("aridezRasterFile", () => {
       "raster/aridez_1990_nordeste.png",
     );
   });
+});
+
+it("isola o úmido sem colorir a parte transparente nem deixar subúmido no mesmo município", () => {
+  const pixels = new Uint8ClampedArray([
+    44, 131, 185, 255, 198, 232, 172, 255, 44, 131, 185, 0,
+  ]);
+  maskAridezPixels(pixels, "#2c83b9");
+  expect([pixels[3], pixels[7], pixels[11]]).toEqual([255, 0, 0]);
 });

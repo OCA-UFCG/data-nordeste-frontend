@@ -44,3 +44,17 @@ export function aridezModeFor(
 ): PanelMapAridez {
   return aridez ?? (indicator === "aridez" ? "base" : "off");
 }
+
+/** Mantém a transparência do recorte e só os pixels da cor da legenda.
+ * @example maskAridezPixels(image.data, "#d7191b")
+ */
+export function maskAridezPixels(
+  pixels: Uint8ClampedArray,
+  color: string,
+): void {
+  const rgb = Number.parseInt(color.slice(1), 16);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const pixel = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2];
+    if (pixel !== rgb) pixels[i + 3] = 0;
+  }
+}

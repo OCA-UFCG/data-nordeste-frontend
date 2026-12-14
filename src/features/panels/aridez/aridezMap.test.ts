@@ -34,8 +34,10 @@ describe("aridezMapValues", () => {
     expect(values.size).toBe(2);
   });
 
-  it("gives 0 to a municipality without classified area", () => {
-    expect(aridezMapValues([town("3", 0, 0, 0, 0)]).get("3")).toBe(0);
+  it("distinguishes unclassified area from a classified 0% ASD", () => {
+    const missing = town("3", 0, 0, 0, 0);
+    missing.areas.semDados = 12;
+    expect(aridezMapValues([missing]).has("3")).toBe(false);
   });
 
   it("is empty without municipalities", () => {

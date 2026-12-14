@@ -16,7 +16,7 @@ describe("buildAridezColumns", () => {
     expect(columns.columns[1].height).toBeCloseTo(0.9675, 4);
   });
 
-  it("keeps the four classes in index order with their shares", () => {
+  it("keeps the classes in index order with their shares", () => {
     const { columns } = buildAridezColumns({
       ...EMPTY_ARIDEZ_AREAS,
       semiarido: 300,
@@ -28,10 +28,20 @@ describe("buildAridezColumns", () => {
       "Semiárido",
       "Subúmido seco",
       "Úmido",
+      "Sem dados",
     ]);
     expect(columns[1].percent).toBe(75);
   });
 
+  it("includes unclassified area in the chart denominator", () => {
+    const { columns } = buildAridezColumns({
+      ...EMPTY_ARIDEZ_AREAS,
+      arido: 30,
+      semDados: 10,
+    });
+    expect(columns.at(-1)?.percent).toBe(25);
+    expect(columns[0].percent).toBe(75);
+  });
   it("draws flat columns without area", () => {
     const { columns } = buildAridezColumns(EMPTY_ARIDEZ_AREAS);
 

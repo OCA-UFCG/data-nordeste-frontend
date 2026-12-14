@@ -132,6 +132,7 @@ const useAlfabetizacaoLayout = (
   const states = resolveAlfabetizacaoCardStates(
     { failed, retrying, pending },
     data.filters,
+    grupo.id === "quilombola",
   );
   const place = describeTerritorialPlace(data);
   const grids = {
