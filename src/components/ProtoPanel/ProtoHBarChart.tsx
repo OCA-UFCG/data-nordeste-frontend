@@ -48,6 +48,10 @@ export type ProtoHBarChartProps = {
   // Linha tracejada e a frase dela abaixo do gráfico (vai na imagem baixada).
   reference?: { value: number; caption: string };
 
+  // Valor que a escala sempre alcança, sem linha nem frase (ex.: 100 na
+  // cobertura vacinal, para 60% não encher a largura toda).
+  scaleFloor?: number;
+
   // Texto mais leve depois do valor (ex.: "(Meta: 95%)" na imunização); com
   // ele, passe `valueRoom` para a nota caber à direita da barra mais longa.
   // Um número vale só no gráfico largo (a nota some no estreito). Com
@@ -368,6 +372,7 @@ const useHBarLayout = (props: ProtoHBarChartProps) => {
         labelWidth,
         rows: props.rows,
         reference: props.reference?.value,
+        scaleFloor: props.scaleFloor,
         valueRoom: valueRoomFor(props.valueRoom, narrow),
         scale: props.scale,
         size: props.size,
