@@ -102,6 +102,15 @@ outside the repository and rendered through frontend route/component logic.
   `/atualizar-conteudo` is blocked because it is operational. Canonical pages
   stay crawlable; `/catalog?page=N` stays open because its pagination comes
   from Zenodo. Any `appEnv` other than `prod` blocks everything.
+- Native panels abbreviate magnitudes as **mil, Mi, Bi, Tri** ("69 mil",
+  "33 Mi", "$2,83 Bi", "R$ 1,51 Tri") in charts, tables, legends, labels and
+  big numbers (item 11 of the panel feedback; Power BI can only write "Mil",
+  and the reviewers asked the native panels not to copy that). The rule lives
+  in `SCALES` of `src/features/panels/format.ts` since e0b531ac (PR #524);
+  every compact formatter derives from it, and `capitalizeScale` ("Mil") no
+  longer exists. Hardcoded class labels (FNE and Exportação maps) follow it by
+  hand, and the `.qgz` legends in `styles.json` already did. Prose in "Veja
+  análise" writes the scale in full (`formatReaisExtenso`: "R$ 1,53 milhão").
 - Google snippets (`<meta name="description">`) for `/data-panel/[id]` and
   `/boletim/[id]` come from the short-text Contentful field `seoDescription`
   on `panels` and `post`. Empty field falls back to the page's rich-text
