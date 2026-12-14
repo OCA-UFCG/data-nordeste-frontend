@@ -41,7 +41,7 @@ describe("InovaMapCard", () => {
     render(<InovaMapCard {...baseProps} />);
 
     expect(screen.getByText("Inscritos por estado")).toBeInTheDocument();
-    expect(screen.getByText("Mais de 50")).toBeInTheDocument();
+    expect(screen.getByText("> 50")).toBeInTheDocument();
     expect(screen.getByText("Nenhum")).toBeInTheDocument();
   });
 

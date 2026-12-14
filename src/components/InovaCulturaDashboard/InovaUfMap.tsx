@@ -222,7 +222,7 @@ const UfMark = ({
   const cor = porClasse ? corDaUf(modo, classes, valor) : "#FAFAFA";
 
   const marcas: ReactNode = porClasse ? (
-    <ClasseLabel shape={shape} texto={`${shape.uf} ${valor}`} cor={cor} />
+    <ClasseLabel shape={shape} texto={shape.uf} cor={cor} />
   ) : (
     <BolhaMark shape={shape} valor={valor} max={max} />
   );

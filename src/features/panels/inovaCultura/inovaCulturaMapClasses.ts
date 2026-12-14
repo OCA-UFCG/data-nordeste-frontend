@@ -9,14 +9,14 @@ export const INOVA_INSCRITOS_CLASSES: readonly InovaMapClass[] = [
   { label: "6 a 10", color: "#DEAB93", max: 10 },
   { label: "11 a 25", color: "#C66449", max: 25 },
   { label: "26 a 50", color: "#993F35", max: 50 },
-  { label: "Mais de 50", color: "#512522", max: Infinity },
+  { label: "> 50", color: "#512522", max: Infinity },
 ];
 
 export const INOVA_SELECIONADOS_CLASSES: readonly InovaMapClass[] = [
   { label: "Nenhum", color: "#FBF5F1", max: 0 },
   { label: "1", color: "#DEAB93", max: 1 },
   { label: "2", color: "#C66449", max: 2 },
-  { label: "3 ou mais", color: "#7B3531", max: Infinity },
+  { label: "≥ 3", color: "#7B3531", max: Infinity },
 ];
 
 // IMPORTANT: as cores escuras recebem rótulo branco; sem esta lista o texto

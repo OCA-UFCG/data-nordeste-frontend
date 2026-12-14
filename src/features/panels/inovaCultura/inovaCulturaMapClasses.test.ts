@@ -18,7 +18,7 @@ describe("classeInova", () => {
   });
 
   it("cai na faixa aberta para valores grandes", () => {
-    expect(classeInova(INOVA_INSCRITOS_CLASSES, 52).label).toBe("Mais de 50");
+    expect(classeInova(INOVA_INSCRITOS_CLASSES, 52).label).toBe("> 50");
   });
 });
 
@@ -28,7 +28,7 @@ describe("legendaInova", () => {
       ({ label }) => label,
     );
 
-    expect(labels).toEqual(["1", "2", "3 ou mais"]);
+    expect(labels).toEqual(["1", "2", "≥ 3"]);
   });
 
   it("mantém 'Nenhum' quando algum valor é zero", () => {

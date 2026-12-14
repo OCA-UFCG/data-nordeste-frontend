@@ -50,19 +50,20 @@ describe("bolhaRaio", () => {
 });
 
 describe("InovaUfMap modo classes", () => {
-  it("rotula cada UF com a sigla e o valor, e usa fonte menor para RN", () => {
+  it("rotula cada UF só com a sigla, e usa fonte menor para RN", () => {
     render(<InovaUfMap {...baseProps} />);
 
-    expect(screen.getByText("BA 56")).toBeInTheDocument();
-    expect(screen.getByText("RN 3").getAttribute("font-size")).toBe("12");
-    expect(screen.getByText("BA 56").getAttribute("font-size")).toBe("15");
+    expect(screen.getByText("BA")).toBeInTheDocument();
+    expect(screen.queryByText("BA 56")).not.toBeInTheDocument();
+    expect(screen.getByText("RN").getAttribute("font-size")).toBe("12");
+    expect(screen.getByText("BA").getAttribute("font-size")).toBe("15");
   });
 
   it("escreve o rótulo branco sobre faixa escura e preto sobre a clara", () => {
     render(<InovaUfMap {...baseProps} />);
 
-    expect(screen.getByText("BA 56").getAttribute("fill")).toBe("#FFFFFF");
-    expect(screen.getByText("RN 3").getAttribute("fill")).toBe("#1B1A1C");
+    expect(screen.getByText("BA").getAttribute("fill")).toBe("#FFFFFF");
+    expect(screen.getByText("RN").getAttribute("fill")).toBe("#1B1A1C");
   });
 
   it("abre a caixa com o estado e o valor ao passar o ponteiro na UF", () => {
@@ -155,7 +156,7 @@ describe("InovaUfMap destaque", () => {
 
     expect(groups).toHaveLength(1);
     expect(groups[0].getAttribute("opacity")).toBe("1");
-    expect(screen.getByText("RN 3").closest("g")?.getAttribute("opacity")).toBe(
+    expect(screen.getByText("RN").closest("g")?.getAttribute("opacity")).toBe(
       "0.35",
     );
   });
