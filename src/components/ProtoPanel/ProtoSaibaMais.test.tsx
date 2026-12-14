@@ -8,13 +8,14 @@ afterEach(cleanup);
 const SUMMARY = "O perfil demográfico reúne faixa etária, sexo e cor ou raça.";
 const PARAGRAPH = "Os municípios são agrupados pelo porte populacional.";
 
-const renderSaibaMais = () =>
+const renderSaibaMais = (alwaysOpen?: boolean) =>
   render(
     <ProtoSaibaMais
       tone="idh"
       title="Saiba mais"
       summary={SUMMARY}
       paragraphs={[PARAGRAPH]}
+      alwaysOpen={alwaysOpen}
       themeHref="/macrothemes/desenvolvimento-social"
     />,
   );
@@ -40,5 +41,15 @@ describe("ProtoSaibaMais", () => {
 
     expect(readMore.getAttribute("aria-expanded")).toBe("true");
     expect(readMore.textContent).toBe("Ler menos");
+  });
+
+  it("com alwaysOpen, mostra os parágrafos sem botão Ler mais", () => {
+    renderSaibaMais(true);
+    expect(
+      screen.queryByRole("button", { name: /Ler (mais|menos)/ }),
+    ).toBeNull();
+    expect(
+      screen.getByText(PARAGRAPH).closest("[aria-hidden]"),
+    ).toHaveAttribute("aria-hidden", "false");
   });
 });
