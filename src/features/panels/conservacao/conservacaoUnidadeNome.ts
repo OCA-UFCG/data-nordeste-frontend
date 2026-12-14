@@ -144,9 +144,9 @@ export const ucRotuloCurto = ({
 
 /**
  * Legenda dos cards e dos big numbers: nome curto e fonte. Sem UC (carregando
- * ou com erro), nenhuma, para não sobrar " · CNUC ago/2026" solto.
+ * ou com erro), nenhuma, para não sobrar " · CNUC dez/2026" solto.
  *
- * @example ucLegenda(aldeia, "CNUC ago/2026") // "Aldeia-Beberibe · CNUC ago/2026"
+ * @example ucLegenda(aldeia, "CNUC dez/2026") // "Aldeia-Beberibe · CNUC dez/2026"
  */
 export const ucLegenda = (
   { nome, categoria }: Pick<UcUnidade, "nome" | "categoria">,

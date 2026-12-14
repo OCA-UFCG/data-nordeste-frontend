@@ -4,6 +4,7 @@ import {
   CONSERVACAO_PLANO_INFO,
   CONSERVACAO_SUSTENTAVEL_INFO,
 } from "@/components/ConservacaoDashboard/conservacaoInfo";
+import { UC_CNUC_EDICAO } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 // Textos da casca do painel de Unidades de Conservação. "Saiba mais" do
 // protótipo navegável (`ucContent()`). Fora dos componentes para a página
@@ -34,16 +35,20 @@ export const CONSERVACAO_SAIBA_MAIS_PARAGRAPHS = [
 // Visão geral. Títulos do Figma (desktop `22:2400`, mobile `22:2532`); ⓘ do
 // protótipo navegável (`UC_INFO`).
 
-// INTENTIONAL: texto exato da tabela "Fontes dos painéis" do Feedback dos
-// painéis (PDF de 12/2026), que vale para as 2 páginas do painel.
+// INTENTIONAL: texto da tabela "Fontes dos painéis" do Feedback dos painéis
+// (PDF de 12/2026), que vale para as 2 páginas do painel, com a edição
+// confirmada pelo time de dados: tabelas do CNUC baixadas em dezembro de 2026.
 export const CONSERVACAO_CREDIT =
-  "Cadastro Nacional de Unidades de Conservação - CNUC (agosto de 2026)";
+  "Cadastro Nacional de Unidades de Conservação - CNUC (dezembro de 2026)";
+
+// A mesma fonte com a edição curta ("dez/2026"), para as imagens baixadas.
+export const CONSERVACAO_CREDIT_SHORT = `Cadastro Nacional de Unidades de Conservação - CNUC (${UC_CNUC_EDICAO})`;
 
 // Linha "Fonte dos dados" no rodapé das duas abas.
 export const CONSERVACAO_SOURCE = `Fonte dos dados: ${CONSERVACAO_CREDIT}.`;
 
 // Fonte da imagem baixada de cada card.
-export const CONSERVACAO_CARD_SOURCE = `Fonte: ${CONSERVACAO_CREDIT} · Data Nordeste`;
+export const CONSERVACAO_CARD_SOURCE = `Fonte: ${CONSERVACAO_CREDIT_SHORT} · Data Nordeste`;
 
 export const CONSERVACAO_BIG_NUMBER_LABELS = {
   total: "Número de Unidades de Conservação",
