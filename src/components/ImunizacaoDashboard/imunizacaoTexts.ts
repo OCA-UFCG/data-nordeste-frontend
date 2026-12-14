@@ -1,3 +1,5 @@
+import type { ProtoInfoText } from "@/components/ProtoPanel/ProtoRichParagraphs";
+
 // Textos do painel de imunização (Figma "Imunização · desktop" e a entrada
 // "imunizacao" do Contentful). Ficam fora dos componentes para a página
 // (servidor) e o painel (cliente) lerem a mesma redação.
@@ -15,9 +17,12 @@ export const IMUNIZACAO_LEAD =
   "Veja quantas doses de vacina foram aplicadas, qual é a população-alvo e como a cobertura vacinal varia por município e por imunobiológico.";
 
 export const IMUNIZACAO_CARD_TITLES = {
-  doses: "Quantidade de doses aplicadas",
+  // Feedback dos painéis (12/2026): era "Quantidade de doses aplicadas".
+  doses: "Doses aplicadas",
   populacao: "População-alvo",
-  publicos: "Meta e doses por público-alvo",
+
+  // Feedback dos painéis (12/2026): era "Meta e doses por público-alvo".
+  publicos: "Meta e doses aplicadas por público-alvo",
   mapa: "Cobertura vacinal",
   vacinas: "Cobertura por imunobiológico",
 } as const;
@@ -37,18 +42,32 @@ export const IMUNIZACAO_POSTER_SUBTITLE =
 // criança toma várias doses e entra no público-alvo de várias vacinas, então
 // os números não são pessoas.
 // INTENTIONAL: textos da revisão copiados como vieram (PDF "Texto base (i)
-// painéis 2.0", 02/12/2026).
+// painéis 2.0", 02/12/2026). O do público-alvo vem do documento de feedback
+// dos painéis (12/2026), palavra por palavra, com o enter e o negrito de lá.
 export const IMUNIZACAO_INFO = {
   doses:
     "Total de doses de todas as vacinas aplicadas no ano selecionado, contabilizadas pelo município de residência de quem as recebeu. Uma mesma pessoa pode receber várias doses e, assim, contribuir mais de uma vez para o total.",
   populacao:
     "Soma do número de pessoas que cada vacina deveria alcançar no território e no ano selecionados. Uma mesma pessoa, por exemplo, pode fazer parte do público-alvo de várias vacinas e contribuir mais de uma vez para o total.",
-  publicos:
-    "Comparação entre o total de doses aplicadas e a população-alvo prevista, somados para as vacinas de cada grupo do calendário vacinal. A categoria Multifaixa etária reúne vacinas indicadas para mais de uma faixa de idade. Uma mesma pessoa pode receber várias doses e integrar o público-alvo de mais de uma vacina.",
+  publicos: [
+    [
+      "Comparação entre o número de ",
+      { bold: "doses de vacinas aplicadas" },
+      " e a ",
+      { bold: "meta de vacinação" },
+      ", considerando o público-alvo de cada grupo etário do calendário vacinal, o ano e o recorte geográfico selecionados.",
+    ],
+    [
+      "A categoria multifaixa etária reúne vacinas indicadas para mais de uma faixa de idade. Os valores apresentados correspondem à soma dos dados das vacinas de cada grupo, não representando necessariamente o número de pessoas vacinadas, uma vez que uma mesma pessoa pode receber várias doses e integrar o público-alvo de diferentes vacinas.",
+    ],
+  ],
   mapa: "A cobertura vacinal é a taxa calculada dividindo o total de doses aplicadas pela soma dos públicos-alvo de todas as vacinas incluídas no painel. Cada dose é contabilizada no município onde a pessoa vacinada mora, mesmo quando foi aplicada em outro município. Como a população-alvo é estimada, a taxa pode ultrapassar 100% quando o número de doses aplicadas supera essa estimativa.",
   vacinas:
     "Taxa de cobertura de cada vacina, calculada dividindo o número de doses aplicadas pelo público-alvo correspondente. O painel mostra a meta do Ministério da Saúde para cada vacina, quando disponível. A linha tracejada marca 100%, referência em que o número de doses aplicadas iguala o tamanho do público-alvo.",
-} as const;
+} as const satisfies Record<
+  "doses" | "populacao" | "publicos" | "mapa" | "vacinas",
+  ProtoInfoText
+>;
 
 export const IMUNIZACAO_SAIBA_MAIS_TITLE = "Saiba mais sobre imunização";
 

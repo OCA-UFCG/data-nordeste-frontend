@@ -12,6 +12,7 @@ import {
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import type { ColumnGroup } from "@/features/panels/columnChart";
 import { formatNumber, formatNumberAxis } from "@/features/panels/format";
 import type { DosesPublico } from "@/features/panels/imunizacao/imunizacaoPanel";
@@ -39,8 +40,9 @@ const publicoGroups = (publicos: DosesPublico[]): ColumnGroup[] =>
   }));
 
 /**
- * Card "Meta e doses por público-alvo" (linha B do Figma): para cada público
- * etário do calendário, as doses aplicadas ao lado da meta (população-alvo).
+ * Card "Meta e doses aplicadas por público-alvo" (linha B do Figma): para
+ * cada público etário do calendário, as doses aplicadas ao lado da meta
+ * (população-alvo).
  *
  * @example <ImunizacaoPublicosCard data={panel} place="Nordeste · 2025" state="ok" onRetry={retry} />
  */
@@ -59,7 +61,10 @@ export const ImunizacaoPublicosCard = ({
       kind="line"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={IMUNIZACAO_INFO.publicos} />
+          <ProtoCardInfo
+            title={TITLE}
+            text={protoInfoContent(IMUNIZACAO_INFO.publicos)}
+          />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

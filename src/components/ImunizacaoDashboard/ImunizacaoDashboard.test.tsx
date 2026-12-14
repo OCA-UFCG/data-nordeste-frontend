@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { imunizacaoBigNumbers } from "@/components/ImunizacaoDashboard/ImunizacaoBigNumbers";
 import { ImunizacaoDashboard } from "@/components/ImunizacaoDashboard/ImunizacaoDashboard";
 import {
   stubChartWidth,
@@ -33,6 +34,15 @@ const PANEL: ImunizacaoPanelData = {
 const renderPanel = (data = PANEL) =>
   render(<ImunizacaoDashboard data={data} catalogHref="/catalog" />);
 
+describe("imunizacaoBigNumbers", () => {
+  // Feedback dos painéis (12/2026): era "Quantidade de doses aplicadas".
+  it("names the doses card as the feedback asks", () => {
+    expect(imunizacaoBigNumbers(PANEL, "Nordeste · 2025")[0].label).toBe(
+      "Doses aplicadas",
+    );
+  });
+});
+
 describe("ImunizacaoDashboard", () => {
   beforeEach(() => {
     stubPanelBrowserApis();
@@ -46,5 +56,18 @@ describe("ImunizacaoDashboard", () => {
 
     expect(screen.getByTestId("panel-map")).toBeTruthy();
     expect(screen.queryByText(/Cobertura acima de 100%/)).toBeNull();
+  });
+
+  // 2023 tem o aviso de vacinas ausentes antes dos cards.
+  it.each([2023, 2025])("renders the card titles of the panel in %s", (ano) => {
+    renderPanel({ ...PANEL, filters: { ...PANEL.filters, ano } });
+
+    [
+      "População-alvo",
+      "Meta e doses aplicadas por público-alvo",
+      "Cobertura vacinal",
+    ].forEach((title) => {
+      expect(screen.getAllByText(title).length).toBeGreaterThan(0);
+    });
   });
 });
