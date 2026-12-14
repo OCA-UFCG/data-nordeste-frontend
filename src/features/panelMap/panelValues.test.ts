@@ -65,6 +65,15 @@ describe("withPanelValues", () => {
     expect(valuesOf(ready)).toEqual([4.1, null]);
   });
 
+  it("writes missingValue for the municipalities absent from the panel", () => {
+    const ready = withPanelValues(
+      { styles: STYLES, features: MUNICIPIOS },
+      { ...input, missingValue: 0 },
+    );
+
+    expect(valuesOf(ready)).toEqual([4.1, 0]);
+  });
+
   it("registers the panel classes as the style of the valores indicator", () => {
     const ready = withPanelValues(
       { styles: STYLES, features: MUNICIPIOS },

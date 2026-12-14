@@ -87,6 +87,11 @@ export type PanelMapProps = {
   // no cartaz. Padrão: "Sem dado" (`NO_DATA_LABEL`).
   noDataLabel?: string;
 
+  // Indicador `valores`: número da feição ausente dos `values` na cor, na
+  // legenda e no tooltip. Sem ele, ausente = "sem dado". A exportação passa
+  // 0: a consulta só traz os municípios que exportaram no mês.
+  missingValue?: number;
+
   // Linhas extras do tooltip, entre o nome e o valor (aridez: % de cada classe
   // por município e por estado). Chaves: `code` IBGE e sigla. Sem ele, só o
   // nome, o valor e a posição.

@@ -68,6 +68,22 @@ export const useComexMapProps = (
 };
 
 /**
+ * Props do mapa municipal da exportação. Feedback do painel (12/2026): a
+ * consulta só traz os municípios que exportaram no mês (`HAVING SUM(fob) > 0`
+ * em `loadMunicipios`); os demais exportaram $0, não são "Sem dado".
+ *
+ * @example const mapProps = useExportacaoMapProps(panel.mercado.municipios, selection, request);
+ */
+const useExportacaoMapProps = (
+  municipios: readonly ExportacaoMunicipio[],
+  selection: ExportacaoFilters,
+  onFiltersChange: (filters: TerritorialFilters) => void,
+): PanelMapProps => ({
+  ...useComexMapProps(municipios, selection, onFiltersChange, MAP_LABEL),
+  missingValue: 0,
+});
+
+/**
  * Card do mapa municipal (aba Mercado): cada município na cor da faixa do
  * valor FOB que exportou no mês. Aproximar ou clicar no mapa troca Estado e
  * Município no filtro do painel, pelo mesmo caminho da barra.
@@ -85,11 +101,10 @@ export const ExportacaoMapaCard = ({
   selection: ExportacaoFilters;
   onFiltersChange: (filters: TerritorialFilters) => void;
 }) => {
-  const mapProps = useComexMapProps(
+  const mapProps = useExportacaoMapProps(
     data.mercado.municipios,
     selection,
     onFiltersChange,
-    MAP_LABEL,
   );
 
   return (

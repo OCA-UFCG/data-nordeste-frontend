@@ -188,6 +188,15 @@ describe("ExportacaoDashboard", () => {
     expect(props.stateValues?.get("BA")).toBe(5e8);
   });
 
+  // Feedback do painel (12/2026): a consulta só traz quem exportou no mês;
+  // o município fora dela exportou $0, não é "Sem dado".
+  it("trata o município sem exportação no mês como $0", () => {
+    renderPanel();
+    abrirAba("Mercado");
+
+    expect(panelMapRenders.at(-1)!.missingValue).toBe(0);
+  });
+
   it("sem exportação, mostra o aviso com o atalho para o padrão", () => {
     renderPanel({
       ...PANEL,
