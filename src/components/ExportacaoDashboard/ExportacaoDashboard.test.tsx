@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { exportacaoBigNumbers } from "@/components/ExportacaoDashboard/ExportacaoBigNumbers";
 import { ExportacaoDashboard } from "@/components/ExportacaoDashboard/ExportacaoDashboard";
@@ -226,6 +226,34 @@ describe("ExportacaoDashboard", () => {
     expect(replace).toHaveBeenLastCalledWith(
       expect.not.stringMatching(/mun=/),
       expect.anything(),
+    );
+  });
+
+  // Feedback de conteúdo (12/2026): o ⓘ do mapa da aba Mercado define o valor
+  // FOB, com o termo em negrito, e explica o domicílio fiscal em outro
+  // parágrafo.
+  it("explica o valor FOB e o domicílio fiscal no ⓘ do mapa municipal", () => {
+    renderPanel();
+    abrirAba("Mercado");
+
+    const card = screen
+      .getAllByText(EXPORTACAO_CARD_TITLES.mapa)[0]
+      .closest<HTMLElement>("section, article, [class*='rounded']");
+
+    fireEvent.click(
+      within(card!).getByRole("button", { name: "Sobre este gráfico" }),
+    );
+    const info = screen.getByRole("dialog");
+
+    expect(
+      Array.from(info.querySelectorAll("b"), (bold) => bold.textContent),
+    ).toEqual(["valor líquido Free on Board (FOB)"]);
+    expect(info.querySelectorAll("p")).toHaveLength(2);
+    expect(info).toHaveTextContent(
+      "sem incluir os custos de frete e seguro internacionais.",
+    );
+    expect(info).toHaveTextContent(
+      "considera o domicílio fiscal da empresa exportadora",
     );
   });
 

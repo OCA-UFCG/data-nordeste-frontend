@@ -13,6 +13,7 @@ import {
 } from "@/components/ExportacaoDashboard/exportacaoTexts";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import { ProtoValuesMapCard } from "@/components/ProtoPanel/ProtoValuesMapCard";
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import { formatDolares } from "@/features/panels/exportacao/exportacaoFormat";
@@ -119,7 +120,7 @@ export const ExportacaoMapaCard = ({
         `Municípios · ${areaLabel(selection.area)} · ${periodo}`,
         data,
       )}
-      info={EXPORTACAO_INFO.mapa}
+      info={protoInfoContent(EXPORTACAO_INFO.mapa)}
       source={EXPORTACAO_SOURCE}
       posterName={TITLE.toLowerCase()}
       mapProps={mapProps}

@@ -70,7 +70,18 @@ export const EXPORTACAO_INFO = {
     "Os produtos (posições SH4) com maior valor FOB exportado no mês.",
   produtosKg:
     "Os produtos (posições SH4) com maior peso líquido exportado no mês.",
-  mapa: "Valor FOB exportado por cada município no mês, pelo domicílio fiscal da empresa exportadora.",
+
+  // Feedback de conteúdo (12/2026): dois parágrafos, com o termo em negrito.
+  mapa: [
+    [
+      "Distribuição espacial do ",
+      { bold: "valor líquido Free on Board (FOB)" },
+      " das mercadorias exportadas por município, expresso em dólares americanos (US$), considerando o mês, o ano e a área de interesse selecionados. O valor FOB corresponde ao valor das mercadorias no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais.",
+    ],
+    [
+      "A atribuição geográfica das exportações considera o domicílio fiscal da empresa exportadora, que não corresponde necessariamente ao local de produção das mercadorias",
+    ],
+  ],
   fatia:
     "Parte de cada estado no valor FOB exportado pela área no mês escolhido, em cada ano. Cada barra soma as partes do estado nos anos, para comparar a evolução dele.",
   destinos:
