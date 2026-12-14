@@ -5,6 +5,7 @@ import {
   ProtoStatCards,
   type ProtoStatCell,
 } from "@/components/ProtoPanel/ProtoStatCards";
+import { MORTALIDADE_TAXA_INFO } from "@/components/MortalidadeDashboard/mortalidadeInfo";
 import { MORTALIDADE_ICON } from "@/components/MortalidadeDashboard/mortalidadeTheme";
 import {
   formatContagemCompacta,
@@ -23,7 +24,9 @@ const BIG_NUMBER_INFO = {
     "Crianças que, após a separação do corpo da mãe, respiram ou apresentam sinal de vida, independentemente da duração da gravidez.",
   obitos:
     "Quantidade de óbitos de crianças nascidas vivas, do nascimento até 1 ano de idade incompleto (364 dias).",
-  taxa: "Número de nascidos vivos que morrem antes de completar 1 ano de vida, para cada 1.000 nascidos vivos. Indica a qualidade da saúde pública, principalmente do pré-natal, do parto e dos cuidados no primeiro ano de vida.",
+
+  // Revisão de conteúdo (11/12): com a fórmula e o negrito do documento.
+  taxa: MORTALIDADE_TAXA_INFO,
 } as const;
 
 const formatResumoValue = (

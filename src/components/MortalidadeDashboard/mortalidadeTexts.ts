@@ -16,34 +16,27 @@ export const MORTALIDADE_CARD_TITLES = {
   ranking: "5 municípios com maiores taxas de mortalidade infantil",
 } as const;
 
-// Textos do ⓘ, do texto-base dos ⓘ dos painéis 2.0. O mapa leva só o
-// parágrafo: a lista de faixas vem em JSX no MortalidadeMapCard.
-export const MORTALIDADE_CARD_INFO = {
-  serie:
-    "Taxa de mortalidade infantil por ano, de 2010 a 2025: óbitos de crianças com menos de 1 ano para cada 1.000 nascidos vivos.",
-  estados:
-    "Quantidade de óbitos infantis (crianças nascidas vivas que morreram antes de completar 1 ano de idade) por estado.",
-  ranking:
-    "Os 5 municípios com as maiores taxas de mortalidade infantil (óbitos de crianças com menos de 1 ano por 1.000 nascidos vivos).",
-  map: "Cada município é representado pela cor correspondente à sua classificação da taxa de mortalidade infantil.",
-} as const;
+// Os textos dos ⓘ, com negrito, ficam em mortalidadeInfo.tsx.
 
 // Unidade da taxa nos subtítulos dos cards.
 export const MORTALIDADE_TAXA_UNIT = "óbitos por 1.000 nascidos vivos";
 
-// Rótulos do número no tooltip dos gráficos e do mapa.
+// Rótulos do número no tooltip dos gráficos e do mapa. A taxa usa o nome do
+// indicador, pedido da revisão de conteúdo (Lucianna, 11/12).
 export const MORTALIDADE_VALUE_LABELS = {
-  taxa: "Óbitos por mil nascidos vivos",
+  taxa: "Taxa de mortalidade infantil",
   obitos: "Óbitos infantis",
 } as const;
 
-export const MORTALIDADE_SAIBA_MAIS_TITLE =
-  "Saiba mais sobre a mortalidade infantil";
+// Título curto, como no IDH e no Perfil (revisão de conteúdo, Lucianna, 11/12).
+export const MORTALIDADE_SAIBA_MAIS_TITLE = "Saiba mais";
 
+// Texto da revisão de 11/12: o 1º parágrafo é o resumo e os outros dois vêm
+// logo abaixo, sem "Ler mais" (`alwaysOpen` no MortalidadePageFrame).
 export const MORTALIDADE_SAIBA_MAIS_SUMMARY =
-  "A taxa de mortalidade infantil é o número de óbitos de crianças com menos de 1 ano para cada mil nascidos vivos.";
+  "A mortalidade infantil corresponde ao número de óbitos de crianças menores de um ano de idade, constituindo um dos principais indicadores das condições de saúde. Esse indicador é calculado a partir da relação entre o número de óbitos infantis e o número de nascidos vivos, permitindo acompanhar mudanças nas condições de vida da população, no acesso aos serviços de saúde e na atenção à gestante e à criança.";
 
 export const MORTALIDADE_SAIBA_MAIS_PARAGRAPHS = [
-  "A análise permite comparar estados e municípios e acompanhar a taxa ao longo dos anos.",
-  "As informações ajudam a planejar o pré-natal, a atenção ao parto e o cuidado com os recém-nascidos.",
+  "Os dados sobre mortalidade infantil permitem analisar a distribuição dos óbitos infantis nos municípios e territórios, identificar diferenças entre localidades e acompanhar as mudanças ocorridas ao longo do tempo. Essas informações também permitem compreender como a mortalidade infantil se manifesta em diferentes contextos populacionais e territoriais.",
+  "Ao examinar esses dados, é possível ampliar a compreensão sobre as condições de saúde da população e os fatores associados à sobrevivência infantil. Além disso, essas informações também são úteis para subsidiar pesquisas, diagnósticos territoriais e ações voltadas ao planejamento, monitoramento e aprimoramento das políticas públicas de saúde.",
 ] as const;
