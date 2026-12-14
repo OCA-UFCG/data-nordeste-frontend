@@ -3,7 +3,7 @@ import type { FneTextCard } from "@/components/FneDashboard/fneCardTexts";
 import type { FneVisao } from "@/features/panels/fne/fneFilters";
 
 // Textos do ⓘ de cada card, aba por aba. Os marcados "revisão" vêm do doc
-// "Feedback - painéis" (Lucianna, ponto 23, 14/12/2026), com o negrito, os
+// "Feedback - painéis" (ponto 23, 14/12/2026), com o negrito, os
 // parágrafos e a lista do documento; por isso em JSX. Os outros seguem o doc
 // "Texto base (i) painéis 2.0" (seções 30 e 31, FNE), que a revisão não alterou.
 

@@ -222,7 +222,8 @@ const ColumnsOrBars = ({
 
 /**
  * Card de colunas (setores ou estados): uma coluna por categoria, em ordem
- * alfabética; barras deitadas no celular.
+ * alfabética. Vira barras deitadas em card estreito: abaixo de 900 px nos
+ * setores (o que inclui a meia largura no desktop) e de 560 px nos estados.
  *
  * @example <FneColumnsCard chart="estados" data={panel} visao="quantidade" state="ok" onRetry={retry} />
  */
