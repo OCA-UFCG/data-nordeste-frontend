@@ -172,21 +172,28 @@ export const FneBarsCard = ({
 // Colunas na largura toda; em card mais estreito (os setores na meia
 // largura, o celular), os rótulos em reais se sobrepõem: viram barras
 // deitadas, como no CAGED.
+// WHY limite maior nos setores: na meia largura (~580 px numa tela de 1440)
+// os 8 nomes ("Comércio e serviços"...) se sobrepunham sob as colunas
+// (revisão dos painéis, 14/12/2026).
+const SETORES_NARROW_WIDTH = 900;
+
 const ColumnsOrBars = ({
   rows,
   visao,
   title,
   height,
+  narrowBelow,
   svgRef,
 }: {
   rows: ChartPoint[];
   visao: FneVisao;
   title: string;
   height: number;
+  narrowBelow: number;
   svgRef: Ref<SVGSVGElement>;
 }) => {
   const { ref, width } = useElementWidth();
-  const narrow = width > 0 && width < COLUMN_NARROW_WIDTH;
+  const narrow = width > 0 && width < narrowBelow;
 
   return (
     <div ref={ref} className="min-w-0">
@@ -233,6 +240,9 @@ export const FneColumnsCard = ({
           visao={props.visao}
           title={FNE_CARD_TITLES[props.visao][chart]}
           height={chart === "estados" ? 260 : 230}
+          narrowBelow={
+            chart === "setores" ? SETORES_NARROW_WIDTH : COLUMN_NARROW_WIDTH
+          }
           svgRef={svgRef}
         />
       )}
