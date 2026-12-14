@@ -1,4 +1,5 @@
 import {
+  CONSERVACAO_ACUMULADO_INFO,
   CONSERVACAO_INTEGRAL_INFO,
   CONSERVACAO_PLANO_INFO,
   CONSERVACAO_SUSTENTAVEL_INFO,
@@ -63,7 +64,7 @@ export const CONSERVACAO_CARD_INFO = {
   total:
     "Quantidade de Unidades de Conservação cadastradas no recorte selecionado.",
   area: "Soma da área das Unidades de Conservação, em hectares.",
-  acumulado: "Soma da área das Unidades de Conservação criadas até cada ano.",
+  acumulado: CONSERVACAO_ACUMULADO_INFO,
   maiores:
     "Unidades de Conservação com as maiores áreas no recorte selecionado, em hectares.",
   plano: CONSERVACAO_PLANO_INFO,

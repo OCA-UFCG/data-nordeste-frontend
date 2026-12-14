@@ -26,6 +26,16 @@ const INTEGRAL_OBJETIVO =
 const SUSTENTAVEL_OBJETIVO =
   "como objetivo básico compatibilizar a conservação da natureza com o uso sustentável de parcela dos seus recursos naturais.";
 
+export const CONSERVACAO_ACUMULADO_INFO = (
+  <p>
+    <b>Área acumulada das Unidades de Conservação (UCs)</b> expressa em hectares
+    (ha), considerando o recorte geográfico selecionado. O indicador é calculado
+    pela soma das áreas das Unidades de Conservação criadas até cada ano de
+    referência, permitindo acompanhar a ampliação das áreas destinadas à
+    conservação ambiental ao longo do tempo.
+  </p>
+);
+
 export const CONSERVACAO_PLANO_INFO = (
   <>
     <p>
