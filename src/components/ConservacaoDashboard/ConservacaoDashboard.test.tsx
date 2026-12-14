@@ -139,6 +139,16 @@ describe("ConservacaoDashboard", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("rodapé traz a fonte dos dados do Feedback", () => {
+    renderPanel();
+
+    expect(
+      screen.getByText(
+        "Fonte dos dados: Cadastro Nacional de Unidades de Conservação - CNUC (agosto de 2026).",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("filtro tem a Esfera e o Ano Todos", () => {
     renderPanel();
 

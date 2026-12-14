@@ -80,6 +80,16 @@ describe("ConservacaoUnidadeDashboard", () => {
 
   // O conteúdo é o painel da aba (`aria-controls` da barra de abas); a barra
   // de filtros fica fora dele, como no IDH.
+  it("shows the data source line in the footer", () => {
+    render(dashboard(ucTestPanel()));
+
+    expect(
+      screen.getByText(
+        "Fonte dos dados: Cadastro Nacional de Unidades de Conservação - CNUC (agosto de 2026).",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("puts the cards inside the tab panel of the by-unit tab", () => {
     render(dashboard(ucTestPanel()));
     const panel = screen.getByRole("tabpanel");

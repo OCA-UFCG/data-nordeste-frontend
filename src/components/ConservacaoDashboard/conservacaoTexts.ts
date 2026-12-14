@@ -34,8 +34,16 @@ export const CONSERVACAO_SAIBA_MAIS_PARAGRAPHS = [
 // Visão geral. Títulos do Figma (desktop `22:2400`, mobile `22:2532`); ⓘ do
 // protótipo navegável (`UC_INFO`).
 
+// INTENTIONAL: texto exato da tabela "Fontes dos painéis" do Feedback dos
+// painéis (PDF de 12/2026), que vale para as 2 páginas do painel.
+export const CONSERVACAO_CREDIT =
+  "Cadastro Nacional de Unidades de Conservação - CNUC (agosto de 2026)";
+
+// Linha "Fonte dos dados" no rodapé das duas abas.
+export const CONSERVACAO_SOURCE = `Fonte dos dados: ${CONSERVACAO_CREDIT}.`;
+
 // Fonte da imagem baixada de cada card.
-export const CONSERVACAO_CARD_SOURCE = "Fonte: CNUC (2025) · Data Nordeste";
+export const CONSERVACAO_CARD_SOURCE = `Fonte: ${CONSERVACAO_CREDIT} · Data Nordeste`;
 
 export const CONSERVACAO_BIG_NUMBER_LABELS = {
   total: "Número de Unidades de Conservação",

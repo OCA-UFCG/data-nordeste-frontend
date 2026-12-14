@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CONSERVACAO_CREDIT } from "@/components/ConservacaoDashboard/conservacaoTexts";
 import {
   UC_BIOMAS_INFO,
   UC_CATEGORIA_INFO,
@@ -11,10 +12,11 @@ import {
 // junto da casca; aqui só os textos da aba por unidade.
 export const UC_FILTER_LABEL = "Unidade de Conservação";
 
-// Vai na imagem baixada de cada card. A aba não tem a linha "Fonte dos dados"
-// (decisão do time de 30/11/2026); o texto é o da linha do Figma.
-export const UC_CARD_SOURCE =
-  "Cadastro Nacional de Unidades de Conservação (CNUC, 2025) e Censo Demográfico do IBGE (2022)";
+// Vai na imagem baixada de cada card. A decisão do time de 30/11/2026 tirou a
+// linha "Fonte dos dados" desta aba; o Feedback dos painéis (12/2026) pediu a
+// fonte nas 2 páginas, e ela voltou no rodapé (`CONSERVACAO_SOURCE`). A
+// imagem leva também o Censo, de onde vem a população.
+export const UC_CARD_SOURCE = `${CONSERVACAO_CREDIT} e Censo Demográfico do IBGE (2022)`;
 
 export const UC_BIG_NUMBER_TITLES = {
   area: "Área (ha)",
