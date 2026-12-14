@@ -2,7 +2,10 @@
 // (`renderNi`, `NI_TAB`, `BN_INFO` e `niContent`). Fora dos componentes para a
 // página (servidor) e o painel (cliente) lerem a mesma redação.
 
-import type { ProtoRichParagraph } from "@/components/ProtoPanel/ProtoRichParagraphs";
+import type {
+  ProtoInfoText,
+  ProtoRichParagraph,
+} from "@/components/ProtoPanel/ProtoRichParagraphs";
 import { NIVEL_ETAPA_ADULTOS } from "@/features/panels/nivelInstrucao/nivelInstrucaoEtapa";
 import type { NivelKey } from "@/features/panels/nivelInstrucao/nivelInstrucaoRows";
 
@@ -50,13 +53,12 @@ export const NIVEL_FUNDAMENTAL_OBS: readonly ProtoRichParagraph[] = [
 export const NIVEL_DONUT_CENTER_LABEL = "adultos";
 
 // Textos de uma aba de etapa (Sem Instrução, Ensino Fundamental, Ensino
-// Médio e Ensino Superior): os títulos dos cards, o ⓘ do primeiro número, o
-// nome da linha de números (leitor de tela) e o rótulo do número no tooltip
-// da série, do mapa e das colunas (`NI_TAB.lb`).
+// Médio e Ensino Superior): os títulos dos cards, o nome da linha de números
+// (leitor de tela) e o rótulo do número no tooltip da série, do mapa e das
+// colunas (`NI_TAB.lb`). Os ⓘ ficam em `nivelEtapaInfo.ts`.
 export type NivelEtapaTexts = {
   statsLabel: string;
   bigNumber: string;
-  bigNumberInfo: string;
   bigNumberPct: string;
   serie: string;
   map: string;
@@ -67,7 +69,7 @@ export type NivelEtapaTexts = {
 // O que muda de uma etapa para outra sem seguir a frase dos adultos.
 type NivelEtapaTitles = Pick<
   NivelEtapaTexts,
-  "statsLabel" | "bigNumberInfo" | "serie" | "map" | "corIdade"
+  "statsLabel" | "serie" | "map" | "corIdade"
 >;
 
 const capitalizeFirst = (text: string) =>
@@ -86,8 +88,7 @@ const etapaTexts = (
 });
 
 // Figma (`19429:209526`, `…209656`, `…209786`, `…209916`) e protótipo
-// (`NI_TAB`); `bigNumberInfo` são os `BN_INFO` 'bn-ni-sem', 'bn-ni-fund',
-// 'bn-ni-med' e 'bn-ni-sup'. INTENTIONAL: Sem Instrução diz "sem instrução ou
+// (`NI_TAB`). INTENTIONAL: Sem Instrução diz "sem instrução ou
 // fundamental incompleto" em todos os títulos, mesmo onde o Figma diz só "sem
 // instrução" (decisão de 08/12/2026; ver NIVEL_ETAPA_ADULTOS). A série diz
 // "Dinâmica temporal" e o card de cor ou raça diz "por faixa etária e por cor
@@ -96,8 +97,6 @@ const etapaTexts = (
 export const NIVEL_ETAPA_TEXTS: Record<NivelKey, NivelEtapaTexts> = {
   sem: etapaTexts("sem", {
     statsLabel: "Números dos adultos sem instrução ou fundamental incompleto",
-    bigNumberInfo:
-      "Adultos que não têm instrução ou não concluíram o ensino fundamental.",
     serie:
       "Dinâmica temporal do número de adultos sem instrução ou fundamental incompleto",
     map: "Percentual de adultos sem instrução ou fundamental incompleto",
@@ -106,8 +105,6 @@ export const NIVEL_ETAPA_TEXTS: Record<NivelKey, NivelEtapaTexts> = {
   }),
   fund: etapaTexts("fund", {
     statsLabel: "Números do ensino fundamental",
-    bigNumberInfo:
-      "Adultos cuja etapa mais alta concluída é o ensino fundamental.",
     serie: "Dinâmica temporal do número de adultos com fundamental completo",
     map: "Percentual de adultos com ensino fundamental completo",
     corIdade:
@@ -115,7 +112,6 @@ export const NIVEL_ETAPA_TEXTS: Record<NivelKey, NivelEtapaTexts> = {
   }),
   medio: etapaTexts("medio", {
     statsLabel: "Números do ensino médio",
-    bigNumberInfo: "Adultos cuja etapa mais alta concluída é o ensino médio.",
     serie: "Dinâmica temporal do número de adultos com médio completo",
     map: "Percentual de adultos com ensino médio completo",
     corIdade:
@@ -123,22 +119,12 @@ export const NIVEL_ETAPA_TEXTS: Record<NivelKey, NivelEtapaTexts> = {
   }),
   sup: etapaTexts("sup", {
     statsLabel: "Números do ensino superior",
-    bigNumberInfo: "Adultos com ensino superior completo.",
     serie: "Dinâmica temporal do número de adultos com superior completo",
     map: "Percentual de adultos com ensino superior completo",
     corIdade:
       "Adultos com ensino superior completo por faixa etária e por cor ou raça",
   }),
 };
-
-// Os ⓘ iguais nas quatro etapas (`BN_INFO` 'bn-ni-*p' e o protótipo).
-export const NIVEL_ETAPA_CARD_INFO = {
-  bigNumberPct: "Participação desse grupo no total de adultos.",
-  serie: "Número de adultos nos Censos de 2000, 2010 e 2022.",
-  map: "Participação, em cada município, no total de adultos.",
-  corIdade:
-    "Para cada cor ou raça, como os adultos deste nível se dividem entre as faixas de idade. As barras de uma mesma cor somam 100%.",
-} as const;
 
 // Card "Áreas de formação", só do Ensino Superior.
 // WARNING: as áreas não somam o superior completo (Nordeste 2022: 4,78 Mi
@@ -148,10 +134,23 @@ export const NIVEL_ETAPA_CARD_INFO = {
 // (AL) 2022: "Saúde e bem-estar" em 6 linhas, uma de 19.110 para 316 adultos
 // com superior completo). Avisado à equipe de dados em 07/12/2026; detalhes
 // em AREA_VIEW. O ⓘ avisa sem prometer que os números estão certos.
-export const NIVEL_AREAS_TEXTS = {
+// Feedback do nível de instrução (12/2026), item 30: os dois primeiros
+// parágrafos. INTENTIONAL: o 3º, o aviso, não está no documento e fica
+// enquanto o dado vier duplicado (decisão de 14/12/2026).
+export const NIVEL_AREAS_TEXTS: { title: string; info: ProtoInfoText } = {
   title: "Áreas de formação",
-  info: "Número de adultos com ensino superior completo em cada área de formação, como estão na tabela do Censo por área de formação. Esses números podem não bater com o total de adultos com superior completo.",
-} as const;
+  info: [
+    [
+      "Número de pessoas de 25 anos ou mais de idade com ensino superior completo, segundo a área de formação acadêmica, considerando o ano censitário e o recorte geográfico selecionados.",
+    ],
+    [
+      "As áreas de formação agrupam os cursos de graduação de acordo com suas características e campos de conhecimento, conforme a classificação utilizada pelo Instituto Brasileiro de Geografia e Estatística (IBGE). As categorias são ordenadas de forma decrescente pelo número de pessoas, permitindo identificar as áreas de formação predominantes na população com ensino superior completo.",
+    ],
+    [
+      "Esses números podem não bater com o total de adultos com superior completo.",
+    ],
+  ],
+};
 
 // Fim do subtítulo de cada card, depois do lugar e do ano.
 export const NIVEL_SERIE_PERIOD = "2000, 2010 e 2022";

@@ -18,6 +18,7 @@ import {
   type HBarLabelWidth,
   type HBarValueRoom,
 } from "@/components/ProtoPanel/ProtoHBarChart";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import type { HBarRow, HBarSize } from "@/features/panels/hbarChart";
 import { formatAdultosEscala } from "@/features/panels/nivelInstrucao/nivelInstrucaoFormat";
 import type { NivelInstrucaoSuperiorData } from "@/features/panels/nivelInstrucao/nivelInstrucaoSuperior";
@@ -96,7 +97,10 @@ export const NivelAreasCard = ({
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={NIVEL_AREAS_TEXTS.info} />
+          <ProtoCardInfo
+            title={TITLE}
+            text={protoInfoContent(NIVEL_AREAS_TEXTS.info)}
+          />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

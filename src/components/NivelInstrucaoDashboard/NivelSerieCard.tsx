@@ -1,8 +1,8 @@
 "use client";
 
 import type { NivelEtapaCardProps } from "@/components/NivelInstrucaoDashboard/nivelEtapaCardProps";
+import { NIVEL_ETAPA_INFO } from "@/components/NivelInstrucaoDashboard/nivelEtapaInfo";
 import {
-  NIVEL_ETAPA_CARD_INFO,
   NIVEL_ETAPA_TEXTS,
   NIVEL_SERIE_PERIOD,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
@@ -17,6 +17,7 @@ import {
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import type { ColumnGroup } from "@/features/panels/columnChart";
 import { formatPessoas } from "@/features/panels/format";
 import {
@@ -59,7 +60,10 @@ export const NivelSerieCard = ({
       kind="line"
       actions={
         <>
-          <ProtoCardInfo title={title} text={NIVEL_ETAPA_CARD_INFO.serie} />
+          <ProtoCardInfo
+            title={title}
+            text={protoInfoContent(NIVEL_ETAPA_INFO[nivel].serie)}
+          />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }
