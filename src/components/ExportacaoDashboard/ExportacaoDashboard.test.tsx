@@ -197,6 +197,13 @@ describe("ExportacaoDashboard", () => {
     expect(panelMapRenders.at(-1)!.missingValue).toBe(0);
   });
 
+  it("usa as faixas da Exportação na legenda do mapa municipal", () => {
+    renderPanel();
+    abrirAba("Mercado");
+
+    expect(panelMapRenders.at(-1)!.classes?.at(-1)?.label).toBe("> 1 Bi");
+  });
+
   it("sem exportação, mostra o aviso com o atalho para o padrão", () => {
     renderPanel({
       ...PANEL,

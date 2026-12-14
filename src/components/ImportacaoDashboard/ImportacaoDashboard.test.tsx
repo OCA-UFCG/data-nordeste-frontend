@@ -159,6 +159,13 @@ describe("ImportacaoDashboard", () => {
     );
   });
 
+  // As faixas novas (≤ 10 mil … > 1 Bi) são só da Exportação (12/2026).
+  it("mantém as faixas do comércio exterior na legenda do mapa", () => {
+    renderPanel();
+
+    expect(panelMapRenders.at(-1)!.classes?.[0].label).toBe("0 – 10 mil");
+  });
+
   it("sem importação, mostra o aviso com o atalho para o padrão", () => {
     renderPanel({
       ...PANEL,

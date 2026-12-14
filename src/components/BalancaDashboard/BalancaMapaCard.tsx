@@ -14,7 +14,7 @@ import { ProtoValuesMapCard } from "@/components/ProtoPanel/ProtoValuesMapCard";
 import type { BalancaFilters } from "@/features/panels/balanca/balancaFilters";
 import type { BalancaMunicipio } from "@/features/panels/balanca/balancaPanel";
 import { formatDolares } from "@/features/panels/exportacao/exportacaoFormat";
-import { EXPORTACAO_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
+import { COMEX_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 
 const TITLE = BALANCA_CARD_TITLES.mapa;
@@ -54,7 +54,7 @@ const useBalancaMapProps = (
     stateValues,
 
     // As mesmas faixas e cores do mapa da exportação (as do protótipo).
-    classes: EXPORTACAO_MAP_CLASSES,
+    classes: COMEX_MAP_CLASSES,
   };
 };
 
