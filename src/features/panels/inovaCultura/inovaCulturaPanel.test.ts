@@ -12,7 +12,11 @@ class InovaCulturaDatabaseFake {
   readonly calls: RecordedQuery[] = [];
 
   // Com `withNulls`, a linha vem sem estado e o projeto sem município (NULL no banco).
-  constructor(private readonly withNulls = false) {}
+  // `coordenadas`: latitude e longitude do projeto, como texto (numeric).
+  constructor(
+    private readonly withNulls = false,
+    private readonly coordenadas: object = {},
+  ) {}
 
   readonly query = async <Row>(sql: string, params: unknown[]) => {
     this.calls.push({ sql, params });
@@ -51,6 +55,7 @@ class InovaCulturaDatabaseFake {
         subvencao: "180000.00",
         contrapartida: "5000.50",
         valor_total: "200000.00",
+        ...this.coordenadas,
       },
     ];
   }
@@ -90,6 +95,26 @@ describe("loadInovaCulturaPanel", () => {
         valorTotal: 200000,
       },
     ]);
+  });
+
+  it("lê a posição do projeto como [longitude, latitude]", async () => {
+    const db = new InovaCulturaDatabaseFake(false, {
+      latitude: "-12.9777",
+      longitude: "-38.5016",
+    });
+    const panel = await loadInovaCulturaPanel(db.query);
+
+    expect(panel.projetos[0]?.posicao).toEqual([-38.5016, -12.9777]);
+  });
+
+  it("sem latitude, o projeto fica sem posição", async () => {
+    const db = new InovaCulturaDatabaseFake(false, {
+      latitude: null,
+      longitude: "-38.5016",
+    });
+    const panel = await loadInovaCulturaPanel(db.query);
+
+    expect(panel.projetos[0]).not.toHaveProperty("posicao");
   });
 
   it("roda as duas consultas sem parâmetros", async () => {

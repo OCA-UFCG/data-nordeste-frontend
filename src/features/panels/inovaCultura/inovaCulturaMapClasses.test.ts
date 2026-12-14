@@ -4,6 +4,7 @@ import {
   INOVA_FILL_ESCURO,
   INOVA_INSCRITOS_CLASSES,
   INOVA_SELECIONADOS_CLASSES,
+  inovaQgisClasses,
   legendaInova,
 } from "@/features/panels/inovaCultura/inovaCulturaMapClasses";
 
@@ -40,5 +41,28 @@ describe("INOVA_FILL_ESCURO", () => {
   it("marca as faixas escuras que pedem rótulo branco", () => {
     expect(INOVA_FILL_ESCURO.has("#512522")).toBe(true);
     expect(INOVA_FILL_ESCURO.has("#EBCDBD")).toBe(false);
+  });
+});
+
+describe("inovaQgisClasses", () => {
+  it("encadeia as faixas: cada uma começa no máximo da anterior", () => {
+    const classes = inovaQgisClasses(INOVA_INSCRITOS_CLASSES, [3, 56]);
+
+    expect(classes.map(({ lower, upper }) => [lower, upper])).toEqual([
+      [0, 5],
+      [5, 10],
+      [10, 25],
+      [25, 50],
+      [50, 1e9],
+    ]);
+    expect(classes.at(-1)?.label).toBe("> 50");
+  });
+
+  // [0, 0] fechada: o zero tem cor própria, separada do 1.
+  it("com algum zero, começa pela faixa Nenhum em [0, 0]", () => {
+    const [nenhum, um] = inovaQgisClasses(INOVA_INSCRITOS_CLASSES, [0, 3]);
+
+    expect(nenhum).toMatchObject({ lower: 0, upper: 0, label: "Nenhum" });
+    expect(um).toMatchObject({ lower: 0, upper: 5 });
   });
 });

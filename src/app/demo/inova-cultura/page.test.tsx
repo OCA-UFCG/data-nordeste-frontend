@@ -26,10 +26,6 @@ vi.mock("@/features/panels/panelContent", () => ({
   loadDemoPanelContent: async () => null,
 }));
 
-vi.mock("@/features/panels/inovaCultura/inovaUfMapSource", () => ({
-  loadInovaUfMap: async () => null,
-}));
-
 vi.mock("@/templates/HubTemplate", () => ({
   default: ({ children }: { children: ReactNode }) => children,
 }));

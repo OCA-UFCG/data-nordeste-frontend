@@ -12,7 +12,6 @@ import {
   type InovaFilters,
 } from "@/features/panels/inovaCultura/inovaCulturaFilters";
 import type { InovaCulturaPanelData } from "@/features/panels/inovaCultura/inovaCulturaPanel";
-import type { UfMapGeometry } from "@/features/panels/inovaCultura/ufMapGeometry";
 
 const refresh = vi.hoisted(() => vi.fn());
 const replace = vi.hoisted(() => vi.fn());
@@ -65,17 +64,6 @@ const DATA: InovaCulturaPanelData = {
   ],
 };
 
-// Geometria mínima: só os dois estados que o fixture usa.
-const GEOMETRY: UfMapGeometry = {
-  width: 600,
-  height: 720,
-  backdrop: "",
-  ufs: [
-    { uf: "BA", nome: "Bahia", d: "M1 1L5 1Z", labelX: 100, labelY: 200 },
-    { uf: "PE", nome: "Pernambuco", d: "M9 9L12 9Z", labelX: 300, labelY: 400 },
-  ],
-};
-
 const renderDashboard = (
   filters: InovaFilters = DEFAULT_INOVA_FILTERS,
   extra: { failed?: boolean; loading?: boolean } = {},
@@ -84,7 +72,6 @@ const renderDashboard = (
     <InovaCulturaDashboard
       data={DATA}
       filters={filters}
-      geometry={GEOMETRY}
       catalogHref="/catalog"
       {...extra}
     />,
@@ -139,7 +126,9 @@ describe("InovaCulturaDashboard", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("descreve o círculo, e não a cor, no ⓘ do mapa da aba categoria", () => {
+  // Revisão, item 1 (D6): as duas abas mostram o mesmo par de mapas, os
+  // inscritos em faixas de cor e os selecionados em círculos.
+  it("na aba categoria, inscritos seguem em cor e selecionados em círculos", () => {
     renderDashboard();
 
     fireEvent.click(
@@ -151,7 +140,13 @@ describe("InovaCulturaDashboard", () => {
     infoButtons.forEach((button) => fireEvent.mouseEnter(button));
 
     expect(
-      screen.getAllByText(INOVA_CULTURA_INFO_MAPA.bolhas.inscritos).length,
+      screen.getAllByText(INOVA_CULTURA_INFO_MAPA.classes.inscritos).length,
     ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(INOVA_CULTURA_INFO_MAPA.bolhas.selecionados).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText(INOVA_CULTURA_INFO_MAPA.bolhas.inscritos),
+    ).not.toBeInTheDocument();
   });
 });

@@ -53,6 +53,10 @@ export const INOVA_CULTURA_INFO_MAPA = {
 export const INOVA_CULTURA_LEGENDA_BOLHAS = {
   inscritos: "Quanto maior o círculo, mais projetos inscritos",
   selecionados: "Quanto maior o círculo, mais projetos selecionados",
+
+  // Com um estado escolhido, os círculos vão para os municípios e o tamanho
+  // passa a ser o valor total (revisão, item 2).
+  valorTotal: "Quanto maior o círculo, maior o valor total",
 } as const;
 
 // Chaveado pela aba ativa: o botão abre a lista da outra dimensão.
