@@ -50,20 +50,23 @@ const panoramaBlock = (
 const inicioDaSerie = ({ serie, filters }: MortalidadePanelData) =>
   serie.find((ponto) => ponto.nascidos > 0 && ponto.ano < filters.ano) ?? null;
 
+// Revisão de conteúdo (11/12): "Cenário em 2010", não "Início da série",
+// porque a série do DATASUS não tem 2011 a 2019 e "início" sugeria uma
+// sequência contínua. O ano vem do dado, não de um literal.
 const inicioBlock = (inicio: MortalidadeAno): PanelAnalysisBlock => {
   const taxa = taxaPorMil(inicio);
 
   return {
-    title: "Início da série",
-    text: `Em ${inicio.ano} (início da série), o número de nascidos vivos havia sido de ${formatNumber(inicio.nascidos)}, e o de óbitos infantis, de ${formatNumber(inicio.obitos)}${taxa ? `, com taxa de ${taxa}` : ""}.`,
+    title: `Cenário em ${inicio.ano}`,
+    text: `Em ${inicio.ano}, o número de nascidos vivos havia sido de ${formatNumber(inicio.nascidos)}, e o de óbitos infantis, de ${formatNumber(inicio.obitos)}${taxa ? `, com taxa de ${taxa}` : ""}.`,
   };
 };
 
 /**
  * Texto do "Veja análise" do painel de mortalidade infantil (modelo do time
  * de dados, 04/12/2026, view `sau_mortalidade.vw_mortalidade`): nascidos
- * vivos, óbitos infantis e a taxa no ano escolhido e em 2010, o início da
- * série. Null sem nascido vivo no recorte, quando o painel mostra o aviso.
+ * vivos, óbitos infantis e a taxa no ano escolhido e em 2010, o primeiro
+ * ano da série. Null sem nascido vivo no recorte, quando o painel mostra o aviso.
  *
  * @example buildMortalidadeAnalise({ data, place: "Nordeste", placeFull: "Nordeste" })?.blocks[0].title // "Panorama"
  */

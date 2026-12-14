@@ -60,8 +60,18 @@ describe("buildMortalidadeAnalise", () => {
       analise(JOAO_PESSOA, "João Pessoa (PB)")?.blocks.map(({ text }) => text),
     ).toEqual([
       "Em 2025, o número de nascidos vivos em João Pessoa (PB) foi de 11.216, e o de óbitos infantis (menores de 1 ano), de 145. A taxa de mortalidade infantil correspondente foi de 12,93 por mil nascidos vivos.",
-      "Em 2010 (início da série), o número de nascidos vivos havia sido de 11.503, e o de óbitos infantis, de 143, com taxa de 12,43 por mil nascidos vivos.",
+      "Em 2010, o número de nascidos vivos havia sido de 11.503, e o de óbitos infantis, de 143, com taxa de 12,43 por mil nascidos vivos.",
     ]);
+  });
+
+  // Revisão de conteúdo (11/12): a série pula de 2010 para 2020, então o
+  // bloco se chama pelo ano, não "Início da série".
+  it("titles the 2010 block by its year", () => {
+    expect(
+      analise(JOAO_PESSOA, "João Pessoa (PB)")?.blocks.map(
+        ({ title }) => title,
+      ),
+    ).toEqual(["Panorama", "Cenário em 2010"]);
   });
 
   it("names a larger selection as the selected area", () => {
