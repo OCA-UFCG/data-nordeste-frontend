@@ -72,7 +72,9 @@ describe("UcUnidade cards", () => {
     ]) {
       expect(screen.getByText(value)).toBeInTheDocument();
     }
-    expect(screen.getAllByText("Aldeia-Beberibe · 2025")).toHaveLength(6);
+    expect(screen.getAllByText("Aldeia-Beberibe · CNUC ago/2026")).toHaveLength(
+      6,
+    );
   });
 
   it("keeps the map card on the no-data notice", () => {
