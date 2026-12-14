@@ -103,7 +103,7 @@ describe("UcUnidade cards", () => {
 
     expect(outline).toHaveAttribute("viewBox", "0 0 1000 500");
     expect(outline.querySelector("path")).toHaveAttribute("d", CONTORNO.d);
-    expect(outline.querySelector("path")).toHaveAttribute("fill", "#596E1D");
+    expect(outline.querySelector("path")).toHaveAttribute("fill", "#9db360");
 
     // Buracos vazados: com `nonzero` o anel interno seria pintado.
     expect(outline.querySelector("path")).toHaveAttribute(
