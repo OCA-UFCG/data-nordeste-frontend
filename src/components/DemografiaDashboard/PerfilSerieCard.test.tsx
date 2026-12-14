@@ -20,7 +20,7 @@ describe("PerfilSerieCard", () => {
   beforeEach(stubPanelBrowserApis);
   afterEach(() => vi.unstubAllGlobals());
 
-  // Feedback dos painéis (10/12/2026, item 10): o subtítulo cita os censos
+  // Feedback dos painéis (item 10, de 12/12/2026): o subtítulo cita os censos
   // da série, como o card de série do IDHM.
   it("names the census years of the series in the subtitle", () => {
     renderCard([

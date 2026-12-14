@@ -51,8 +51,8 @@ const YEAR_LIST = new Intl.ListFormat("pt-BR", { type: "conjunction" });
  * Põe cada ano da série depois do texto, para séries de censos, cujos anos não
  * são seguidos (o `withPeriod` diria "2000 a 2022", como se houvesse os anos
  * do meio). Os cards de série dos painéis citam os censos do mesmo jeito
- * (feedback de 10/12/2026: o Perfil demográfico, como o IDHM). Sem ano, fica
- * só o texto.
+ * (item 10 do feedback dos painéis, de 12/12/2026: o Perfil demográfico, como
+ * o IDHM). Sem ano, fica só o texto.
  *
  * @example withYearList("Nordeste", [2000, 2010, 2022]) // "Nordeste · 2000, 2010 e 2022"
  */

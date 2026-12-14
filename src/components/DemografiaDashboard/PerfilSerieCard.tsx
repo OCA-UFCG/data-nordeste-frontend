@@ -220,7 +220,8 @@ const SerieChart = ({
 /**
  * Card "Dinâmica populacional": a população do território nos censos,
  * em colunas. Passar o mouse numa coluna mostra o ano e o total. O subtítulo
- * cita os censos da série, como o do IDHM (feedback de 10/12/2026).
+ * cita os censos da série, como o do IDHM (feedback dos painéis, item 10, de
+ * 12/12/2026).
  *
  * @example <PerfilSerieCard data={panel} place="Nordeste" state="ok" onRetry={retry} />
  */
