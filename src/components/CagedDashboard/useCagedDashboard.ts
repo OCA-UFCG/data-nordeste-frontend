@@ -81,8 +81,12 @@ export const useCagedDashboard = (
     changeFilters,
 
     // A barra territorial devolve só os campos dela; o resto da seleção fica.
+    // IMPORTANT: `uf` e `mun` entram sempre, vazios quando faltam. O mapa
+    // (`recorteToTerritorial`) omite a chave do recorte vazio, e o espalhamento
+    // mantinha o estado antigo: clicar no mar ou afastar o zoom não voltava
+    // para a área (feedback dos painéis, 12/2026, CAGED, mapa 2).
     changeTerritorial: (next: TerritorialFilters) =>
-      changeFilters({ ...selection, ...next }),
+      changeFilters({ ...selection, uf: [], mun: [], ...next }),
     reset: () => changeFilters(defaultCagedFilters(data.periodos)),
   };
 };

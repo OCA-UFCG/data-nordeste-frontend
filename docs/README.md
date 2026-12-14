@@ -1992,6 +1992,30 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   **Mês** (`ProtoMesField`, shared with Exportação), Área, Estado, Município.
   Month logic lives in `features/panels/periodoMensal.ts` (`PeriodosMensais`,
   `pickMes`, `describeMeses`…), extracted from Exportação.
+- Panel feedback of 12/2026 (CAGED): the filter bar shows the short name
+  "CAGED" (`CAGED_SHORT_TITLE`; the cover keeps the full title); the
+  "Fonte dos dados" line is back above the catalog button
+  (`ProtoPanelFooter`); "Saiba mais" has the short title, the five-paragraph
+  text and is always open; chart ⓘ texts come word for word from the
+  document (`CAGED_CHART_TEXTS`, the two with the saldo bullet list in
+  `cagedInfo.tsx`); "Evolução mensal" cards are now "Dinâmica mensal". The
+  admissions/separations tooltips (line and sector columns) title the month
+  or sector and name the series on the row ("Jul" / "Admissões 100"), with
+  the minus sign on separations: opt-in `tooltipRowBySeries` on
+  `ProtoLineChart` and `ProtoColumnChart`, so other panels are unchanged.
+  "Veja análise" (`buildCagedAnalise`) follows the data team's model of
+  14/12/2026: admissions, separations and saldo of the month, the sector with
+  most admissions (never "Não identificado") and a fixed caveat that these
+  are formal jobs only. The model counts rows of `mvw_caged_<ano>`; we sum
+  `admissoes` from the aggregated views instead (same number, no timeout).
+  Outside a single municipality it says "no recorte selecionado (…)", as in
+  the other panels.
+- Map trap: the map sends an empty selection without `uf`/`mun` keys
+  (`recorteToTerritorial`), and `{ ...selection, ...next }` kept the old
+  state, so clicking the sea or zooming out did not go back to the area.
+  `changeTerritorial` now resets `uf`/`mun` before spreading. The shared
+  adapter fix (commit c01e86c2, branch `fix/importacao-revisao`) solves it
+  for every panel once merged; the CAGED reset is then redundant but harmless.
 - Data: aggregated views in schema `eco_caged`, **gamma only for now**
   (decision of 03/12/2026): on beta and prod the page and its `/demo` card
   show, but the cards show the error with "Tentar de novo" until the views
@@ -2016,8 +2040,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   ordered by balance with "Não identificado" last; occupations are the top 10
   by balance (`nm_cbo` comes without accents from the source).
 - Demografia tab: two numbers (balance of women and men), the municipal map
-  (`CAGED_MAP_CLASSES`, six Figma classes from "Menos de -50" to "Mais de
-  500"; like the Exportação map it brings the whole Sudene area, so only year
+  (`CAGED_MAP_CLASSES`, six Figma classes from "< -50" to "> 500"; like the Exportação map it brings the whole Sudene area, so only year
   and month change it), and bars for education and age (highest code on top,
   as in the Figma) and race/colour (IBGE order). The view's "Não
   Identificado" is shown as "Não identificado".

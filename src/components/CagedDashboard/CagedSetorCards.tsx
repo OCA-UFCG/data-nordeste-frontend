@@ -6,9 +6,9 @@ import {
   CagedChartCard,
   CagedSemMovimentacao,
 } from "@/components/CagedDashboard/CagedChartCard";
+import { CAGED_CHART_INFO } from "@/components/CagedDashboard/cagedInfo";
 import {
   CAGED_CARD_TITLES,
-  CAGED_INFO,
   CAGED_SERIES_LABELS,
   CAGED_SETOR_HINT,
   CAGED_SETOR_VOLTAR,
@@ -50,10 +50,6 @@ const FLUXO_LOOK: ColumnChartLook = {
 };
 
 const formatContagem = (value: number) => formatNumber(value);
-
-// O desligamento é desenhado para baixo (negativo); o balão mostra a
-// contagem, sem o sinal.
-const formatVinculos = (value: number) => formatNumber(Math.abs(value));
 
 const saldoRows = (itens: readonly { nome: string; saldo: number }[]) =>
   itens.map((item) => ({
@@ -228,7 +224,7 @@ export const CagedSetoresCard = ({
       subtitle={
         escolha.setor ? `${subtitle} · ${escolha.setor.nome}` : subtitle
       }
-      info={CAGED_INFO.setores}
+      info={CAGED_CHART_INFO.setores}
     >
       {(svgRef) => (
         <SetoresBody setores={setores} escolha={escolha} svgRef={svgRef} />
@@ -255,7 +251,7 @@ export const CagedFluxoSetoresCard = ({
       {...status}
       title={title}
       subtitle={subtitle}
-      info={CAGED_INFO.fluxoSetores}
+      info={CAGED_CHART_INFO.fluxoSetores}
       kind="line"
     >
       {(svgRef) =>
@@ -279,9 +275,9 @@ export const CagedFluxoSetoresCard = ({
                 color: CAGED_COLORS.desligamentos,
               },
             ]}
-            valueLabel={CAGED_SERIES_LABELS.vinculos}
-            formatValue={formatVinculos}
-            formatLabel={formatContagem}
+            valueLabel={CAGED_VALUE_LABEL}
+            tooltipRowBySeries
+            formatValue={formatContagem}
             formatTick={formatNumberAxis}
             showValues
             look={FLUXO_LOOK}
@@ -317,7 +313,7 @@ export const CagedOcupacoesCard = ({
       {...status}
       title={title}
       subtitle={subtitle}
-      info={CAGED_INFO.ocupacoes}
+      info={CAGED_CHART_INFO.ocupacoes}
     >
       {(svgRef) => (
         <CagedBarras

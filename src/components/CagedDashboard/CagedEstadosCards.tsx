@@ -4,11 +4,11 @@ import {
   CagedBarras,
   CagedChartCard,
 } from "@/components/CagedDashboard/CagedChartCard";
+import { CAGED_CHART_INFO } from "@/components/CagedDashboard/cagedInfo";
 import {
   areaComPreposicao,
   avisoSaldoNegativo,
   CAGED_CARD_TITLES,
-  CAGED_INFO,
   CAGED_SERIES_LABELS,
   CAGED_VALUE_LABEL,
 } from "@/components/CagedDashboard/cagedTexts";
@@ -57,7 +57,7 @@ const AbsolutoCard = ({ data, ...status }: CagedEstadosCardsProps) => {
       {...status}
       title={title}
       subtitle={rankingSubtitle(data)}
-      info={CAGED_INFO.estadosAbsoluto}
+      info={CAGED_CHART_INFO.estadosAbsoluto}
     >
       {(svgRef) => (
         <CagedBarras
@@ -93,7 +93,7 @@ const PercentualCard = ({ data, ...status }: CagedEstadosCardsProps) => {
       {...status}
       title={title}
       subtitle={`${rankingSubtitle(data)} · % do saldo ${areaComPreposicao(area)}`}
-      info={CAGED_INFO.estadosPercentual}
+      info={CAGED_CHART_INFO.estadosPercentual}
     >
       {(svgRef) =>
         negativo ? (

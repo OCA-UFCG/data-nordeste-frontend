@@ -110,6 +110,7 @@ export default async function CagedDemoPage({
         title={CAGED_SAIBA_MAIS_TITLE}
         summary={CAGED_SAIBA_MAIS_SUMMARY}
         paragraphs={[...CAGED_SAIBA_MAIS_PARAGRAPHS]}
+        alwaysOpen
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}

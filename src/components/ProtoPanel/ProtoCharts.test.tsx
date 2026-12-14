@@ -70,6 +70,32 @@ describe("ProtoColumnChart", () => {
     expect(screen.getByText("38.3%")).toBeInTheDocument();
   });
 
+  it("with tooltipRowBySeries, titles the tooltip with the group and names the series on the row", () => {
+    const { container } = render(
+      <ProtoColumnChart
+        label="Taxa por cor ou raça"
+        groups={GROUPS}
+        series={SERIES}
+        valueLabel="Taxa de analfabetismo"
+        tooltipRowBySeries
+        formatValue={format}
+        formatTick={format}
+        height={220}
+      />,
+    );
+
+    fireEvent.pointerEnter(columns(container)[3], {
+      clientX: 10,
+      clientY: 10,
+    });
+
+    const tooltip = screen.getByRole("tooltip");
+    expect(tooltip).toHaveTextContent("60 anos ou mais");
+    expect(tooltip).toHaveTextContent("Parda");
+    expect(tooltip).not.toHaveTextContent("Parda · 60 anos ou mais");
+    expect(tooltip).not.toHaveTextContent("Taxa de analfabetismo");
+  });
+
   it("has no legend with a single series", () => {
     render(
       <ProtoColumnChart
@@ -191,6 +217,31 @@ describe("ProtoLineChart", () => {
 
     expect(screen.getByText("Crianças · 2025")).toBeInTheDocument();
     expect(screen.getByRole("tooltip")).toHaveTextContent("500 pessoas");
+  });
+
+  it("with tooltipRowBySeries, titles the tooltip with the category and names the series on the row", () => {
+    render(
+      <ProtoLineChart
+        label="Crianças e PCDs"
+        categories={["2022", "2023", "2024", "2025", "2026"]}
+        series={PERFIL}
+        valueLabel="Em situação de rua"
+        tooltipRowBySeries
+        formatValue={(value) => `${value} pessoas`}
+        formatTick={String}
+        height={220}
+      />,
+    );
+
+    fireEvent.focus(
+      screen.getByRole("img", { name: "Crianças · 2025: 500 pessoas" }),
+    );
+
+    const tooltip = screen.getByRole("tooltip");
+    expect(tooltip).toHaveTextContent("2025");
+    expect(tooltip).toHaveTextContent("Crianças");
+    expect(tooltip).not.toHaveTextContent("Crianças · 2025");
+    expect(tooltip).not.toHaveTextContent("Em situação de rua");
   });
 
   it("hides a series from the legend", () => {
