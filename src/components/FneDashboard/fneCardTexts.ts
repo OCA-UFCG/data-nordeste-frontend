@@ -7,7 +7,7 @@ export type FneTextCard = FneChartKey | "total" | "ranking";
 export const FNE_CARD_TITLES: Record<FneVisao, Record<FneTextCard, string>> = {
   quantidade: {
     total: "Total de contratações",
-    ranking: "Top 20 municípios destaque em contratações",
+    ranking: "20 municípios com mais operações de financiamento do FNE",
     setores: "Acumulado de contratações por tipo de setor",
     portes: "Percentual de contratações por porte empresarial",
     estados: "Contratações por estado",
@@ -18,7 +18,8 @@ export const FNE_CARD_TITLES: Record<FneVisao, Record<FneTextCard, string>> = {
   },
   valor: {
     total: "Total de contratações (R$)",
-    ranking: "Top 20 municípios destaque em contratações",
+    ranking:
+      "20 municípios com maior valor total de operações de financiamento do FNE",
     setores: "Valor acumulado de contratações por tipo de setor",
     portes: "Percentual de contratações por porte empresarial",
     estados: "Valor de contratações por estado",
