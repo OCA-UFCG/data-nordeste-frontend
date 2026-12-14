@@ -10,6 +10,7 @@ import {
   ProtoLineChart,
   type ProtoLineSeries,
 } from "@/components/ProtoPanel/ProtoLineChart";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import type { RuaCardProps } from "@/components/RuaDashboard/ruaCardProps";
 import { RUA_COUNT_MIN_MAX } from "@/components/RuaDashboard/ruaFormat";
 import {
@@ -58,7 +59,10 @@ export const RuaPerfilCard = ({ data, place, ...status }: RuaCardProps) => {
       kind="line"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={RUA_CARD_INFO.perfil} />
+          <ProtoCardInfo
+            title={TITLE}
+            text={protoInfoContent(RUA_CARD_INFO.perfil)}
+          />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

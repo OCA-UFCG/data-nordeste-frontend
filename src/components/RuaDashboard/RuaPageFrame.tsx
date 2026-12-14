@@ -47,6 +47,7 @@ export const RuaPageFrame = ({
       title={RUA_SAIBA_MAIS_TITLE}
       summary={RUA_SAIBA_MAIS_SUMMARY}
       paragraphs={[...RUA_SAIBA_MAIS_PARAGRAPHS]}
+      alwaysOpen
       themeHref={getMacroThemeHref(macroTheme)}
     />
   </>

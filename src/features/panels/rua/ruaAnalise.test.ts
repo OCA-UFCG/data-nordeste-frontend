@@ -81,7 +81,7 @@ describe("buildRuaAnalise", () => {
       textsFor(panel(FORTALEZA_2025, ["2304400"]), "Fortaleza (CE)") ?? [];
 
     expect(panorama).toBe(
-      "Em 2025, Fortaleza (CE) registrou no Cadastro Único um número de pessoas em situação de rua de 11.362 e um número de famílias nessa situação de 11.062. Entre os beneficiários do Benefício de Prestação Continuada (BPC) em situação de rua, o número de idosos foi de 102, e o de pessoas com deficiência, de 260. Nos registros da assistência social, o número de crianças e adolescentes em situação de rua foi de 1.",
+      "Em 2025, Fortaleza (CE) registrou no Cadastro Único um número de pessoas em situação de rua de 11.362 e um número de famílias nessa situação de 11.062. No que se refere aos grupos populacionais específicos em situação de rua, o número de idosos foi de 102 e o de pessoas com deficiência (PcD) foi de 260, ambas as categorias referentes a beneficiários do Benefício de Prestação Continuada (BPC). Esse benefício assistencial garante o pagamento mensal de um salário mínimo às pessoas idosas com 65 anos ou mais de idade e às pessoas com deficiência, independentemente da idade, que atendam aos critérios de elegibilidade estabelecidos na legislação. Nos registros da assistência social, o número de crianças e adolescentes em situação de rua foi de 1.",
     );
     expect(renda).toBe(
       "O número de famílias beneficiárias do Bolsa Família foi de 8.282. Por faixa de renda, o número de famílias foi de 9.789 em situação de pobreza, 404 em baixa renda e 869 com renda acima de meio salário mínimo. Número de Centros POP no município: 2.",
@@ -92,7 +92,7 @@ describe("buildRuaAnalise", () => {
     const [panorama, renda] = textsFor(panel(NORDESTE_2026), "Nordeste") ?? [];
 
     expect(panorama).toBe(
-      "Em 2026 (dados de março), o recorte selecionado (Nordeste) registrou no Cadastro Único um número de pessoas em situação de rua de 57.836 e um número de famílias nessa situação de 56.266. Entre os beneficiários do Benefício de Prestação Continuada (BPC) em situação de rua, o número de idosos foi de 546, e o de pessoas com deficiência, de 1.821.",
+      "Em 2026 (dados de março), o recorte selecionado (Nordeste) registrou no Cadastro Único um número de pessoas em situação de rua de 57.836 e um número de famílias nessa situação de 56.266. No que se refere aos grupos populacionais específicos em situação de rua, o número de idosos foi de 546 e o de pessoas com deficiência (PcD) foi de 1.821, ambas as categorias referentes a beneficiários do Benefício de Prestação Continuada (BPC). Esse benefício assistencial garante o pagamento mensal de um salário mínimo às pessoas idosas com 65 anos ou mais de idade e às pessoas com deficiência, independentemente da idade, que atendam aos critérios de elegibilidade estabelecidos na legislação.",
     );
     expect(renda).toContain("Número de Centros POP no recorte: 69.");
   });

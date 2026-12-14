@@ -47,10 +47,15 @@ const describeAno = (ano: number) =>
 // WARNING: o modelo lê `dem_rua.vw_pop`, que troca "sem dado" por 0. O painel
 // lê a tabela bruta, e a frase sem dado some em vez de dizer 0: crianças e
 // adolescentes só existem em 2022 e 2025, o BPC cobre parte dos municípios.
+// Redação do feedback dos painéis (12/2026, aba População em situação de rua,
+// ajustes gerais 7), com a explicação do BPC.
+const BPC_EXPLICACAO =
+  "Esse benefício assistencial garante o pagamento mensal de um salário mínimo às pessoas idosas com 65 anos ou mais de idade e às pessoas com deficiência, independentemente da idade, que atendam aos critérios de elegibilidade estabelecidos na legislação.";
+
 const bpcSentence = ({ idosos, pcd }: RuaAno) =>
   idosos === null || pcd === null
     ? null
-    : `Entre os beneficiários do Benefício de Prestação Continuada (BPC) em situação de rua, o número de idosos foi de ${formatNumber(idosos)}, e o de pessoas com deficiência, de ${formatNumber(pcd)}.`;
+    : `No que se refere aos grupos populacionais específicos em situação de rua, o número de idosos foi de ${formatNumber(idosos)} e o de pessoas com deficiência (PcD) foi de ${formatNumber(pcd)}, ambas as categorias referentes a beneficiários do Benefício de Prestação Continuada (BPC). ${BPC_EXPLICACAO}`;
 
 const criancasSentence = ({ criancas }: RuaAno) =>
   criancas === null

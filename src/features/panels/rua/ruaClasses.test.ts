@@ -22,7 +22,7 @@ describe("RUA_MAP_CLASSES", () => {
   });
 
   it("leaves the top class open for the largest capitals", () => {
-    expect(labelOf(501)).toBe("Mais de 500");
-    expect(labelOf(11_966)).toBe("Mais de 500");
+    expect(labelOf(501)).toBe("> 500");
+    expect(labelOf(11_966)).toBe("> 500");
   });
 });
