@@ -58,6 +58,11 @@ const Hint = ({ children }: { children: ReactNode }) => (
   <p className="mt-2 text-xs text-grey-800">{children}</p>
 );
 
+// Pedido do conteúdo (Jéssica, 11/12): dizer qual é o último ano com VAB. O
+// ano vem do banco para não envelhecer quando o IBGE publicar.
+const vabLastYearSentence = (vabLastYear: number) =>
+  `O último ano com dados disponíveis de Valor Adicionado Bruto (VAB) neste painel é ${vabLastYear}.`;
+
 // Ano sem dado setorial: o aviso leva ao último ano com VAB ou ao select de Ano.
 const YearNotice = ({
   data,
@@ -85,11 +90,7 @@ const YearNotice = ({
       <b>ATENÇÃO:</b> Os dados para os anos de{" "}
       {listPibYearsWithoutVab(data).join(" e ")} ainda não foram
       disponibilizados.
-      {/* Pedido do conteúdo (Jéssica, 11/12): dizer qual é o último ano com
-          VAB. O ano vem do banco para não envelhecer quando o IBGE publicar. */}
-      {vabLastYear === null
-        ? null
-        : ` O último ano com dados disponíveis de Valor Adicionado Bruto (VAB) neste painel é ${vabLastYear}.`}
+      {vabLastYear === null ? null : ` ${vabLastYearSentence(vabLastYear)}`}
     </ProtoCardNotice>
   );
 };
@@ -132,7 +133,14 @@ const SectorCard = ({
         onPickYear={onPickYear}
       />
     ) : (
-      children
+      <>
+        {children}
+        {/* Revisão do conteúdo (14/12): a frase também fica nas caixas com
+            barras, não só no aviso dos anos sem VAB. */}
+        {data.vabLastYear === null ? null : (
+          <Hint>{vabLastYearSentence(data.vabLastYear)}</Hint>
+        )}
+      </>
     )}
   </ProtoCard>
 );
