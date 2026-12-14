@@ -64,16 +64,18 @@ export type BalancaPonto = BalancaValores & {
   title: string;
 };
 
-const mesCurto = (mes: number) => {
-  const nome = MESES[mes - 1];
+const capitalizar = (texto: string) =>
+  texto.charAt(0).toUpperCase() + texto.slice(1);
 
-  return nome.charAt(0).toUpperCase() + nome.slice(1, 3);
-};
+const mesCurto = (mes: number) => capitalizar(MESES[mes - 1]).slice(0, 3);
 
 /**
- * Pontos da série mensal: "Jan" no eixo e "janeiro de 2026" no tooltip.
+ * Pontos da série mensal: "Jan" no eixo e "Janeiro de 2026" no tooltip. O mês
+ * do tooltip começa com maiúscula por ser o título da caixa (revisão de
+ * conteúdo, Lucianna, 11/12/2026); no meio de frase, como nos subtítulos,
+ * segue minúsculo (`describeMeses`).
  *
- * @example pontosMensais([{ mes: 8, exportacao: 3, importacao: 2 }], 2026)[0].title // "agosto de 2026"
+ * @example pontosMensais([{ mes: 8, exportacao: 3, importacao: 2 }], 2026)[0].title // "Agosto de 2026"
  */
 export const pontosMensais = (
   serie: readonly BalancaMes[],
@@ -84,7 +86,7 @@ export const pontosMensais = (
     importacao,
     label: mesCurto(mes),
     shortLabel: mesCurto(mes),
-    title: `${MESES[mes - 1]} de ${ano}`,
+    title: `${capitalizar(MESES[mes - 1])} de ${ano}`,
   }));
 
 /**
