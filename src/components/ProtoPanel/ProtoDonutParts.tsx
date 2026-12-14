@@ -40,6 +40,10 @@ export type ProtoDonutCommonProps = {
   // A fatia do total, de 0 a 100, já com o "%" ("87,56%").
   formatShare: (share: number) => string;
   svgRef?: Ref<SVGSVGElement>;
+
+  // Largura da dica (classe Tailwind), quando o rótulo do valor é longo e
+  // quebraria linha no padrão de 240 px. Sem ela, a dica de sempre.
+  tooltipWidthClassName?: string;
 };
 
 // "list" (`ruRendaBody`, rua): legenda em HTML ao lado da rosca, ou abaixo
@@ -153,6 +157,7 @@ export const DonutTooltip = ({
   return (
     <ProtoTooltip
       at={hover}
+      widthClassName={props.tooltipWidthClassName}
       title={slice.label}
       rows={[
         {
