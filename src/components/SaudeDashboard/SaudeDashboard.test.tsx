@@ -94,7 +94,7 @@ describe("SaudeDashboard", () => {
 
     expect(props).toMatchObject({ indicator: "valores", ano: 2025 });
     expect(props.values?.get("2304400")).toBe(7162);
-    expect(props.classes?.at(-1)?.label).toBe("Mais de 3.000");
+    expect(props.classes?.at(-1)?.label).toBe("> 3.000");
     expect(props.stateValues).toBeUndefined();
   });
 

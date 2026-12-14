@@ -11,10 +11,10 @@ describe("SAUDE_MAP_CLASSES", () => {
     expect(labelOf(100)).toBe("0 a 100");
     expect(labelOf(101)).toBe("101 a 500");
     expect(labelOf(1500)).toBe("501 a 1.500");
-    expect(labelOf(3001)).toBe("Mais de 3.000");
+    expect(labelOf(3001)).toBe("> 3.000");
   });
 
   it("paints a municipality above the prototype's 8.000 ceiling", () => {
-    expect(labelOf(12_000)).toBe("Mais de 3.000");
+    expect(labelOf(12_000)).toBe("> 3.000");
   });
 });

@@ -2,7 +2,7 @@ import type { QgisClass } from "@/features/panelMap/geodataTypes";
 
 // Faixas do mapa do protótipo (`SA_CL`), em número de estabelecimentos por
 // município. O protótipo fecha a última em 8.000; aqui ela fica aberta
-// ("Mais de 3.000"), para um município acima disso não virar "sem dado".
+// ("> 3.000", pedido do feedback dos painéis, 12/2026), para um município acima disso não virar "sem dado".
 // Fortaleza, o maior, tinha 7.162 em 2025 (gamma, 30/11/2026).
 // Semântica do QGIS: a 1ª fechada nos dois lados, as demais abertas embaixo.
 export const SAUDE_MAP_CLASSES: readonly QgisClass[] = [
@@ -13,7 +13,7 @@ export const SAUDE_MAP_CLASSES: readonly QgisClass[] = [
   {
     lower: 3000,
     upper: Number.MAX_SAFE_INTEGER,
-    label: "Mais de 3.000",
+    label: "> 3.000",
     color: "#BF1621",
   },
 ];
