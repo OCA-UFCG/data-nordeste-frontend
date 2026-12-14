@@ -1647,11 +1647,13 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   Estado and Município, as in PIB. Rate ties sort by name (Parari before São
   Félix do Piauí, both 111,11 in 2025), so the order does not depend on
   Postgres.
-- Map classes (`MORTALIDADE_MAP_CLASSES`) are the Power BI's: < 19 Baixo,
-  19–50 Médio (50 included), > 50 Alto deaths per 1.000 births. The Power BI
-  computes them in its own model (column `legenda`, not in the database) and
-  labels them "0 a 19", "20 a 49" and "> 49"; the limits above are what it
-  actually paints (checked on 02/12/2026). The Figma only names the classes.
+- Map classes (`MORTALIDADE_MAP_CLASSES`): < 20 Baixa, 20 to < 50 Média,
+  ≥ 50 Alta deaths per 1.000 births, with the ranges in the legend chips as in
+  the IDH (content review, 11/12/2026). They follow the map ⓘ text, so legend,
+  ⓘ and colors agree. History: the Power BI paints < 19 / 19–50 (50 included)
+  / > 50 while labelling "0 a 19", "20 a 49", "> 49" (checked 02/12/2026); on
+  03/12/2026 the team followed the Drive QGIS (Alto above 49), replaced on
+  11/12 because it put 49–50 in Alta against the ⓘ.
 - Power BI parity (02/12/2026, every year × the 4 areas, each state in 2010,
   2022 and 2025, 7 municipalities): big numbers, series, deaths by state,
   ranking (order and ties) and every map value match. Two deliberate

@@ -131,9 +131,9 @@ describe("MortalidadeDashboard", () => {
     expect(props).toMatchObject({ indicator: "valores", ano: 2025 });
     expect(props.values?.get("2510659")?.toFixed(2)).toBe("111.11");
     expect(props.classes?.map(({ label }) => label)).toEqual([
-      "Baixo",
-      "Médio",
-      "Alto",
+      "Baixa (< 20)",
+      "Média (≥ 20 - < 50)",
+      "Alta (≥ 50)",
     ]);
   });
 
@@ -267,6 +267,21 @@ describe("MortalidadeDashboard", () => {
       expect.stringContaining("ano=2010"),
       expect.anything(),
     );
+  });
+
+  // Revisão de conteúdo (Jéssica, 11/12): o rodapé cita a fonte dos dados,
+  // como na aba "Fontes dos painéis", acima do botão do catálogo.
+  it("cites DATASUS as the data source in the footer", () => {
+    renderPanel();
+
+    expect(
+      screen.getByText(
+        "Fonte dos dados: Departamento de Informática do SUS (DATASUS).",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Acessar o catálogo de dados" }),
+    ).toBeInTheDocument();
   });
 
   it("renders every card of the Figma", () => {
