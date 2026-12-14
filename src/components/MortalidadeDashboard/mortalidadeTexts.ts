@@ -31,9 +31,10 @@ export const MORTALIDADE_CARD_INFO = {
 // Unidade da taxa nos subtítulos dos cards.
 export const MORTALIDADE_TAXA_UNIT = "óbitos por 1.000 nascidos vivos";
 
-// Rótulos do número no tooltip dos gráficos e do mapa.
+// Rótulos do número no tooltip dos gráficos e do mapa. A taxa usa o nome do
+// indicador, pedido da revisão de conteúdo (Lucianna, 11/12).
 export const MORTALIDADE_VALUE_LABELS = {
-  taxa: "Óbitos por mil nascidos vivos",
+  taxa: "Taxa de mortalidade infantil",
   obitos: "Óbitos infantis",
 } as const;
 

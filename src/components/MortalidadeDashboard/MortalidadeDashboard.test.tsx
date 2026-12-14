@@ -125,6 +125,14 @@ describe("MortalidadeDashboard", () => {
     expect(lastMapProps().stateValues?.get("PB")?.toFixed(2)).toBe("11.79");
   });
 
+  // Revisão de conteúdo (11/12): o tooltip usa o nome do indicador, não a
+  // unidade ("Óbitos por mil nascidos vivos").
+  it("names the indicator in the map tooltip", () => {
+    renderPanel();
+
+    expect(lastMapProps().valueLabel).toBe("Taxa de mortalidade infantil");
+  });
+
   it("sends the map zoom through the same request as the filter bar", () => {
     renderPanel();
 
