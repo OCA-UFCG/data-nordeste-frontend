@@ -65,7 +65,7 @@ const renderPanel = (data = PANEL) =>
 const lastMap = () => panelMapRenders[panelMapRenders.length - 1];
 
 describe("idhmBigNumbers", () => {
-  it("shows the six numbers of the municipality in the census", () => {
+  it("shows the six numbers of the municipality, as in the IDH panel", () => {
     const cells = idhmBigNumbers(PANEL, "Recife (PE)");
 
     expect(cells.map((cell) => cell.value)).toEqual([
@@ -76,11 +76,14 @@ describe("idhmBigNumbers", () => {
       "0,68",
       "R$ 1,14 mil",
     ]);
-    expect(cells[0]).toMatchObject({
-      unit: "/1,00",
-      caption: "Recife (PE) · Censo 2010",
-    });
-    expect(cells[5].unit).toBeUndefined();
+
+    // Feedback dos painéis (12/2026): sem "/1,00", sem "Censo" e o nome do
+    // município só no IDHM.
+    expect(cells[0].caption).toBe("Recife (PE)");
+    expect(cells.slice(1).every((cell) => cell.caption === undefined)).toBe(
+      true,
+    );
+    expect(cells.every((cell) => cell.unit === undefined)).toBe(true);
   });
 
   it("leaves the values empty without data", () => {
@@ -122,13 +125,17 @@ describe("IdhmDashboard", () => {
     expect(container.querySelector('svg rect[fill="#00BD47"]')).toBeNull();
   });
 
-  it("has the catalog button without the data source line", () => {
+  it("has the data source line and the catalog button", () => {
     renderPanel();
 
     expect(
       screen.getByRole("link", { name: "Acessar o catálogo de dados" }),
     ).toHaveAttribute("href", "/catalog");
-    expect(screen.queryByText(/Fonte dos dados/)).toBeNull();
+    expect(
+      screen.getByText(
+        "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE).",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("has no area filter", () => {
@@ -143,14 +150,18 @@ describe("IdhmDashboard", () => {
 
     const props = lastMap();
 
-    expect(props).toMatchObject({ indicator: "valores", ano: 2010 });
+    expect(props).toMatchObject({
+      indicator: "valores",
+      ano: 2010,
+      variant: "flat",
+    });
     expect(props.values?.get("2600054")).toBe(0.679);
     expect(props.classes?.map((item) => item.label)).toEqual([
-      "Muito baixo",
-      "Baixo",
-      "Médio",
-      "Alto",
-      "Muito alto",
+      "Muito baixo (< 0,5)",
+      "Baixo (≥ 0,5 - < 0,6)",
+      "Médio (≥ 0,6 - < 0,7)",
+      "Alto (≥ 0,7 - < 0,8)",
+      "Muito alto (≥ 0,8)",
     ]);
     expect(props.stateValues?.size).toBe(0);
   });
