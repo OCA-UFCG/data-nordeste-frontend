@@ -164,10 +164,10 @@ describe("NivelMapCard", () => {
     expect(props.values?.get("2927408")).toBe(21.4);
     expect(props.stateValues?.get("BA")).toBe(12.1);
     expect(props.classes?.map((item) => item.label)).toEqual([
-      "Até 5%",
+      "≤ 5%",
       "5,1% a 10%",
       "10,1% a 15%",
-      "Acima de 15%",
+      "> 15%",
     ]);
     expect(
       screen.getByText("Municípios · Nordeste · 2022"),
