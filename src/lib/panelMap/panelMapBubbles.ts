@@ -116,12 +116,24 @@ export function bubbleLayer(maplibre: MaplibreModule, map: MaplibreMap) {
   let markers: Marker[] = [];
   let current: readonly PlacedBubble[] = [];
 
+  // WARNING: a limpeza do React (setBubbles(null)) roda depois do `map.remove()`
+  // ao fechar a tela cheia ou sair da página; o MapLibre 4.7 apaga o estilo no
+  // remove e `getLayer` lança. Mapa removido: set e marks não fazem nada.
+  let removed = false;
+
+  map.once("remove", () => {
+    removed = true;
+    markers = [];
+    current = [];
+  });
+
   const clearLabels = () => {
     markers.forEach((marker) => marker.remove());
     markers = [];
   };
 
   const set = (layer: BubbleLayer | null) => {
+    if (removed) return;
     clearLabels();
     current = layer?.bubbles ?? [];
     if (!layer || current.length === 0) return removeCircles(map);
@@ -134,7 +146,9 @@ export function bubbleLayer(maplibre: MaplibreModule, map: MaplibreMap) {
   };
 
   const marks = () =>
-    bubbleMarks(current, (lngLat) => map.project(lngLat), canvasScale(map));
+    removed
+      ? []
+      : bubbleMarks(current, (lngLat) => map.project(lngLat), canvasScale(map));
 
   return { set, marks, clear: clearLabels };
 }
