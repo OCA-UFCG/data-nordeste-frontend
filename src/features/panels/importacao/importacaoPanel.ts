@@ -146,6 +146,43 @@ const loadMaioresMunicipios = async (
   }));
 };
 
+// Municípios da Sudene (a área do mapa), para o mapa pintar de "≤ 10 mil" quem
+// não importou no mês em vez de "Sem dado": a matview só tem linha de quem
+// importou (item 1 da seção 19 do Doc de revisão dos painéis). Tabela pequena
+// (5,6 mil linhas, PK), fora da matview do comex.
+const loadMunicipiosDaSudene = async (
+  query: SqlQuery,
+): Promise<Omit<ExportacaoMunicipio, "fob">[]> => {
+  const result = await query<{ cd_mun: string; sigla_uf: string }>(
+    `SELECT a.cd_mun, mu.sg_uf AS sigla_uf
+     FROM eco_comercio_exterior.areadeinteresse a
+     JOIN eco_comercio_exterior.municipios mu ON mu.co_mun = a.cd_mun
+     WHERE a.sudene = 'Sim'`,
+    [],
+  );
+
+  return result.map((row) => ({ code: row.cd_mun, uf: row.sigla_uf }));
+};
+
+/**
+ * Os municípios que importaram e, com valor 0, os da área que não importaram.
+ *
+ * @example comZeros([{ code: "2611606", uf: "PE", fob: 9 }], [{ code: "2611606", uf: "PE" }, { code: "2600054", uf: "PE" }]) // [..., { code: "2600054", uf: "PE", fob: 0 }]
+ */
+export const comZeros = (
+  municipios: readonly ExportacaoMunicipio[],
+  daArea: readonly Omit<ExportacaoMunicipio, "fob">[],
+): ExportacaoMunicipio[] => {
+  const importaram = new Set(municipios.map((item) => item.code));
+
+  return [
+    ...municipios,
+    ...daArea
+      .filter((item) => !importaram.has(item.code))
+      .map((item) => ({ ...item, fob: 0 })),
+  ];
+};
+
 // A série anual lê o mesmo mês em todos os anos e, a frio, pode passar do
 // tempo (ver `MES_DE_CADA_ANO`): só o card dela fica com o erro.
 const semDerrubarOPainel = <Result>(card: string, load: Promise<Result>) =>
@@ -165,7 +202,13 @@ const loadGeral = async (
     ),
     loadPaises(query, rows, filters),
     loadGrupos(query, rows, filters, "secao"),
-    loadMunicipios(query, rows, filters),
+    Promise.all([
+      loadMunicipios(query, rows, filters),
+
+      // Os zeros são um extra do mapa: se a lista da área falhar, o mapa fica
+      // como antes (sem dado para quem não importou) e a aba não cai.
+      semDerrubarOPainel("mapaZeros", loadMunicipiosDaSudene(query)),
+    ]).then(([municipios, daArea]) => comZeros(municipios, daArea ?? [])),
   ]);
 
   return {
