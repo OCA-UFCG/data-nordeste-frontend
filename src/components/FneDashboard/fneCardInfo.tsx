@@ -5,7 +5,7 @@ import type { FneVisao } from "@/features/panels/fne/fneFilters";
 // Textos do ⓘ de cada card, aba por aba. Os marcados "revisão" vêm do doc
 // "Feedback - painéis" (Lucianna, ponto 23, 14/12/2026), com o negrito, os
 // parágrafos e a lista do documento; por isso em JSX. Os outros seguem o doc
-// "Texto base (i) painéis 2.0" (seções 30 e 31, FNE) até a editoria decidir.
+// "Texto base (i) painéis 2.0" (seções 30 e 31, FNE), que a revisão não alterou.
 
 // O popover só separa `<p>` irmãos (`[&>p+p]:mt-2`): a lista e o parágrafo
 // depois dela levam `mt-2` explícito, como no AridezIndexInfo.
@@ -107,8 +107,6 @@ export const FNE_CARD_INFO: Record<FneVisao, Record<FneTextCard, ReactNode>> = {
       </>
     ),
 
-    // WARNING: o item 11 da revisão traz texto de RIDE sob o título "tipologia
-    // PNDR"; esperando a editoria (14/12/2026).
     rides:
       "Número de operações de financiamento do FNE nos municípios que integram cada Região Integrada de Desenvolvimento (RIDE) e nos municípios fora dessas regiões. Uma RIDE reúne municípios de diferentes unidades da Federação para articular ações de desenvolvimento regional.",
   },
