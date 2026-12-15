@@ -207,7 +207,9 @@ const loadProduto = async (
       ? loadTotais(query, EXPORTACAO_ROWS, filters, secao)
       : geral.then((g) => g.totais),
     loadSerieMensal(query, EXPORTACAO_ROWS, filters),
-    loadGrupos(query, EXPORTACAO_ROWS, filters, "produto", secao),
+    loadGrupos(query, EXPORTACAO_ROWS, filters, "produto", secao, {
+      nomesCorrigidos: true,
+    }),
   ]);
 
   return {

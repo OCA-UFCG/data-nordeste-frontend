@@ -213,6 +213,19 @@ describe("loadExportacaoPanel", () => {
     expect(panel.produto.valorMedio).toHaveLength(15);
   });
 
+  // Feedback dos painéis (12/2026), ponto 12: o nome do produto vem do
+  // dicionário corrigido (eco_comercio_exterior.dic_sh4_nome_corrigido); a
+  // matview guarda o nome do Comex Stat, cortado ou com grafia antiga.
+  it("usa o nome corrigido dos produtos, não o das seções", async () => {
+    const fake = new ExportacaoDatabaseFake();
+    await load(fake);
+    const [produtos] = fake.callsWith("GROUP BY produto");
+    const [secoes] = fake.callsWith("GROUP BY secao");
+
+    expect(produtos.sql).toContain("dic_sh4_nome_corrigido");
+    expect(secoes.sql).not.toContain("dic_sh4_nome_corrigido");
+  });
+
   it("valor médio é a soma do valor sobre a soma do peso", async () => {
     const panel = await load(new ExportacaoDatabaseFake());
 

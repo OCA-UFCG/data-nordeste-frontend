@@ -193,6 +193,18 @@ describe("loadImportacaoPanel", () => {
   });
 });
 
+describe("nomes dos produtos", () => {
+  // O dicionário de nomes corrigidos entrou só na exportação (12/2026).
+  it("a importação segue com o nome da matview", async () => {
+    const fake = new ImportacaoDatabaseFake();
+    await loadImportacaoPanel(fake.query, FILTERS, PERIODOS, SECOES);
+
+    expect(fake.callsWith("GROUP BY produto")[0].sql).not.toContain(
+      "dic_sh4_nome_corrigido",
+    );
+  });
+});
+
 describe("valorMedioMensal", () => {
   it("divide o valor pelo peso e tira o mês sem peso", () => {
     expect(

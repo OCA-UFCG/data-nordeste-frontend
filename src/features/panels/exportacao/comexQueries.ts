@@ -11,6 +11,7 @@ import type { ExportacaoGrupo } from "@/features/panels/exportacao/exportacaoRan
 import {
   buildExportacaoWhere,
   type ExportacaoScope,
+  comNomeSh4Corrigido,
 } from "@/features/panels/exportacao/exportacaoRows";
 import {
   mesesDoAno,
@@ -151,14 +152,17 @@ export const loadGrupos = async (
   filters: ExportacaoFilters,
   coluna: "secao" | "produto",
   secao?: string,
+  { nomesCorrigidos = false }: { nomesCorrigidos?: boolean } = {},
 ): Promise<ExportacaoGrupo[]> => {
   const where = buildExportacaoWhere(filters, doMes(secao));
-  const result = await query<SomaRow & { nome: string }>(
-    `SELECT ${coluna} AS nome, SUM(fob) AS fob, SUM(kg) AS kg
+  const soma = `SELECT ${coluna} AS nome, SUM(fob) AS fob, SUM(kg) AS kg
      FROM ${rows} WHERE ${where.sql} AND ${coluna} IS NOT NULL
-     GROUP BY ${coluna}`,
-    where.params,
-  );
+     GROUP BY ${coluna}`;
+
+  // `nomesCorrigidos`: só a exportação, por enquanto (feedback, 12/2026).
+  const sql =
+    nomesCorrigidos && coluna === "produto" ? comNomeSh4Corrigido(soma) : soma;
+  const result = await query<SomaRow & { nome: string }>(sql, where.params);
 
   return result.map((row) => ({ nome: row.nome, ...toTotais(row) }));
 };
