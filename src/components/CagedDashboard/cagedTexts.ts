@@ -93,7 +93,7 @@ export const CAGED_INFO = {
     "Diferença entre o saldo do mês e o do mês anterior, dividida pelo saldo do mês anterior (em valor absoluto). Janeiro compara com dezembro do ano anterior.",
   feminino: "Admissões menos desligamentos de mulheres no mês.",
   masculino: "Admissões menos desligamentos de homens no mês.",
-  mapa: "Cada município na cor da faixa do seu saldo de empregos no mês. Clique em um município para filtrar os dados do painel.",
+  mapa: "Distribuição espacial do saldo de empregos formais, calculado pela diferença entre o número de admissões e de desligamentos no mês selecionado.",
 } as const;
 
 // INTENTIONAL: ⓘ dos gráficos copiados palavra por palavra do documento de
