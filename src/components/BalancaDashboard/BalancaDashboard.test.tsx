@@ -109,7 +109,7 @@ describe("BalancaDashboard", () => {
         "Fonte dos dados: Secretaria de Comércio Exterior (SECEX).",
       ),
     ).toBeInTheDocument();
-    expect(panelMapRenders.at(-1)?.classes?.at(-1)?.label).toBe("> US$ 1 Bi");
+    expect(panelMapRenders.at(-1)?.classes?.at(-1)?.label).toBe("> $ 1 Bi");
   });
 
   it("abre o Veja análise com o texto do ano escolhido", () => {
