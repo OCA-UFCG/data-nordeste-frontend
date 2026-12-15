@@ -9,6 +9,11 @@ class UcMaplibreFake {
   readonly remove = vi.fn();
   readonly setLayoutProperty = vi.fn();
   styleLoaded = () => {};
+  failSource: (event: object) => void = () => {};
+  readonly on = vi.fn((_: string, callback: (event: object) => void) => {
+    this.failSource = callback;
+  });
+
   readonly once = vi.fn((_: string, callback: () => void) => {
     this.styleLoaded = callback;
   });
@@ -26,7 +31,7 @@ vi.mock("maplibre-gl", () => ({
 
 const OPTIONS = {
   ucUrl: "/api/geodata/vector/ucs/261928.geojson",
-  municipiosUrl: "/api/geodata/vector/municipios.geojson",
+  divisasUrl: "/api/geodata/vector/divisas_municipais.geojson",
   bounds: [
     [-35.2, -8.1],
     [-34.9, -7.7],
@@ -37,15 +42,21 @@ const OPTIONS = {
 
 async function mounted() {
   const onReady = vi.fn<(engine: UcMapEngine) => void>();
+  const onError = vi.fn();
   const destroy = createUcMapEngine(document.createElement("div"), {
     ...OPTIONS,
     onReady,
-    onError: vi.fn(),
+    onError,
   });
 
   await vi.waitFor(() => expect(UcMaplibreFake.last?.once).toHaveBeenCalled());
 
-  return { map: UcMaplibreFake.last as UcMaplibreFake, destroy, onReady };
+  return {
+    map: UcMaplibreFake.last as UcMaplibreFake,
+    destroy,
+    onReady,
+    onError,
+  };
 }
 
 describe("createUcMapEngine", () => {
@@ -73,12 +84,13 @@ describe("createUcMapEngine", () => {
     };
 
     expect(style.sources).toMatchObject({
-      uc: { data: OPTIONS.ucUrl },
-      municipios: { data: OPTIONS.municipiosUrl },
+      "uc": { data: OPTIONS.ucUrl },
+      "divisas": { data: OPTIONS.divisasUrl },
+      "basemap-satelite": { maxzoom: 17 },
     });
     expect(style.layers.slice(-3)).toMatchObject([
       { id: "uc-fill", paint: { "fill-color": "#9db360" } },
-      { id: "municipios-outline", paint: { "line-color": "#666666" } },
+      { id: "divisas", paint: { "line-color": "#666666" } },
       { id: "uc-outline" },
     ]);
   });
@@ -94,6 +106,18 @@ describe("createUcMapEngine", () => {
       "visibility",
       "visible",
     );
+  });
+
+  it("fails when the unit outline does not load, not when a tile does", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { map, onError } = await mounted();
+
+    map.failSource({ sourceId: "basemap-padrao", error: new Error("tile") });
+    expect(onError).not.toHaveBeenCalled();
+    map.failSource({ sourceId: "uc", error: new Error("404") });
+
+    expect(onError).toHaveBeenCalledTimes(1);
+    log.mockRestore();
   });
 
   it("does not report ready after being destroyed", async () => {

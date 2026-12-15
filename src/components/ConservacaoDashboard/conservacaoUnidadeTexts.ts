@@ -60,7 +60,9 @@ export const UC_MAPA_HINT =
   "Arraste para mover o mapa e use a roda do mouse ou dois dedos para aproximar";
 
 export const UC_NOTICES = {
-  mapa: "O contorno das Unidades de Conservação ainda não está disponível.",
+  // UC fora do shapefile do CNUC (quase todas marinhas, como o Atol das Rocas).
+  mapa: "O contorno desta Unidade de Conservação não está disponível.",
+  mapaFalhou: "Mapa indisponível: não foi possível carregá-lo.",
   populacao: "Sem dado de população para esta UC.",
   nenhuma: "Nenhuma Unidade de Conservação encontrada.",
 } as const;

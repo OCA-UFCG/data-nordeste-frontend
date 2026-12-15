@@ -162,3 +162,12 @@ class UcsSelectTest(unittest.TestCase):
         rows = con.execute(sql.ucs_select("ucs_2026")).fetchall()
 
         self.assertEqual(rows, [("0000.26.1928", "uc")])
+
+
+class MunicipalBordersSelectTest(unittest.TestCase):
+    def test_merges_the_borders_before_simplifying(self):
+        # Simplificar antes da união deixaria cada divisa dobrada no mapa da UC.
+        query = sql.municipal_borders_select("sudene_mun")
+
+        self.assertLess(query.index("ST_Simplify"), query.index("ST_UnaryUnion"))
+        self.assertTrue(query.endswith("FROM sudene_mun"))

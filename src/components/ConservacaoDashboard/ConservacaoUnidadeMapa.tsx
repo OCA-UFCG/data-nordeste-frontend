@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { UC_NOTICES } from "@/components/ConservacaoDashboard/conservacaoUnidadeTexts";
 import { BasemapSwitch } from "@/components/PanelMap/BasemapSwitch";
-import { ENGINE_UNAVAILABLE } from "@/components/PanelMap/panelMapTexts";
 import { GEODATA_BASE_URL } from "@/components/PanelMap/useGeodata";
 import { ProtoCardNotice } from "@/components/ProtoPanel/ProtoCard";
 import {
@@ -20,7 +20,7 @@ import {
 } from "@/lib/ucMapEngine";
 import { cn } from "@/lib/utils";
 
-const MUNICIPIOS_URL = `${GEODATA_BASE_URL}/vector/municipios.geojson`;
+const DIVISAS_URL = `${GEODATA_BASE_URL}/vector/divisas_municipais.geojson`;
 
 const ucUrl = (cdCnuc: string) =>
   `${GEODATA_BASE_URL}/${ucContornoSegments(cdCnuc).join("/")}`;
@@ -55,7 +55,7 @@ function useUcMapEngine(props: ConservacaoUnidadeMapaProps) {
 
     return createUcMapEngine(container, {
       ucUrl: ucUrl(unidade.cdCnuc),
-      municipiosUrl: MUNICIPIOS_URL,
+      divisasUrl: DIVISAS_URL,
       bounds: contorno.bounds,
       cooperative,
       basemap,
@@ -81,7 +81,7 @@ export const ConservacaoUnidadeMapa = (props: ConservacaoUnidadeMapaProps) => {
   if (failed) {
     return (
       <div className={cn("grid place-items-center", className)}>
-        <ProtoCardNotice tone="warn">{ENGINE_UNAVAILABLE}</ProtoCardNotice>
+        <ProtoCardNotice tone="warn">{UC_NOTICES.mapaFalhou}</ProtoCardNotice>
       </div>
     );
   }

@@ -111,7 +111,7 @@ describe("UcUnidade cards", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "O contorno das Unidades de Conservação ainda não está disponível.",
+        "O contorno desta Unidade de Conservação não está disponível.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /tela cheia/i })).toBeNull();
@@ -128,7 +128,7 @@ describe("UcUnidade cards", () => {
     ).toBeInTheDocument();
     expect(engine.create.mock.calls[0][1]).toMatchObject({
       ucUrl: "/api/geodata/vector/ucs/261928.geojson",
-      municipiosUrl: "/api/geodata/vector/municipios.geojson",
+      divisasUrl: "/api/geodata/vector/divisas_municipais.geojson",
       bounds: CONTORNO.bounds,
       cooperative: true,
       basemap: "padrao",

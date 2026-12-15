@@ -3,11 +3,12 @@ import type {
   LayerSpecification,
   Map as MaplibreMap,
   MapOptions,
+  RasterSourceSpecification,
   StyleSpecification,
 } from "maplibre-gl";
 
 import type { UcBounds } from "@/features/panels/conservacao/conservacaoUnidadeContorno";
-import type { BasemapKind } from "@/lib/panelMap/basemaps";
+import { type BasemapKind, basemapLayerId } from "@/lib/panelMap/basemaps";
 import {
   addPanelMapControls,
   LOCKED_GESTURES,
@@ -35,16 +36,17 @@ export type UcMapOptions = {
   bounds: UcBounds;
   basemap: BasemapKind;
 
-  // GeoJSONs da rota de geodados: a UC e a malha municipal.
+  // GeoJSONs da rota de geodados: a UC e as divisas municipais (linhas).
   ucUrl: string;
-  municipiosUrl: string;
+  divisasUrl: string;
 
   // Gestos cooperativos (Ctrl/⌘ + roda, dois dedos): no card, sim; na tela
   // cheia, não. Os mesmos dos mapas municipais.
   cooperative: boolean;
   onReady: (engine: UcMapEngine) => void;
 
-  // O import do MapLibre ou o `new Map` falhou (ex.: navegador sem WebGL).
+  // O import do MapLibre ou o `new Map` falhou (ex.: navegador sem WebGL), ou
+  // o contorno da UC não chegou: sem ele, o mapa não mostra o que promete.
   onError: (error: unknown) => void;
 };
 
@@ -59,9 +61,9 @@ const ucLayers = (): LayerSpecification[] => [
     paint: { "fill-color": UC_FILL_COLOR, "fill-opacity": UC_FILL_OPACITY },
   },
   {
-    id: "municipios-outline",
+    id: "divisas",
     type: "line",
-    source: "municipios",
+    source: "divisas",
     paint: { "line-color": UC_MUNICIPIOS_COLOR, "line-width": 1 },
   },
   {
@@ -72,16 +74,34 @@ const ucLayers = (): LayerSpecification[] => [
   },
 ];
 
+// Último nível do satélite com imagem em todo o Nordeste. Dali em diante o
+// MapLibre a amplia; sem isto, um clique no "+" numa UC pequena mostrava o
+// aviso cinza "Map data not yet available" da Esri.
+const SATELITE_MAX_ZOOM = 17;
+
+const ucBasemapSources = (): StyleSpecification["sources"] => {
+  const sources = basemapSources();
+  const satelite = basemapLayerId("satelite");
+
+  return {
+    ...sources,
+    [satelite]: {
+      ...(sources[satelite] as RasterSourceSpecification),
+      maxzoom: SATELITE_MAX_ZOOM,
+    },
+  };
+};
+
 const ucMapStyle = ({
   ucUrl,
-  municipiosUrl,
+  divisasUrl,
   basemap,
 }: UcMapOptions): StyleSpecification => ({
   version: 8,
   sources: {
-    ...basemapSources(),
+    ...ucBasemapSources(),
     uc: { type: "geojson", data: ucUrl },
-    municipios: { type: "geojson", data: municipiosUrl },
+    divisas: { type: "geojson", data: divisasUrl },
   },
   layers: [...basemapLayers(basemap), ...ucLayers()],
 });
@@ -117,6 +137,15 @@ export function createUcMapEngine(
 ): () => void {
   let map: MaplibreMap | null = null;
   let destroyed = false;
+  const fail = (error: unknown) => {
+    console.error(
+      JSON.stringify({
+        event: "uc_map_engine_failed",
+        message: error instanceof Error ? error.message : String(error),
+      }),
+    );
+    if (!destroyed) options.onError(error);
+  };
 
   import("maplibre-gl")
     .then((maplibre) => {
@@ -126,21 +155,21 @@ export function createUcMapEngine(
       map = created;
       addPanelMapControls(created, maplibre);
 
+      // WARNING: só a fonte da UC. Um ladrilho do basemap que falha também
+      // dispara `error` e não pode derrubar o mapa.
+      created.on("error", (event) => {
+        if ((event as { sourceId?: string }).sourceId === "uc") {
+          fail(event.error);
+        }
+      });
+
       // WHY style.load e não load: o `load` espera os ladrilhos do basemap.
       created.once("style.load", () => {
         if (destroyed) return;
         options.onReady({ setBasemap: (kind) => showBasemap(created, kind) });
       });
     })
-    .catch((error: unknown) => {
-      console.error(
-        JSON.stringify({
-          event: "uc_map_engine_failed",
-          message: error instanceof Error ? error.message : String(error),
-        }),
-      );
-      if (!destroyed) options.onError(error);
-    });
+    .catch(fail);
 
   return () => {
     if (!destroyed) map?.remove();

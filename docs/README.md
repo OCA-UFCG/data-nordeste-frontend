@@ -2271,7 +2271,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   active basemap). The panel review of 12/2026 asked for it; it replaced the
   SVG silhouette of 02/12/2026. Colors: unit `#9db360` (review), borders
   `#666666` (the "municipios" rule of `ucs_2026.qgz`). The browser reads
-  `vector/ucs/<cd_cnuc>.geojson` and `vector/municipios.geojson` from
+  `vector/ucs/<cd_cnuc>.geojson` and `vector/divisas_municipais.geojson` from
   `/api/geodata`; the server only checks the unit's file and sends its bounds
   (`conservacaoUnidadeContorno.ts`). The map does not change the filter.
   Source: `unidades_conservacao/shapefile/ucs_2026` in "Mapas_painéis"
@@ -2282,13 +2282,20 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     ("0000.26.1928" → "261928", the database code). 900 units; 10 units of the
     data team's sheet, most of them marine (Atol das Rocas, São Pedro e São
     Paulo…), are not in the shapefile, so their card shows "sem dado".
+  - `divisas_municipais.geojson` holds the borders as single lines (union of
+    `sudene_mun.shp`, then 0,0003° of tolerance, ~33 m; 8 MB, 2 MB gzipped).
+    `municipios.geojson` does not fit this zoom: it simplifies each
+    municipality alone (~200 m), so shared borders showed up doubled. Without
+    the file the map has no borders: publish the geodata before the code.
   - No simplification in the build: the smallest unit (RPPN Aruá) has
     0,11 ha and the municipal tolerance (0,002°) would erase it. MapLibre
     simplifies by zoom.
   - Without `GEODATA_DIR` or the unit's file, or when reading fails (logged
     as `uc_contorno_unavailable`), the card shows "sem dado" and the rest of
-    the tab is unaffected. Publishing means copying `vector/ucs/` to
-    `/opt/datane/geodata` on gamma and beta, like the other layers.
+    the tab is unaffected. Publishing means syncing `vector/ucs/`
+    (with `--delete`: 3 units of 2025 left the file) and
+    `vector/divisas_municipais.geojson` to `/opt/datane/geodata` on gamma and
+    beta.
   - The APA of Fernando de Noronha spans three archipelagos about 1.000 km
     apart, so its islands look tiny at first: that is the data.
 - Management instruments show the view's values as they are, including

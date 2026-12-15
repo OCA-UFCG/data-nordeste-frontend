@@ -86,6 +86,17 @@ def ucs_select(layer: str) -> str:
     return f"SELECT cd_cnuc, geometry FROM {layer} WHERE cd_cnuc <> ''"
 
 
+def municipal_borders_select(layer: str) -> str:
+    """Divisas municipais como linhas únicas: a de dois vizinhos sai uma vez só.
+
+    WHY não os polígonos do `municipios_select`: o `-simplify` age em cada município,
+    e vizinhos ficam com linhas até ~200 m diferentes; no zoom de uma UC a divisa
+    aparecia dobrada. Aqui a união vem antes da simplificação (0,0003°, ~33 m).
+    """
+    merged = "ST_LineMerge(ST_UnaryUnion(ST_Collect(ST_Boundary(geometry))))"
+    return f"SELECT ST_Simplify({merged}, 0.0003) AS geometry FROM {layer}"
+
+
 def area_select(area: str, layer: str) -> str:
     return f"SELECT '{area}' AS area, geometry FROM {layer}"
 
