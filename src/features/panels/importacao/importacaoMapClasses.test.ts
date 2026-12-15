@@ -4,13 +4,13 @@ import { IMPORTACAO_MAP_CLASSES } from "@/features/panels/importacao/importacaoM
 describe("IMPORTACAO_MAP_CLASSES", () => {
   it("tem as sete faixas do Doc, da menor para a maior", () => {
     expect(IMPORTACAO_MAP_CLASSES.map((item) => item.label)).toEqual([
-      "≤ US$ 10 mil",
-      "> US$ 10 mil a ≤ US$ 500 mil",
-      "> US$ 500 mil a ≤ US$ 1 Mi",
-      "> US$ 1 Mi a ≤ US$ 100 Mi",
-      "> US$ 100 Mi a ≤ US$ 500 Mi",
-      "> US$ 500 Mi a ≤ US$ 1 Bi",
-      "> US$ 1 Bi",
+      "≤ $ 10 mil",
+      "> $ 10 mil a ≤ $ 500 mil",
+      "> $ 500 mil a ≤ $ 1 Mi",
+      "> $ 1 Mi a ≤ $ 100 Mi",
+      "> $ 100 Mi a ≤ $ 500 Mi",
+      "> $ 500 Mi a ≤ $ 1 Bi",
+      "> $ 1 Bi",
     ]);
   });
 

@@ -1954,7 +1954,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   the map shows the matview rows only and the log has
   `importacao_card_query_failed` with `card: "mapaZeros"`. Classes
   (`importacaoMapClasses.ts`): the export colours and limits with the review's
-  labels ("≤ US$ 10 mil" … "> US$ 1 Bi"); the last class is open (top
+  labels ("≤ $ 10 mil" … "> $ 1 Bi"); the last class is open (top
   `MAX_SAFE_INTEGER`). A municipality with $0 still shows its rank
   ("281º de 1.794"); "sem importação no mês" needs a `PanelMap` prop and is
   pending.
