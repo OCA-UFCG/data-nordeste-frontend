@@ -131,6 +131,12 @@ describe("featureValueReader", () => {
     expect(read(feature("b", 7))).toBeNull();
   });
 
+  it("com missingValue, o code ausente dos valores lê o padrão", () => {
+    const read = featureValueReader(2023, new Map([["a", 42]]), 0);
+
+    expect(read(feature("b", 7))).toBe(0);
+  });
+
   it("ranqueia e descreve pelos valores do painel", () => {
     const read = featureValueReader(
       2021,

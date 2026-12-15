@@ -39,6 +39,7 @@ export type PanelValuesGeodataArgs = {
   values?: ReadonlyMap<string, number>;
   classes?: readonly QgisClass[];
   noDataLabel?: string;
+  missingValue?: number;
 
   // Feições de estado no `valores`: a área dos `estados_<area>.geojson`.
   stateArea?: TerritorialArea;
@@ -60,6 +61,7 @@ export function usePanelValuesGeodata(
     values,
     classes,
     noDataLabel,
+    missingValue,
     stateArea,
   }: PanelValuesGeodataArgs,
 ): ReadyGeodata {
@@ -76,6 +78,7 @@ export function usePanelValuesGeodata(
       values: stableValues,
       classes: stableClasses,
       noDataLabel,
+      missingValue,
     };
 
     return { ...geodata, ...withPanelValues({ ...geodata, features }, input) };
@@ -86,6 +89,7 @@ export function usePanelValuesGeodata(
     stableValues,
     stableClasses,
     noDataLabel,
+    missingValue,
     stateArea,
   ]);
 }

@@ -37,13 +37,15 @@ export function valueOf(feature: MapFeatureProps, ano: number): number | null {
 /**
  * De onde vem o número da feição: dos `values` do painel por `code` quando
  * vierem (a aridez, cuja malha não tem valores), senão do `v<ano>` do GeoJSON.
+ * `missingValue`: o número do `code` ausente dos `values` (sem ele, `null`).
  * Ex.: `featureValueReader(2023)(recife)` → `recife.v2023`.
  */
 export function featureValueReader(
   ano: number,
   values?: ReadonlyMap<string, number>,
+  missingValue: number | null = null,
 ): FeatureValueReader {
-  if (values) return (feature) => values.get(feature.code) ?? null;
+  if (values) return (feature) => values.get(feature.code) ?? missingValue;
 
   return (feature) => valueOf(feature, ano);
 }

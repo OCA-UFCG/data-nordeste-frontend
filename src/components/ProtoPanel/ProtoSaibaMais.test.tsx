@@ -69,4 +69,28 @@ describe("ProtoSaibaMais", () => {
       screen.getByText(PARAGRAPH).closest("[aria-hidden]"),
     ).toHaveAttribute("aria-hidden", "false");
   });
+
+  // Feedback da exportação (12/2026): o "Free" de "Free on Board" em itálico
+  // também no Saiba mais, que antes só aceitava texto simples.
+  it("aceita parágrafos com itálico e negrito, como os ⓘ", () => {
+    const { container } = render(
+      <ProtoSaibaMais
+        tone="pib"
+        title="Saiba mais"
+        summary={SUMMARY}
+        paragraphs={[
+          PARAGRAPH,
+          ["O valor FOB (", { italic: "Free" }, " on Board) é o preço."],
+        ]}
+        alwaysOpen
+        themeHref={null}
+      />,
+    );
+
+    expect(screen.getByText(PARAGRAPH)).toBeInTheDocument();
+    expect(container.querySelector("p > i")?.textContent).toBe("Free");
+    expect(screen.getByText(/on Board\) é o preço\./).textContent).toBe(
+      "O valor FOB (Free on Board) é o preço.",
+    );
+  });
 });

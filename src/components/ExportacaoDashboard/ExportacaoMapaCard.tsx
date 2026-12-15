@@ -13,10 +13,14 @@ import {
 } from "@/components/ExportacaoDashboard/exportacaoTexts";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import { ProtoValuesMapCard } from "@/components/ProtoPanel/ProtoValuesMapCard";
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import { formatDolares } from "@/features/panels/exportacao/exportacaoFormat";
-import { EXPORTACAO_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
+import {
+  COMEX_MAP_CLASSES,
+  EXPORTACAO_MAP_CLASSES,
+} from "@/features/panels/exportacao/exportacaoMapClasses";
 import type { ExportacaoMunicipio } from "@/features/panels/exportacao/exportacaoPanel";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 import { areaLabel } from "@/features/panels/territorialOptions";
@@ -63,9 +67,28 @@ export const useComexMapProps = (
     label,
     values,
     stateValues,
-    classes: EXPORTACAO_MAP_CLASSES,
+    classes: COMEX_MAP_CLASSES,
   };
 };
+
+/**
+ * Props do mapa municipal da exportação. Feedback do painel (12/2026): a
+ * consulta só traz os municípios que exportaram no mês (`HAVING SUM(fob) > 0`
+ * em `loadMunicipios`); os demais exportaram $0, não são "Sem dado". As
+ * faixas são as da Exportação ("≤ 10 mil" … "> 1 Bi").
+ *
+ * @example const mapProps = useExportacaoMapProps(panel.mercado.municipios, selection, request);
+ */
+const useExportacaoMapProps = (
+  municipios: readonly ExportacaoMunicipio[],
+  selection: ExportacaoFilters,
+  onFiltersChange: (filters: TerritorialFilters) => void,
+): PanelMapProps => ({
+  ...useComexMapProps(municipios, selection, onFiltersChange, MAP_LABEL),
+  classes: EXPORTACAO_MAP_CLASSES,
+  missingValue: 0,
+  emptyClassesInColor: true,
+});
 
 /**
  * Card do mapa municipal (aba Mercado): cada município na cor da faixa do
@@ -85,11 +108,10 @@ export const ExportacaoMapaCard = ({
   selection: ExportacaoFilters;
   onFiltersChange: (filters: TerritorialFilters) => void;
 }) => {
-  const mapProps = useComexMapProps(
+  const mapProps = useExportacaoMapProps(
     data.mercado.municipios,
     selection,
     onFiltersChange,
-    MAP_LABEL,
   );
 
   return (
@@ -99,7 +121,7 @@ export const ExportacaoMapaCard = ({
         `Municípios · ${areaLabel(selection.area)} · ${periodo}`,
         data,
       )}
-      info={EXPORTACAO_INFO.mapa}
+      info={protoInfoContent(EXPORTACAO_INFO.mapa)}
       source={EXPORTACAO_SOURCE}
       posterName={TITLE.toLowerCase()}
       mapProps={mapProps}

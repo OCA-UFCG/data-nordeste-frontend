@@ -92,6 +92,40 @@ describe("PanelMap valores (números e classes do painel)", () => {
       [PETROLINA.code]: null,
     });
   });
+
+  // Feedback do painel de Exportação (12/2026): município fora da consulta
+  // não exportou nada no mês; o mapa mostra $0, sem a pílula "Sem dado".
+  describe("com missingValue", () => {
+    const renderComZero = () =>
+      renderPanelMap({
+        indicator: "valores",
+        ano: 2022,
+        values: taxas(),
+        classes: CLASSES,
+        valueLabel: "Valor FOB",
+        formatValue: (value) => `$${value}`,
+        missingValue: 0,
+      });
+
+    it("pinta o município ausente com o valor padrão", async () => {
+      const { engine } = await renderComZero();
+
+      expect(sentValues(engine.setSources.mock.lastCall?.[0])).toEqual({
+        [RECIFE.code]: 4.1,
+        [PETROLINA.code]: 12.3,
+        [JOAO_PESSOA.code]: 0,
+      });
+      expect(screen.queryByText(/Sem dado/)).toBeNull();
+    });
+
+    it("mostra o valor padrão no tooltip do município ausente", async () => {
+      const { engine } = await renderComZero();
+
+      act(() => engine.emitHover({ props: JOAO_PESSOA, x: 0, y: 0 }));
+
+      expect(screen.getByRole("tooltip")).toHaveTextContent("Valor FOB: $0");
+    });
+  });
 });
 
 // Inova Cultura: números só por UF, pintados nos estados recortados pela área.

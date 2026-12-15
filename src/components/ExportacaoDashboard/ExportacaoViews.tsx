@@ -10,6 +10,7 @@ import {
   ExportacaoSerieAnualCard,
   ExportacaoSerieMensalCard,
 } from "@/components/ExportacaoDashboard/ExportacaoSeriesCards";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import {
   EXPORTACAO_CARD_TITLES,
   EXPORTACAO_INFO,
@@ -99,7 +100,7 @@ const GeralSecoes = (props: ExportacaoViewProps) => {
         <ExportacaoRankingCard
           title={EXPORTACAO_CARD_TITLES.secoesFob}
           subtitle={subtitle}
-          info={EXPORTACAO_INFO.secoesFob}
+          info={protoInfoContent(EXPORTACAO_INFO.secoesFob)}
           rows={porFob(data.geral.secoesFob, EXPORTACAO_COLORS.secoesFob)}
           valueLabel={EXPORTACAO_VALUE_LABELS.fob}
           formatValue={fmtDolares}
@@ -111,7 +112,7 @@ const GeralSecoes = (props: ExportacaoViewProps) => {
         <ExportacaoRankingCard
           title={EXPORTACAO_CARD_TITLES.secoesKg}
           subtitle={subtitle}
-          info={EXPORTACAO_INFO.secoesKg}
+          info={protoInfoContent(EXPORTACAO_INFO.secoesKg)}
           rows={porKg(data.geral.secoesKg, EXPORTACAO_COLORS.secoesKg)}
           valueLabel={EXPORTACAO_VALUE_LABELS.kg}
           formatValue={formatQuilos}
@@ -132,7 +133,7 @@ const GeralEstados = (props: ExportacaoViewProps) => {
     <ExportacaoRankingCard
       title={EXPORTACAO_CARD_TITLES.estados}
       subtitle={`Estados · ${lugar} · ${periodo}`}
-      info={EXPORTACAO_INFO.estados}
+      info={protoInfoContent(EXPORTACAO_INFO.estados)}
       rows={barras(
         data.geral.estados.map((estado) => ({
           nome: estado.nome,
@@ -183,6 +184,8 @@ export const ExportacaoGeralView = (props: ExportacaoViewProps) => {
   );
 };
 
+// Feedback da aba Produto (12/2026), ponto 17: os produtos vêm todos, numa
+// lista com rolagem lateral, como os países e as seções da importação.
 const ProdutoRankings = (props: ExportacaoViewProps) => {
   const { data, subtitle, onRetry } = cardBase(props);
   const state = props.dashboard.states.produtoRankings;
@@ -194,26 +197,31 @@ const ProdutoRankings = (props: ExportacaoViewProps) => {
         <ExportacaoRankingCard
           {...comum}
           title={EXPORTACAO_CARD_TITLES.produtosFob}
-          info={EXPORTACAO_INFO.produtosFob}
+          info={protoInfoContent(EXPORTACAO_INFO.produtosFob)}
           rows={porFob(data.produto.produtosFob, EXPORTACAO_COLORS.produtosFob)}
           valueLabel={EXPORTACAO_VALUE_LABELS.fob}
           formatValue={fmtDolares}
+          scroll
         />
       </Slot>
       <Slot>
         <ExportacaoRankingCard
           {...comum}
           title={EXPORTACAO_CARD_TITLES.produtosKg}
-          info={EXPORTACAO_INFO.produtosKg}
+          info={protoInfoContent(EXPORTACAO_INFO.produtosKg)}
           rows={porKg(data.produto.produtosKg, EXPORTACAO_COLORS.produtosKg)}
           valueLabel={EXPORTACAO_VALUE_LABELS.kg}
           formatValue={formatQuilos}
+          scroll
         />
       </Slot>
     </div>
   );
 };
 
+// Ponto 13 do mesmo feedback: com as quinze linhas abertas, o card esticava a
+// linha e deixava um vão em branco sob a dinâmica mensal ao lado; na lista
+// com rolagem, os dois ficam da mesma altura.
 const ProdutoValorMedio = (props: ExportacaoViewProps) => {
   const { data, subtitle, onRetry } = cardBase(props);
 
@@ -221,11 +229,12 @@ const ProdutoValorMedio = (props: ExportacaoViewProps) => {
     <ExportacaoRankingCard
       title={EXPORTACAO_CARD_TITLES.valorMedio}
       subtitle={withSecaoSubtitle(subtitle, data)}
-      info={EXPORTACAO_INFO.valorMedio}
+      info={protoInfoContent(EXPORTACAO_INFO.valorMedio)}
       rows={barras(data.produto.valorMedio, EXPORTACAO_COLORS.valorMedio)}
       valueLabel={EXPORTACAO_VALUE_LABELS.valorMedio}
       formatValue={formatValorMedio}
       scale="log"
+      scroll
       state={props.dashboard.states.produtoRankings}
       onRetry={onRetry}
     />
@@ -271,7 +280,7 @@ const MercadoDestinos = (props: ExportacaoViewProps) => {
     <ExportacaoRankingCard
       title={EXPORTACAO_CARD_TITLES.destinos}
       subtitle={withSecaoSubtitle(subtitle, data)}
-      info={EXPORTACAO_INFO.destinos}
+      info={protoInfoContent(EXPORTACAO_INFO.destinos)}
       rows={data.mercado.destinos.map((pais, index) => ({
         label: pais.nome,
         value: pais.fob,

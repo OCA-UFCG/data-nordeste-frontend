@@ -89,8 +89,12 @@ const TOTAIS = { fob: "3010264161", kg: "4747076700" };
 class ExportacaoDatabaseFake {
   readonly calls: RecordedQuery[] = [];
 
-  // Trecho do SQL que o "banco" cancela por tempo (o gamma a frio).
-  constructor(private readonly timesOut?: string) {}
+  // Trecho do SQL que o "banco" cancela por tempo (o gamma a frio) e, se
+  // vierem, respostas que trocam as de RESPOSTAS.
+  constructor(
+    private readonly timesOut?: string,
+    private readonly extras: [string, object[]][] = [],
+  ) {}
 
   readonly query = async <Row>(
     sql: string,
@@ -100,7 +104,9 @@ class ExportacaoDatabaseFake {
     this.calls.push({ sql, params, options });
     if (this.timesOut && sql.includes(this.timesOut))
       throw new Error("canceling statement due to statement timeout");
-    const resposta = RESPOSTAS.find(([trecho]) => sql.includes(trecho));
+    const resposta = [...this.extras, ...RESPOSTAS].find(([trecho]) =>
+      sql.includes(trecho),
+    );
 
     return (resposta ? resposta[1] : [TOTAIS]) as Row[];
   };
@@ -188,6 +194,36 @@ describe("loadExportacaoPanel", () => {
     expect(panel.mercado.municipios).toEqual([
       { code: "2304400", uf: "CE", fob: 1000 },
     ]);
+  });
+
+  // Feedback da aba Produto (12/2026): os cards de produtos rolam a lista
+  // inteira, não só os nove do Figma; o valor médio segue com quinze.
+  it("traz todos os produtos para as listas com rolagem", async () => {
+    const produtos = Array.from({ length: 20 }, (_, index) => ({
+      nome: `Produto ${index + 1}`,
+      fob: String(1000 - index),
+      kg: String(500 - index),
+    }));
+    const panel = await load(
+      new ExportacaoDatabaseFake(undefined, [["GROUP BY produto", produtos]]),
+    );
+
+    expect(panel.produto.produtosFob).toHaveLength(20);
+    expect(panel.produto.produtosKg).toHaveLength(20);
+    expect(panel.produto.valorMedio).toHaveLength(15);
+  });
+
+  // Feedback dos painéis (12/2026), ponto 12: o nome do produto vem do
+  // dicionário corrigido (eco_comercio_exterior.dic_sh4_nome_corrigido); a
+  // matview guarda o nome do Comex Stat, cortado ou com grafia antiga.
+  it("usa o nome corrigido dos produtos, não o das seções", async () => {
+    const fake = new ExportacaoDatabaseFake();
+    await load(fake);
+    const [produtos] = fake.callsWith("GROUP BY produto");
+    const [secoes] = fake.callsWith("GROUP BY secao");
+
+    expect(produtos.sql).toContain("dic_sh4_nome_corrigido");
+    expect(secoes.sql).not.toContain("dic_sh4_nome_corrigido");
   });
 
   it("valor médio é a soma do valor sobre a soma do peso", async () => {

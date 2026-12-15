@@ -3,6 +3,9 @@ import type { ProtoIconName } from "@/components/ProtoPanel/ProtoIcon";
 // Ícone "$" da capa, da barra e dos números (o "Attach money" do Figma).
 export const EXPORTACAO_ICON: ProtoIconName = "usd";
 
+// Ícone do big number do peso (feedback dos painéis, 12/2026).
+export const EXPORTACAO_PESO_ICON: ProtoIconName = "peso";
+
 // Cores das camadas do Figma "Exportação": colunas da série anual e linha da
 // mensal (#F79339), barras dos estados e do valor médio (#F5791A), seções e
 // produtos por valor (#BE4610 na Geral, #F99C07 na Produto) e por peso

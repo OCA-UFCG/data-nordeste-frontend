@@ -38,6 +38,9 @@ export type PanelMapTooltipArgs = {
   // Valores por `code` vindos do painel (aridez); sem eles, o `v<ano>` do GeoJSON.
   values?: ReadonlyMap<string, number>;
 
+  // Número do `code` ausente dos `values` (exportação: 0); sem ele, "sem dado".
+  missingValue?: number;
+
   // Número de cada estado por sigla no hover por estado (aridez: % de ASD do
   // estado). Sem ele, a soma do `v<ano>` dos municípios do estado na área.
   stateValues?: ReadonlyMap<string, number>;
@@ -172,10 +175,11 @@ export function usePanelMapTooltip(
   args: PanelMapTooltipArgs,
 ): PanelMapTooltipState | null {
   const [hover, setHover] = useState<PanelMapHover | null>(null);
-  const { engine, ano, values, formatValue, valueLabel, tooltipDetails } = args;
+  const { engine, ano, values, missingValue } = args;
+  const { formatValue, valueLabel, tooltipDetails } = args;
   const readValue = useMemo(
-    () => featureValueReader(ano, values),
-    [ano, values],
+    () => featureValueReader(ano, values, missingValue),
+    [ano, values, missingValue],
   );
   const ranks = useAreaRanks(args, readValue);
   const stateData = useStateHoverData(args, readValue);

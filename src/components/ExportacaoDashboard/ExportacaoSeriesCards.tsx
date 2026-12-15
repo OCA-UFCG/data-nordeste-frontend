@@ -15,13 +15,14 @@ import {
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
 import { ProtoLineChart } from "@/components/ProtoPanel/ProtoLineChart";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import {
   escalaDe,
   formatDolares,
   formatDolaresAxis,
 } from "@/features/panels/exportacao/exportacaoFormat";
-import { formatEscala } from "@/features/panels/format";
+import { formatNumberCompact } from "@/features/panels/format";
 import {
   describeMeses,
   MESES,
@@ -89,7 +90,10 @@ export const ExportacaoSerieAnualCard = ({
       kind="line"
       actions={
         <>
-          <ProtoCardInfo title={title} text={EXPORTACAO_INFO.serieAnual} />
+          <ProtoCardInfo
+            title={title}
+            text={protoInfoContent(EXPORTACAO_INFO.serieAnual)}
+          />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }
@@ -103,13 +107,12 @@ export const ExportacaoSerieAnualCard = ({
         series={SERIE_ANUAL}
         valueLabel={EXPORTACAO_VALUE_LABELS.fob}
         formatValue={(value) => formatDolares(value)}
-        formatLabel={(value) => formatEscala(value, maior)}
+        formatLabel={(value) => formatNumberCompact(value, 2, maior)}
         formatTick={formatDolaresAxis}
         showValues
         height={CHART_HEIGHT}
         svgRef={chart.ref}
       />
-      <EscalaNote onde="as colunas" maior={maior} />
     </ProtoCard>
   );
 };
@@ -149,7 +152,10 @@ export const ExportacaoSerieMensalCard = ({
       kind="line"
       actions={
         <>
-          <ProtoCardInfo title={title} text={EXPORTACAO_INFO.serieMensal} />
+          <ProtoCardInfo
+            title={title}
+            text={protoInfoContent(EXPORTACAO_INFO.serieMensal)}
+          />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }
@@ -168,12 +174,11 @@ export const ExportacaoSerieMensalCard = ({
         valueLabel={EXPORTACAO_VALUE_LABELS.fob}
         formatValue={(value) => formatDolares(value)}
         formatTick={formatDolaresAxis}
-        formatPointLabel={(value) => formatEscala(value, maior)}
+        formatPointLabel={(value) => formatNumberCompact(value, 2, maior)}
         area
         height={CHART_HEIGHT}
         svgRef={chart.ref}
       />
-      <EscalaNote onde="os pontos" maior={maior} />
     </ProtoCard>
   );
 };

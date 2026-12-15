@@ -1,3 +1,4 @@
+import type { ExpressionSpecification } from "maplibre-gl";
 import type { QgisClass } from "@/features/panelMap/geodataTypes";
 import { classForValue } from "@/features/panelMap/qgisPaint";
 import type { ExportacaoPais } from "@/features/panels/exportacao/exportacaoPanel";
@@ -9,9 +10,10 @@ import type { ExportacaoPais } from "@/features/panels/exportacao/exportacaoPane
 // quando o card monta. Ela também dá forma a microestados (Singapura, Malta,
 // Bahrein…), que na 110m apareciam só no ranking de destinos.
 // IMPORTANT: os polígonos que cruzam o antimeridiano (Rússia, Fiji) passam de
-// 180° no arquivo. O globo (d3-geo) desenha na esfera e aceita os dois jeitos,
-// mas o mapa plano lon/lat do ECharts risca o mundo de lado a lado sem esse
-// ajuste. O script o faz; não edite a malha à mão.
+// 180° no arquivo. O globo (d3-geo) desenha na esfera e aceita os dois jeitos;
+// o ajuste nasceu para o antigo mapa plano lon/lat do ECharts, que riscava o
+// mundo de lado a lado sem ele. O "Mapa" agora é MapLibre (WorldBasemapMap),
+// que também aceita anéis além de 180°. O script o faz; não edite a malha à mão.
 export const WORLD_MESH_URL = "/maps/mundo-50m.json";
 
 // Cinza dos países sem exportação no recorte (o "Mapa-múndi" do Figma).
@@ -93,3 +95,29 @@ export const worldMapTooltip = (
         value: `${valueLabel}: ${formatValue(item.fob)}`,
       }
     : null;
+
+/**
+ * Cor de preenchimento dos países no MapLibre: o código ISO (`name` da malha)
+ * de cada país com exportação, na cor da faixa; o resto, cinza. Sem países,
+ * só o cinza (o `match` exige ao menos um par).
+ *
+ * @example worldFillColorExpression([{ iso: "156", nomes: ["China"], fob: 2e9 }], EXPORTACAO_MAP_CLASSES) // ["match", ["get", "name"], "156", "#421608", "#d9d9d9"]
+ */
+export const worldFillColorExpression = (
+  items: readonly WorldMapItem[],
+  classes: readonly QgisClass[],
+): ExpressionSpecification | string => {
+  const [first, ...rest] = items;
+
+  if (!first) return WORLD_NO_DATA_COLOR;
+  const { colorOf } = worldMapPaint(items, classes);
+
+  return [
+    "match",
+    ["get", "name"],
+    first.iso,
+    colorOf(first.iso),
+    ...rest.flatMap((item) => [item.iso, colorOf(item.iso)]),
+    WORLD_NO_DATA_COLOR,
+  ];
+};

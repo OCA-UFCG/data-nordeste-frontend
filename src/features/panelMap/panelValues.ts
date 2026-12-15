@@ -25,13 +25,21 @@ export type PanelValuesInput = {
 
   // Rótulo da pílula "sem dado" da legenda deste painel (ex.: "Sem dados").
   noDataLabel?: string;
+
+  // Número do município ausente dos `values`. Sem ele, ausente = "sem dado".
+  // INTENTIONAL: a exportação passa 0 — a consulta só traz quem exportou.
+  missingValue?: number;
 };
 
 const withYearValue = (
   props: MapFeatureProps,
   field: string,
   values: ReadonlyMap<string, number>,
-): MapFeatureProps => ({ ...props, [field]: values.get(props.code) ?? null });
+  missingValue: number | null,
+): MapFeatureProps => ({
+  ...props,
+  [field]: values.get(props.code) ?? missingValue,
+});
 
 /**
  * O indicador `valores` pronto para o mapa: grava o número de cada município
@@ -43,7 +51,7 @@ const withYearValue = (
  */
 export function withPanelValues(
   geodata: PanelValuesGeodata,
-  { ano, values, classes, noDataLabel }: PanelValuesInput,
+  { ano, values, classes, noDataLabel, missingValue }: PanelValuesInput,
 ): PanelValuesGeodata {
   const field = yearField(ano);
   const { styles, features } = geodata;
@@ -64,6 +72,7 @@ export function withPanelValues(
           feature.properties as MapFeatureProps,
           field,
           values,
+          missingValue ?? null,
         ),
       })),
     },

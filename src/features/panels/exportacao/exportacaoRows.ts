@@ -157,3 +157,25 @@ export const buildExportacaoWhere = (
 
   return { sql: conditions.join(" AND "), params };
 };
+
+/**
+ * Soma por produto com o nome corrigido do SH4 (feedback dos painéis, 12/2026,
+ * ponto 12). A matview guarda o nome do Comex Stat, às vezes cortado ou com
+ * grafia antiga ("electricamente"); o dicionário corrigido
+ * (`dic_sh4_nome_corrigido`) vem pelo código SH4, que a matview não tem: o nome
+ * dela casa com `sh4.no_sh4_por` (601 de 602 produtos em agosto de 2026; pelo
+ * nome original do dicionário seriam 499). O corrigido vem em minúsculas: a
+ * primeira letra sobe. Agrupa de novo porque dois nomes antigos podem virar o
+ * mesmo. `somaPorProduto` é o SELECT com `nome`, `fob` e `kg`.
+ *
+ * @example comNomeSh4Corrigido("SELECT produto AS nome, SUM(fob) AS fob, SUM(kg) AS kg FROM … GROUP BY produto")
+ */
+export const comNomeSh4Corrigido = (somaPorProduto: string): string =>
+  `SELECT COALESCE(upper(left(d.desc_corrigida, 1)) || substr(d.desc_corrigida, 2), g.nome) AS nome,
+     SUM(g.fob) AS fob, SUM(g.kg) AS kg
+   FROM (${somaPorProduto}) g
+   LEFT JOIN (SELECT DISTINCT btrim(no_sh4_por) AS nome, lpad(sh4::text, 4, '0') AS sh4
+     FROM eco_comercio_exterior.sh4) k ON k.nome = btrim(g.nome)
+   LEFT JOIN eco_comercio_exterior.dic_sh4_nome_corrigido d
+     ON lpad(d.sh4::text, 4, '0') = k.sh4
+   GROUP BY 1`;

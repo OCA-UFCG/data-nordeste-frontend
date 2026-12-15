@@ -18,7 +18,7 @@ const NORDESTE_BOUNDS: Bounds = [
 // não traz `originalEvent` e seria lido como movimento programático.
 // WHY sem duplo clique: o clique numa feição já enquadra o recorte dela, e o
 // zoom do duplo clique interromperia esse enquadramento no meio.
-const LOCKED_GESTURES = {
+export const LOCKED_GESTURES = {
   dragRotate: true,
   pitchWithRotate: false,
   touchPitch: false,
@@ -30,7 +30,7 @@ const LOCKED_GESTURES = {
 // Textos do MapLibre em português: o aviso do gesto cooperativo (roda ou um
 // dedo bloqueados), os títulos dos botões de zoom, da bússola e dos créditos,
 // e o rótulo do canvas. A escala usa "m"/"km", iguais em português.
-const PANEL_MAP_LOCALE = {
+export const PANEL_MAP_LOCALE = {
   "Map.Title": "Mapa",
   "AttributionControl.ToggleAttribution": "Mostrar ou ocultar os créditos",
   "CooperativeGesturesHandler.WindowsHelpText":

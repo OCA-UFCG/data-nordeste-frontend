@@ -11,6 +11,7 @@ import {
 } from "@/components/ExportacaoDashboard/exportacaoTheme";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import {
   ProtoCardMenu,
   useSvgChart,
@@ -63,7 +64,10 @@ export const ExportacaoFatiaCard = ({
       kind="rank"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={EXPORTACAO_INFO.fatia} />
+          <ProtoCardInfo
+            title={TITLE}
+            text={protoInfoContent(EXPORTACAO_INFO.fatia)}
+          />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

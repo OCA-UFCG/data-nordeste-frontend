@@ -5,7 +5,11 @@ import {
   EXPORTACAO_INFO,
   EXPORTACAO_TITLE,
 } from "@/components/ExportacaoDashboard/exportacaoTexts";
-import { EXPORTACAO_ICON } from "@/components/ExportacaoDashboard/exportacaoTheme";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
+import {
+  EXPORTACAO_ICON,
+  EXPORTACAO_PESO_ICON,
+} from "@/components/ExportacaoDashboard/exportacaoTheme";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
 import {
   ProtoStatCards,
@@ -41,14 +45,16 @@ export const exportacaoBigNumbers = (
         : EXPORTACAO_CARD_TITLES.fob,
       value: vazio ? null : formatDolares(totais.fob),
       caption,
-      info: EXPORTACAO_INFO.fob,
+      info: protoInfoContent(
+        domicilioFiscal ? EXPORTACAO_INFO.fobGeral : EXPORTACAO_INFO.fobProduto,
+      ),
     },
     {
-      icon: EXPORTACAO_ICON,
+      icon: EXPORTACAO_PESO_ICON,
       label: EXPORTACAO_CARD_TITLES.kg,
       value: vazio ? null : formatQuilos(totais.kg),
       caption,
-      info: EXPORTACAO_INFO.kg,
+      info: protoInfoContent(EXPORTACAO_INFO.kgBigNumber),
     },
   ];
 };

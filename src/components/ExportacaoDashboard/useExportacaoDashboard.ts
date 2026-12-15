@@ -45,6 +45,15 @@ export type ComexCardStates<Filters, States> = {
   resolve: (status: PanelLoadRequest<Filters>) => States;
 };
 
+// IMPORTANT: o território vem inteiro de `next`, não por cima da seleção. O
+// mapa omite `uf` e `mun` quando sobe de nível (recorteToTerritorial); com
+// `{ ...selection, ...next }` o estado e o município antigos sobreviviam, e o
+// clique no vazio ou no município escolhido não voltava (feedback 12/2026).
+const withTerritorial = <Filters extends ExportacaoFilters>(
+  selection: Filters,
+  { ano, area, uf, mun }: TerritorialFilters,
+): Filters => ({ ...selection, ano, area, uf, mun });
+
 /**
  * Estado de um painel de comércio exterior (exportação ou importação): aba
  * aberta, filtros pedidos, estado de cada card e as ações. Filtrar leva a aba
@@ -92,9 +101,10 @@ export const useComexDashboard = <Filters extends ExportacaoFilters, States>(
     share: navigation.buildSearch({ ...data.filters, visao: tab }),
     changeFilters,
 
-    // A barra territorial devolve só os campos dela; o resto da seleção fica.
+    // A barra territorial e o mapa devolvem só os campos deles; o resto da
+    // seleção (mês, seção) fica.
     changeTerritorial: (next: TerritorialFilters) =>
-      changeFilters({ ...selection, ...next }),
+      changeFilters(withTerritorial(selection, next)),
     reset: () => changeFilters(defaultExportacaoFilters(data.periodos)),
   };
 };

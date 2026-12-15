@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { BasemapSwitch } from "@/components/PanelMap/BasemapSwitch";
 import { PanelMapLegend } from "@/components/PanelMap/PanelMapLegend";
+import { ENGINE_UNAVAILABLE } from "@/components/PanelMap/panelMapTexts";
 import { PanelMapNoDataBadge } from "@/components/PanelMap/PanelMapNoData";
 import { useAreaStates } from "@/components/PanelMap/useAreaStates";
 import {
@@ -55,8 +56,7 @@ import type {
 
 export const GEODATA_UNAVAILABLE =
   "Mapa indisponível: os geodados não foram encontrados neste ambiente.";
-export const ENGINE_UNAVAILABLE =
-  "Mapa indisponível: este navegador não conseguiu desenhar o mapa.";
+export { ENGINE_UNAVAILABLE };
 
 export type PanelMapProps = {
   indicator: PanelIndicator;
@@ -95,6 +95,15 @@ export type PanelMapProps = {
   // Indicador `valores`: rótulo da pílula das feições sem número na legenda e
   // no cartaz. Padrão: "Sem dado" (`NO_DATA_LABEL`).
   noDataLabel?: string;
+
+  // Indicador `valores`: número da feição ausente dos `values` na cor, na
+  // legenda e no tooltip. Sem ele, ausente = "sem dado". A exportação passa
+  // 0: a consulta só traz os municípios que exportaram no mês.
+  missingValue?: number;
+
+  // Legenda: a pílula de classe sem feição (contagem 0) fica na cor da faixa,
+  // em vez de apagada. A exportação liga (feedback dos painéis, 12/2026).
+  emptyClassesInColor?: boolean;
 
   // Linhas extras do tooltip, entre o nome e o valor (aridez: % de cada classe
   // por município e por estado). Chaves: `code` IBGE e sigla. Sem ele, só o
@@ -404,6 +413,7 @@ const PanelMapStage = ({
           showCounts={
             props.variant !== "flat" || props.flatLegendCounts === true
           }
+          emptyClassesInColor={props.emptyClassesInColor}
         />
       )}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import type { ExportacaoCardProps } from "@/components/ExportacaoDashboard/exportacaoCardProps";
 import {
   EXPORTACAO_CARD_TITLES,
@@ -8,7 +8,7 @@ import {
   EXPORTACAO_VALUE_LABELS,
 } from "@/components/ExportacaoDashboard/exportacaoTexts";
 import { WorldGlobeCanvas } from "@/components/ExportacaoDashboard/WorldGlobeCanvas";
-import { WorldMapChart } from "@/components/ExportacaoDashboard/WorldMapChart";
+import { WorldBasemapMap } from "@/components/ExportacaoDashboard/WorldBasemapMap";
 import {
   MapLegend,
   MeshFallback,
@@ -16,8 +16,11 @@ import {
 } from "@/components/Panel/charts/mapParts";
 import { ProtoCard } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
+import { panelMapImageSource } from "@/components/PanelMap/panelMapTexts";
+import { DEFAULT_BASEMAP } from "@/components/PanelMap/usePanelMapEngine";
 import {
   ProtoCardMenu,
+  ProtoCardMenuContext,
   useCanvasChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoFullscreenButton } from "@/components/ProtoPanel/ProtoMapControls";
@@ -26,24 +29,35 @@ import { formatDolares } from "@/features/panels/exportacao/exportacaoFormat";
 import { EXPORTACAO_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
 import {
   WORLD_MESH_URL,
+  WORLD_NO_DATA_COLOR,
   worldMapItems,
   worldMapPaint,
   worldMapTooltip,
 } from "@/features/panels/exportacao/worldMapItems";
 import type { WorldFeature } from "@/features/panels/exportacao/worldProjection";
+import type { BasemapKind } from "@/lib/panelMap/basemaps";
 
 // Altura do mapa no Figma (~520 px no desktop); no celular, o mundo é largo e
 // baixo, então a caixa segue a proporção dele.
 const MAP_BOX_CLASS =
   "h-[460px] w-full max-[1000px]:h-[360px] max-[700px]:h-[220px]";
 
-const LEGEND = EXPORTACAO_MAP_CLASSES.map((item) => ({
-  max: item.upper,
-  label: item.label,
-  color: item.color,
-}));
+// Feedback dos painéis (12/2026), ajuste geral 4a: o cinza dos países sem
+// exportação no recorte ganha nome, no fim da legenda.
+const LEGEND = [
+  ...EXPORTACAO_MAP_CLASSES.map((item) => ({
+    max: item.upper,
+    label: item.label,
+    color: item.color,
+  })),
+  {
+    max: Number.POSITIVE_INFINITY,
+    label: "Sem dados",
+    color: WORLD_NO_DATA_COLOR,
+  },
+];
 
-// "mapa": plano lon/lat no ECharts; "globo": ortográfica no d3-geo.
+// "mapa": MapLibre com os basemaps dos painéis; "globo": ortográfica no d3-geo.
 type WorldMapChoice = "mapa" | "globo";
 
 const WORLD_MODES: { mode: WorldMapChoice; label: string }[] = [
@@ -84,6 +98,32 @@ const WorldModeSwitch = ({
   </div>
 );
 
+// A imagem baixada do "Mapa" leva o crédito do basemap ativo, como nos mapas
+// municipais (PanelMapCardActions); o "Globo" não tem ladrilho a creditar.
+const WorldCardMenu = ({
+  title,
+  getSource,
+  basemap,
+}: {
+  title: string;
+  getSource: ReturnType<typeof useCanvasChart>["getSource"];
+  basemap: BasemapKind | null;
+}) => {
+  const menu = useContext(ProtoCardMenuContext);
+  const imageSource =
+    menu && basemap
+      ? panelMapImageSource(menu.imageSource, basemap)
+      : menu?.imageSource;
+
+  return (
+    <ProtoCardMenuContext.Provider
+      value={menu && { ...menu, imageSource: imageSource ?? "" }}
+    >
+      <ProtoCardMenu title={title} chart={{ getSource }} />
+    </ProtoCardMenuContext.Provider>
+  );
+};
+
 /**
  * Card "Destino das exportações" (aba Geral): o mapa-múndi com cada país na
  * cor da faixa do valor FOB recebido no mês, a legenda do Figma, a tela
@@ -107,6 +147,9 @@ export const ExportacaoMundoCard = ({
   const { ref: mapRef, getSource } = useCanvasChart();
   const [fullscreen, setFullscreen] = useState(false);
   const [mode, setMode] = useState<WorldMapChoice>("mapa");
+
+  // O mesmo basemap no card e na tela cheia, como nos mapas municipais.
+  const [basemap, setBasemap] = useState<BasemapKind>(DEFAULT_BASEMAP);
   const items = useMemo(
     () => worldMapItems(data.geral.paises),
     [data.geral.paises],
@@ -121,16 +164,21 @@ export const ExportacaoMundoCard = ({
       (value) => formatDolares(value),
       EXPORTACAO_VALUE_LABELS.fob,
     );
-  const renderMap = (className: string) =>
+
+  // `cooperative`: no card, Ctrl/⌘ + roda para não sequestrar a rolagem.
+  const renderMap = (className: string, cooperative: boolean) =>
     status === "ready" ? (
       <div className={`relative ${className}`}>
         {mode === "mapa" ? (
-          <WorldMapChart
+          <WorldBasemapMap
             features={features}
             items={items}
-            formatValue={formatDolares}
-            valueLabel={EXPORTACAO_VALUE_LABELS.fob}
+            classes={EXPORTACAO_MAP_CLASSES}
+            tooltipOf={tooltipOf}
             label={`Mapa-múndi: ${title}`}
+            cooperative={cooperative}
+            basemap={basemap}
+            onBasemapChange={setBasemap}
             className="h-full w-full"
           />
         ) : (
@@ -162,9 +210,11 @@ export const ExportacaoMundoCard = ({
           onOpenChange={setFullscreen}
           title={title}
           subtitle={subtitle}
-          legend={<MapLegend buckets={LEGEND} />}
+          legend={
+            <MapLegend buckets={LEGEND} title={EXPORTACAO_VALUE_LABELS.fob} />
+          }
           hint={WORLD_HINTS[mode]}
-          renderStage={renderMap}
+          renderStage={(frame) => renderMap(frame, false)}
         />
       }
       actions={
@@ -174,12 +224,16 @@ export const ExportacaoMundoCard = ({
             onClick={() => setFullscreen(true)}
           />
           <ProtoCardInfo title={title} text={EXPORTACAO_INFO.mundo} />
-          <ProtoCardMenu title={title} chart={{ getSource }} />
+          <WorldCardMenu
+            title={title}
+            getSource={getSource}
+            basemap={mode === "mapa" ? basemap : null}
+          />
         </>
       }
     >
-      <div ref={mapRef}>{renderMap(MAP_BOX_CLASS)}</div>
-      <MapLegend buckets={LEGEND} />
+      <div ref={mapRef}>{renderMap(MAP_BOX_CLASS, true)}</div>
+      <MapLegend buckets={LEGEND} title={EXPORTACAO_VALUE_LABELS.fob} />
     </ProtoCard>
   );
 };

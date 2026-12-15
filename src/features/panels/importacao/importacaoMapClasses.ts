@@ -1,5 +1,5 @@
 import type { QgisClass } from "@/features/panelMap/geodataTypes";
-import { EXPORTACAO_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
+import { COMEX_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
 
 // Classes do mapa municipal da Importação, com os rótulos da seção 19 do Doc
 // de revisão dos painéis. Cores e limites são os da Exportação, mas a última
@@ -18,7 +18,7 @@ const LABELS = [
 ];
 
 export const IMPORTACAO_MAP_CLASSES: readonly QgisClass[] =
-  EXPORTACAO_MAP_CLASSES.map((item, index) => ({
+  COMEX_MAP_CLASSES.map((item, index) => ({
     ...item,
     label: LABELS[index],
     upper: index === LABELS.length - 1 ? Number.MAX_SAFE_INTEGER : item.upper,

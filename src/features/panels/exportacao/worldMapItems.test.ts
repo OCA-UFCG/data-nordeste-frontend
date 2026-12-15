@@ -5,6 +5,7 @@ import { EXPORTACAO_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoM
 import {
   WORLD_MESH_URL,
   WORLD_NO_DATA_COLOR,
+  worldFillColorExpression,
   worldMapItems,
   worldMapPaint,
   worldMapTooltip,
@@ -112,5 +113,31 @@ describe("malha mundial", () => {
     );
 
     expect(isos).toContain("702");
+  });
+});
+
+describe("worldFillColorExpression", () => {
+  it("casa o código ISO de cada país com a cor da faixa, e o resto cinza", () => {
+    const items = [
+      { iso: "156", nomes: ["China"], fob: 2e9 },
+      { iso: "032", nomes: ["Argentina"], fob: 5e3 },
+    ];
+
+    expect(worldFillColorExpression(items, EXPORTACAO_MAP_CLASSES)).toEqual([
+      "match",
+      ["get", "name"],
+      "156",
+      "#421608",
+      "032",
+      "#FFF7ED",
+      WORLD_NO_DATA_COLOR,
+    ]);
+  });
+
+  // O `match` do MapLibre exige ao menos um par: sem exportação, só o cinza.
+  it("sem países, pinta tudo de cinza", () => {
+    expect(worldFillColorExpression([], EXPORTACAO_MAP_CLASSES)).toBe(
+      WORLD_NO_DATA_COLOR,
+    );
   });
 });

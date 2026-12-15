@@ -14,6 +14,7 @@ import {
   type MapFeature,
 } from "@/features/panels/mapFraming";
 import { registerChartMapFeatures } from "@/lib/echarts";
+import { cn } from "@/lib/utils";
 
 export type MeshStatus = "loading" | "ready" | "error";
 
@@ -137,22 +138,20 @@ export const useMapFrame = (
   };
 };
 
-// `overlay`: no desktop, a legenda fica sobre o oceano no canto inferior direito
-// e o mapa ganha a altura dela; no celular, o mapa é pequeno e ela vai para baixo.
-export const MapLegend = ({
+const LEGEND_LIST_CLASS = {
+  overlay:
+    "mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-grey-1000 lg:pointer-events-none lg:absolute lg:bottom-0 lg:right-0 lg:mt-0 lg:flex lg:flex-col lg:gap-1 lg:rounded-md lg:bg-white/85 lg:p-2",
+  inline: "mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-grey-1000",
+};
+
+const MapLegendList = ({
   buckets,
-  overlay = false,
+  className,
 }: {
   buckets: readonly ChoroplethBucket[];
-  overlay?: boolean;
+  className: string;
 }) => (
-  <ul
-    className={
-      overlay
-        ? "mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-grey-1000 lg:pointer-events-none lg:absolute lg:bottom-0 lg:right-0 lg:mt-0 lg:flex lg:flex-col lg:gap-1 lg:rounded-md lg:bg-white/85 lg:p-2"
-        : "mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-grey-1000"
-    }
-  >
+  <ul className={className}>
     {buckets.map((bucket) => (
       <li key={bucket.label} className="flex items-center gap-2">
         <span
@@ -165,6 +164,39 @@ export const MapLegend = ({
     ))}
   </ul>
 );
+
+// `overlay`: no desktop, a legenda fica sobre o oceano no canto inferior direito
+// e o mapa ganha a altura dela; no celular, o mapa é pequeno e ela vai para baixo.
+// `title`: a grandeza das faixas acima delas (o mapa-múndi da exportação diz
+// "Valor líquido FOB (US$)", feedback dos painéis de 12/2026); só na inline.
+export const MapLegend = ({
+  buckets,
+  overlay = false,
+  title,
+}: {
+  buckets: readonly ChoroplethBucket[];
+  overlay?: boolean;
+  title?: string;
+}) => {
+  if (!title || overlay) {
+    return (
+      <MapLegendList
+        buckets={buckets}
+        className={LEGEND_LIST_CLASS[overlay ? "overlay" : "inline"]}
+      />
+    );
+  }
+
+  return (
+    <div className="mt-3">
+      <p className="text-[13px] font-semibold text-grey-1000">{title}</p>
+      <MapLegendList
+        buckets={buckets}
+        className={cn(LEGEND_LIST_CLASS.inline, "mt-1.5")}
+      />
+    </div>
+  );
+};
 
 export const MeshFallback = ({ status }: { status: MeshStatus }) => (
   <ChartNotice>

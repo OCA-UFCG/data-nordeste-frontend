@@ -64,6 +64,10 @@ const ACTIVE_CHIP_CLASS = `${CHIP_CLASS} hover:border-grey-500`;
 
 const EMPTY_CHIP_CLASS = `${CHIP_CLASS} cursor-default text-grey-700 [&>i]:opacity-40`;
 
+// Com `emptyClassesInColor`: a bolinha fica na cor da faixa (a exportação, em
+// que "> 1 Bi (0)" apagado parecia uma classe cinza; feedback, 12/2026).
+const EMPTY_CHIP_IN_COLOR_CLASS = `${CHIP_CLASS} cursor-default text-grey-700`;
+
 // Pílula sem feição na classe (contagem 0, como o Árido em 1991): destacar
 // deixaria o mapa inteiro cinza, como se tivesse quebrado, e o "(0)" já diz
 // que não há. Sem contagem (`count` indefinido), a pílula destaca.
@@ -87,6 +91,7 @@ type LegendChipProps = {
   index: number;
   hintId: string;
   showCounts: boolean;
+  emptyClassesInColor: boolean;
   onHighlight: ChipHighlight;
 };
 
@@ -95,10 +100,16 @@ const chipButtonProps = ({
   chip,
   index,
   hintId,
+  emptyClassesInColor,
   onHighlight,
 }: Omit<LegendChipProps, "showCounts">) =>
   isEmptyChip(chip)
-    ? { "aria-disabled": true, "className": EMPTY_CHIP_CLASS }
+    ? {
+        "aria-disabled": true,
+        "className": emptyClassesInColor
+          ? EMPTY_CHIP_IN_COLOR_CLASS
+          : EMPTY_CHIP_CLASS,
+      }
     : {
         "aria-describedby": hintId,
         ...chipHighlightHandlers(index, onHighlight),
@@ -127,6 +138,7 @@ const LegendChips = ({
   label,
   chips,
   showCounts,
+  emptyClassesInColor,
   onHighlight,
 }: LegendChipsProps) => {
   const hintId = useId();
@@ -141,6 +153,7 @@ const LegendChips = ({
           <LegendChip
             key={`${index}-${chip.label}`}
             {...{ chip, index, hintId, showCounts, onHighlight }}
+            emptyClassesInColor={emptyClassesInColor}
           />
         ))}
       </ul>
@@ -165,6 +178,9 @@ type PanelMapLegendProps = {
   // Sem a contagem entre parênteses ("1 a 1.000", não "1 a 1.000 (791)").
   // Padrão: true.
   showCounts?: boolean;
+
+  // Pílula com 0 na cor da faixa, em vez de apagada. Padrão: false.
+  emptyClassesInColor?: boolean;
   onRasterColor?: (color: string | null) => void;
 };
 
@@ -256,6 +272,7 @@ export const PanelMapLegend = (props: PanelMapLegendProps) => {
         label="Legenda do mapa"
         chips={chips}
         showCounts={showCounts}
+        emptyClassesInColor={props.emptyClassesInColor ?? false}
         onHighlight={onHighlight}
       />
     </div>
