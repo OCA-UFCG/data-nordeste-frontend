@@ -78,7 +78,7 @@ export const useComexMapProps = (
  * Props do mapa municipal da exportação. Feedback do painel (12/2026): a
  * consulta só traz os municípios que exportaram no mês (`HAVING SUM(fob) > 0`
  * em `loadMunicipios`); os demais exportaram $0, não são "Sem dado". As
- * faixas são as da Exportação ("≤ 10 mil" … "> 1 Bi").
+ * faixas são as da Exportação ("≤ $ 10 mil" … "> $ 1 Bi").
  *
  * @example const mapProps = useExportacaoMapProps(panel.mercado.municipios, selection, request);
  */

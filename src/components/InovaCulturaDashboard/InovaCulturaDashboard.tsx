@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import {
   INOVA_CULTURA_CARD_TITLES,
   INOVA_CULTURA_DETALHE,
   INOVA_CULTURA_INFO,
   INOVA_CULTURA_INFO_MAPA,
   INOVA_CULTURA_LEGENDA_BOLHAS,
+  INOVA_CULTURA_SOURCE,
 } from "@/components/InovaCulturaDashboard/inovaCulturaTexts";
 import {
   INOVA_CULTURA_ICON,
@@ -29,11 +29,11 @@ import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
 import {
   PROTO_GAP,
-  BUTTON,
   PROTO_TEXT,
   protoToneStyle,
   WRAP,
 } from "@/components/ProtoPanel/protoStyles";
+import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { useProtoRetry } from "@/components/ProtoPanel/useProtoRetry";
@@ -186,7 +186,7 @@ const InovaCulturaCards = ({
   );
 };
 
-// Área abaixo da barra: o painel da aba e o botão do catálogo.
+// Área abaixo da barra: o painel da aba, a fonte dos dados e o botão do catálogo.
 const InovaCulturaBody = ({
   catalogHref,
   ...cards
@@ -216,11 +216,7 @@ const InovaCulturaBody = ({
     >
       <InovaCulturaCards {...cards} />
     </div>
-    {catalogHref ? (
-      <Link href={catalogHref} className={cn(BUTTON, "mt-4 flex w-full")}>
-        Acessar o catálogo de dados
-      </Link>
-    ) : null}
+    <ProtoPanelFooter source={INOVA_CULTURA_SOURCE} catalogHref={catalogHref} />
   </div>
 );
 

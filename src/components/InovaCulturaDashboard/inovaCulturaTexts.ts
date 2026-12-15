@@ -10,7 +10,12 @@ export const INOVA_CULTURA_BRAND = "Inova Cultura";
 export const INOVA_CULTURA_LEAD =
   "Veja quantos projetos se inscreveram no edital, quantos foram habilitados e selecionados e quanto o edital soma.";
 
-export const INOVA_CULTURA_IMAGE_SOURCE = "Fonte: Sudene · Data Nordeste";
+// Linha "Fonte dos dados" acima do botão do catálogo, com a redação que a
+// Sudene enviou em 15/12/2026.
+export const INOVA_CULTURA_SOURCE =
+  "Fonte dos dados: SUDENE/MinC, com base no edital de chamamento público SUDENE nº 07/2025 – Inova Cultura, nov. 2025.";
+
+export const INOVA_CULTURA_IMAGE_SOURCE = "Fonte: SUDENE/MinC · Data Nordeste";
 
 export const INOVA_CULTURA_CARD_TITLES = {
   inscritos: "Inscritos por Estado",

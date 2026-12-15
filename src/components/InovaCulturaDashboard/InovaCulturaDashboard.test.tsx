@@ -106,6 +106,19 @@ describe("InovaCulturaDashboard", () => {
     ).toBeGreaterThan(0);
   });
 
+  it.each(["estados", "categoria"] as const)(
+    "mostra a fonte dos dados na aba %s",
+    (visao) => {
+      renderDashboard({ ...DEFAULT_INOVA_FILTERS, visao });
+
+      expect(
+        screen.getByText(
+          "Fonte dos dados: SUDENE/MinC, com base no edital de chamamento público SUDENE nº 07/2025 – Inova Cultura, nov. 2025.",
+        ),
+      ).toBeInTheDocument();
+    },
+  );
+
   it("opens the category detail dialog listing a category name", () => {
     renderDashboard();
 

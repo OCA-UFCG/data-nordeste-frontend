@@ -52,7 +52,7 @@ const LEGEND = [
   })),
   {
     max: Number.POSITIVE_INFINITY,
-    label: "Sem dados",
+    label: "Sem registro",
     color: WORLD_NO_DATA_COLOR,
   },
 ];

@@ -1859,6 +1859,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   the old ECharts flat lon/lat plane would streak them across the map.
   Russia and Fiji are shifted past 180° for that flat drawing; d3 works on the
   sphere and MapLibre wraps past 180°, so both accept either form.
+- Map legends (panel feedback, 12/2026): both maps use
+  `EXPORTACAO_MAP_CLASSES`, with "$" on every value ("≤ $ 10 mil" … "> $ 1
+  Bi"); the grey of the world map reads "Sem registro". The weight big number
+  and product card are titled "Peso líquido das exportações (Kg)".
 - Shared pieces: `ProtoHBarChart` `scale="log"` and a `valueRoom` object
   `{ wide, narrow }` (a plain number still applies only on wide charts);
   `ProtoStackedHBarChart` `normalize` and `segmentLabel`; `ProtoLineChart`
@@ -2221,8 +2225,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   tab) opens a grid of the current cut, ordered by inscritos. Counts agree in
   number ("1 selecionado").
 - Deliberate deviations from the Figma: 16 categories with the database names
-  (the Figma shows 7 sample ones); no "valores de exemplo" captions; no "Fonte
-  dos dados" line above the catalog button (team decision of 30/11/2026).
+  (the Figma shows 7 sample ones); no "valores de exemplo" captions.
+- Both tabs show the "Fonte dos dados" line above the catalog button, with the
+  wording Sudene sent on 15/12/2026 (`INOVA_CULTURA_SOURCE`). Downloaded images
+  use the short form "Fonte: SUDENE/MinC · Data Nordeste".
 
 ## Protected Areas Panel Demo: by-unit tab (`?visao=unidade`)
 
