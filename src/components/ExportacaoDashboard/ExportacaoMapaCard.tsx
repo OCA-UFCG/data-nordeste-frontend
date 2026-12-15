@@ -14,7 +14,10 @@ import {
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
 import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
-import { ProtoValuesMapCard } from "@/components/ProtoPanel/ProtoValuesMapCard";
+import {
+  PROTO_MAP_FILL_CLASS,
+  ProtoValuesMapCard,
+} from "@/components/ProtoPanel/ProtoValuesMapCard";
 import type { ExportacaoFilters } from "@/features/panels/exportacao/exportacaoFilters";
 import { formatDolares } from "@/features/panels/exportacao/exportacaoFormat";
 import {
@@ -114,6 +117,9 @@ export const ExportacaoMapaCard = ({
     onFiltersChange,
   );
 
+  // O mapa estica até a altura da coluna ao lado (Fatia de mercado e Top 10
+  // destinos), como no Figma; com os 480 px fixos, sobrava um vão em branco
+  // embaixo da legenda (QA de 15/12/2026). No celular, 400 px.
   return (
     <ProtoValuesMapCard
       title={TITLE}
@@ -125,6 +131,7 @@ export const ExportacaoMapaCard = ({
       source={EXPORTACAO_SOURCE}
       posterName={TITLE.toLowerCase()}
       mapProps={mapProps}
+      boxClassName={PROTO_MAP_FILL_CLASS}
       state={state}
       onRetry={onRetry}
     />
