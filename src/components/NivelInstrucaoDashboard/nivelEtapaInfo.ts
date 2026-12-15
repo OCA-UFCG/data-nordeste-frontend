@@ -25,13 +25,9 @@ const comObs = (...texts: string[]): readonly ProtoRichParagraph[] => [
   ...NIVEL_FUNDAMENTAL_OBS,
 ];
 
-// INTENTIONAL: o feedback só reescreveu o ⓘ do mapa de Fundamental (item 19)
-// e de Médio (item 21); Sem Instrução e Superior mantêm o texto anterior
-// (decisão de 14/12/2026).
-const MAPA_PARTICIPACAO =
-  "Participação, em cada município, no total de adultos.";
-
-// Fim comum aos ⓘ do mapa de Fundamental e de Médio (itens 19 e 21).
+// Fim comum aos ⓘ dos quatro mapas. O documento só trouxe os de Fundamental
+// (item 19) e de Médio (item 21); Sem Instrução e Superior seguem o mesmo
+// molde a pedido da Lucianna (comentário de 14/12/2026).
 const MAPA_FECHO =
   "O valor é calculado sobre o total de adultos do município. Na legenda, o número entre parênteses indica quantos municípios estão em cada faixa percentual.";
 
@@ -51,7 +47,11 @@ const SEM_INFO: NivelEtapaInfo = {
     "Dinâmica do número de pessoas de 25 anos ou mais de idade sem instrução ou com ensino fundamental incompleto, com base nos dados dos Censos Demográficos de 2000, 2010 e 2022, considerando o recorte geográfico selecionado.",
     "A comparação entre os três censos permite acompanhar as mudanças no contingente populacional que não concluiu o ensino fundamental ao longo do período analisado. Os valores apresentados correspondem ao número absoluto de pessoas, não considerando proporcionalmente o crescimento populacional entre os censos.",
   ),
-  map: MAPA_PARTICIPACAO,
+
+  // INTENTIONAL: não diz "cujo nível de escolaridade mais alto concluído",
+  // como os itens 19 e 21, porque quem está nesta categoria não concluiu
+  // etapa alguma; cita a categoria, como os outros ⓘ da aba.
+  map: `O mapa mostra o percentual de adultos sem instrução ou com ensino fundamental incompleto. ${MAPA_FECHO}`,
   corIdade: comObs(
     "Distribuição percentual da população de 25 anos ou mais de idade sem instrução ou com ensino fundamental incompleto, por faixa etária e cor ou raça, considerando o ano censitário e o recorte geográfico selecionados.",
     "Para cada categoria de cor ou raça, o percentual é calculado dividindo-se o número de pessoas sem instrução ou com ensino fundamental incompleto de determinada faixa etária pelo total de pessoas desse nível de instrução da respectiva categoria de cor ou raça e multiplicando-se o resultado por 100.",
@@ -103,7 +103,7 @@ const SUP_INFO: NivelEtapaInfo = {
   // 16 e 24 até a revisora confirmar (decisão de 14/12/2026).
   serie:
     "Dinâmica temporal do número de pessoas de 25 anos ou mais de idade com ensino superior completo, com base nos dados dos Censos Demográficos de 2000, 2010 e 2022, considerando o recorte geográfico selecionado. Essa categoria contempla as pessoas que concluíram um curso de graduação. A comparação entre os três censos permite acompanhar as mudanças no contingente populacional com esse nível de instrução ao longo do período analisado.",
-  map: MAPA_PARTICIPACAO,
+  map: `O mapa mostra o percentual de adultos cujo nível de escolaridade mais alto concluído é o ensino superior. ${MAPA_FECHO}`,
   corIdade: paragrafos(
     "Distribuição percentual da população de 25 anos ou mais de idade com ensino superior completo, por faixa etária e cor ou raça, considerando o ano censitário e o recorte geográfico selecionados.",
     "Para cada categoria de cor ou raça, o percentual é calculado dividindo-se o número de pessoas com ensino superior completo de determinada faixa etária pelo total de pessoas de 25 anos ou mais com esse nível de instrução da respectiva categoria de cor ou raça e multiplicando-se o resultado por 100.",
