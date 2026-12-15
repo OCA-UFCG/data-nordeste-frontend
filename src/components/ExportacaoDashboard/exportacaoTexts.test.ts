@@ -57,10 +57,10 @@ describe("ⓘ da aba Geral", () => {
   });
 
   it("big number do peso: o peso líquido total em kg", () => {
-    expect(EXPORTACAO_INFO.kgGeral[0][0]).toEqual({
+    expect(EXPORTACAO_INFO.kgBigNumber[0][0]).toEqual({
       bold: "Peso líquido total",
     });
-    expect(paragraphs(EXPORTACAO_INFO.kgGeral)).toEqual([
+    expect(paragraphs(EXPORTACAO_INFO.kgBigNumber)).toEqual([
       "Peso líquido total das mercadorias exportadas no mês de referência, expresso em quilogramas (kg), sem considerar o peso das embalagens e dos demais materiais utilizados no acondicionamento e transporte das mercadorias.",
     ]);
   });
@@ -139,6 +139,72 @@ describe("Free em itálico nas outras abas", () => {
     expect(italicos([indicadores as never])).toEqual(["Free"]);
     expect(paragraphs([indicadores as never])[0]).toMatch(
       /O valor FOB \(Free on Board\) representa o valor da mercadoria/,
+    );
+  });
+});
+
+// Feedback de conteúdo da aba Produto (12/2026), pontos 14 a 21.
+describe("aba Produto", () => {
+  it("big number do valor: mês e ano de referência e o domicílio fiscal", () => {
+    expect(EXPORTACAO_INFO.fobProduto[0].slice(0, 4)).toEqual([
+      "O ",
+      ...FOB_TERMO,
+    ]);
+    expect(paragraphs(EXPORTACAO_INFO.fobProduto)).toEqual([
+      "O valor líquido Free on Board (FOB), expresso em dólares americanos (US$), corresponde ao valor das mercadorias exportadas no mês e ano de referência, considerando seu preço no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais.",
+      DOMICILIO,
+    ]);
+  });
+
+  it("dinâmica mensal: o FOB com o domicílio e a comparação entre meses", () => {
+    expect(EXPORTACAO_INFO.serieMensal[0].slice(0, 4)).toEqual([
+      "O ",
+      ...FOB_TERMO,
+    ]);
+    expect(paragraphs(EXPORTACAO_INFO.serieMensal)).toEqual([
+      `O valor líquido Free on Board (FOB), expresso em dólares americanos (US$), corresponde ao valor das mercadorias exportadas, considerando seu preço no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais. ${DOMICILIO}`,
+      "A comparação entre os meses permite identificar as variações no valor das exportações ao longo do ano.",
+    ]);
+  });
+
+  it("valor médio: o cálculo, a escala logarítmica e o domicílio", () => {
+    const texto = paragraphs(EXPORTACAO_INFO.valorMedio);
+
+    expect(EXPORTACAO_INFO.valorMedio[0].slice(0, 2)).toEqual([
+      "O ",
+      { bold: "valor médio das exportações por produto" },
+    ]);
+    expect(italicos(EXPORTACAO_INFO.valorMedio)).toEqual(["Free"]);
+    expect(texto).toHaveLength(3);
+    expect(texto[0]).toMatch(/recorte geográfico selecionado\. Esse indicador/);
+    expect(texto[0]).toMatch(/\(US\$\/kg\)\.$/);
+    expect(texto[1]).toMatch(/escala logarítmica/);
+    expect(texto[2]).toBe(DOMICILIO);
+  });
+
+  it("produtos por valor: o termo em negrito e o SH4", () => {
+    expect(EXPORTACAO_INFO.produtosFob[0].slice(0, 5)).toEqual([
+      "Os ",
+      { bold: "produtos exportados por " },
+      ...FOB_TERMO,
+    ]);
+    expect(paragraphs(EXPORTACAO_INFO.produtosFob)).toEqual([
+      "Os produtos exportados por valor líquido Free on Board (FOB), considerando o mês, o ano e o recorte geográfico selecionados. Esses foram ordenados de forma decrescente pelo valor FOB, permitindo identificar aqueles com maior contribuição para o valor total das exportações.",
+      `O valor FOB corresponde ao preço das mercadorias no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais. Os produtos foram classificados segundo as posições do Sistema Harmonizado (SH4). ${DOMICILIO}`,
+    ]);
+  });
+
+  it("produtos por peso: o peso líquido, a ordem e o domicílio", () => {
+    expect(paragraphs(EXPORTACAO_INFO.produtosKg)).toEqual([
+      "Os produtos são apresentados por peso líquido exportado, expresso em quilogramas (kg), considerando o mês, o ano e o recorte geográfico selecionados. Os produtos são classificados segundo as posições do Sistema Harmonizado (SH4), sendo que o peso líquido corresponde ao peso das mercadorias exportadas, sem considerar o peso das embalagens.",
+      "Os produtos foram ordenados de forma decrescente pelo peso líquido exportado, permitindo identificar aqueles com maior representatividade em termos de massa nas exportações.",
+      DOMICILIO,
+    ]);
+  });
+
+  it("o card de produtos por peso se chama Peso líquido das exportações", () => {
+    expect(EXPORTACAO_CARD_TITLES.produtosKg).toBe(
+      "Peso líquido das exportações",
     );
   });
 });

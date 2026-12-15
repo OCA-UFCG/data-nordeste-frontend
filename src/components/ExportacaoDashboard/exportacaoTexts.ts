@@ -50,7 +50,9 @@ export const EXPORTACAO_CARD_TITLES = {
   serieMensal: "Dinâmica mensal do valor líquido FOB exportado (US$)",
   valorMedio: "Valor médio das exportações por produto (US$/kg)",
   produtosFob: "Produtos exportados por valor líquido FOB (US$)",
-  produtosKg: "Produtos por quilograma líquido exportado (Kg)",
+
+  // Feedback da aba Produto (12/2026), ponto 20: o mesmo nome do big number.
+  produtosKg: "Peso líquido das exportações",
   mapa: "Origem das exportações por valor líquido FOB (US$)",
   fatia: "Fatia de mercado dos estados nas exportações",
   destinos: "Top 10 destinos das exportações por valor líquido FOB (US$)",
@@ -71,10 +73,16 @@ const SISTEMA_HARMONIZADO =
   "O SH é uma nomenclatura internacional utilizada para a classificação de mercadorias comercializadas entre países. Está organizado em 21 seções e 97 capítulos, agrupando os produtos de acordo com suas características, natureza e grau de elaboração.";
 
 // Textos dos ⓘ. Os da aba Geral vêm do feedback de conteúdo (12/2026), em
-// parágrafos com negrito; `fob` e `kg` seguem nos big numbers da aba Produto.
+// parágrafos com negrito; os da aba Produto, do mesmo feedback (pontos 14 a 21).
 export const EXPORTACAO_INFO = {
-  fob: "Valor FOB (Free on Board) das mercadorias exportadas no mês: o preço no ponto de embarque, sem frete e seguro internacionais. O município é o do domicílio fiscal da empresa exportadora.",
-  kg: "Peso líquido das mercadorias exportadas no mês, sem embalagens.",
+  fobProduto: [
+    [
+      "O ",
+      ...fobTermo("valor líquido"),
+      ", expresso em dólares americanos (US$), corresponde ao valor das mercadorias exportadas no mês e ano de referência, considerando seu preço no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais.",
+    ],
+    [DOMICILIO_FISCAL],
+  ],
   fobGeral: [
     [
       "O ",
@@ -83,7 +91,9 @@ export const EXPORTACAO_INFO = {
     ],
     [DOMICILIO_FISCAL],
   ],
-  kgGeral: [
+
+  // Peso dos big numbers das abas Geral e Produto (mesmo texto nas duas).
+  kgBigNumber: [
     [
       { bold: "Peso líquido total" },
       " das mercadorias exportadas no mês de referência, expresso em quilogramas (kg), sem considerar o peso das embalagens e dos demais materiais utilizados no acondicionamento e transporte das mercadorias.",
@@ -130,15 +140,52 @@ export const EXPORTACAO_INFO = {
       `As seções são ordenadas de forma decrescente pelo peso líquido exportado, permitindo identificar os grupos de produtos com maior participação no volume físico das exportações. ${DOMICILIO_FISCAL}`,
     ],
   ],
-  serieMensal: "Valor FOB exportado pelo recorte em cada mês do ano escolhido.",
-  valorMedio:
-    "Valor FOB dividido pelo peso líquido de cada produto (SH4) no mês: o preço médio por quilo do que foi exportado. A escala é logarítmica, porque o primeiro produto costuma valer dezenas de vezes o segundo.",
-  produtosFob:
-    "Os produtos (posições SH4) com maior valor FOB exportado no mês.",
-  produtosKg:
-    "Os produtos (posições SH4) com maior peso líquido exportado no mês.",
+  serieMensal: [
+    [
+      "O ",
+      ...fobTermo("valor líquido"),
+      `, expresso em dólares americanos (US$), corresponde ao valor das mercadorias exportadas, considerando seu preço no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais. ${DOMICILIO_FISCAL}`,
+    ],
+    [
+      "A comparação entre os meses permite identificar as variações no valor das exportações ao longo do ano.",
+    ],
+  ],
 
-  // Feedback de conteúdo (12/2026): dois parágrafos, com o termo em negrito.
+  // "selecionado", não o "seleccionado" que veio no feedback (grafia de
+  // Portugal).
+  valorMedio: [
+    [
+      "O ",
+      { bold: "valor médio das exportações por produto" },
+      ", classificadas segundo as posições do Sistema Harmonizado (SH4), considerando o mês, o ano e o recorte geográfico selecionado. Esse indicador é calculado dividindo-se o valor líquido ",
+      { italic: "Free" },
+      " on Board (FOB) total das exportações de cada produto pelo respectivo peso líquido exportado, sendo expresso em dólares americanos por quilograma (US$/kg).",
+    ],
+    [
+      "Os produtos foram ordenados de forma decrescente pelo valor médio por quilograma. O gráfico utiliza uma escala logarítmica para facilitar a visualização de produtos com valores de diferentes ordens de grandeza.",
+    ],
+    [DOMICILIO_FISCAL],
+  ],
+  produtosFob: [
+    [
+      "Os ",
+      { bold: "produtos exportados por " },
+      ...fobTermo("valor líquido"),
+      ", considerando o mês, o ano e o recorte geográfico selecionados. Esses foram ordenados de forma decrescente pelo valor FOB, permitindo identificar aqueles com maior contribuição para o valor total das exportações.",
+    ],
+    [
+      `O valor FOB corresponde ao preço das mercadorias no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais. Os produtos foram classificados segundo as posições do Sistema Harmonizado (SH4). ${DOMICILIO_FISCAL}`,
+    ],
+  ],
+  produtosKg: [
+    [
+      "Os produtos são apresentados por peso líquido exportado, expresso em quilogramas (kg), considerando o mês, o ano e o recorte geográfico selecionados. Os produtos são classificados segundo as posições do Sistema Harmonizado (SH4), sendo que o peso líquido corresponde ao peso das mercadorias exportadas, sem considerar o peso das embalagens.",
+    ],
+    [
+      "Os produtos foram ordenados de forma decrescente pelo peso líquido exportado, permitindo identificar aqueles com maior representatividade em termos de massa nas exportações.",
+    ],
+    [DOMICILIO_FISCAL],
+  ],
   mapa: [
     [
       "Distribuição espacial do ",

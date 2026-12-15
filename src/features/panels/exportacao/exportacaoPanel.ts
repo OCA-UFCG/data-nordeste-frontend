@@ -36,11 +36,12 @@ import {
   toNumber,
 } from "@/features/panels/territorialSql";
 
-// Quantas linhas cada ranking mostra: as do Figma (seis seções, nove
-// produtos, quinze valores médios, dez destinos).
+// Quantas linhas cada ranking mostra: as do Figma (seis seções, quinze
+// valores médios, dez destinos). Os produtos vêm todos, para as listas com
+// rolagem da aba Produto (feedback dos painéis, 12/2026).
 export const EXPORTACAO_LIMITES = {
   secoes: 6,
-  produtos: 9,
+  produtos: Number.POSITIVE_INFINITY,
   valorMedio: 15,
   destinos: 10,
 } as const;

@@ -19,6 +19,7 @@ import {
   type HBarValueRoom,
   ProtoHBarChart,
 } from "@/components/ProtoPanel/ProtoHBarChart";
+import { useProgressiveRows } from "@/components/ProtoPanel/useProgressiveRows";
 import type { HBarRow } from "@/features/panels/hbarChart";
 
 // Nomes de seção e de produto são longos ("Pastas de madeira ou de outras
@@ -34,26 +35,34 @@ export const EXPORTACAO_LABEL_WIDTH: HBarLabelWidth = {
 const VALUE_ROOM: HBarValueRoom = { wide: 84, narrow: 72 };
 
 // Caixa com rolagem: focável, para rolar pelo teclado, e com nome para o
-// leitor de tela, como o "Role a lista" do protótipo.
-const ScrollBox = ({
-  scroll,
-  children,
+// leitor de tela, como o "Role a lista" do protótipo. PERF: as linhas são
+// montadas aos poucos conforme a rolagem (useProgressiveRows): a aba Produto
+// lista todos os produtos do recorte, centenas de barras (feedback, 12/2026).
+const ScrollingRanking = ({
+  rows,
+  renderChart,
 }: {
-  scroll: boolean;
-  children: ReactNode;
-}) =>
-  scroll ? (
+  rows: readonly HBarRow[];
+  renderChart: (rows: readonly HBarRow[]) => ReactNode;
+}) => {
+  const { listRef, visibleRows, onScroll } = useProgressiveRows<
+    HBarRow,
+    HTMLDivElement
+  >(rows);
+
+  return (
     <div
+      ref={listRef}
+      onScroll={onScroll}
       tabIndex={0}
       role="group"
       aria-label="Lista com rolagem"
       className="max-h-[300px] overflow-y-auto pr-1.5 [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-(--proto-accent-strong)"
     >
-      {children}
+      {renderChart(visibleRows)}
     </div>
-  ) : (
-    children
   );
+};
 
 export type ExportacaoRankingCardProps = {
   title: string;
@@ -95,6 +104,18 @@ export const ExportacaoRankingCard = ({
   ...status
 }: ExportacaoRankingCardProps) => {
   const chart = useSvgChart();
+  const chartFor = (shown: readonly HBarRow[]) => (
+    <ProtoHBarChart
+      label={title}
+      rows={shown}
+      valueLabel={valueLabel}
+      formatValue={formatValue}
+      labelWidth={labelWidth}
+      valueRoom={VALUE_ROOM}
+      scale={scale}
+      svgRef={chart.ref}
+    />
+  );
 
   return (
     <ProtoCard
@@ -110,18 +131,11 @@ export const ExportacaoRankingCard = ({
       }
     >
       {rows.length ? (
-        <ScrollBox scroll={scroll}>
-          <ProtoHBarChart
-            label={title}
-            rows={rows}
-            valueLabel={valueLabel}
-            formatValue={formatValue}
-            labelWidth={labelWidth}
-            valueRoom={VALUE_ROOM}
-            scale={scale}
-            svgRef={chart.ref}
-          />
-        </ScrollBox>
+        scroll ? (
+          <ScrollingRanking rows={rows} renderChart={chartFor} />
+        ) : (
+          chartFor(rows)
+        )
       ) : (
         <p className="py-6 text-center text-sm text-grey-800">{emptyText}</p>
       )}

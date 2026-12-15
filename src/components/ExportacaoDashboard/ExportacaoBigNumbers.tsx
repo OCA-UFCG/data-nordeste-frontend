@@ -45,18 +45,16 @@ export const exportacaoBigNumbers = (
         : EXPORTACAO_CARD_TITLES.fob,
       value: vazio ? null : formatDolares(totais.fob),
       caption,
-      info: domicilioFiscal
-        ? protoInfoContent(EXPORTACAO_INFO.fobGeral)
-        : EXPORTACAO_INFO.fob,
+      info: protoInfoContent(
+        domicilioFiscal ? EXPORTACAO_INFO.fobGeral : EXPORTACAO_INFO.fobProduto,
+      ),
     },
     {
       icon: EXPORTACAO_PESO_ICON,
       label: EXPORTACAO_CARD_TITLES.kg,
       value: vazio ? null : formatQuilos(totais.kg),
       caption,
-      info: domicilioFiscal
-        ? protoInfoContent(EXPORTACAO_INFO.kgGeral)
-        : EXPORTACAO_INFO.kg,
+      info: protoInfoContent(EXPORTACAO_INFO.kgBigNumber),
     },
   ];
 };

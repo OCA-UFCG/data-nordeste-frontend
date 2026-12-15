@@ -153,7 +153,10 @@ export const ExportacaoSerieMensalCard = ({
       kind="line"
       actions={
         <>
-          <ProtoCardInfo title={title} text={EXPORTACAO_INFO.serieMensal} />
+          <ProtoCardInfo
+            title={title}
+            text={protoInfoContent(EXPORTACAO_INFO.serieMensal)}
+          />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }
@@ -177,7 +180,6 @@ export const ExportacaoSerieMensalCard = ({
         height={CHART_HEIGHT}
         svgRef={chart.ref}
       />
-      <EscalaNote onde="os pontos" maior={maior} />
     </ProtoCard>
   );
 };

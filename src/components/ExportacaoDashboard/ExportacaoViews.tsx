@@ -183,6 +183,8 @@ export const ExportacaoGeralView = (props: ExportacaoViewProps) => {
   );
 };
 
+// Feedback da aba Produto (12/2026), ponto 17: os produtos vêm todos, numa
+// lista com rolagem lateral, como os países e as seções da importação.
 const ProdutoRankings = (props: ExportacaoViewProps) => {
   const { data, subtitle, onRetry } = cardBase(props);
   const state = props.dashboard.states.produtoRankings;
@@ -198,6 +200,7 @@ const ProdutoRankings = (props: ExportacaoViewProps) => {
           rows={porFob(data.produto.produtosFob, EXPORTACAO_COLORS.produtosFob)}
           valueLabel={EXPORTACAO_VALUE_LABELS.fob}
           formatValue={fmtDolares}
+          scroll
         />
       </Slot>
       <Slot>
@@ -208,12 +211,16 @@ const ProdutoRankings = (props: ExportacaoViewProps) => {
           rows={porKg(data.produto.produtosKg, EXPORTACAO_COLORS.produtosKg)}
           valueLabel={EXPORTACAO_VALUE_LABELS.kg}
           formatValue={formatQuilos}
+          scroll
         />
       </Slot>
     </div>
   );
 };
 
+// Ponto 13 do mesmo feedback: com as quinze linhas abertas, o card esticava a
+// linha e deixava um vão em branco sob a dinâmica mensal ao lado; na lista
+// com rolagem, os dois ficam da mesma altura.
 const ProdutoValorMedio = (props: ExportacaoViewProps) => {
   const { data, subtitle, onRetry } = cardBase(props);
 
@@ -226,6 +233,7 @@ const ProdutoValorMedio = (props: ExportacaoViewProps) => {
       valueLabel={EXPORTACAO_VALUE_LABELS.valorMedio}
       formatValue={formatValorMedio}
       scale="log"
+      scroll
       state={props.dashboard.states.produtoRankings}
       onRetry={onRetry}
     />

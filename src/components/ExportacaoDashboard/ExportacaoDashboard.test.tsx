@@ -2,10 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { exportacaoBigNumbers } from "@/components/ExportacaoDashboard/ExportacaoBigNumbers";
 import { ExportacaoDashboard } from "@/components/ExportacaoDashboard/ExportacaoDashboard";
-import {
-  EXPORTACAO_CARD_TITLES,
-  EXPORTACAO_INFO,
-} from "@/components/ExportacaoDashboard/exportacaoTexts";
+import { EXPORTACAO_CARD_TITLES } from "@/components/ExportacaoDashboard/exportacaoTexts";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import {
   stubChartWidth,
@@ -118,23 +115,21 @@ describe("exportacaoBigNumbers", () => {
 
   // Feedback dos painéis (12/2026): sem o "(Kg)" no título, o ícone do peso
   // diz a grandeza; o cifrão fica só no valor FOB.
-  // Feedback de conteúdo (12/2026): só a aba Geral (com o domicílio fiscal)
-  // ganhou os ⓘ novos; a Produto segue com os de antes.
-  it("usa os ⓘ novos só nos big numbers da aba Geral", () => {
-    const geral = exportacaoBigNumbers(PANEL.geral.totais, "x", true);
-    const produto = exportacaoBigNumbers(PANEL.geral.totais, "x", false);
-    const { container } = render(<>{geral.map((cell) => cell.info)}</>);
+  // Feedback de conteúdo (12/2026): os ⓘ da revisão nas duas abas; o do
+  // valor muda o período ("mês de referência" na Geral, "mês e ano de
+  // referência" na Produto), o do peso é o mesmo.
+  it("usa os ⓘ da revisão nos big numbers das abas Geral e Produto", () => {
+    const textos = (domicilioFiscal: boolean) =>
+      exportacaoBigNumbers(PANEL.geral.totais, "x", domicilioFiscal).map(
+        (cell) => render(<>{cell.info}</>).container.textContent,
+      );
+    const [fobGeral, kgGeral] = textos(true);
+    const [fobProduto, kgProduto] = textos(false);
 
-    expect(
-      Array.from(container.querySelectorAll("b"), (bold) => bold.textContent),
-    ).toEqual([
-      "valor líquido ",
-      "Free",
-      " on Board (FOB)",
-      "Peso líquido total",
-    ]);
-    expect(produto[0].info).toBe(EXPORTACAO_INFO.fob);
-    expect(produto[1].info).toBe(EXPORTACAO_INFO.kg);
+    expect(fobGeral).toMatch(/exportadas no mês de referência/);
+    expect(fobProduto).toMatch(/exportadas no mês e ano de referência/);
+    expect(kgProduto).toBe(kgGeral);
+    expect(kgProduto).toMatch(/^Peso líquido total das mercadorias/);
   });
 
   it("usa o cifrão no valor e o peso no big number do peso", () => {
@@ -190,6 +185,19 @@ describe("ExportacaoDashboard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Globo" }));
 
     expect(screen.queryByRole("button", { name: "Satélite" })).toBeNull();
+  });
+
+  // Feedback da aba Produto (12/2026): sem a nota da escala na dinâmica
+  // mensal; valor médio e produtos em listas com rolagem, sem esticar o card
+  // da série ao lado (o "grande espaço em branco").
+  it("na aba Produto, tira a nota da série e põe as listas em rolagem", () => {
+    renderPanel();
+    abrirAba("Produto");
+
+    expect(screen.queryByText(/Valores sobre os pontos/)).toBeNull();
+    expect(
+      screen.getAllByRole("group", { name: "Lista com rolagem" }),
+    ).toHaveLength(3);
   });
 
   // Feedback dos painéis (12/2026): a legenda do mapa-múndi diz que as faixas
