@@ -56,7 +56,7 @@ export const LIXO_INFO = {
     "Dinâmica do percentual de domicílios particulares permanentes ocupados cujo lixo é coletado por serviço de limpeza, público ou particular, com base nos Censos Demográficos de 2010 e 2022. A comparação entre os dois censos permite acompanhar as mudanças no acesso ao serviço de coleta de lixo no recorte geográfico selecionado.",
   mapa: "Distribuição espacial do percentual de domicílios com coleta de lixo por município. O indicador é calculado dividindo-se o número de domicílios atendidos pelo serviço de coleta de lixo pelo total de domicílios particulares permanentes ocupados e multiplicando-se o resultado por 100.",
   municipios:
-    "Cada barra representa um município. As cores indicam as formas de coleta ou descarte do lixo, e cada trecho mostra a porcentagem de domicílios que utiliza aquela forma.",
+    "Distribuição percentual dos domicílios particulares permanentes ocupados de cada município, de acordo com o destino dado ao lixo gerado. Os percentuais foram calculados em relação ao total de domicílios de cada município.",
 } as const;
 
 export const LIXO_SAIBA_MAIS_TITLE = "Saiba mais";
