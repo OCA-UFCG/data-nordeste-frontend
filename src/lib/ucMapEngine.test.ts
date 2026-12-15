@@ -8,15 +8,16 @@ class UcMaplibreFake {
   readonly addControl = vi.fn();
   readonly remove = vi.fn();
   readonly setLayoutProperty = vi.fn();
-  styleLoaded = () => {};
-  failSource: (event: object) => void = () => {};
-  readonly on = vi.fn((_: string, callback: (event: object) => void) => {
-    this.failSource = callback;
+
+  // Por nome: ouvir o evento errado do MapLibre tem de quebrar o teste.
+  readonly listeners: Record<string, (event: object) => void> = {};
+  readonly on = vi.fn((name: string, callback: (event: object) => void) => {
+    this.listeners[name] = callback;
   });
 
-  readonly once = vi.fn((_: string, callback: () => void) => {
-    this.styleLoaded = callback;
-  });
+  readonly once = this.on;
+  styleLoaded = () => this.listeners["style.load"]({});
+  failSource = (event: object) => this.listeners.error(event);
 
   constructor(readonly options: Record<string, unknown>) {
     UcMaplibreFake.last = this;
@@ -49,7 +50,9 @@ async function mounted() {
     onError,
   });
 
-  await vi.waitFor(() => expect(UcMaplibreFake.last?.once).toHaveBeenCalled());
+  await vi.waitFor(() =>
+    expect(UcMaplibreFake.last?.listeners["style.load"]).toBeDefined(),
+  );
 
   return {
     map: UcMaplibreFake.last as UcMaplibreFake,
@@ -70,6 +73,7 @@ describe("createUcMapEngine", () => {
 
     expect(map.options).toMatchObject({
       bounds: OPTIONS.bounds,
+      fitBoundsOptions: { maxZoom: 16 },
       cooperativeGestures: true,
       preserveDrawingBuffer: true,
     });
@@ -110,14 +114,44 @@ describe("createUcMapEngine", () => {
 
   it("fails when the unit outline does not load, not when a tile does", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { map, onError } = await mounted();
+    const { map, destroy, onError } = await mounted();
 
     map.failSource({ sourceId: "basemap-padrao", error: new Error("tile") });
     expect(onError).not.toHaveBeenCalled();
     map.failSource({ sourceId: "uc", error: new Error("404") });
+    destroy();
 
     expect(onError).toHaveBeenCalledTimes(1);
+    expect(map.remove).toHaveBeenCalledTimes(1);
     log.mockRestore();
+  });
+
+  it("keeps the map and logs when only the municipal borders fail", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { map, onError } = await mounted();
+
+    map.failSource({ sourceId: "divisas", error: new Error("404") });
+
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining("uc_map_borders_failed"),
+    );
+    expect(onError).not.toHaveBeenCalled();
+    expect(map.remove).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it("creates no map when destroyed before MapLibre loads", async () => {
+    const destroy = createUcMapEngine(document.createElement("div"), {
+      ...OPTIONS,
+      onReady: vi.fn(),
+      onError: vi.fn(),
+    });
+
+    destroy();
+    await import("maplibre-gl");
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(UcMaplibreFake.last).toBeNull();
   });
 
   it("does not report ready after being destroyed", async () => {

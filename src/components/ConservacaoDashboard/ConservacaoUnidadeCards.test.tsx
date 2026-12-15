@@ -137,6 +137,26 @@ describe("UcUnidade cards", () => {
     expect(screen.getByText("Limites municipais")).toBeInTheDocument();
   });
 
+  it("draws another map when the unit changes", () => {
+    const card = (cdCnuc: string) => (
+      <ProtoCardMenuContext.Provider value={MENU}>
+        <MapaComContorno
+          unidade={{ ...ALDEIA_BEBERIBE, cdCnuc }}
+          state="ok"
+          onRetry={() => {}}
+        />
+      </ProtoCardMenuContext.Provider>
+    );
+    const { rerender } = render(card("261928"));
+
+    rerender(card("8"));
+
+    expect(engine.create).toHaveBeenCalledTimes(2);
+    expect(engine.create.mock.calls[1][1]).toMatchObject({
+      ucUrl: "/api/geodata/vector/ucs/8.geojson",
+    });
+  });
+
   it("explains when the browser cannot draw the map", () => {
     engine.create.mockImplementation((_, { onError }) => {
       onError(new Error("WebGL"));

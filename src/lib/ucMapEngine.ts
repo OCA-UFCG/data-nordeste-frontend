@@ -123,13 +123,21 @@ const ucMapOptions = (
   ...LOCKED_GESTURES,
 });
 
+const logFailure = (event: string, error: unknown) =>
+  console.error(
+    JSON.stringify({
+      event,
+      message: error instanceof Error ? error.message : String(error),
+    }),
+  );
+
 /**
  * Cria o mapa da UC no `container`, enquadrado nela, com os basemaps, os
  * controles e os gestos dos mapas municipais. O MapLibre é importado aqui
  * dentro, só no navegador. Devolve a função que desmonta o mapa, mesmo antes
  * do `onReady`.
  *
- * @example useEffect(() => createUcMapEngine(div, { ucUrl, municipiosUrl, bounds, basemap: "padrao", cooperative: true, onReady: setEngine, onError: showNotice }), [])
+ * @example useEffect(() => createUcMapEngine(div, { ucUrl, divisasUrl, bounds, basemap: "padrao", cooperative: true, onReady: setEngine, onError: showNotice }), [])
  */
 export function createUcMapEngine(
   container: HTMLElement,
@@ -137,14 +145,17 @@ export function createUcMapEngine(
 ): () => void {
   let map: MaplibreMap | null = null;
   let destroyed = false;
+  const destroy = () => {
+    if (!destroyed) map?.remove();
+    destroyed = true;
+  };
+
+  // O aviso toma o lugar do mapa: desmontá-lo aqui libera o contexto WebGL.
   const fail = (error: unknown) => {
-    console.error(
-      JSON.stringify({
-        event: "uc_map_engine_failed",
-        message: error instanceof Error ? error.message : String(error),
-      }),
-    );
-    if (!destroyed) options.onError(error);
+    logFailure("uc_map_engine_failed", error);
+    if (destroyed) return;
+    destroy();
+    options.onError(error);
   };
 
   import("maplibre-gl")
@@ -155,11 +166,14 @@ export function createUcMapEngine(
       map = created;
       addPanelMapControls(created, maplibre);
 
-      // WARNING: só a fonte da UC. Um ladrilho do basemap que falha também
-      // dispara `error` e não pode derrubar o mapa.
+      // WARNING: só a fonte da UC derruba o mapa; um ladrilho do basemap que
+      // falha também dispara `error`. Sem as divisas, o mapa ainda serve.
       created.on("error", (event) => {
-        if ((event as { sourceId?: string }).sourceId === "uc") {
-          fail(event.error);
+        const { sourceId } = event as { sourceId?: string };
+
+        if (sourceId === "uc") fail(event.error);
+        if (sourceId === "divisas") {
+          logFailure("uc_map_borders_failed", event.error);
         }
       });
 
@@ -171,8 +185,5 @@ export function createUcMapEngine(
     })
     .catch(fail);
 
-  return () => {
-    if (!destroyed) map?.remove();
-    destroyed = true;
-  };
+  return destroy;
 }

@@ -2281,9 +2281,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   - Key: drop the dots and leading zeros of the shapefile's `cd_cnuc`
     ("0000.26.1928" → "261928", the database code). 900 units; 10 units of the
     data team's sheet, most of them marine (Atol das Rocas, São Pedro e São
-    Paulo…), are not in the shapefile, so their card shows "sem dado".
+    Paulo…), are not in the shapefile, so their card shows a notice instead
+    of the map. 10 files have no unit in the database and are never read.
   - `divisas_municipais.geojson` holds the borders as single lines (union of
-    `sudene_mun.shp`, then 0,0003° of tolerance, ~33 m; 8 MB, 2 MB gzipped).
+    `sudene_mun.shp`, then 0,0003° of tolerance, ~33 m; 7 MB, 2 MB gzipped).
     `municipios.geojson` does not fit this zoom: it simplifies each
     municipality alone (~200 m), so shared borders showed up doubled. Without
     the file the map has no borders: publish the geodata before the code.
@@ -2291,7 +2292,7 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
     0,11 ha and the municipal tolerance (0,002°) would erase it. MapLibre
     simplifies by zoom.
   - Without `GEODATA_DIR` or the unit's file, or when reading fails (logged
-    as `uc_contorno_unavailable`), the card shows "sem dado" and the rest of
+    as `uc_contorno_unavailable`), the card shows that notice and the rest of
     the tab is unaffected. Publishing means syncing `vector/ucs/`
     (with `--delete`: 3 units of 2025 left the file) and
     `vector/divisas_municipais.geojson` to `/opt/datane/geodata` on gamma and
