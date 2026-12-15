@@ -358,6 +358,16 @@ describe("ExportacaoDashboard", () => {
     );
   });
 
+  // Aba Mercado: o card do mapa estica até a altura da coluna ao lado (Fatia de
+  // mercado e Top 10 destinos); com a altura fixa, sobrava um vão em branco
+  // embaixo da legenda (QA de 15/12/2026).
+  it("estica o mapa municipal até a altura da coluna ao lado", () => {
+    renderPanel();
+    abrirAba("Mercado");
+
+    expect(panelMapRenders.at(-1)!.className).toContain("flex-1");
+  });
+
   it("pinta o mapa municipal com o valor e soma o estado", () => {
     renderPanel();
     abrirAba("Mercado");
