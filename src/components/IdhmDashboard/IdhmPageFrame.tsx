@@ -47,6 +47,7 @@ export const IdhmPageFrame = ({
       summary={IDHM_SAIBA_MAIS_SUMMARY}
       paragraphs={[...IDHM_SAIBA_MAIS_PARAGRAPHS]}
       themeHref={getMacroThemeHref(macroTheme)}
+      alwaysOpen
     />
   </>
 );
