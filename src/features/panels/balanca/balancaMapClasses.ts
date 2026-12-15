@@ -9,19 +9,44 @@ import type { QgisClass } from "@/features/panelMap/geodataTypes";
  * TODO: as cores ainda são as da Exportação; o ponto 3 do feedback pede as do
  * `.qgz` novo da balança no Drive.
  *
- * @example BALANCA_MAP_CLASSES[3].label // "> 1 Mi a ≤ 100 Mi"
+ * @example BALANCA_MAP_CLASSES[3].label // "> US$ 1 Mi a ≤ US$ 100 Mi"
  */
 export const BALANCA_MAP_CLASSES: readonly QgisClass[] = [
-  { lower: 0, upper: 1e4, label: "≤ 10 mil", color: "#FFF7ED" },
-  { lower: 1e4, upper: 5e5, label: "> 10 mil a ≤ 500 mil", color: "#FCD9AC" },
-  { lower: 5e5, upper: 1e6, label: "> 500 mil a ≤ 1 Mi", color: "#F79339" },
-  { lower: 1e6, upper: 1e8, label: "> 1 Mi a ≤ 100 Mi", color: "#E65E10" },
-  { lower: 1e8, upper: 5e8, label: "> 100 Mi a ≤ 500 Mi", color: "#BE4610" },
-  { lower: 5e8, upper: 1e9, label: "> 500 Mi a ≤ 1 Bi", color: "#7A3014" },
+  { lower: 0, upper: 1e4, label: "≤ US$ 10 mil", color: "#FFF7ED" },
+  {
+    lower: 1e4,
+    upper: 5e5,
+    label: "> US$ 10 mil a ≤ US$ 500 mil",
+    color: "#FCD9AC",
+  },
+  {
+    lower: 5e5,
+    upper: 1e6,
+    label: "> US$ 500 mil a ≤ US$ 1 Mi",
+    color: "#F79339",
+  },
+  {
+    lower: 1e6,
+    upper: 1e8,
+    label: "> US$ 1 Mi a ≤ US$ 100 Mi",
+    color: "#E65E10",
+  },
+  {
+    lower: 1e8,
+    upper: 5e8,
+    label: "> US$ 100 Mi a ≤ US$ 500 Mi",
+    color: "#BE4610",
+  },
+  {
+    lower: 5e8,
+    upper: 1e9,
+    label: "> US$ 500 Mi a ≤ US$ 1 Bi",
+    color: "#7A3014",
+  },
   {
     lower: 1e9,
     upper: Number.MAX_SAFE_INTEGER,
-    label: "> 1 Bi",
+    label: "> US$ 1 Bi",
     color: "#421608",
   },
 ];
