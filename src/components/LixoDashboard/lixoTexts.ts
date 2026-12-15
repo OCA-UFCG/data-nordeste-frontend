@@ -19,7 +19,7 @@ export const LIXO_LEAD =
 
 export const LIXO_CARD_TITLES = {
   coletado: "Percentual de lixo coletado por serviço de limpeza",
-  jogado: "Descarte em terreno baldio, encosta ou área pública",
+  jogado: "Percentual de descarte em terreno baldio, encosta ou área pública",
   serie: "Dinâmica temporal dos domicílios com coleta de lixo",
   destinos: "Domicílios por destino do lixo",
   mapa: "Percentual de domicílios com coleta de lixo",
@@ -45,13 +45,13 @@ export const LIXO_MAP_LABEL =
 // IMPORTANT: "com coleta" soma coletado no domicílio e caçamba de serviço de
 // limpeza (como a série e o mapa do Power BI); o primeiro big number é só o
 // coletado no domicílio.
-// O texto de "jogado" segue o pedido sobre descarte em terreno baldio,
-// que corresponde à categoria medida pelo cartão.
+// O texto de "jogado" é o que a equipe pediu no documento de feedback
+// (14/12/2026), mesmo descrevendo a caçamba.
 export const LIXO_INFO = {
   coletado:
     "Percentual de lixo coletado por serviço de limpeza de empresa pública ou particular diretamente na casa, prédio, na calçada em frente ao domicílio ou a uma distância curta do mesmo (de até cerca de 100 metros).",
   jogado:
-    "Mostra a porcentagem de domicílios que descartam o lixo em terreno baldio, encosta ou área pública.",
+    "Percentual de lixo do domicílio levado pelos moradores de diversas casas ou prédios para uma mesma caçamba, tanque ou depósito, em local público, para ser recolhido por serviço de limpeza de empresa pública ou particular que posteriormente o recolhe.",
   serie:
     "Dinâmica do percentual de domicílios particulares permanentes ocupados cujo lixo é coletado por serviço de limpeza, público ou particular, com base nos Censos Demográficos de 2010 e 2022. A comparação entre os dois censos permite acompanhar as mudanças no acesso ao serviço de coleta de lixo no recorte geográfico selecionado.",
   mapa: "Distribuição espacial do percentual de domicílios com coleta de lixo por município. O indicador é calculado dividindo-se o número de domicílios atendidos pelo serviço de coleta de lixo pelo total de domicílios particulares permanentes ocupados e multiplicando-se o resultado por 100.",
