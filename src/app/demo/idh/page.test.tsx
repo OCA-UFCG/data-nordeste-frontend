@@ -2,6 +2,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { IdhDashboard } from "@/components/IdhDashboard/IdhDashboard";
 import IdhDemoPage from "@/app/demo/idh/page";
+import { ProtoSaibaMais } from "@/components/ProtoPanel/ProtoSaibaMais";
 
 // Banco de dados do painel sem linhas: a página monta o painel vazio, sem
 // tocar na rede. `vi.hoisted`: o vi.mock sobe para o topo do arquivo.
@@ -45,5 +46,13 @@ describe("IdhDemoPage", () => {
     });
 
     expect(findElement(page, IdhDashboard)?.key).toBeNull();
+  });
+
+  // Feedback dos painéis (Lucianna, 14/12/2026): o texto inteiro à vista, sem
+  // "Ler mais".
+  it("keeps Saiba mais always open, without Ler mais", async () => {
+    const page = await IdhDemoPage({ searchParams: Promise.resolve({}) });
+
+    expect(findElement(page, ProtoSaibaMais)?.props.alwaysOpen).toBe(true);
   });
 });
