@@ -41,7 +41,7 @@ export const EXPORTACAO_CARD_TITLES = {
   fobGeral:
     "Valor líquido FOB (US$), considerando o domicílio fiscal da empresa",
   fob: "Valor líquido FOB (US$)",
-  kg: "Peso líquido das exportações",
+  kg: "Peso líquido das exportações (Kg)",
   mundo: "Destino das exportações por valor líquido FOB (US$)",
   serieAnual: "Dinâmica temporal do valor líquido FOB exportado (US$)",
   estados: "Valor líquido FOB das exportações por estado (US$)",
@@ -52,7 +52,7 @@ export const EXPORTACAO_CARD_TITLES = {
   produtosFob: "Produtos exportados por valor líquido FOB (US$)",
 
   // Feedback da aba Produto (12/2026), ponto 20: o mesmo nome do big number.
-  produtosKg: "Peso líquido das exportações",
+  produtosKg: "Peso líquido das exportações (Kg)",
   mapa: "Origem das exportações por valor líquido FOB (US$)",
   fatia: "Fatia de mercado dos estados nas exportações",
   destinos: "Top 10 destinos das exportações por valor líquido FOB (US$)",

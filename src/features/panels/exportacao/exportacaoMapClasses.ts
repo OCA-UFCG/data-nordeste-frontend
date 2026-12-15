@@ -3,7 +3,7 @@ import type { QgisClass } from "@/features/panelMap/geodataTypes";
 /**
  * Tabela base dos mapas do comércio exterior: as faixas do Power BI e as cores
  * da camada "Legenda" do Figma. Exportação e Importação derivam dela os
- * rótulos da revisão ("≤ 10 mil" … "> 1 Bi"); a Balança tem faixas próprias.
+ * rótulos da revisão ("≤ $ 10 mil" … "> $ 1 Bi"); a Balança tem faixas próprias.
  * Semântica do QGIS: a 1ª fechada nos dois lados, as outras abertas embaixo.
  * A última vai até 15 Bi, como no Power BI.
  *
@@ -19,19 +19,19 @@ export const COMEX_MAP_CLASSES: readonly QgisClass[] = [
   { lower: 1e9, upper: 1.5e10, label: "1 Bi – 15 Bi", color: "#421608" },
 ];
 
-// Feedback do painel de Exportação (12/2026): rótulos com ≤ e >, na ordem
-// das faixas de COMEX_MAP_CLASSES. Importação e Balança ficam com os antigos.
+// Feedback do painel de Exportação (12/2026): rótulos com ≤, > e "$" em
+// cada valor, na ordem das faixas de COMEX_MAP_CLASSES.
 const EXPORTACAO_LABELS = [
-  "≤ 10 mil",
-  "> 10 mil a ≤ 500 mil",
-  "> 500 mil a ≤ 1 Mi",
-  "> 1 Mi a ≤ 100 Mi",
-  "> 100 Mi a ≤ 500 Mi",
-  "> 500 Mi a ≤ 1 Bi",
-  "> 1 Bi",
+  "≤ $ 10 mil",
+  "> $ 10 mil a ≤ $ 500 mil",
+  "> $ 500 mil a ≤ $ 1 Mi",
+  "> $ 1 Mi a ≤ $ 100 Mi",
+  "> $ 100 Mi a ≤ $ 500 Mi",
+  "> $ 500 Mi a ≤ $ 1 Bi",
+  "> $ 1 Bi",
 ] as const;
 
-// "> 1 Bi" não tem teto: com os 15 Bi do Power BI, o valor acima ficaria sem
+// "> $ 1 Bi" não tem teto: com os 15 Bi do Power BI, o valor acima ficaria sem
 // cor. MAX_SAFE_INTEGER como nas outras faixas abertas (cisternas, saúde).
 const SEM_TETO = Number.MAX_SAFE_INTEGER;
 
@@ -40,7 +40,7 @@ const SEM_TETO = Number.MAX_SAFE_INTEGER;
  * município): as faixas e cores do comércio exterior, com os rótulos da
  * Exportação e a última faixa aberta.
  *
- * @example EXPORTACAO_MAP_CLASSES[3].label // "> 1 Mi a ≤ 100 Mi"
+ * @example EXPORTACAO_MAP_CLASSES[3].label // "> $ 1 Mi a ≤ $ 100 Mi"
  */
 export const EXPORTACAO_MAP_CLASSES: readonly QgisClass[] =
   COMEX_MAP_CLASSES.map((item, index) => ({

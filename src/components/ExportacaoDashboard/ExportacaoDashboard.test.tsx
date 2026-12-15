@@ -113,8 +113,8 @@ describe("exportacaoBigNumbers", () => {
     expect(kg.value).toBe("4,75 Bi");
   });
 
-  // Feedback dos painéis (12/2026): sem o "(Kg)" no título, o ícone do peso
-  // diz a grandeza; o cifrão fica só no valor FOB.
+  // Feedback dos painéis (12/2026): o título do peso diz a unidade,
+  // "(Kg)"; o cifrão fica só no valor FOB.
   // Feedback de conteúdo (12/2026): os ⓘ da revisão nas duas abas; o do
   // valor muda o período ("mês de referência" na Geral, "mês e ano de
   // referência" na Produto), o do peso é o mesmo.
@@ -209,19 +209,21 @@ describe("ExportacaoDashboard", () => {
       selector: "p",
     });
 
-    expect(titulo.nextElementSibling).toHaveTextContent("≤ 10 mil");
+    expect(titulo.nextElementSibling).toHaveTextContent("≤ $ 10 mil");
   });
 
   // Feedback dos painéis (12/2026), ajuste geral 4a: o cinza dos países sem
   // exportação ganha nome na legenda.
-  it("diz na legenda do mapa-múndi que o cinza é sem dados", async () => {
+  it("diz na legenda do mapa-múndi que o cinza é sem registro", async () => {
     renderPanel();
 
     const titulo = await screen.findByText("Valor líquido FOB (US$)", {
       selector: "p",
     });
 
-    expect(titulo.nextElementSibling).toHaveTextContent(/> 1 Bi\s*Sem dados$/);
+    expect(titulo.nextElementSibling).toHaveTextContent(
+      /> \$ 1 Bi\s*Sem registro$/,
+    );
   });
 
   // Ponto 2 (abreviações): os rótulos das séries levam a escala ("3,01 Bi")
@@ -399,7 +401,7 @@ describe("ExportacaoDashboard", () => {
     renderPanel();
     abrirAba("Mercado");
 
-    expect(panelMapRenders.at(-1)!.classes?.at(-1)?.label).toBe("> 1 Bi");
+    expect(panelMapRenders.at(-1)!.classes?.at(-1)?.label).toBe("> $ 1 Bi");
   });
 
   it("sem exportação, mostra o aviso com o atalho para o padrão", () => {

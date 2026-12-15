@@ -39,7 +39,7 @@ describe("textos da exportação", () => {
   // Feedback dos painéis (12/2026): o big number do peso (abas Geral e
   // Produto) deixa o "Quilograma líquido exportado (Kg)".
   it("chama o big number do peso de Peso líquido das exportações", () => {
-    expect(EXPORTACAO_CARD_TITLES.kg).toBe("Peso líquido das exportações");
+    expect(EXPORTACAO_CARD_TITLES.kg).toBe("Peso líquido das exportações (Kg)");
   });
 });
 
@@ -208,7 +208,7 @@ describe("aba Produto", () => {
 
   it("o card de produtos por peso se chama Peso líquido das exportações", () => {
     expect(EXPORTACAO_CARD_TITLES.produtosKg).toBe(
-      "Peso líquido das exportações",
+      "Peso líquido das exportações (Kg)",
     );
   });
 });

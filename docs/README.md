@@ -1859,6 +1859,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   the old ECharts flat lon/lat plane would streak them across the map.
   Russia and Fiji are shifted past 180° for that flat drawing; d3 works on the
   sphere and MapLibre wraps past 180°, so both accept either form.
+- Map legends (panel feedback, 12/2026): both maps use
+  `EXPORTACAO_MAP_CLASSES`, with "$" on every value ("≤ $ 10 mil" … "> $ 1
+  Bi"); the grey of the world map reads "Sem registro". The weight big number
+  and product card are titled "Peso líquido das exportações (Kg)".
 - Shared pieces: `ProtoHBarChart` `scale="log"` and a `valueRoom` object
   `{ wide, narrow }` (a plain number still applies only on wide charts);
   `ProtoStackedHBarChart` `normalize` and `segmentLabel`; `ProtoLineChart`
