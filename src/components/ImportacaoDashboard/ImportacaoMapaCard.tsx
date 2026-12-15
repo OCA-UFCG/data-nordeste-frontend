@@ -43,6 +43,7 @@ export const ImportacaoMapaCard = ({
       MAP_LABEL,
     ),
     classes: IMPORTACAO_MAP_CLASSES,
+    emptyClassesInColor: true,
   };
 
   return (
