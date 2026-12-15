@@ -58,12 +58,12 @@ export const EXPORTACAO_CARD_TITLES = {
   destinos: "Top 10 destinos das exportações por valor líquido FOB (US$)",
 } as const;
 
-// "valor líquido *Free* on Board (FOB)" em negrito, com o termo estrangeiro em
-// itálico, como a equipe de conteúdo marcou (feedback da aba Geral, 12/2026).
+// "valor líquido *Free on Board* (FOB)" em negrito, com o termo estrangeiro em
+// itálico, como a equipe de conteúdo marcou no PDF da revisão (12/2026).
 const fobTermo = (inicio: string): ProtoRichRun[] => [
   { bold: `${inicio} ` },
-  { bold: "Free", italic: true },
-  { bold: " on Board (FOB)" },
+  { bold: "Free on Board", italic: true },
+  { bold: " (FOB)" },
 ];
 
 const DOMICILIO_FISCAL =
@@ -110,15 +110,12 @@ export const EXPORTACAO_INFO = {
     [DOMICILIO_FISCAL],
   ],
 
-  // Segundo parágrafo sem ponto final, como veio no feedback.
   estados: [
     [
       ...fobTermo("Valor líquido"),
       ", expresso em dólares americanos (US$), corresponde ao valor das mercadorias exportadas por cada estado pertencente à área de interesse selecionada, em dólares americanos (US$), considerando o mês e o ano de referência. Os estados são ordenados de forma decrescente, permitindo identificar aqueles com os maiores valores de exportação.",
     ],
-    [
-      "A atribuição geográfica das exportações considera o domicílio fiscal da empresa exportadora, que não corresponde necessariamente ao local de produção das mercadorias",
-    ],
+    [DOMICILIO_FISCAL],
   ],
   secoesFob: [
     [
@@ -158,8 +155,8 @@ export const EXPORTACAO_INFO = {
       "O ",
       { bold: "valor médio das exportações por produto" },
       ", classificadas segundo as posições do Sistema Harmonizado (SH4), considerando o mês, o ano e o recorte geográfico selecionado. Esse indicador é calculado dividindo-se o valor líquido ",
-      { italic: "Free" },
-      " on Board (FOB) total das exportações de cada produto pelo respectivo peso líquido exportado, sendo expresso em dólares americanos por quilograma (US$/kg).",
+      { italic: "Free on Board" },
+      " (FOB) total das exportações de cada produto pelo respectivo peso líquido exportado, sendo expresso em dólares americanos por quilograma (US$/kg).",
     ],
     [
       "Os produtos foram ordenados de forma decrescente pelo valor médio por quilograma. O gráfico utiliza uma escala logarítmica para facilitar a visualização de produtos com valores de diferentes ordens de grandeza.",
@@ -192,14 +189,31 @@ export const EXPORTACAO_INFO = {
       ...fobTermo("valor líquido"),
       " das mercadorias exportadas por município, expresso em dólares americanos (US$), considerando o mês, o ano e a área de interesse selecionados. O valor FOB corresponde ao valor das mercadorias no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais.",
     ],
+    [DOMICILIO_FISCAL],
+  ],
+  fatia: [
     [
-      "A atribuição geográfica das exportações considera o domicílio fiscal da empresa exportadora, que não corresponde necessariamente ao local de produção das mercadorias",
+      "Participação percentual de cada estado no ",
+      ...fobTermo("valor líquido"),
+      " total das exportações da área de interesse selecionada, considerando o mesmo mês de referência em cada ano disponível (2010 e a partir de 2020).",
+    ],
+    [
+      "O percentual é calculado dividindo-se o valor FOB das exportações de cada estado pelo valor FOB total das exportações da área de interesse, no respectivo mês e ano, e multiplicando-se o resultado por 100.",
+    ],
+    [
+      "As diferentes cores representam os anos analisados, permitindo identificar mudanças na participação de cada estado no valor total das exportações ao longo do tempo.",
     ],
   ],
-  fatia:
-    "Parte de cada estado no valor FOB exportado pela área no mês escolhido, em cada ano. Cada barra soma as partes do estado nos anos, para comparar a evolução dele.",
-  destinos:
-    "Os dez países que mais receberam exportações do recorte no mês, pelo valor FOB.",
+  destinos: [
+    [
+      "Os dez países de destino das exportações com os maiores valores ",
+      ...fobTermo("líquidos"),
+      ", expressos em dólares americanos (US$), considerando o mês, o ano e o recorte geográfico selecionados. Os países são ordenados de forma decrescente pelo valor FOB, permitindo identificar os principais mercados de destino das mercadorias exportadas.",
+    ],
+    [
+      `O valor FOB corresponde ao valor das mercadorias no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais. ${DOMICILIO_FISCAL}`,
+    ],
+  ],
 } as const;
 
 export const EXPORTACAO_SAIBA_MAIS_TITLE = "Saiba mais";
@@ -215,8 +229,8 @@ export const EXPORTACAO_SAIBA_MAIS_PARAGRAPHS = [
   "Para garantir a comparabilidade das informações em escala internacional, os produtos exportados são classificados segundo o Sistema Harmonizado (SH), uma nomenclatura utilizada por diversos países para classificar mercadorias de acordo com suas seções e categorias.",
   [
     "Entre os indicadores utilizados para analisar as exportações estão o valor líquido FOB e o quilograma líquido exportado. O valor FOB (",
-    { italic: "Free" },
-    " on Board) representa o valor da mercadoria no país de origem, sem incluir custos de transporte e seguro internacional, sendo amplamente utilizado para avaliar o desempenho comercial e a competitividade dos produtos. Já o quilograma líquido exportado corresponde à quantidade física efetivamente comercializada, desconsiderando embalagens e materiais que não integram o produto.",
+    { italic: "Free on Board" },
+    ") representa o valor da mercadoria no país de origem, sem incluir custos de transporte e seguro internacional, sendo amplamente utilizado para avaliar o desempenho comercial e a competitividade dos produtos. Já o quilograma líquido exportado corresponde à quantidade física efetivamente comercializada, desconsiderando embalagens e materiais que não integram o produto.",
   ],
   "Os dados disponibilizados pela Secretaria de Comércio Exterior (SECEX) permitem compreender a participação dos territórios abrangidos pelo Data Nordeste no comércio internacional, identificar especializações produtivas e acompanhar a diversificação das exportações. Se apropriar dessas informações é relevante para elaboração de estudos, diagnósticos territoriais e estratégias voltadas ao desenvolvimento regional, à diversificação econômica e ao fortalecimento da competitividade dos territórios.",
 ] as const;

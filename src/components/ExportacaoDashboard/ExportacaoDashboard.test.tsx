@@ -319,7 +319,7 @@ describe("ExportacaoDashboard", () => {
         "",
       ),
     ).toBe("valor líquido Free on Board (FOB)");
-    expect(info.querySelector("b > i")?.textContent).toBe("Free");
+    expect(info.querySelector("b > i")?.textContent).toBe("Free on Board");
     expect(info.querySelectorAll("p")).toHaveLength(2);
     expect(info).toHaveTextContent(
       "sem incluir os custos de frete e seguro internacionais.",

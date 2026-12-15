@@ -19,11 +19,12 @@ const paragraphs = (info: ProtoInfoText) =>
           .join(""),
       );
 
-// O termo em negrito do ⓘ, com o "Free" em itálico dentro dele.
+// O termo em negrito do ⓘ, com "Free on Board" em itálico dentro dele, como no
+// PDF da revisão de conteúdo.
 const FOB_TERMO = [
   { bold: "valor líquido " },
-  { bold: "Free", italic: true },
-  { bold: " on Board (FOB)" },
+  { bold: "Free on Board", italic: true },
+  { bold: " (FOB)" },
 ];
 
 const DOMICILIO =
@@ -77,14 +78,16 @@ describe("ⓘ da aba Geral", () => {
     const [primeiro, segundo] = paragraphs(EXPORTACAO_INFO.estados);
 
     expect(EXPORTACAO_INFO.estados[0][1]).toEqual({
-      bold: "Free",
+      bold: "Free on Board",
       italic: true,
     });
     expect(primeiro).toMatch(
       /^Valor líquido Free on Board \(FOB\), expresso em dólares americanos \(US\$\), corresponde ao valor das mercadorias exportadas por cada estado/,
     );
     expect(primeiro).toMatch(/Os estados são ordenados de forma decrescente/);
-    expect(segundo).toMatch(/^A atribuição geográfica das exportações/);
+
+    // O PDF fecha o parágrafo com ponto.
+    expect(segundo).toBe(DOMICILIO);
   });
 
   it("seções por valor: o FOB, o SH e a ordem", () => {
@@ -125,18 +128,19 @@ const italicos = (info: ProtoInfoText) =>
             : [],
         );
 
-// Feedback de conteúdo (12/2026): o "Free" de "Free on Board" sempre em
-// itálico, também fora da aba Geral.
-describe("Free em itálico nas outras abas", () => {
-  it("ⓘ do mapa da aba Mercado", () => {
+// Feedback de conteúdo (12/2026): "Free on Board" sempre em itálico, também
+// fora da aba Geral.
+describe("Free on Board em itálico nas outras abas", () => {
+  it("ⓘ do mapa da aba Mercado, com o ponto final do PDF", () => {
     expect(EXPORTACAO_INFO.mapa[0].slice(1, 4)).toEqual(FOB_TERMO);
+    expect(paragraphs(EXPORTACAO_INFO.mapa)[1]).toBe(DOMICILIO);
   });
 
   it("parágrafo do Saiba mais", () => {
     const indicadores = EXPORTACAO_SAIBA_MAIS_PARAGRAPHS[3];
 
     expect(typeof indicadores).not.toBe("string");
-    expect(italicos([indicadores as never])).toEqual(["Free"]);
+    expect(italicos([indicadores as never])).toEqual(["Free on Board"]);
     expect(paragraphs([indicadores as never])[0]).toMatch(
       /O valor FOB \(Free on Board\) representa o valor da mercadoria/,
     );
@@ -174,7 +178,7 @@ describe("aba Produto", () => {
       "O ",
       { bold: "valor médio das exportações por produto" },
     ]);
-    expect(italicos(EXPORTACAO_INFO.valorMedio)).toEqual(["Free"]);
+    expect(italicos(EXPORTACAO_INFO.valorMedio)).toEqual(["Free on Board"]);
     expect(texto).toHaveLength(3);
     expect(texto[0]).toMatch(/recorte geográfico selecionado\. Esse indicador/);
     expect(texto[0]).toMatch(/\(US\$\/kg\)\.$/);
@@ -206,5 +210,32 @@ describe("aba Produto", () => {
     expect(EXPORTACAO_CARD_TITLES.produtosKg).toBe(
       "Peso líquido das exportações",
     );
+  });
+});
+
+// Feedback de conteúdo da aba Mercado (12/2026), pontos 23 e 24.
+describe("aba Mercado", () => {
+  it("fatia de mercado: o percentual, o cálculo e as cores", () => {
+    expect(EXPORTACAO_INFO.fatia[0].slice(0, 4)).toEqual([
+      "Participação percentual de cada estado no ",
+      ...FOB_TERMO,
+    ]);
+    expect(paragraphs(EXPORTACAO_INFO.fatia)).toEqual([
+      "Participação percentual de cada estado no valor líquido Free on Board (FOB) total das exportações da área de interesse selecionada, considerando o mesmo mês de referência em cada ano disponível (2010 e a partir de 2020).",
+      "O percentual é calculado dividindo-se o valor FOB das exportações de cada estado pelo valor FOB total das exportações da área de interesse, no respectivo mês e ano, e multiplicando-se o resultado por 100.",
+      "As diferentes cores representam os anos analisados, permitindo identificar mudanças na participação de cada estado no valor total das exportações ao longo do tempo.",
+    ]);
+  });
+
+  it("top 10 destinos: os dez países, a ordem e o domicílio", () => {
+    expect(EXPORTACAO_INFO.destinos[0].slice(1, 4)).toEqual([
+      { bold: "líquidos " },
+      { bold: "Free on Board", italic: true },
+      { bold: " (FOB)" },
+    ]);
+    expect(paragraphs(EXPORTACAO_INFO.destinos)).toEqual([
+      "Os dez países de destino das exportações com os maiores valores líquidos Free on Board (FOB), expressos em dólares americanos (US$), considerando o mês, o ano e o recorte geográfico selecionados. Os países são ordenados de forma decrescente pelo valor FOB, permitindo identificar os principais mercados de destino das mercadorias exportadas.",
+      `O valor FOB corresponde ao valor das mercadorias no ponto de embarque no país de origem, sem incluir os custos de frete e seguro internacionais. ${DOMICILIO}`,
+    ]);
   });
 });
