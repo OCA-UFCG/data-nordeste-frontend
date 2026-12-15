@@ -222,4 +222,24 @@ describe("PanelMapLegend destaque na aridez", () => {
 
     expect(engine.setClassHighlight).toHaveBeenLastCalledWith(null);
   });
+
+  // Feedback da exportação (12/2026), ponto 4: a classe sem município parecia
+  // cinza. Com `emptyClassesInColor`, a bolinha fica na cor da faixa; a pílula
+  // segue inativa e o "(0)" diz que não há.
+  it("com emptyClassesInColor, a pílula com 0 mantém a cor da faixa", async () => {
+    await renderPanelMap({
+      ...aridezMap,
+      classCounts: new Map([[3, 2]]),
+      emptyClassesInColor: true,
+    });
+
+    expect(chip(/Árido \(0\)/)).toHaveAttribute("aria-disabled", "true");
+    expect(chip(/Árido \(0\)/).className).not.toContain("opacity-40");
+  });
+
+  it("sem a opção, a pílula com 0 apaga a cor", async () => {
+    await renderPanelMap({ ...aridezMap, classCounts: new Map([[3, 2]]) });
+
+    expect(chip(/Árido \(0\)/).className).toContain("opacity-40");
+  });
 });

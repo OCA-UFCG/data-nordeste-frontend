@@ -92,6 +92,10 @@ export type PanelMapProps = {
   // 0: a consulta só traz os municípios que exportaram no mês.
   missingValue?: number;
 
+  // Legenda: a pílula de classe sem feição (contagem 0) fica na cor da faixa,
+  // em vez de apagada. A exportação liga (feedback dos painéis, 12/2026).
+  emptyClassesInColor?: boolean;
+
   // Linhas extras do tooltip, entre o nome e o valor (aridez: % de cada classe
   // por município e por estado). Chaves: `code` IBGE e sigla. Sem ele, só o
   // nome, o valor e a posição.
@@ -320,6 +324,7 @@ const PanelMapStage = ({
         classMembers={props.classMembers}
         engine={engine}
         showCounts={props.variant !== "flat"}
+        emptyClassesInColor={props.emptyClassesInColor}
       />
     </div>
   );

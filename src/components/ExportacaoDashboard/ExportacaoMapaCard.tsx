@@ -87,6 +87,7 @@ const useExportacaoMapProps = (
   ...useComexMapProps(municipios, selection, onFiltersChange, MAP_LABEL),
   classes: EXPORTACAO_MAP_CLASSES,
   missingValue: 0,
+  emptyClassesInColor: true,
 });
 
 /**

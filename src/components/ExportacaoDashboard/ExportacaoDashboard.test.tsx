@@ -348,6 +348,14 @@ describe("ExportacaoDashboard", () => {
     expect(panelMapRenders.at(-1)!.missingValue).toBe(0);
   });
 
+  // Ponto 4: a classe sem município fica na cor da faixa, só neste painel.
+  it("mantém a cor das classes vazias na legenda do mapa municipal", () => {
+    renderPanel();
+    abrirAba("Mercado");
+
+    expect(panelMapRenders.at(-1)!.emptyClassesInColor).toBe(true);
+  });
+
   it("usa as faixas da Exportação na legenda do mapa municipal", () => {
     renderPanel();
     abrirAba("Mercado");
