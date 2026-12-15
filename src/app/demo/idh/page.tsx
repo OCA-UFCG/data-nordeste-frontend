@@ -107,8 +107,11 @@ export default async function IdhDemoPage({
         catalogHref={getCatalogHref(macroTheme)}
         macroTheme={macroTheme}
       />
+      {/* Sempre aberto, sem "Ler mais" (feedback dos painéis, Lucianna,
+          14/12/2026). */}
       <ProtoSaibaMais
         tone="idh"
+        alwaysOpen
         title={IDH_SAIBA_MAIS_TITLE}
         summary={IDH_SAIBA_MAIS_SUMMARY}
         paragraphs={[...IDH_SAIBA_MAIS_PARAGRAPHS]}
