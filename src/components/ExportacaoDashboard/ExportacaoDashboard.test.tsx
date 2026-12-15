@@ -212,6 +212,18 @@ describe("ExportacaoDashboard", () => {
     expect(titulo.nextElementSibling).toHaveTextContent("≤ 10 mil");
   });
 
+  // Feedback dos painéis (12/2026), ajuste geral 4a: o cinza dos países sem
+  // exportação ganha nome na legenda.
+  it("diz na legenda do mapa-múndi que o cinza é sem dados", async () => {
+    renderPanel();
+
+    const titulo = await screen.findByText("Valor líquido FOB (US$)", {
+      selector: "p",
+    });
+
+    expect(titulo.nextElementSibling).toHaveTextContent(/> 1 Bi\s*Sem dados$/);
+  });
+
   // Feedback dos painéis (12/2026): a linha "Fonte dos dados" acima do botão
   // do catálogo, como na imunização.
   it("mostra a fonte dos dados acima do botão do catálogo", () => {

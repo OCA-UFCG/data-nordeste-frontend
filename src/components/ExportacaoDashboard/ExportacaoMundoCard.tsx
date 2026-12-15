@@ -29,6 +29,7 @@ import { formatDolares } from "@/features/panels/exportacao/exportacaoFormat";
 import { EXPORTACAO_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
 import {
   WORLD_MESH_URL,
+  WORLD_NO_DATA_COLOR,
   worldMapItems,
   worldMapPaint,
   worldMapTooltip,
@@ -41,11 +42,20 @@ import type { BasemapKind } from "@/lib/panelMap/basemaps";
 const MAP_BOX_CLASS =
   "h-[460px] w-full max-[1000px]:h-[360px] max-[700px]:h-[220px]";
 
-const LEGEND = EXPORTACAO_MAP_CLASSES.map((item) => ({
-  max: item.upper,
-  label: item.label,
-  color: item.color,
-}));
+// Feedback dos painéis (12/2026), ajuste geral 4a: o cinza dos países sem
+// exportação no recorte ganha nome, no fim da legenda.
+const LEGEND = [
+  ...EXPORTACAO_MAP_CLASSES.map((item) => ({
+    max: item.upper,
+    label: item.label,
+    color: item.color,
+  })),
+  {
+    max: Number.POSITIVE_INFINITY,
+    label: "Sem dados",
+    color: WORLD_NO_DATA_COLOR,
+  },
+];
 
 // "mapa": MapLibre com os basemaps dos painéis; "globo": ortográfica no d3-geo.
 type WorldMapChoice = "mapa" | "globo";
