@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { IdhDashboard } from "@/components/IdhDashboard/IdhDashboard";
 import {
-  IDH_SAIBA_MAIS_GLOSSARY,
   IDH_SAIBA_MAIS_PARAGRAPHS,
   IDH_SAIBA_MAIS_SUMMARY,
   IDH_SAIBA_MAIS_TITLE,
@@ -108,14 +107,13 @@ export default async function IdhDemoPage({
         macroTheme={macroTheme}
       />
       {/* Sempre aberto, sem "Ler mais" (feedback dos painéis, Lucianna,
-          14/12/2026). */}
+          14/12/2026), e sem o glossário (pedido da revisão, 15/12/2026). */}
       <ProtoSaibaMais
         tone="idh"
         alwaysOpen
         title={IDH_SAIBA_MAIS_TITLE}
         summary={IDH_SAIBA_MAIS_SUMMARY}
         paragraphs={[...IDH_SAIBA_MAIS_PARAGRAPHS]}
-        glossary={IDH_SAIBA_MAIS_GLOSSARY}
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}
