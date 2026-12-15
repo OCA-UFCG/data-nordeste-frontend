@@ -100,7 +100,7 @@ const UNIDADE_VAZIA: UcUnidade = {
 
 /**
  * Aba "Visão por Unidade de Conservação" do painel de UCs: barra de filtros
- * com a UC, os seis big numbers, o mapa (ainda sem contorno), os
+ * com a UC, os seis big numbers, o mapa, os
  * instrumentos de gestão e a população. A página do painel a monta com o
  * resultado de `loadConservacaoUnidadePanel`.
  *

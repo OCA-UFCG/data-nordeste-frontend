@@ -15,11 +15,8 @@ import {
   formatUcArea,
   formatUcBiomas,
 } from "@/features/panels/conservacao/conservacaoUnidadeFormat";
-import { ucLegenda } from "@/features/panels/conservacao/conservacaoUnidadeNome";
-import {
-  UC_CNUC_EDICAO,
-  type UcUnidade,
-} from "@/features/panels/conservacao/conservacaoUnidadePanel";
+import { ucNomeCurto } from "@/features/panels/conservacao/conservacaoUnidadeNome";
+import type { UcUnidade } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 /**
  * Os seis big numbers da UC, na ordem do Figma. Os quatro em texto quebram
@@ -28,7 +25,8 @@ import {
  * @example ucBigNumberCells(aldeia)[0].value // "31,7 mil"
  */
 export const ucBigNumberCells = (uc: UcUnidade): ProtoStatCell[] => {
-  const caption = ucLegenda(uc, `CNUC ${UC_CNUC_EDICAO}`);
+  // Sem a fonte, como nos outros painéis; sem UC (carregando ou erro), nada.
+  const caption = ucNomeCurto(uc.nome, uc.categoria) || undefined;
   const cell = (
     key: UcBigNumberKey,
     value: string,

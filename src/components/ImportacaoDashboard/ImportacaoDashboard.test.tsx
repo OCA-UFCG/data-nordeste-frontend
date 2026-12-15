@@ -174,6 +174,13 @@ describe("ImportacaoDashboard", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  // Ponto 4: a classe sem município fica na cor da faixa, não em cinza.
+  it("mantém a cor das classes vazias na legenda do mapa municipal", () => {
+    renderPanel();
+
+    expect(panelMapRenders.at(-1)!.emptyClassesInColor).toBe(true);
+  });
+
   it("pinta o mapa com o valor importado e o zoom vira filtro", () => {
     renderPanel();
     const props = panelMapRenders.at(-1)!;

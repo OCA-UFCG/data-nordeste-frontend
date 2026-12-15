@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CONSERVACAO_CREDIT } from "@/components/ConservacaoDashboard/conservacaoTexts";
+import { CONSERVACAO_CREDIT_SHORT } from "@/components/ConservacaoDashboard/conservacaoTexts";
 import {
   UC_BIOMAS_INFO,
   UC_CATEGORIA_INFO,
@@ -16,7 +16,7 @@ export const UC_FILTER_LABEL = "Unidade de Conservação";
 // linha "Fonte dos dados" desta aba; o Feedback dos painéis (12/2026) pediu a
 // fonte nas 2 páginas, e ela voltou no rodapé (`CONSERVACAO_SOURCE`). A
 // imagem leva também o Censo, de onde vem a população.
-export const UC_CARD_SOURCE = `${CONSERVACAO_CREDIT} e Censo Demográfico do IBGE (2022)`;
+export const UC_CARD_SOURCE = `${CONSERVACAO_CREDIT_SHORT} e Censo Demográfico do IBGE (2022)`;
 
 export const UC_BIG_NUMBER_TITLES = {
   area: "Área (ha)",
@@ -55,8 +55,14 @@ export const UC_CARD_INFO: Record<keyof typeof UC_CARD_TITLES, ReactNode> = {
     "Número de pessoas que viviam dentro dos limites da Unidade de Conservação, conforme o Censo Demográfico de 2022 (IBGE). A população residente total inclui as pessoas indígenas e quilombolas.",
 };
 
+// Dica de uso na tela cheia do mapa.
+export const UC_MAPA_HINT =
+  "Arraste para mover o mapa e use a roda do mouse ou dois dedos para aproximar";
+
 export const UC_NOTICES = {
-  mapa: "O contorno das Unidades de Conservação ainda não está disponível.",
+  // UC fora do shapefile do CNUC (quase todas marinhas, como o Atol das Rocas).
+  mapa: "O contorno desta Unidade de Conservação não está disponível.",
+  mapaFalhou: "Mapa indisponível: não foi possível carregá-lo.",
   populacao: "Sem dado de população para esta UC.",
   nenhuma: "Nenhuma Unidade de Conservação encontrada.",
 } as const;

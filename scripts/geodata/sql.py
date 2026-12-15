@@ -78,8 +78,23 @@ def states_select(layer: str) -> str:
 
 
 def ucs_select(layer: str) -> str:
-    """Código do CNUC e polígono de cada UC; a chave do banco sai do `uc_code` (build.py)."""
-    return f"SELECT cd_cnuc, geometry FROM {layer}"
+    """Código do CNUC e polígono de cada UC; a chave do banco sai do `uc_code` (build.py).
+
+    IMPORTANT: o shapefile de 2026 traz na mesma camada os municípios e as UFs, sem
+    `cd_cnuc`. Sem o filtro, todos virariam uma UC só, de código vazio.
+    """
+    return f"SELECT cd_cnuc, geometry FROM {layer} WHERE cd_cnuc <> ''"
+
+
+def municipal_borders_select(layer: str) -> str:
+    """Divisas municipais como linhas únicas: a de dois vizinhos sai uma vez só.
+
+    WHY não os polígonos do `municipios_select`: o `-simplify` age em cada município,
+    e vizinhos ficam com linhas até ~200 m diferentes; no zoom de uma UC a divisa
+    aparecia dobrada. Aqui a união vem antes da simplificação (0,0003°, ~33 m).
+    """
+    merged = "ST_LineMerge(ST_UnaryUnion(ST_Collect(ST_Boundary(geometry))))"
+    return f"SELECT ST_Simplify({merged}, 0.0003) AS geometry FROM {layer}"
 
 
 def area_select(area: str, layer: str) -> str:

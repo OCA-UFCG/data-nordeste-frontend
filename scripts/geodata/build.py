@@ -34,6 +34,7 @@ from sql import (
     semiarido_select,
     state_indicator_select,
     states_select,
+    municipal_borders_select,
     ucs_select,
     year_columns,
 )
@@ -70,14 +71,12 @@ MUNICIPIOS_SHP = SEMIARIDO_SOURCE_SHP
 AREA_STATES_SHP = SEMIARIDO_SOURCE_SHP
 # O Semiárido não tem polígono no Drive; listá-lo faz a lacuna aparecer no relatório.
 # Contorno das Unidades de Conservação: um GeoJSON por UC (`vector/ucs/`).
-UCS_SHP = "unidades_conservacao/shapefile/ucs_2025.shp"
-# WARNING: o shapefile das UCs veio sem `.prj` (Drive, 02/12/2026). As coordenadas
-# estão em graus no SIRGAS 2000 (lon -47,9 a -29,3; lat -20,2 a 1,0), como as outras
-# malhas; sem o `-s_srs` o ogr2ogr não reprojeta. Tirar quando o `.prj` chegar.
+UCS_SHP = "unidades_conservacao/shapefile/ucs_2026.shp"
+# SIRGAS 2000, o mesmo do `.prj` que veio com o `ucs_2026` (o de 2025 não tinha `.prj`).
 UCS_SOURCE_SRS = "EPSG:4674"
 # INTENTIONAL: sem `-simplify`. A menor UC tem 0,11 ha (~33 m), e a tolerância das
-# malhas municipais (0,002°, ~200 m) a apagaria. Quem simplifica é o servidor, em
-# relação ao tamanho de cada UC (`src/features/panels/conservacao/conservacaoUnidadeContorno.ts`).
+# malhas municipais (0,002°, ~200 m) a apagaria. Quem simplifica é o MapLibre, pelo
+# zoom (`src/lib/ucMapEngine.ts`).
 UCS_COORD_PRECISION = 6
 EXPECTED_SHAPEFILES = [
     *(spec["shp"] for spec in INDICATORS.values()),
@@ -219,13 +218,13 @@ def uc_code(cd_cnuc: str) -> str:
     return cd_cnuc.replace(".", "").lstrip("0")
 
 
-def ucs_ogr_command(shp: Path, sql: str) -> list[str]:
-    """ogr2ogr das UCs: SIRGAS declarado, sem simplificar, 6 casas (~0,1 m)."""
+def ucs_ogr_command(shp: Path, sql: str, precision: int = UCS_COORD_PRECISION) -> list[str]:
+    """ogr2ogr do mapa das UCs: SIRGAS declarado, sem `-simplify`; 6 casas (~0,1 m) nas UCs."""
     return [
         "ogr2ogr", "-f", "GeoJSON", "/vsistdout/", str(shp),
         "-dialect", "sqlite", "-sql", sql,
         "-s_srs", UCS_SOURCE_SRS, "-t_srs", "EPSG:4326",
-        "-lco", f"COORDINATE_PRECISION={UCS_COORD_PRECISION}",
+        "-lco", f"COORDINATE_PRECISION={precision}",
     ]
 
 
@@ -265,6 +264,13 @@ def build_ucs_vectors(raw: Path, out: Path) -> list[dict]:
         feature = {"type": "Feature", "properties": {"code": code}, "geometry": geometry}
         write_feature_collection(out / "vector" / "ucs" / f"{code}.geojson", [feature])
     return checks.repeated_uc_issues(UCS_SHP, repeated)
+
+
+def build_municipal_borders_vector(raw: Path, out: Path) -> None:
+    """`<out>/vector/divisas_municipais.geojson`: as divisas do mapa de cada UC."""
+    shp = raw / MUNICIPIOS_SHP
+    output = run(ucs_ogr_command(shp, municipal_borders_select(layer_name(shp)), precision=5))
+    write_feature_collection(out / "vector" / "divisas_municipais.geojson", json.loads(output)["features"])
 
 
 def has_polygon(feature: dict) -> bool:
@@ -581,6 +587,7 @@ def build(raw: Path, out: Path, now: datetime | None = None) -> list[dict]:
     build_area_states_vectors(raw, out)
     build_areas_vector(raw, out)
     issues += build_ucs_vectors(raw, out)
+    build_municipal_borders_vector(raw, out)
     palette, bounds, aridez_issues = build_aridez(raw, out)
     generated_at = (now or datetime.now(timezone.utc)).isoformat(timespec="seconds")
     write_json(out / "styles.json", build_styles(raw, palette))

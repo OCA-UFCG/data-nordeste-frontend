@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
 import {
   stubChartWidth,
@@ -12,6 +12,7 @@ import { ConservacaoUnidadeMapaCard } from "@/components/ConservacaoDashboard/Co
 import { ConservacaoUnidadePopulacaoCard } from "@/components/ConservacaoDashboard/ConservacaoUnidadePopulacaoCard";
 import { ALDEIA_BEBERIBE } from "@/components/ConservacaoDashboard/conservacaoUnidadeTestFixtures";
 import type { PanelCardState } from "@/features/panels/panelCardState";
+import type { UcContorno } from "@/features/panels/conservacao/conservacaoUnidadeContorno";
 import type { UcUnidade } from "@/features/panels/conservacao/conservacaoUnidadePanel";
 
 const MENU = {
@@ -20,8 +21,21 @@ const MENU = {
   imageSource: "CNUC",
 };
 
-// Quadrado achatado (2:1), como `buildUcContorno` o devolveria.
-const CONTORNO = { viewBox: "0 0 1000 500", d: "M0 0L1000 0L1000 500L0 500Z" };
+// O enquadramento da APA Aldeia-Beberibe, como `buildUcContorno` o devolveria.
+const CONTORNO: UcContorno = {
+  bounds: [
+    [-35.2, -8.1],
+    [-34.9, -7.7],
+  ],
+};
+
+// O jsdom não tem WebGL: o motor é falso e fica pronto na hora.
+const engine = vi.hoisted(() => ({ setBasemap: vi.fn(), create: vi.fn() }));
+
+vi.mock("@/lib/ucMapEngine", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/ucMapEngine")>()),
+  createUcMapEngine: engine.create,
+}));
 
 const MapaSemContorno = (props: {
   unidade: UcUnidade;
@@ -57,6 +71,12 @@ describe("UcUnidade cards", () => {
   beforeEach(() => {
     stubPanelBrowserApis();
     stubChartWidth(594);
+    vi.clearAllMocks();
+    engine.create.mockImplementation((_, { onReady }) => {
+      onReady({ setBasemap: engine.setBasemap });
+
+      return () => {};
+    });
   });
 
   it("shows the six big numbers of the unit", () => {
@@ -72,9 +92,10 @@ describe("UcUnidade cards", () => {
     ]) {
       expect(screen.getByText(value)).toBeInTheDocument();
     }
-    expect(screen.getAllByText("Aldeia-Beberibe · CNUC ago/2026")).toHaveLength(
-      6,
-    );
+
+    // Só o nome: a revisão de 14/12/2026 tirou a fonte dos big numbers.
+    expect(screen.getAllByText("Aldeia-Beberibe")).toHaveLength(6);
+    expect(screen.queryByText(/CNUC/)).toBeNull();
   });
 
   it("keeps the map card on the no-data notice", () => {
@@ -90,51 +111,84 @@ describe("UcUnidade cards", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "O contorno das Unidades de Conservação ainda não está disponível.",
+        "O contorno desta Unidade de Conservação não está disponível.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /tela cheia/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /Mais opções/ })).toBeNull();
   });
 
-  it("draws the unit outline", () => {
+  it("maps the unit with the municipal borders", () => {
     renderCard(MapaComContorno);
-    const outline = screen.getByRole("img", {
-      name: "Contorno de Área de Proteção Ambiental Aldeia-Beberibe",
-    });
 
-    expect(outline).toHaveAttribute("viewBox", "0 0 1000 500");
-    expect(outline.querySelector("path")).toHaveAttribute("d", CONTORNO.d);
-    expect(outline.querySelector("path")).toHaveAttribute("fill", "#9db360");
-
-    // Buracos vazados: com `nonzero` o anel interno seria pintado.
-    expect(outline.querySelector("path")).toHaveAttribute(
-      "fill-rule",
-      "evenodd",
-    );
-    expect(screen.getByText("Área da unidade")).toBeInTheDocument();
     expect(
-      screen.queryByText(
-        "O contorno das Unidades de Conservação ainda não está disponível.",
-      ),
-    ).toBeNull();
+      screen.getByRole("region", {
+        name: "Mapa de Área de Proteção Ambiental Aldeia-Beberibe",
+      }),
+    ).toBeInTheDocument();
+    expect(engine.create.mock.calls[0][1]).toMatchObject({
+      ucUrl: "/api/geodata/vector/ucs/261928.geojson",
+      divisasUrl: "/api/geodata/vector/divisas_municipais.geojson",
+      bounds: CONTORNO.bounds,
+      cooperative: true,
+      basemap: "padrao",
+    });
+    expect(screen.getByText("Área da unidade")).toBeInTheDocument();
+    expect(screen.getByText("Limites municipais")).toBeInTheDocument();
   });
 
-  it("opens the outline in fullscreen", () => {
+  it("draws another map when the unit changes", () => {
+    const card = (cdCnuc: string) => (
+      <ProtoCardMenuContext.Provider value={MENU}>
+        <MapaComContorno
+          unidade={{ ...ALDEIA_BEBERIBE, cdCnuc }}
+          state="ok"
+          onRetry={() => {}}
+        />
+      </ProtoCardMenuContext.Provider>
+    );
+    const { rerender } = render(card("261928"));
+
+    rerender(card("8"));
+
+    expect(engine.create).toHaveBeenCalledTimes(2);
+    expect(engine.create.mock.calls[1][1]).toMatchObject({
+      ucUrl: "/api/geodata/vector/ucs/8.geojson",
+    });
+  });
+
+  it("explains when the browser cannot draw the map", () => {
+    engine.create.mockImplementation((_, { onError }) => {
+      onError(new Error("WebGL"));
+
+      return () => {};
+    });
     renderCard(MapaComContorno);
 
+    expect(screen.getByText(/Mapa indisponível/)).toBeInTheDocument();
+  });
+
+  it("opens the fullscreen map on the basemap of the card", () => {
+    renderCard(MapaComContorno);
+
+    fireEvent.click(screen.getByRole("button", { name: "Satélite" }));
+    expect(engine.setBasemap).toHaveBeenLastCalledWith("satelite");
     fireEvent.click(
       screen.getByRole("button", { name: "Abrir mapa em tela cheia" }),
     );
 
     expect(
-      within(screen.getByRole("dialog")).getByRole("img", {
-        name: "Contorno de Área de Proteção Ambiental Aldeia-Beberibe",
+      within(screen.getByRole("dialog")).getByRole("region", {
+        name: "Mapa de Área de Proteção Ambiental Aldeia-Beberibe",
       }),
     ).toBeInTheDocument();
+    expect(engine.create.mock.calls[1][1]).toMatchObject({
+      cooperative: false,
+      basemap: "satelite",
+    });
   });
 
-  it("offers the outline image", () => {
+  it("offers the map image", () => {
     renderCard(MapaComContorno);
 
     fireEvent.click(
