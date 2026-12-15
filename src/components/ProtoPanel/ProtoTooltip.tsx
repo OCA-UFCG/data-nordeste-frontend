@@ -122,6 +122,8 @@ export const ProtoTooltip = ({
           />{" "}
           {row.label}
         </span>
+        {/* O valor nunca quebra: número e unidade ("−$4,35 Bi") ficam juntos
+            e, se faltar espaço, quem quebra é o rótulo. */}
         <span className="whitespace-nowrap">{row.value}</span>
       </div>
     ))}

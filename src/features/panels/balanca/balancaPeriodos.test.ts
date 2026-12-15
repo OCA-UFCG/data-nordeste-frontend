@@ -40,7 +40,7 @@ describe("pontos das séries", () => {
         importacao: 2,
         label: "Ago",
         shortLabel: "Ago",
-        title: "agosto de 2026",
+        title: "Agosto de 2026",
       },
     ]);
   });

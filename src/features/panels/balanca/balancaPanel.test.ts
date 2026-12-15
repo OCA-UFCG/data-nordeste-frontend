@@ -36,7 +36,13 @@ const RESPOSTAS: [string, object[]][] = [
     "GROUP BY ano_mes",
     [{ ano_mes: "202608", exportacao: "3010000000", importacao: "2870000000" }],
   ],
-  ["GROUP BY cd_mun", [{ cd_mun: "2304400", sigla_uf: "CE", corrente: "9" }]],
+  [
+    "COALESCE(somas.corrente, 0)",
+    [
+      { cd_mun: "2304400", sigla_uf: "CE", corrente: "9" },
+      { cd_mun: "2300101", sigla_uf: "CE", corrente: "0" },
+    ],
+  ],
 ];
 
 const TOTAIS = { exportacao: "3010000000", importacao: "2870000000" };
@@ -85,7 +91,24 @@ describe("loadBalancaPanel", () => {
       exportacao: 18_110_000_000,
       importacao: 0,
     });
-    expect(panel.mapa).toEqual([{ code: "2304400", uf: "CE", corrente: 9 }]);
+    expect(panel.mapa).toEqual([
+      { code: "2304400", uf: "CE", corrente: 9 },
+      { code: "2300101", uf: "CE", corrente: 0 },
+    ]);
+  });
+
+  // Regressão (feedback do Higor e do Nathan, 11/12/2026): município sem
+  // operação no mês aparecia "Sem dado"; agora o mapa parte de todos os
+  // municípios da área e vale US$ 0.
+  it("o mapa traz todo município da área, com zero sem operação", async () => {
+    const fake = new BalancaDatabaseFake();
+
+    await loadBalancaPanel(fake.query, FILTERS, PERIODOS);
+    const { sql } = fake.callWith("COALESCE(somas.corrente, 0)");
+
+    expect(sql).toContain("FROM eco_comercio_exterior.areadeinteresse a");
+    expect(sql).toContain("LEFT JOIN");
+    expect(sql).not.toContain("HAVING");
   });
 
   it("pede o mês aos números, o ano à série mensal e nada à anual", async () => {

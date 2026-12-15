@@ -104,11 +104,14 @@ export default async function BalancaDemoPage({
         macroTheme={macroTheme}
         updatedAt={formatPanelUpdatedAt(content?.panel.date)}
       />
+      {/* Revisão de conteúdo (Lucianna, 11/12): texto todo à vista, sem "Ler
+          mais", como no Perfil e na Alfabetização. */}
       <ProtoSaibaMais
         tone="pib"
         title={BALANCA_SAIBA_MAIS_TITLE}
         summary={BALANCA_SAIBA_MAIS_SUMMARY}
         paragraphs={[...BALANCA_SAIBA_MAIS_PARAGRAPHS]}
+        alwaysOpen
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}
