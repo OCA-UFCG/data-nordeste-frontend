@@ -78,6 +78,12 @@ export type MapValueFormat = {
   formatValue: (value: number) => string;
 };
 
+// O valor formatado nunca quebra: número e unidade ("$321,56 Mi", "R$ 1,5 Bi")
+// ficam juntos e, se faltar espaço, quem quebra é o rótulo. Feedback do painel
+// de Exportação (12/2026, pontos 6 e 22): o "Mi" ficava sozinho na linha de
+// baixo do tooltip do mapa.
+const unbreakable = (text: string): string => text.replace(/ /g, "\u00a0");
+
 /**
  * Texto do tooltip. `total` é o número de feições ranqueadas na área.
  * Ex.: PIB 50, posição 12 de 1794 → `{ value: "PIB: R$ 50", rank: "12º de 1.794" }`.
@@ -101,7 +107,7 @@ export function describeMapFeature(
       rank: null,
     };
   }
-  const line = `${valueLabel}: ${formatValue(value)}`;
+  const line = `${valueLabel}: ${unbreakable(formatValue(value))}`;
 
   if (position === undefined) {
     return { title, details: [], value: line, rank: null };

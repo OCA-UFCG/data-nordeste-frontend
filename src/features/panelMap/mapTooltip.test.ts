@@ -93,7 +93,7 @@ describe("describeMapFeature", () => {
     expect(result).toEqual({
       title: "Cidade a (PE)",
       details: [],
-      value: "PIB: R$ 50",
+      value: "PIB: R$\u00a050",
       rank: "12º de 1.794",
     });
   });
@@ -116,6 +116,34 @@ describe("describeMapFeature", () => {
     expect(describeMapFeature(state, byYear, new Map(), 9, format).title).toBe(
       "Pernambuco (PE)",
     );
+  });
+});
+
+// Feedback do painel de Exportação (12/2026), pontos 6 e 22: no tooltip do
+// mapa, "$321,56 Mi" quebrava e o "Mi" ficava sozinho na linha de baixo.
+describe("describeMapFeature: valor sem quebra", () => {
+  it("une o número e a unidade com espaço não separável", () => {
+    const result = describeMapFeature(
+      feature("a", 321.56),
+      byYear,
+      new Map(),
+      0,
+      {
+        valueLabel: "Valor líquido FOB (US$)",
+        formatValue: () => "$321,56 Mi",
+      },
+    );
+
+    expect(result.value).toBe("Valor líquido FOB (US$): $321,56\u00a0Mi");
+  });
+
+  it("deixa o rótulo quebrar normalmente", () => {
+    const result = describeMapFeature(feature("a", 5), byYear, new Map(), 0, {
+      valueLabel: "Taxa de analfabetismo",
+      formatValue: () => "5,5%",
+    });
+
+    expect(result.value).toBe("Taxa de analfabetismo: 5,5%");
   });
 });
 
@@ -151,7 +179,7 @@ describe("featureValueReader", () => {
     );
     const text = describeMapFeature(feature("a", null), read, ranks, 2, format);
 
-    expect(text).toMatchObject({ value: "PIB: R$ 80", rank: "2º de 2" });
+    expect(text).toMatchObject({ value: "PIB: R$\u00a080", rank: "2º de 2" });
     expect(
       describeMapFeature(feature("c", 1), read, ranks, 2, format),
     ).toMatchObject({ value: "PIB: sem dado", rank: null });

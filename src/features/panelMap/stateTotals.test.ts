@@ -118,7 +118,7 @@ describe("describeState", () => {
     expect(describeState(bahia, totals, format)).toEqual({
       title: "Bahia (BA)",
       details: [],
-      value: "PIB: R$ 90",
+      value: "PIB: R$\u00a090",
       rank: "1º de 2",
     });
   });
