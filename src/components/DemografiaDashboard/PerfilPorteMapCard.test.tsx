@@ -177,7 +177,7 @@ describe("PerfilPorteMapCard", () => {
     expect(screen.getByText("Semiárido · 2022")).toBeInTheDocument();
   });
 
-  it("turns a state zoom into the panel filters, dropping empty municipalities", () => {
+  it("turns a state zoom into the panel filters, clearing the municipality", () => {
     const onFiltersChange = vi.fn();
 
     renderCard(onFiltersChange);
@@ -187,7 +187,7 @@ describe("PerfilPorteMapCard", () => {
       ano: 2022,
       area: "semiarido",
       uf: ["PE"],
-      mun: undefined,
+      mun: [],
     });
   });
 

@@ -11,8 +11,11 @@ import {
 } from "@/features/panels/conservacao/conservacaoUnidadeContorno";
 
 // Edição do Cadastro Nacional de Unidades de Conservação carregada em
-// `meio_ucs.vw_ucs` (gamma, 02/12/2026). Vai nas legendas ("· 2025").
-export const UC_CNUC_EDICAO = 2025;
+// `meio_ucs.vw_ucs`, curta, para as legendas ("· CNUC ago/2026"). WARNING: o
+// banco não guarda a edição; "agosto de 2026" é a data da tabela "Fontes dos
+// painéis" do Feedback, mas a vw_ucs já traz UC criada em 04/09/2026. A data
+// exata da extração está em conferência (14/12/2026).
+export const UC_CNUC_EDICAO = "ago/2026";
 
 // Censo Demográfico da população residente nas UCs (IBGE).
 export const UC_CENSO_ANO = 2022;

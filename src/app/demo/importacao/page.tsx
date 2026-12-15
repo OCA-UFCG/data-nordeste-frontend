@@ -112,6 +112,7 @@ export default async function ImportacaoDemoPage({
         title={IMPORTACAO_SAIBA_MAIS_TITLE}
         summary={IMPORTACAO_SAIBA_MAIS_SUMMARY}
         paragraphs={[...IMPORTACAO_SAIBA_MAIS_PARAGRAPHS]}
+        alwaysOpen
         themeHref={getMacroThemeHref(macroTheme)}
       />
       {content ? <RelatedPanelsSection items={content.relatedItems} /> : null}

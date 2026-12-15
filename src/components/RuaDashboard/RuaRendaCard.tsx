@@ -8,8 +8,8 @@ import {
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoDonutChart } from "@/components/ProtoPanel/ProtoDonutChart";
 import type { RuaCardProps } from "@/components/RuaDashboard/ruaCardProps";
+import { RUA_RENDA_INFO } from "@/components/RuaDashboard/ruaInfo";
 import {
-  RUA_CARD_INFO,
   RUA_CARD_TITLES,
   RUA_SERIES_LABELS,
   RUA_VALUE_LABELS,
@@ -55,7 +55,7 @@ export const RuaRendaCard = ({ data, place, ...status }: RuaCardProps) => {
       bodyClassName="flex flex-col justify-center"
       actions={
         <>
-          <ProtoCardInfo title={TITLE} text={RUA_CARD_INFO.renda} />
+          <ProtoCardInfo title={TITLE} text={RUA_RENDA_INFO} />
           <ProtoCardMenu title={TITLE} chart={chart} />
         </>
       }

@@ -1,6 +1,6 @@
 "use client";
 
-import { CAGED_TITLE } from "@/components/CagedDashboard/cagedTexts";
+import { CAGED_SHORT_TITLE } from "@/components/CagedDashboard/cagedTexts";
 import { CAGED_ICON } from "@/components/CagedDashboard/cagedTheme";
 import type { CagedDashboardModel } from "@/components/CagedDashboard/useCagedDashboard";
 import { ProtoMesField } from "@/components/ProtoPanel/ProtoMesField";
@@ -39,7 +39,7 @@ export const CagedFilterBar = ({
 
   return (
     <ProtoTerritorialFilters
-      brand={{ icon: CAGED_ICON, title: CAGED_TITLE }}
+      brand={{ icon: CAGED_ICON, title: CAGED_SHORT_TITLE }}
       brandInBar
       data={selectionData}
       years={listYears(periodosYearRange(data.periodos))}

@@ -52,6 +52,10 @@ export type MapPosterCardInput = {
   // `null` enquanto os geodados não chegaram: o cartaz sai sem legenda e sem
   // mini-mapa, mas o download não quebra.
   geodata: PosterGeodata | null;
+
+  // Legenda do painel no lugar das faixas do estilo (Inova Cultura: o que o
+  // tamanho do círculo mede). Sem ela, as faixas de sempre.
+  legend?: MapPosterLegendItem[];
 };
 
 /**
@@ -97,7 +101,7 @@ export const buildMapPoster = (
   title: `Mapa ${input.article ?? "do"} ${input.name} - ${base.place}`,
   subtitle: withPosterYear(input.subtitle, input.ano),
   chips: base.chips,
-  legend: posterLegend(input),
+  legend: input.legend ?? posterLegend(input),
   inset: posterInset(input, base.place),
   source: input.source,
   updatedAt: base.updatedAt,

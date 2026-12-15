@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 // Trecho de um parágrafo do ⓘ: texto corrido ou um termo em negrito, como a
 // equipe de conteúdo marca no documento de feedback ("Observar o enter e
 // negrito"). Itálico para termo estrangeiro, sozinho ou dentro do negrito
-// ("**valor líquido *Free* on Board (FOB)**", feedback da exportação, 12/2026).
+// ("**valor líquido *Free on Board* (FOB)**", feedback da exportação, 12/2026).
 // `bold?: never` no itálico sozinho: quem lê `run.bold` segue compilando.
 export type ProtoRichRun =
   | string
@@ -23,10 +23,11 @@ const Run = ({ run }: { run: ProtoRichRun }) => {
 };
 
 /**
- * Os trechos de um parágrafo rico, sem o `<p>`: o Saiba mais usa o próprio.
- * INTENTIONAL: o índice é a chave; os textos são fixos e não reordenam.
+ * Os trechos de um parágrafo, sem o `<p>`: para quem já tem o seu parágrafo
+ * com classe própria, como o "Saiba mais". INTENTIONAL: o índice é a chave;
+ * os textos são fixos e não reordenam.
  *
- * @example <p><ProtoRichRuns runs={["O valor FOB (", { italic: "Free" }, " on Board)"]} /></p>
+ * @example <p className="text-sm"><ProtoRichRuns runs={[{ bold: "Obs.:" }, " …"]} /></p>
  */
 export const ProtoRichRuns = ({ runs }: { runs: ProtoRichParagraph }) =>
   runs.map((run, index) => <Run key={index} run={run} />);

@@ -19,7 +19,7 @@ import {
 export type CagedChartCardProps = {
   title: string;
   subtitle: string;
-  info: string;
+  info: ReactNode;
   state: ProtoCardState;
   onRetry: () => void;
   kind?: ProtoCardKind;

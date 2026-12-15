@@ -53,12 +53,19 @@ const BarAxis = ({
   </div>
 );
 
+// O ranking inteiro de atividades não cabe ao lado do mapa: a lista rola e o
+// eixo fica fixo embaixo. Mesma moldura do ranking da Exportação.
+// Revisão de design (Lucianna, 14/12): sem a rolagem, a caixa esticava a linha
+// da grade e sobrava espaço em branco embaixo do mapa.
+const SCROLL_CLASS =
+  "max-h-[300px] overflow-y-auto pr-1.5 [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-(--proto-accent-strong)";
+
 /**
  * Barras horizontais dos cards de setor do PIB (`.hb` do protótipo), em HTML:
  * uma linha por item, com o eixo embaixo. As larguras vêm prontas em
- * `rows[].share`.
+ * `rows[].share`. Com `scrollLabel`, a lista rola dentro de 300 px.
  *
- * @example <PibBars rows={bars.rows} ticks={bars.ticks} color="#973815" formatValue={formatPibReais} formatTick={formatPibTick} />
+ * @example <PibBars rows={bars.rows} ticks={bars.ticks} color="#973815" formatValue={formatPibReais} formatTick={formatPibTick} scrollLabel="Ranking das atividades" />
  */
 export const PibBars = ({
   rows,
@@ -66,14 +73,16 @@ export const PibBars = ({
   color,
   formatValue,
   formatTick,
+  scrollLabel,
 }: {
   rows: PibBarRow[];
   ticks: number[];
   color: string;
   formatValue: (value: number) => string;
   formatTick: (value: number) => string;
-}) => (
-  <>
+  scrollLabel?: string;
+}) => {
+  const list = (
     <ul className="mt-1 flex flex-1 flex-col justify-around gap-1">
       {rows.map((row) => (
         <BarRow
@@ -84,6 +93,23 @@ export const PibBars = ({
         />
       ))}
     </ul>
-    <BarAxis ticks={ticks} formatTick={formatTick} />
-  </>
-);
+  );
+
+  return (
+    <>
+      {scrollLabel ? (
+        <div
+          tabIndex={0}
+          role="group"
+          aria-label={scrollLabel}
+          className={SCROLL_CLASS}
+        >
+          {list}
+        </div>
+      ) : (
+        list
+      )}
+      <BarAxis ticks={ticks} formatTick={formatTick} />
+    </>
+  );
+};

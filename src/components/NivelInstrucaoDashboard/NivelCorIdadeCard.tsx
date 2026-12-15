@@ -2,10 +2,10 @@
 
 import type { Ref } from "react";
 import type { NivelEtapaCardProps } from "@/components/NivelInstrucaoDashboard/nivelEtapaCardProps";
+import { NIVEL_ETAPA_INFO } from "@/components/NivelInstrucaoDashboard/nivelEtapaInfo";
 import { NivelSemEtapaNotice } from "@/components/NivelInstrucaoDashboard/NivelEmptyNotice";
 import {
   NIVEL_CORIDADE_SUBTITLE,
-  NIVEL_ETAPA_CARD_INFO,
   NIVEL_ETAPA_TEXTS,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
 import {
@@ -19,6 +19,7 @@ import {
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import type { ColumnGroup } from "@/features/panels/columnChart";
 import { formatPercent } from "@/features/panels/format";
 import {
@@ -82,7 +83,7 @@ const CorIdadeChart = ({
 );
 
 /**
- * Card "Adultos … por faixa etária e raça" da etapa: para cada cor ou raça,
+ * Card "Adultos … por faixa etária e por cor ou raça" da etapa: para cada cor ou raça,
  * como os adultos com o nível se dividem entre as faixas (as colunas de uma
  * cor somam 100%), com a legenda que esconde grupos.
  * INTENTIONAL: recorte sem ninguém com o nível (ninguém com superior completo
@@ -113,7 +114,10 @@ export const NivelCorIdadeCard = ({
       bodyClassName={fill ? "flex flex-col" : undefined}
       actions={
         <>
-          <ProtoCardInfo title={title} text={NIVEL_ETAPA_CARD_INFO.corIdade} />
+          <ProtoCardInfo
+            title={title}
+            text={protoInfoContent(NIVEL_ETAPA_INFO[nivel].corIdade)}
+          />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }

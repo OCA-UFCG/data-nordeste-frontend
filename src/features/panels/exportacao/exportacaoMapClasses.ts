@@ -1,8 +1,9 @@
 import type { QgisClass } from "@/features/panelMap/geodataTypes";
 
 /**
- * Classes dos mapas do comércio exterior (Importação e Balança comercial):
- * as faixas do Power BI e as cores da camada "Legenda" do Figma.
+ * Tabela base dos mapas do comércio exterior: as faixas do Power BI e as cores
+ * da camada "Legenda" do Figma. Exportação e Importação derivam dela os
+ * rótulos da revisão ("≤ 10 mil" … "> 1 Bi"); a Balança tem faixas próprias.
  * Semântica do QGIS: a 1ª fechada nos dois lados, as outras abertas embaixo.
  * A última vai até 15 Bi, como no Power BI.
  *

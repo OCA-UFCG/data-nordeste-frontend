@@ -169,9 +169,11 @@ describe("IdhOverview", () => {
   it("credits the OpenStreetMap basemap in the downloaded image source", async () => {
     render(overview(allIdhCards("ok")));
     fireEvent.click(
-      screen.getByRole("button", {
-        name: "Mais opções: IDH por estado",
-      }),
+      screen
+        .getAllByRole("button", {
+          name: "Mais opções: IDH",
+        })
+        .at(-1)!,
     );
     fireEvent.click(
       await screen.findByRole("button", { name: "Baixar imagem" }),
@@ -214,8 +216,12 @@ describe("IdhOverview", () => {
 
     const info = screen.getByRole("dialog");
 
-    expect(info).toHaveTextContent("Programa das Nações Unidas");
-    expect(info).toHaveTextContent("IDH ajustado à desigualdade (IDHAD)");
+    expect(info).toHaveTextContent(
+      "Índice de Desenvolvimento Humano (IDH) é um indicador",
+    );
+    expect(info).toHaveTextContent(
+      "Índice de Desenvolvimento Humano ajustado à desigualdade (IDHAD)",
+    );
     expect(info).toHaveTextContent("Clique em um ponto para escolher um ano.");
   });
 
@@ -230,11 +236,12 @@ describe("IdhOverview", () => {
     expect(screen.queryByText(/Do maior para o menor/)).toBeNull();
   });
 
-  it("explains the ranking colors and click in its ⓘ", () => {
+  // Revisão do painel (25/11/2026): o ⓘ do ranking explica o IDH e o IDHAD.
+  it("explains the IDH and IDHAD in the ranking ⓘ", () => {
     render(overview(allIdhCards("ok")));
 
     const card = screen
-      .getByRole("heading", { name: /^Ranking do IDH por estado/ })
+      .getByRole("heading", { name: /^Ranking estadual do IDH/ })
       .closest<HTMLElement>("section, article, [class*='rounded']");
 
     fireEvent.click(
@@ -242,7 +249,7 @@ describe("IdhOverview", () => {
     );
 
     expect(screen.getByRole("dialog")).toHaveTextContent(
-      "Os estados são ordenados de forma decrescente",
+      "Índice de Desenvolvimento Humano ajustado à desigualdade (IDHAD)",
     );
   });
 });

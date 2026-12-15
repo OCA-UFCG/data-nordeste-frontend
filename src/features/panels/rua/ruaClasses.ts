@@ -15,7 +15,7 @@ export const RUA_MAP_CLASSES: readonly QgisClass[] = [
   {
     lower: 500,
     upper: Number.MAX_SAFE_INTEGER,
-    label: "Mais de 500",
+    label: "> 500",
     color: "#47101F",
   },
 ];

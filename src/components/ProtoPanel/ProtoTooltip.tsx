@@ -39,9 +39,6 @@ const placeTooltip = (
 };
 
 // Caixa escura padrão das dicas; `ProtoTooltipBox` aceita outra largura.
-// WHY 320 px e não 240: com o valor sem quebra, a caixa cresce na horizontal
-// para o rótulo e o valor caberem lado a lado (feedback dos painéis, 12/2026:
-// "$176,62 Mi" quebrava em duas linhas).
 const TOOLTIP_BOX_CLASS =
   "pointer-events-none fixed z-[120] rounded-[8px] bg-[#1b1a1c] px-2.5 py-2 text-[12.5px] leading-[1.4] text-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)]";
 
@@ -54,7 +51,7 @@ const TOOLTIP_BOX_CLASS =
  */
 export const ProtoTooltipBox = ({
   at,
-  widthClassName = "max-w-[320px]",
+  widthClassName = "max-w-[240px]",
   children,
 }: {
   at: TooltipAt;
@@ -95,18 +92,23 @@ export const ProtoTooltipBox = ({
  * para o `body`, para nenhum card cortá-la; por isso leva o tom do painel no
  * próprio `style`.
  *
+ * `widthClassName` (opcional) troca a largura padrão da caixa, para um rótulo
+ * longo não quebrar linha ("Unidades de Conservação").
+ *
  * @example <ProtoTooltip at={{ x: 120, y: 80 }} title="2021" rows={[{ color: "#35b2db", label: "IDH", value: "0,702" }]} />
  */
 export const ProtoTooltip = ({
   at,
   title,
   rows,
+  widthClassName,
 }: {
   at: TooltipAt;
   title: string;
   rows: TooltipRow[];
+  widthClassName?: string;
 }) => (
-  <ProtoTooltipBox at={at}>
+  <ProtoTooltipBox at={at} widthClassName={widthClassName}>
     <b className="mb-0.5 block text-[13px]">{title}</b>
     {rows.map((row) => (
       <div
@@ -120,6 +122,8 @@ export const ProtoTooltip = ({
           />{" "}
           {row.label}
         </span>
+        {/* O valor nunca quebra: número e unidade ("−$4,35 Bi") ficam juntos
+            e, se faltar espaço, quem quebra é o rótulo. */}
         <span className="whitespace-nowrap">{row.value}</span>
       </div>
     ))}

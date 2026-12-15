@@ -1,9 +1,10 @@
 import type { Ref } from "react";
 import type { UcContorno } from "@/features/panels/conservacao/conservacaoUnidadeContorno";
 
-// Cores do Figma (nó `19425:201616`): forma e ponto da legenda no verde do
-// tema, fundo cinza do miolo, texto da legenda.
-export const UC_CONTORNO_COR = "#596E1D";
+// Fundo cinza do miolo e texto da legenda do Figma (nó `19425:201616`). A forma
+// e o ponto da legenda usam o verde claro do Doc de revisão (seção 20), que
+// deixa ver os limites municipais por cima.
+export const UC_CONTORNO_COR = "#9db360";
 const UC_CONTORNO_FUNDO = "bg-[#CCCCCC]";
 
 /**

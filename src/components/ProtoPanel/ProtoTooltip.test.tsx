@@ -2,25 +2,27 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ProtoTooltip } from "@/components/ProtoPanel/ProtoTooltip";
 
-describe("ProtoTooltip", () => {
-  // Feedback dos painéis (12/2026): "$176,62 Mi" quebrava em "$176,62" e
-  // "Mi". O valor não quebra; a caixa cresce na horizontal até 320 px.
-  it("keeps the value on one line and lets the box grow sideways", () => {
-    render(
-      <ProtoTooltip
-        at={{ x: 10, y: 10 }}
-        title="Pernambuco"
-        rows={[
-          {
-            color: "#f00",
-            label: "Valor líquido FOB (US$)",
-            value: "$159,50 Mi",
-          },
-        ]}
-      />,
-    );
+const renderSaldo = () =>
+  render(
+    <ProtoTooltip
+      at={{ x: 10, y: 10 }}
+      title="2021"
+      rows={[
+        {
+          color: "#f2761c",
+          label: "Saldo da balança comercial",
+          value: "−$4,35 Bi",
+        },
+      ]}
+    />,
+  );
 
-    expect(screen.getByText("$159,50 Mi")).toHaveClass("whitespace-nowrap");
-    expect(screen.getByRole("tooltip")).toHaveClass("max-w-[320px]");
+describe("ProtoTooltip", () => {
+  // Regressão (revisão de conteúdo, 11/12/2026): na balança, "Bi" caía para a
+  // linha de baixo de "−$4,35".
+  it("keeps the value and its unit on one line", () => {
+    renderSaldo();
+
+    expect(screen.getByText("−$4,35 Bi")).toHaveClass("whitespace-nowrap");
   });
 });

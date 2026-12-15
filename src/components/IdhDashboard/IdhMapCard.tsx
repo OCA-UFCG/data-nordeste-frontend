@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import {
-  IDH_CARD_INFO,
-  IDH_MAP_LABEL,
-} from "@/components/IdhDashboard/idhCardTexts";
+import { useMemo, useState } from "react";
+import { IDH_MAP_LABEL } from "@/components/IdhDashboard/idhCardTexts";
+import { IDH_MAP_INFO } from "@/components/IdhDashboard/idhIndicatorInfo";
 import { IDH_CARD_SOURCE } from "@/components/IdhDashboard/idhTheme";
 import { PanelMap, type PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { PanelMapCardActions } from "@/components/PanelMap/PanelMapCardActions";
@@ -25,11 +23,12 @@ import {
   idhToRecorte,
   recorteToIdh,
 } from "@/features/panelMap/panelMapAdapters";
+import { idhMapTooltipValues } from "@/features/panels/idh/idhClasses";
 import { formatIdhCard } from "@/features/panels/idh/idhFormat";
-import type { IdhFilters } from "@/features/panels/idh/idhPanel";
+import type { IdhFilters, IdhPanelData } from "@/features/panels/idh/idhPanel";
 import { withYear } from "@/features/panels/territorialFilters";
 
-const TITLE = "IDH por estado";
+const TITLE = "IDH";
 
 // O cartaz de download: "Mapa do IDH - {lugar}".
 const POSTER_TEXTS = {
@@ -48,10 +47,18 @@ const IDH_ADAPTER: RecorteAdapter<IdhFilters> = {
 };
 
 const useIdhMapProps = (
+  data: IdhPanelData,
   selection: IdhFilters,
   onFiltersChange: (filters: IdhFilters) => void,
 ): PanelMapProps => ({
   ...useRecorteFilters(selection, IDH_ADAPTER, onFiltersChange),
+
+  // Valor e posição do tooltip com os números do banco, os do ranking; as
+  // cores continuam as do shapefile (ver `idhMapTooltipValues`).
+  values: useMemo(
+    () => idhMapTooltipValues(data, selection.ano),
+    [data, selection.ano],
+  ),
   ano: selection.ano,
   area: "nordeste",
   indicator: "idh",
@@ -64,19 +71,21 @@ const useIdhMapProps = (
 });
 
 /**
- * Card "IDH por estado": cada estado na cor da faixa do seu IDH.
+ * Card "IDH": cada estado na cor da faixa do seu IDH.
  * Aproximar ou clicar no mapa troca o Estado no filtro do painel, pelo mesmo
  * caminho da barra de filtros. O diálogo da tela cheia fica no `overlay`: no
  * corpo, o esqueleto do carregando o desmontaria a cada filtro aplicado.
  *
- * @example <IdhMapCard selection={filters} state="ok" onRetry={retry} onFiltersChange={changeFilters} />
+ * @example <IdhMapCard data={panel} selection={filters} state="ok" onRetry={retry} onFiltersChange={changeFilters} />
  */
 export const IdhMapCard = ({
+  data,
   selection,
   state,
   onRetry,
   onFiltersChange,
 }: {
+  data: IdhPanelData;
   selection: IdhFilters;
   state: ProtoCardState;
   onRetry: () => void;
@@ -84,7 +93,7 @@ export const IdhMapCard = ({
 }) => {
   const card = usePanelMapCard(IDH_CARD_SOURCE);
   const [fullscreen, setFullscreen] = useState(false);
-  const mapProps = useIdhMapProps(selection, onFiltersChange);
+  const mapProps = useIdhMapProps(data, selection, onFiltersChange);
 
   // O ano pedido, como o mapa: o card não espera o servidor (`map: []` em
   // `idhCardState.ts`).
@@ -102,7 +111,7 @@ export const IdhMapCard = ({
       actions={
         <PanelMapCardActions
           title={TITLE}
-          info={IDH_CARD_INFO.map}
+          info={IDH_MAP_INFO}
           imageSource={card.imageSource}
           engine={card.engine}
           poster={panelMapPosterInput(mapProps, card.geodata, POSTER_TEXTS)}

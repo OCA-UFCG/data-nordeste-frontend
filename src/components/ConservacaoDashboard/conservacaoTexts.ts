@@ -1,3 +1,10 @@
+import {
+  CONSERVACAO_ACUMULADO_INFO,
+  CONSERVACAO_INTEGRAL_INFO,
+  CONSERVACAO_PLANO_INFO,
+  CONSERVACAO_SUSTENTAVEL_INFO,
+} from "@/components/ConservacaoDashboard/conservacaoInfo";
+
 // Textos da casca do painel de Unidades de Conservação. "Saiba mais" do
 // protótipo navegável (`ucContent()`). Fora dos componentes para a página
 // (servidor) e o `loading.tsx` lerem a mesma redação.
@@ -11,22 +18,32 @@ export const CONSERVACAO_LEAD =
 export const CONSERVACAO_VISAO_EM_PREPARACAO =
   "Esta visão do painel está em preparação.";
 
-export const CONSERVACAO_SAIBA_MAIS_TITLE =
-  "Saiba mais sobre as Unidades de Conservação";
+// Doc de revisão dos painéis, seção 20 (14/12/2026): título só "Saiba mais"
+// e o texto todo aberto, sem "Ler mais" (`alwaysOpen` na moldura).
+export const CONSERVACAO_SAIBA_MAIS_TITLE = "Saiba mais";
 
 export const CONSERVACAO_SAIBA_MAIS_SUMMARY =
-  "Unidades de Conservação são áreas protegidas por lei por causa de sua importância ambiental. Elas se dividem em dois grupos: Proteção Integral e Uso Sustentável.";
+  "As Unidades de Conservação (UCs) são áreas protegidas criadas pelo poder público para conservar ecossistemas, espécies da fauna e da flora, recursos hídricos e outros elementos importantes do patrimônio natural. Além de contribuírem para a preservação da biodiversidade, essas áreas desempenham papel fundamental na manutenção dos serviços ambientais que beneficiam a sociedade, como a proteção dos solos, das nascentes e da qualidade da água.";
 
 export const CONSERVACAO_SAIBA_MAIS_PARAGRAPHS = [
-  "No grupo de Proteção Integral, a prioridade é preservar a natureza. No de Uso Sustentável, a conservação convive com o uso controlado dos recursos naturais.",
-  "O painel mostra a área protegida, os planos de manejo e a ficha de cada unidade.",
+  "No Brasil, as UCs são organizadas pelo Sistema Nacional de Unidades de Conservação (SNUC) em dois grandes grupos, de acordo com os seus objetivos de manejo. O primeiro é o de Proteção Integral, voltado principalmente à preservação da natureza, permitindo apenas usos que não impliquem consumo ou exploração direta dos recursos naturais. O segundo é o de Uso Sustentável, que busca conciliar a conservação ambiental com atividades humanas desenvolvidas de forma compatível com a manutenção dos ecossistemas.",
+  "A gestão dessas áreas é orientada por instrumentos específicos, entre eles o plano de manejo, que é um documento técnico fundamentado nos objetivos gerais da unidade de conservação. Esse instrumento estabelece o zoneamento, as normas de uso da área e as diretrizes para o manejo dos recursos naturais, além de orientar a instalação das estruturas necessárias à gestão da unidade. A existência do plano de manejo contribui para o planejamento das ações de proteção, o uso adequado dos recursos naturais e a conservação ambiental no território.",
+  "A análise das UCs permite compreender como a proteção ambiental está distribuída no território, identificar as diferentes categorias de conservação, que são as de Proteção Integral e de Uso Sustentável, e acompanhar a expansão dessas áreas ao longo do tempo. Essas informações contribuem para o monitoramento da proteção dos ecossistemas, auxiliam na gestão dos recursos naturais e apoiam iniciativas voltadas à conservação da biodiversidade e ao desenvolvimento sustentável.",
 ] as const;
 
 // Visão geral. Títulos do Figma (desktop `22:2400`, mobile `22:2532`); ⓘ do
 // protótipo navegável (`UC_INFO`).
 
+// INTENTIONAL: texto exato da tabela "Fontes dos painéis" do Feedback dos
+// painéis (PDF de 12/2026), que vale para as 2 páginas do painel.
+export const CONSERVACAO_CREDIT =
+  "Cadastro Nacional de Unidades de Conservação - CNUC (agosto de 2026)";
+
+// Linha "Fonte dos dados" no rodapé das duas abas.
+export const CONSERVACAO_SOURCE = `Fonte dos dados: ${CONSERVACAO_CREDIT}.`;
+
 // Fonte da imagem baixada de cada card.
-export const CONSERVACAO_CARD_SOURCE = "Fonte: CNUC (2025) · Data Nordeste";
+export const CONSERVACAO_CARD_SOURCE = `Fonte: ${CONSERVACAO_CREDIT} · Data Nordeste`;
 
 export const CONSERVACAO_BIG_NUMBER_LABELS = {
   total: "Número de Unidades de Conservação",
@@ -37,31 +54,24 @@ export const CONSERVACAO_BIG_NUMBER_LABELS = {
 export const CONSERVACAO_CARD_TITLES = {
   acumulado: { title: "Acumulado das áreas de Unidades de Conservação" },
   maiores: {
-    title: "Área por Unidades de Conservação (ha)",
-    mobile: "Área das Unidades de Conservação (ha)",
+    title: "Área por Unidades de Conservação",
+    mobile: "Área das Unidades de Conservação",
   },
   plano: { title: "Existência de Plano de Manejo" },
-  integral: {
-    title: "Área por Grupo Proteção Integral (ha)",
-    mobile: "Área (ha) por Grupo Proteção Integral",
-  },
-  sustentavel: {
-    title: "Área por Grupo Uso Sustentável (ha)",
-    mobile: "Área (ha) por Grupo Uso Sustentável",
-  },
+  integral: { title: "Área por Grupo Proteção Integral" },
+  sustentavel: { title: "Área por Grupo Uso Sustentável" },
 } as const;
 
 export const CONSERVACAO_CARD_INFO = {
   total:
     "Quantidade de Unidades de Conservação cadastradas no recorte selecionado.",
   area: "Soma da área das Unidades de Conservação, em hectares.",
-  acumulado: "Soma da área das Unidades de Conservação criadas até cada ano.",
+  acumulado: CONSERVACAO_ACUMULADO_INFO,
   maiores:
     "Unidades de Conservação com as maiores áreas no recorte selecionado, em hectares.",
-  plano: "Quantidade de Unidades de Conservação com e sem plano de manejo.",
-  integral: "Área em hectares de cada categoria do grupo de Proteção Integral.",
-  sustentavel:
-    "Área em hectares de cada categoria do grupo de Uso Sustentável.",
+  plano: CONSERVACAO_PLANO_INFO,
+  integral: CONSERVACAO_INTEGRAL_INFO,
+  sustentavel: CONSERVACAO_SUSTENTAVEL_INFO,
 } as const;
 
 // Rótulos do número no balão dos gráficos.

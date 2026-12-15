@@ -36,10 +36,15 @@ export type PanelLoadRequest<Filters> = {
   pending: Filters | null;
 };
 
+const withoutEmptyList = (value: unknown): unknown =>
+  Array.isArray(value) && value.length === 0 ? undefined : value;
+
 // Listas (UFs, municípios) comparam pelo conteúdo: o filtro pedido é sempre
-// um objeto novo, e `!==` entre arrays acusaria mudança em todo filtro.
+// um objeto novo, e `!==` entre arrays acusaria mudança em todo filtro. Lista
+// vazia e ausente são o mesmo filtro: o `recorteToTerritorial` manda `[]` onde
+// a URL não tem a chave.
 const sameFilterValue = (left: unknown, right: unknown): boolean =>
-  String(left) === String(right);
+  String(withoutEmptyList(left)) === String(withoutEmptyList(right));
 
 const resolveDependentCardState = <Filters>(
   { failed, retrying, pending }: PanelLoadRequest<Filters>,

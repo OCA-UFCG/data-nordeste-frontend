@@ -16,7 +16,6 @@ import { ProtoSaibaMais } from "@/components/ProtoPanel/ProtoSaibaMais";
 import {
   getCatalogHref,
   getMacroThemeHref,
-  PanelDescriptionSection,
 } from "@/components/Panel/texts/PanelTexts";
 import { RelatedPanelsSection } from "@/components/RelatedPanelsSection/RelatedPanelsSection";
 import { buildMetadata } from "@/config/seo";
@@ -66,8 +65,9 @@ const loadPanel = async (filters: IdhFilters, range: YearRange) => {
   }
 };
 
-// Layout do protótipo dos painéis: capa, painel, descrição do Contentful,
-// "Saiba mais" e relacionados.
+// Layout do protótipo dos painéis: capa, painel, "Saiba mais" e relacionados.
+// WHY: a descrição longa do Contentful não entra aqui; o "Saiba mais" é o
+// único texto de apoio, como nos demais painéis do protótipo.
 // INTENTIONAL: sem o Contentful, a capa usa o macrotema e o texto de abertura
 // do IDH e somem a descrição e os relacionados; sem o banco, os cards mostram o
 // erro com "Tentar de novo" em vez de derrubar a página, também quando só o
@@ -107,9 +107,11 @@ export default async function IdhDemoPage({
         catalogHref={getCatalogHref(macroTheme)}
         macroTheme={macroTheme}
       />
-      {content ? <PanelDescriptionSection panel={content.panel} /> : null}
+      {/* Sempre aberto, sem "Ler mais" (feedback dos painéis, Lucianna,
+          14/12/2026). */}
       <ProtoSaibaMais
         tone="idh"
+        alwaysOpen
         title={IDH_SAIBA_MAIS_TITLE}
         summary={IDH_SAIBA_MAIS_SUMMARY}
         paragraphs={[...IDH_SAIBA_MAIS_PARAGRAPHS]}

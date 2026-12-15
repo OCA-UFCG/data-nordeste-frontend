@@ -4,19 +4,23 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { ProtoIcon } from "@/components/ProtoPanel/ProtoIcon";
 import {
+  type ProtoRichParagraph,
+  ProtoRichRuns,
+} from "@/components/ProtoPanel/ProtoRichParagraphs";
+import {
   BUTTON_GHOST,
   PROTO_TEXT,
   protoToneStyle,
   type ProtoTone,
   WRAP,
 } from "@/components/ProtoPanel/protoStyles";
-import {
-  type ProtoRichParagraph,
-  ProtoRichRuns,
-} from "@/components/ProtoPanel/ProtoRichParagraphs";
 import { cn } from "@/lib/utils";
 
 export type ProtoGlossary = readonly (readonly [string, string])[];
+
+// Um parágrafo do "Saiba mais": texto corrido ou trechos com negrito (a
+// "Obs." do nível de instrução).
+export type ProtoSaibaMaisParagraph = string | ProtoRichParagraph;
 
 const ThemeLink = ({
   href,
@@ -30,11 +34,6 @@ const ThemeLink = ({
     <ProtoIcon name="chevronRight" size={14} stroke={2.4} />
   </Link>
 );
-
-// Parágrafo do Saiba mais: texto simples ou com negrito e itálico, como os ⓘ
-// (feedback da exportação, 12/2026: o "Free" de "Free on Board" em itálico).
-// INTENTIONAL: o índice é a chave; os parágrafos são fixos e não reordenam.
-export type ProtoSaibaMaisParagraph = string | ProtoRichParagraph;
 
 // Com glossário, o texto e o glossário dividem a linha; sem ele, o texto ocupa
 // a largura toda.
@@ -63,6 +62,8 @@ const MoreText = ({
         }
       >
         <div>
+          {/* INTENTIONAL: o índice é a chave; os parágrafos são fixos e não
+              reordenam, e um parágrafo com negrito não é string. */}
           {paragraphs.map((paragraph, index) => (
             <p
               key={index}
@@ -101,7 +102,8 @@ const Glossary = ({ items }: { items: ProtoGlossary }) => (
 /**
  * "Saiba mais" de um painel (`.more` do protótipo): resumo e "Ler mais" com o
  * glossário (quando há). Com `alwaysOpen`, os parágrafos ficam sempre visíveis
- * e não há "Ler mais". O `tone` vai no `style` da seção, porque a página é do servidor.
+ * e não há "Ler mais". Um parágrafo pode trazer trechos em negrito
+ * (`ProtoSaibaMaisParagraph`). O `tone` vai no `style` da seção, porque a página é do servidor.
  *
  * @example <ProtoSaibaMais tone="idh" title="Saiba mais" summary="…" paragraphs={["…"]} glossary={[["IDH", "…"]]} themeHref="/macrothemes/desenvolvimento-social" />
  */

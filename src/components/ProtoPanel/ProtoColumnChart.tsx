@@ -47,6 +47,12 @@ export type ProtoColumnChartProps = {
   formatValue: (value: number) => string;
   formatTick: (value: number) => string;
 
+  // Balão com a categoria no título e o nome da série na linha do número
+  // ("Jul" / "Admissões 100"), no lugar de "série · categoria" e
+  // `valueLabel` (feedback dos painéis, 12/2026, CAGED, itens 10 e 16). Sem
+  // ele, o balão de sempre: os outros painéis não mudam.
+  tooltipRowBySeries?: boolean;
+
   // O valor escrito acima de cada coluna, como no protótipo, com
   // `formatLabel` (ex.: "6,1 Mi"); sem ele, `formatValue`. Com várias séries,
   // o rótulo é menor e some da coluna estreita demais para ele (fica no
@@ -131,14 +137,11 @@ const columnColor = (
   series: ProtoColumnChartProps["series"],
 ) => groups[column.group]?.color ?? series[column.series].color;
 
-const tooltipTitle = (
-  column: ColumnRect,
-  groups: readonly ColumnGroup[],
-  series: ProtoColumnChartProps["series"],
-) => {
+const tooltipTitle = (column: ColumnRect, props: ProtoColumnChartProps) => {
+  const { groups, series } = props;
   const group = groups[column.group];
   const title =
-    series.length > 1
+    series.length > 1 && !props.tooltipRowBySeries
       ? `${series[column.series].label} · ${group.label}`
       : group.label;
 
@@ -306,11 +309,13 @@ export const ProtoColumnChart = ({
         {hover && hovered ? (
           <ProtoTooltip
             at={hover}
-            title={tooltipTitle(hover.column, props.groups, props.series)}
+            title={tooltipTitle(hover.column, props)}
             rows={[
               {
                 color: columnColor(hover.column, props.groups, props.series),
-                label: props.valueLabel,
+                label: props.tooltipRowBySeries
+                  ? hovered.label
+                  : props.valueLabel,
                 value: props.formatValue(hover.column.value),
               },
             ]}

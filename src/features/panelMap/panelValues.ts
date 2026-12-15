@@ -6,6 +6,7 @@ import type {
   QgisClass,
 } from "@/features/panelMap/geodataTypes";
 import { yearField } from "@/features/panelMap/qgisPaint";
+import type { TerritorialArea } from "@/features/panels/territorialFilters";
 
 export type PanelValuesGeodata = {
   styles: GeodataStyles;
@@ -75,6 +76,31 @@ export function withPanelValues(
         ),
       })),
     },
+  };
+}
+
+/**
+ * Estados recortados pela área (`estados_<area>.geojson`, só `code` e `name`)
+ * como feições do mapa: a sigla vira também a `uf` e a feição é marcada na
+ * área. WHY: o preenchimento, o hover e o ranking filtram as feições pela
+ * marca da área e acham o estado pela `uf`, como nos municípios.
+ *
+ * @example asAreaStateFeatures(estadosSudene, "sudene").features[0].properties // { code: "AL", name: "Alagoas", uf: "AL", sudene: 1 }
+ */
+export function asAreaStateFeatures(
+  states: FeatureCollection,
+  area: TerritorialArea,
+): FeatureCollection {
+  return {
+    ...states,
+    features: states.features.map((feature) => ({
+      ...feature,
+      properties: {
+        ...feature.properties,
+        uf: feature.properties?.code,
+        [area]: 1,
+      },
+    })),
   };
 }
 

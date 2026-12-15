@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import {
   ProtoCardMenu,
@@ -17,7 +18,7 @@ export const ConservacaoCardActions = ({
   chart,
 }: {
   title: string;
-  info: string;
+  info: ReactNode;
   chart: ProtoCardImage;
 }) => (
   <>

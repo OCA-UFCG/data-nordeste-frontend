@@ -16,11 +16,14 @@ import {
 import { InovaCulturaBigNumbers } from "@/components/InovaCulturaDashboard/InovaCulturaBigNumbers";
 import { InovaCulturaFilterBar } from "@/components/InovaCulturaDashboard/InovaCulturaFilterBar";
 import { InovaFunnelCard } from "@/components/InovaCulturaDashboard/InovaFunnelCard";
-import { InovaMapCard } from "@/components/InovaCulturaDashboard/InovaMapCard";
+import { InovaProjetosTooltip } from "@/components/InovaCulturaDashboard/InovaProjetosTooltip";
+import type { PanelMapTooltipTarget } from "@/components/PanelMap/PanelMapTooltip";
+import { InovaEstadosMapCard } from "@/components/InovaCulturaDashboard/InovaEstadosMapCard";
+import { MapLegend } from "@/components/Panel/charts/mapParts";
 import {
-  INOVA_INSCRITOS_CLASSES,
-  INOVA_SELECIONADOS_CLASSES,
-} from "@/features/panels/inovaCultura/inovaCulturaMapClasses";
+  INOVA_BOLHA_COR,
+  type InovaMedidaBolha,
+} from "@/features/panels/inovaCultura/inovaSelecionadosBolhas";
 import { useInovaCulturaDashboard } from "@/components/InovaCulturaDashboard/useInovaCulturaDashboard";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
@@ -41,7 +44,6 @@ import {
   describeInovaChips,
   resolveInovaCardState,
 } from "@/features/panels/inovaCultura/inovaCulturaRecorte";
-import type { UfMapGeometry } from "@/features/panels/inovaCultura/ufMapGeometry";
 import { cn } from "@/lib/utils";
 
 const LAYOUT_CLASS = `${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`;
@@ -50,7 +52,6 @@ const GRID_CLASS = `grid grid-cols-2 ${PROTO_GAP} max-[700px]:grid-cols-1`;
 export type InovaCulturaDashboardProps = {
   data: InovaCulturaPanelData;
   filters: InovaFilters;
-  geometry: UfMapGeometry | null;
   failed?: boolean;
   loading?: boolean;
   catalogHref: string | null;
@@ -60,48 +61,85 @@ export type InovaCulturaDashboardProps = {
 
 type InovaCardsViewProps = {
   dashboard: ReturnType<typeof useInovaCulturaDashboard>;
-  geometry: UfMapGeometry | null;
   state: ProtoCardState;
   onRetry: () => void;
 };
 
-// Os dois mapas lado a lado: inscritos e selecionados, com a mesma geometria.
+// O que o tamanho do círculo de selecionados mede, na tela e no cartaz.
+const legendaSelecionados = (medida: InovaMedidaBolha) => [
+  {
+    label:
+      medida === "valorTotal"
+        ? INOVA_CULTURA_LEGENDA_BOLHAS.valorTotal
+        : INOVA_CULTURA_LEGENDA_BOLHAS.selecionados,
+    color: INOVA_BOLHA_COR,
+  },
+];
+
+// Dica do mapa de selecionados: os "Detalhes do projeto" da UF sob o
+// ponteiro; UF sem projeto fica com a dica padrão do mapa.
+const projetosTooltip =
+  (dashboard: InovaCardsViewProps["dashboard"]) =>
+  (target: PanelMapTooltipTarget) => {
+    const projetos = dashboard.mapa.projetos.get(target.code) ?? [];
+    if (projetos.length === 0) return null;
+    const estado =
+      dashboard.ufOptions.find((opcao) => opcao.uf === target.code)?.nome ??
+      target.name;
+
+    return (
+      <InovaProjetosTooltip
+        at={target.at}
+        estado={estado}
+        projetos={projetos}
+      />
+    );
+  };
+
+// Os dois mapas lado a lado, iguais nas duas abas (revisão, item 1): inscritos
+// em faixas de cor por UF e selecionados em círculos.
 const InovaCulturaMaps = ({
   dashboard,
-  geometry,
   state,
   onRetry,
 }: InovaCardsViewProps) => {
-  const { mapa, place } = dashboard;
+  const { mapaCards, mapaRecorte, place } = dashboard;
+  const { inscritos, selecionados } = mapaCards;
 
   return (
     <>
-      <InovaMapCard
+      <InovaEstadosMapCard
         titulo={INOVA_CULTURA_CARD_TITLES.inscritos}
         subtitulo={place}
-        info={INOVA_CULTURA_INFO_MAPA[mapa.modo].inscritos}
-        geometry={geometry}
-        modo={mapa.modo}
-        valores={mapa.inscritos}
-        classes={INOVA_INSCRITOS_CLASSES}
-        destaque={mapa.destaque}
-        rotuloValor="Projetos inscritos"
-        legendaBolhas={INOVA_CULTURA_LEGENDA_BOLHAS.inscritos}
+        info={INOVA_CULTURA_INFO_MAPA.inscritos}
+        valores={inscritos.valores}
+        classes={inscritos.classes}
+        valueLabel="Projetos inscritos"
+        nomeNoCartaz="número de projetos inscritos por estado"
+        {...mapaRecorte}
         state={state}
         onRetry={onRetry}
       />
-      <InovaMapCard
+      <InovaEstadosMapCard
         titulo={INOVA_CULTURA_CARD_TITLES.selecionados}
         subtitulo={place}
-        info={INOVA_CULTURA_INFO_MAPA[mapa.modo].selecionados}
-        geometry={geometry}
-        modo={mapa.modo}
-        valores={mapa.selecionados}
-        classes={INOVA_SELECIONADOS_CLASSES}
-        destaque={mapa.destaque}
-        rotuloValor="Projetos selecionados"
-        projetos={mapa.projetos}
-        legendaBolhas={INOVA_CULTURA_LEGENDA_BOLHAS.selecionados}
+        info={INOVA_CULTURA_INFO_MAPA.selecionados[dashboard.filters.visao]}
+        valores={selecionados.valores}
+        classes={selecionados.classes}
+        valueLabel="Projetos selecionados"
+        bubbles={selecionados.bubbles}
+        nomeNoCartaz="número de projetos selecionados por estado"
+        legend={
+          <MapLegend
+            buckets={legendaSelecionados(selecionados.medida).map((item) => ({
+              ...item,
+              max: Infinity,
+            }))}
+          />
+        }
+        posterLegend={legendaSelecionados(selecionados.medida)}
+        renderTooltip={projetosTooltip(dashboard)}
+        {...mapaRecorte}
         state={state}
         onRetry={onRetry}
       />
@@ -112,7 +150,6 @@ const InovaCulturaMaps = ({
 // Números, mapas e funil da aba aberta; o funil vai no fim, como no protótipo.
 const InovaCulturaCards = ({
   dashboard,
-  geometry,
   state,
   onRetry,
 }: InovaCardsViewProps) => {
@@ -129,7 +166,6 @@ const InovaCulturaCards = ({
       <div className={GRID_CLASS}>
         <InovaCulturaMaps
           dashboard={dashboard}
-          geometry={geometry}
           state={state}
           onRetry={onRetry}
         />
@@ -194,12 +230,11 @@ const InovaCulturaBody = ({
  * os cards mostram "Tentar de novo". `loading`: a página ainda carrega e os
  * cards mostram o esqueleto.
  *
- * @example <InovaCulturaDashboard data={panel} filters={filters} geometry={geometry} catalogHref="/catalog?category=cultura" />
+ * @example <InovaCulturaDashboard data={panel} filters={filters} catalogHref="/catalog?category=cultura" />
  */
 export const InovaCulturaDashboard = ({
   data,
   filters,
-  geometry,
   failed = false,
   loading = false,
   catalogHref,
@@ -220,7 +255,6 @@ export const InovaCulturaDashboard = ({
         <InovaCulturaFilterBar dashboard={dashboard} disabled={loading} />
         <InovaCulturaBody
           dashboard={dashboard}
-          geometry={geometry}
           state={state}
           onRetry={retry}
           catalogHref={catalogHref}

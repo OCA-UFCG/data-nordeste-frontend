@@ -12,9 +12,9 @@ import { usePanelMapFilters } from "@/components/PanelMap/usePanelMapFilters";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoValuesMapCard } from "@/components/ProtoPanel/ProtoValuesMapCard";
 import type { BalancaFilters } from "@/features/panels/balanca/balancaFilters";
+import { BALANCA_MAP_CLASSES } from "@/features/panels/balanca/balancaMapClasses";
 import type { BalancaMunicipio } from "@/features/panels/balanca/balancaPanel";
 import { formatDolares } from "@/features/panels/exportacao/exportacaoFormat";
-import { COMEX_MAP_CLASSES } from "@/features/panels/exportacao/exportacaoMapClasses";
 import type { TerritorialFilters } from "@/features/panels/territorialFilters";
 
 const TITLE = BALANCA_CARD_TITLES.mapa;
@@ -53,8 +53,8 @@ const useBalancaMapProps = (
     values,
     stateValues,
 
-    // As mesmas faixas e cores do mapa da exportação (as do protótipo).
-    classes: COMEX_MAP_CLASSES,
+    // Faixas próprias da balança (revisão de conteúdo, 11/12/2026).
+    classes: BALANCA_MAP_CLASSES,
   };
 };
 

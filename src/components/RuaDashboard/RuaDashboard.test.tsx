@@ -119,7 +119,9 @@ describe("ruaBigNumbers", () => {
     const cells = ruaBigNumbers(PANEL);
 
     expect(cells.map(({ value }) => value)).toEqual(["57,84 mil", "69"]);
-    expect(cells[0].caption).toBe("Nordeste · CadÚnico 2026");
+
+    // Feedback dos painéis (12/2026): sem a fonte ("CadÚnico 2026") no card.
+    expect(cells[0].caption).toBe("Nordeste");
   });
 
   // O Centro POP só começa em 07/2023: em 2022 é "sem dado", não zero.
@@ -166,7 +168,7 @@ describe("RuaDashboard", () => {
     expect(props).toMatchObject({ indicator: "valores", ano: 2026 });
     expect(props.values?.get("2304400")).toBe(11966);
     expect(props.values?.get("2300101")).toBe(0);
-    expect(props.classes?.at(-1)?.label).toBe("Mais de 500");
+    expect(props.classes?.at(-1)?.label).toBe("> 500");
     expect(props.stateValues).toBeUndefined();
   });
 

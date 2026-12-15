@@ -53,6 +53,31 @@ describe("PanelMap variant flat", () => {
     ).toEqual(["≤ R$ 500 Mi", "> R$ 500 Mi"]);
   });
 
+  it("com flatCardZoom, mostra os controles de zoom também no card", async () => {
+    const { factory } = await renderPanelMap({
+      variant: "flat",
+      cooperative: true,
+      flatCardZoom: true,
+    });
+
+    expect(factory.options).toMatchObject({ flat: true, controls: true });
+  });
+
+  it("com flatLegendCounts, a legenda volta a mostrar a contagem", async () => {
+    await renderPanelMap({
+      variant: "flat",
+      cooperative: true,
+      flatLegendCounts: true,
+    });
+    const legend = screen.getByRole("list", { name: "Legenda do mapa" });
+
+    expect(
+      within(legend)
+        .getAllByRole("listitem")
+        .every((item) => /\(\d+\)$/.test(item.textContent ?? "")),
+    ).toBe(true);
+  });
+
   it("manda as 9 siglas do Nordeste ao motor quando a área é o Nordeste", async () => {
     const { engine } = await renderPanelMap({
       variant: "flat",

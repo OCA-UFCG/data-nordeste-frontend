@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import type { FeatureCollection } from "geojson";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -9,6 +9,7 @@ import {
 } from "@/components/PanelMap/panelMapFixtures";
 import { renderPanelMap } from "@/components/PanelMap/renderPanelMap";
 import type { QgisClass } from "@/features/panelMap/geodataTypes";
+import type { StateLabel } from "@/features/panelMap/stateLabels";
 import { classColorExpression } from "@/features/panelMap/qgisPaint";
 
 afterEach(() => {
@@ -124,5 +125,162 @@ describe("PanelMap valores (números e classes do painel)", () => {
 
       expect(screen.getByRole("tooltip")).toHaveTextContent("Valor FOB: $0");
     });
+  });
+});
+
+// Inova Cultura: números só por UF, pintados nos estados recortados pela área.
+const renderValoresPorEstado = (overrides = {}) =>
+  renderPanelMap({
+    indicator: "valores",
+    featureLevel: "estado",
+    area: "sudene",
+    ano: 2022,
+    values: new Map([["PE", 52]]),
+    classes: CLASSES,
+    valueLabel: "Projetos inscritos",
+    ...overrides,
+  });
+
+describe("PanelMap valores por estado (featureLevel)", () => {
+  it("monta o motor com feições de estado", async () => {
+    const { factory } = await renderValoresPorEstado();
+
+    expect(factory.options?.municipal).toBe(false);
+  });
+
+  it("pinta os estados da área com os números por sigla", async () => {
+    const { engine } = await renderValoresPorEstado();
+
+    expect(sentValues(engine.setSources.mock.lastCall?.[0])).toEqual({
+      PE: 52,
+      PB: null,
+    });
+  });
+
+  it("sem stateLabels, não põe siglas fora do chapado", async () => {
+    const { engine } = await renderValoresPorEstado();
+
+    expect(engine.setStateLabels).not.toHaveBeenCalled();
+  });
+
+  it("com stateLabels, põe as siglas sobre o basemap", async () => {
+    const { engine } = await renderValoresPorEstado({ stateLabels: true });
+
+    await waitFor(() => expect(engine.setStateLabels).toHaveBeenCalled());
+  });
+});
+
+describe("PanelMap com círculos (bubbles) e legenda própria", () => {
+  const bubbles = {
+    items: new Map([["PE", { value: 2, label: "2" }]]),
+    color: "#993F35",
+  };
+
+  it("põe o círculo da UF no ponto da sigla e manda ao motor", async () => {
+    const { engine } = await renderValoresPorEstado({ bubbles });
+
+    await waitFor(() => expect(engine.setBubbles).toHaveBeenCalled());
+    const [layer] = engine.setBubbles.mock.lastCall ?? [];
+
+    expect(layer?.color).toBe("#993F35");
+    expect(layer?.bubbles).toEqual([
+      expect.objectContaining({
+        code: "PE",
+        lng: -37.6,
+        lat: -8.4,
+        label: "2",
+      }),
+    ]);
+  });
+
+  it("sem bubbles, não chama o motor", async () => {
+    const { engine } = await renderValoresPorEstado();
+
+    expect(engine.setBubbles).not.toHaveBeenCalled();
+  });
+
+  it("a legenda do painel substitui as pílulas de classe", async () => {
+    await renderValoresPorEstado({
+      legend: <p>Quanto maior o círculo, mais projetos selecionados</p>,
+    });
+
+    expect(
+      screen.getByText("Quanto maior o círculo, mais projetos selecionados"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(CLASSES[0].label)).not.toBeInTheDocument();
+  });
+});
+
+describe("PanelMap com sigla clara (lightStateLabelsOnDark)", () => {
+  // CLASSES: PE com 52 cai em "Acima da média" (#943D0C, escuro).
+  const siglaDe = (labels: readonly StateLabel[] | undefined, uf: string) =>
+    labels?.find((label) => label.uf === uf);
+
+  it("clareia a sigla do estado escuro", async () => {
+    const { engine } = await renderValoresPorEstado({
+      stateLabels: true,
+      lightStateLabelsOnDark: true,
+    });
+
+    await waitFor(() => expect(engine.setStateLabels).toHaveBeenCalled());
+    const [labels] = engine.setStateLabels.mock.lastCall ?? [];
+
+    expect(siglaDe(labels, "PE")?.light).toBe(true);
+    expect(siglaDe(labels, "PB")?.light).toBeUndefined();
+  });
+
+  it("sem a prop, todas as siglas ficam como sempre", async () => {
+    const { engine } = await renderValoresPorEstado({ stateLabels: true });
+
+    await waitFor(() => expect(engine.setStateLabels).toHaveBeenCalled());
+    const [labels] = engine.setStateLabels.mock.lastCall ?? [];
+
+    expect(labels?.some((label) => label.light)).toBe(false);
+  });
+});
+
+describe("PanelMap com tooltip do painel (renderTooltip)", () => {
+  const PE_FEATURE = { code: "PE", name: "Pernambuco", uf: "PE", sudene: 1 };
+
+  it("desenha o tooltip do painel com o alvo e o ponteiro na janela", async () => {
+    const renderTooltip = vi.fn(() => <p>Detalhes do projeto</p>);
+    const { engine } = await renderValoresPorEstado({ renderTooltip });
+
+    act(() =>
+      engine.emitHover({
+        props: PE_FEATURE,
+        x: 5,
+        y: 5,
+        clientX: 300,
+        clientY: 200,
+      }),
+    );
+
+    expect(screen.getByText("Detalhes do projeto")).toBeInTheDocument();
+    expect(renderTooltip).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        code: "PE",
+        level: "feicao",
+        at: { x: 300, y: 200 },
+      }),
+    );
+  });
+
+  it("com null do painel, fica o tooltip padrão", async () => {
+    const { engine } = await renderValoresPorEstado({
+      renderTooltip: () => null,
+    });
+
+    act(() =>
+      engine.emitHover({
+        props: PE_FEATURE,
+        x: 5,
+        y: 5,
+        clientX: 300,
+        clientY: 200,
+      }),
+    );
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Projetos inscritos");
   });
 });

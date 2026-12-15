@@ -1,8 +1,8 @@
 "use client";
 
 import type { NivelEtapaCardProps } from "@/components/NivelInstrucaoDashboard/nivelEtapaCardProps";
+import { NIVEL_ETAPA_INFO } from "@/components/NivelInstrucaoDashboard/nivelEtapaInfo";
 import {
-  NIVEL_ETAPA_CARD_INFO,
   NIVEL_ETAPA_TEXTS,
   NIVEL_SERIE_PERIOD,
 } from "@/components/NivelInstrucaoDashboard/nivelInstrucaoTexts";
@@ -17,6 +17,7 @@ import {
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoColumnChart } from "@/components/ProtoPanel/ProtoColumnChart";
+import { protoInfoContent } from "@/components/ProtoPanel/ProtoRichParagraphs";
 import type { ColumnGroup } from "@/features/panels/columnChart";
 import { formatPessoas } from "@/features/panels/format";
 import {
@@ -32,7 +33,7 @@ const serieGroups = ({ serie }: NivelEtapaData): ColumnGroup[] =>
   }));
 
 /**
- * Card "Série temporal do número de adultos …" da etapa: uma coluna por
+ * Card "Dinâmica temporal do número de adultos …" da etapa: uma coluna por
  * censo, qualquer que seja o Ano do filtro. Rótulos e eixo na escala do maior
  * censo ("0,8 Mi", "2,0 Mi", "4,5 Mi"); o tooltip leva o número inteiro.
  *
@@ -59,7 +60,10 @@ export const NivelSerieCard = ({
       kind="line"
       actions={
         <>
-          <ProtoCardInfo title={title} text={NIVEL_ETAPA_CARD_INFO.serie} />
+          <ProtoCardInfo
+            title={title}
+            text={protoInfoContent(NIVEL_ETAPA_INFO[nivel].serie)}
+          />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }

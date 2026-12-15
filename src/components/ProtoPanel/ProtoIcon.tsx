@@ -363,6 +363,15 @@ const PATHS_24: Record<string, ReactNode> = {
   cagedVariacao: (
     <path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 18v-3M12 18v-5M16 18v-2" />
   ),
+
+  // Peso de balança (bloco com alça), do "weight" do Lucide: card de peso
+  // líquido da Importação.
+  weight: (
+    <>
+      <circle cx="12" cy="5" r="3" />
+      <path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z" />
+    </>
+  ),
 };
 
 export type ProtoIconName = keyof typeof PATHS_24;

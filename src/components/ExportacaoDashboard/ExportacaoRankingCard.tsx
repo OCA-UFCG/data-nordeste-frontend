@@ -7,10 +7,6 @@ import {
 } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import {
-  type ProtoInfoText,
-  protoInfoContent,
-} from "@/components/ProtoPanel/ProtoRichParagraphs";
-import {
   ProtoCardMenu,
   useSvgChart,
 } from "@/components/ProtoPanel/ProtoCardMenu";
@@ -38,11 +34,14 @@ const VALUE_ROOM: HBarValueRoom = { wide: 84, narrow: 72 };
 // leitor de tela, como o "Role a lista" do protótipo. PERF: as linhas são
 // montadas aos poucos conforme a rolagem (useProgressiveRows): a aba Produto
 // lista todos os produtos do recorte, centenas de barras (feedback, 12/2026).
+// `maxHeight` (px) troca os 300 px da classe, pelo `style`.
 const ScrollingRanking = ({
   rows,
+  maxHeight,
   renderChart,
 }: {
   rows: readonly HBarRow[];
+  maxHeight?: number;
   renderChart: (rows: readonly HBarRow[]) => ReactNode;
 }) => {
   const { listRef, visibleRows, onScroll } = useProgressiveRows<
@@ -57,6 +56,7 @@ const ScrollingRanking = ({
       tabIndex={0}
       role="group"
       aria-label="Lista com rolagem"
+      style={maxHeight ? { maxHeight } : undefined}
       className="max-h-[300px] overflow-y-auto pr-1.5 [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-(--proto-accent-strong)"
     >
       {renderChart(visibleRows)}
@@ -67,7 +67,7 @@ const ScrollingRanking = ({
 export type ExportacaoRankingCardProps = {
   title: string;
   subtitle: string;
-  info: ProtoInfoText;
+  info: ReactNode;
   rows: readonly HBarRow[];
   valueLabel: string;
   formatValue: (value: number) => string;
@@ -79,6 +79,10 @@ export type ExportacaoRankingCardProps = {
 
   // Lista inteira numa caixa com rolagem (países e seções da importação).
   scroll?: boolean;
+
+  // Altura máxima da caixa com rolagem, em px (padrão: 300). A importação
+  // a alinha ao card vizinho, para não sobrar lacuna embaixo da lista.
+  scrollMaxHeight?: number;
   state: ProtoCardState;
   onRetry: () => void;
 };
@@ -101,6 +105,7 @@ export const ExportacaoRankingCard = ({
   scale,
   emptyText = "Sem exportação neste recorte.",
   scroll = false,
+  scrollMaxHeight,
   ...status
 }: ExportacaoRankingCardProps) => {
   const chart = useSvgChart();
@@ -125,14 +130,18 @@ export const ExportacaoRankingCard = ({
       kind="rank"
       actions={
         <>
-          <ProtoCardInfo title={title} text={protoInfoContent(info)} />
+          <ProtoCardInfo title={title} text={info} />
           <ProtoCardMenu title={title} chart={chart} />
         </>
       }
     >
       {rows.length ? (
         scroll ? (
-          <ScrollingRanking rows={rows} renderChart={chartFor} />
+          <ScrollingRanking
+            rows={rows}
+            maxHeight={scrollMaxHeight}
+            renderChart={chartFor}
+          />
         ) : (
           chartFor(rows)
         )

@@ -60,9 +60,11 @@ const useIdhmMapProps = (
     classes: IDHM_CLASSES,
 
     // Feedback dos painéis (12/2026, aba IDHM, mapa item 1): os municípios
-    // fora do escolhido ficam cinza, sem ladrilhos. INTENTIONAL: o chapado
-    // tira as contagens da legenda; a Rayane aceitou a troca (14/12/2026).
+    // fora do escolhido ficam cinza, sem ladrilhos. A revisão pediu de volta
+    // as contagens da legenda e o zoom no card (14/12/2026).
     variant: "flat",
+    flatLegendCounts: true,
+    flatCardZoom: true,
   };
 };
 

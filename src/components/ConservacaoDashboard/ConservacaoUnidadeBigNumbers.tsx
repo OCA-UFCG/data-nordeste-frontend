@@ -28,7 +28,7 @@ import {
  * @example ucBigNumberCells(aldeia)[0].value // "31,7 mil"
  */
 export const ucBigNumberCells = (uc: UcUnidade): ProtoStatCell[] => {
-  const caption = ucLegenda(uc, String(UC_CNUC_EDICAO));
+  const caption = ucLegenda(uc, `CNUC ${UC_CNUC_EDICAO}`);
   const cell = (
     key: UcBigNumberKey,
     value: string,

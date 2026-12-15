@@ -48,6 +48,7 @@ export const InovaCulturaPageFrame = ({
       title={INOVA_CULTURA_SAIBA_MAIS_TITLE}
       summary={INOVA_CULTURA_SAIBA_MAIS_SUMMARY}
       paragraphs={[...INOVA_CULTURA_SAIBA_MAIS_PARAGRAPHS]}
+      alwaysOpen
       themeHref={getMacroThemeHref(
         content?.panel.macroTheme ?? INOVA_CULTURA_MACROTHEME,
       )}

@@ -12,7 +12,6 @@ import {
 import { ProtoCardInfo } from "@/components/ProtoPanel/ProtoCardInfo";
 import { ProtoCardMenu } from "@/components/ProtoPanel/ProtoCardMenu";
 import { PROTO_GAP } from "@/components/ProtoPanel/protoStyles";
-import { formatNumber } from "@/features/panels/format";
 import {
   compareIdhGroups,
   INDEX_METRICS,
@@ -49,6 +48,11 @@ const METRIC_CARDS: readonly {
 const GROUP_COLORS = [IDH_COLORS.accentStrong, IDH_COLORS.groupSecond];
 
 const isIndex = (metric: IdhGroupMetric) => INDEX_METRICS.has(metric);
+
+// WHY: os limites da escala seguem o formato da métrica, como o valor da barra;
+// na renda e no rendimento são reais ("R$ 0,00"), não número puro.
+const formatScaleLimit = (value: number, metric: IdhGroupMetric) =>
+  isIndex(metric) ? formatIdhCard(value) : formatRenda(value);
 
 // `.gi-t i{transition:width .35s}`: no protótipo o DOM é recriado e a barra
 // nunca anima. Aqui ela nasce em 0 e cresce no quadro seguinte (depois do
@@ -99,8 +103,8 @@ const GroupItem = ({
         />
       </div>
       <div className="mt-1.5 flex justify-between text-[10.5px] text-grey-800 tabular-nums">
-        <span>{isIndex(metric) ? "0,00" : "0"}</span>
-        <span>{isIndex(metric) ? formatIdhCard(max) : formatNumber(max)}</span>
+        <span>{formatScaleLimit(0, metric)}</span>
+        <span>{formatScaleLimit(max, metric)}</span>
       </div>
     </div>
   );
