@@ -2221,8 +2221,10 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   tab) opens a grid of the current cut, ordered by inscritos. Counts agree in
   number ("1 selecionado").
 - Deliberate deviations from the Figma: 16 categories with the database names
-  (the Figma shows 7 sample ones); no "valores de exemplo" captions; no "Fonte
-  dos dados" line above the catalog button (team decision of 30/11/2026).
+  (the Figma shows 7 sample ones); no "valores de exemplo" captions.
+- Both tabs show the "Fonte dos dados" line above the catalog button, with the
+  wording Sudene sent on 15/12/2026 (`INOVA_CULTURA_SOURCE`). Downloaded images
+  use the short form "Fonte: SUDENE/MinC · Data Nordeste".
 
 ## Protected Areas Panel Demo: by-unit tab (`?visao=unidade`)
 
