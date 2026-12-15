@@ -55,6 +55,10 @@ export const UC_CARD_INFO: Record<keyof typeof UC_CARD_TITLES, ReactNode> = {
     "Número de pessoas que viviam dentro dos limites da Unidade de Conservação, conforme o Censo Demográfico de 2022 (IBGE). A população residente total inclui as pessoas indígenas e quilombolas.",
 };
 
+// Dica de uso na tela cheia do mapa.
+export const UC_MAPA_HINT =
+  "Arraste para mover o mapa e use a roda do mouse ou dois dedos para aproximar";
+
 export const UC_NOTICES = {
   mapa: "O contorno das Unidades de Conservação ainda não está disponível.",
   populacao: "Sem dado de população para esta UC.",

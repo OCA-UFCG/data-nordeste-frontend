@@ -324,8 +324,8 @@ Design: `docs/superpowers/specs/2026-11-23-mapa-paineis-design.md`.
   `build` writes `vector/*.geojson` (`pib`, `demografia`, `idh`, `estados`,
   `municipios`, `areas`, and `estados_<area>` / `estados_fora_<area>` for
   `nordeste`, `semiarido`, `caatinga`, `sudene`), one outline per
-  conservation unit in `vector/ucs/<cd_cnuc>.geojson` (841 files, 17 MB on
-  02/12/2026; see the conservation units section), `raster/aridez_<ano>_<area>.png`, `styles.json` (classes and outlines read
+  conservation unit in `vector/ucs/<cd_cnuc>.geojson` (900 files, 18 MB on
+  15/12/2026; see the conservation units section), `raster/aridez_<ano>_<area>.png`, `styles.json` (classes and outlines read
   from the `.qgz`), `manifest.json` and `data-issues.json`. Each aridez PNG is
   clipped to one area (`nordeste`, `semiarido`, `caatinga`, `sudene`; 16 files):
   `gdal_translate -r nearest` repeats each 0.1° pixel on a 0.01° grid (same
@@ -2265,30 +2265,32 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   ("Marinho dos Abrolhos", "Botânico do Ceará") keeps the full name, and then
   the label skips the abbreviation too. Checked over the 833 names: 11 keep
   the full name, none repeats the category.
-- Map card: the unit's silhouette in SVG (`#9db360` on `#CCCCCC`; the Figma's
-  `#596E1D` was lightened by the panel review of 12/2026, so municipal
-  borders can be drawn over it; those borders are pending while the
-  shapefile is checked), with fullscreen and "Baixar imagem"; no basemap, zoom or pan
-  (developer decision of 02/12/2026). Source: `unidades_conservacao/shapefile/ucs_2025`
-  in "Mapas_painéis" (CNUC). `scripts/geodata` writes one GeoJSON per unit:
+- Map card: a MapLibre map framed on the unit (`src/lib/ucMapEngine.ts`,
+  `ConservacaoUnidadeMapa.tsx`), with the municipal borders over it, the
+  Padrão/Satélite basemaps, zoom, fullscreen and "Baixar imagem" (credits the
+  active basemap). The panel review of 12/2026 asked for it; it replaced the
+  SVG silhouette of 02/12/2026. Colors: unit `#9db360` (review), borders
+  `#666666` (the "municipios" rule of `ucs_2026.qgz`). The browser reads
+  `vector/ucs/<cd_cnuc>.geojson` and `vector/municipios.geojson` from
+  `/api/geodata`; the server only checks the unit's file and sends its bounds
+  (`conservacaoUnidadeContorno.ts`). The map does not change the filter.
+  Source: `unidades_conservacao/shapefile/ucs_2026` in "Mapas_painéis"
+  (CNUC, 15/12/2026). `scripts/geodata` writes one GeoJSON per unit:
+  - The layer also holds the municipalities and the states, without
+    `cd_cnuc`; `ucs_select` keeps only the units.
   - Key: drop the dots and leading zeros of the shapefile's `cd_cnuc`
-    ("0000.26.1928" → "261928", the database code). All 833 units match; 8
-    polygons are not in the database; 3 units come in two records and are
-    merged (`data-issues.json` lists them).
-  - WARNING: the shapefile has no `.prj`; the build declares SIRGAS 2000
-    (`-s_srs EPSG:4674`) until the data team adds one.
+    ("0000.26.1928" → "261928", the database code). 900 units; 10 units of the
+    data team's sheet, most of them marine (Atol das Rocas, São Pedro e São
+    Paulo…), are not in the shapefile, so their card shows "sem dado".
   - No simplification in the build: the smallest unit (RPPN Aruá) has
-    0,11 ha and the municipal tolerance (0,002°) would erase it. The server
-    (`features/panels/conservacao/conservacaoUnidadeContorno.ts`) projects (equirectangular with the
-    cosine of the mid latitude), fits the longest side to 1000 units and
-    simplifies relative to that box: the heaviest file (Parque Estadual das
-    Águas, 1,9 MB) becomes a 39 KB path in ~130 ms.
+    0,11 ha and the municipal tolerance (0,002°) would erase it. MapLibre
+    simplifies by zoom.
   - Without `GEODATA_DIR` or the unit's file, or when reading fails (logged
     as `uc_contorno_unavailable`), the card shows "sem dado" and the rest of
     the tab is unaffected. Publishing means copying `vector/ucs/` to
     `/opt/datane/geodata` on gamma and beta, like the other layers.
   - The APA of Fernando de Noronha spans three archipelagos about 1.000 km
-    apart, so its islands look tiny in the box: that is the data.
+    apart, so its islands look tiny at first: that is the data.
 - Management instruments show the view's values as they are, including
   `ppgiri` with the type repeated ("Projeto Projeto GEF Mar…", 103 units).
   That is a load bug reported to the data team; the frontend does not clean

@@ -155,7 +155,7 @@ describe("loadConservacaoUnidadePanel", () => {
   });
 });
 
-// Quadrado de 1° no equador: a silhueta vira o viewBox "0 0 1000 1000".
+// Quadrado de 1° no equador: o enquadramento vai de 0,0 a 1,1.
 const SQUARE_GEOJSON = {
   type: "FeatureCollection",
   features: [
@@ -203,7 +203,10 @@ describe("loadConservacaoUnidadePanel outline", () => {
     );
 
     expect(reader.requested).toEqual([["vector", "ucs", "261928.geojson"]]);
-    expect(panel.contorno?.viewBox).toBe("0 0 1000 1000");
+    expect(panel.contorno?.bounds).toEqual([
+      [0, 0],
+      [1, 1],
+    ]);
   });
 
   it("has no outline when the unit file is missing", async () => {

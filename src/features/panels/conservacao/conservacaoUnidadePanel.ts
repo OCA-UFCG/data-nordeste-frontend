@@ -47,7 +47,7 @@ export type ConservacaoUnidadePanelData = {
   opcoes: UcOpcao[];
   unidade: UcUnidade | null;
 
-  // Silhueta do card "Delimitação territorial"; null sem o arquivo da UC
+  // Enquadramento do mapa "Delimitação territorial"; null sem o arquivo da UC
   // (fora do gamma e do beta) ou se a leitura falhar.
   contorno: UcContorno | null;
 };
