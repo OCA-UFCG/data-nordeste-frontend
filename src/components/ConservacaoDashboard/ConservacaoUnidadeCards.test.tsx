@@ -72,9 +72,10 @@ describe("UcUnidade cards", () => {
     ]) {
       expect(screen.getByText(value)).toBeInTheDocument();
     }
-    expect(screen.getAllByText("Aldeia-Beberibe · CNUC dez/2026")).toHaveLength(
-      6,
-    );
+
+    // Só o nome: a revisão de 14/12/2026 tirou a fonte dos big numbers.
+    expect(screen.getAllByText("Aldeia-Beberibe")).toHaveLength(6);
+    expect(screen.queryByText(/CNUC/)).toBeNull();
   });
 
   it("keeps the map card on the no-data notice", () => {

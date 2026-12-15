@@ -2298,8 +2298,9 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   missing (70 units); a null total (254 units) replaces the chart with a
   notice. The bars use the Figma's thick rows (`HBarSize` 92/76).
 - "Fonte dos dados" line in the footer, as in the overview (see above); the
-  downloaded images add the Census (`UC_CARD_SOURCE`). Legends show
-  "CNUC dez/2026". The ⓘ texts of Grupo, Categoria, Bioma(s), Delimitação,
+  downloaded images add the Census (`UC_CARD_SOURCE`). The cards' phone
+  subtitles show "CNUC dez/2026"; the big numbers show only the unit's short
+  name (panel review, 14/12/2026). The ⓘ texts of Grupo, Categoria, Bioma(s), Delimitação,
   Instrumentos de Gestão and População come from the panel review (12/2026),
   with CNUC spelled out; Área, Ano and Esfera keep the text written from the
   SNUC law (9.985/2000), which the review did not change. The population

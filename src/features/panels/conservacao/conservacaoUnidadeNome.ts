@@ -143,7 +143,7 @@ export const ucRotuloCurto = ({
 };
 
 /**
- * Legenda dos cards e dos big numbers: nome curto e fonte. Sem UC (carregando
+ * Legenda dos cards no celular: nome curto e fonte. Sem UC (carregando
  * ou com erro), nenhuma, para não sobrar " · CNUC dez/2026" solto.
  *
  * @example ucLegenda(aldeia, "CNUC dez/2026") // "Aldeia-Beberibe · CNUC dez/2026"
