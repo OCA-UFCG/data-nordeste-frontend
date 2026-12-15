@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useId, useMemo } from "react";
 import { ExportacaoFilterBar } from "@/components/ExportacaoDashboard/ExportacaoFilterBar";
 import { EXPORTACAO_ICON } from "@/components/ExportacaoDashboard/exportacaoTheme";
 import {
+  IMPORTACAO_DATA_SOURCE,
   IMPORTACAO_MACROTHEME,
   IMPORTACAO_SOURCE,
   IMPORTACAO_TITLE,
@@ -25,11 +25,11 @@ import {
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
 import type { PosterPanelInfo } from "@/components/ProtoPanel/posterBase";
 import {
-  BUTTON,
   PROTO_TEXT,
   protoToneStyle,
   WRAP,
 } from "@/components/ProtoPanel/protoStyles";
+import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import { ProtoToneContext } from "@/components/ProtoPanel/protoTone";
 import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { ProtoViewBar } from "@/components/ProtoPanel/ProtoViewBar";
@@ -46,7 +46,6 @@ import {
 } from "@/features/panels/periodoMensal";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
-import { cn } from "@/lib/utils";
 
 const LAYOUT_CLASS = `${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`;
 
@@ -204,12 +203,10 @@ export const ImportacaoDashboard = ({
         <ProtoCardMenuContext.Provider value={cardMenu}>
           <TabPanel {...view} ids={ids} empty={empty} />
         </ProtoCardMenuContext.Provider>
-        <Link
-          href={catalogHref ?? "/catalog"}
-          className={cn(BUTTON, "mt-4 flex w-full")}
-        >
-          Acessar o catálogo de dados
-        </Link>
+        <ProtoPanelFooter
+          source={IMPORTACAO_DATA_SOURCE}
+          catalogHref={catalogHref}
+        />
       </div>
     </ProtoToneContext.Provider>
   );

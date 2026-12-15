@@ -72,7 +72,9 @@ describe("UcUnidade cards", () => {
     ]) {
       expect(screen.getByText(value)).toBeInTheDocument();
     }
-    expect(screen.getAllByText("Aldeia-Beberibe · 2025")).toHaveLength(6);
+    expect(screen.getAllByText("Aldeia-Beberibe · CNUC ago/2026")).toHaveLength(
+      6,
+    );
   });
 
   it("keeps the map card on the no-data notice", () => {
@@ -103,7 +105,7 @@ describe("UcUnidade cards", () => {
 
     expect(outline).toHaveAttribute("viewBox", "0 0 1000 500");
     expect(outline.querySelector("path")).toHaveAttribute("d", CONTORNO.d);
-    expect(outline.querySelector("path")).toHaveAttribute("fill", "#596E1D");
+    expect(outline.querySelector("path")).toHaveAttribute("fill", "#9db360");
 
     // Buracos vazados: com `nonzero` o anel interno seria pintado.
     expect(outline.querySelector("path")).toHaveAttribute(

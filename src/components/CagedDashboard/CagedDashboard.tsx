@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useId, useMemo } from "react";
 import { CagedFilterBar } from "@/components/CagedDashboard/CagedFilterBar";
 import {
   CAGED_MACROTHEME,
   CAGED_SOURCE,
+  CAGED_SOURCE_LINE,
 } from "@/components/CagedDashboard/cagedTexts";
 import { CAGED_ICON } from "@/components/CagedDashboard/cagedTheme";
 import {
@@ -22,9 +22,9 @@ import {
   ProtoCardNotice,
 } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
+import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
 import type { PosterPanelInfo } from "@/components/ProtoPanel/posterBase";
 import {
-  BUTTON,
   PROTO_TEXT,
   protoToneStyle,
   WRAP,
@@ -34,6 +34,7 @@ import { ProtoVejaMais } from "@/components/ProtoPanel/ProtoVejaMais";
 import { ProtoViewBar } from "@/components/ProtoPanel/ProtoViewBar";
 import { useProtoCardMenuValue } from "@/components/ProtoPanel/useProtoCardMenuValue";
 import { useProtoSticky } from "@/components/ProtoPanel/useProtoSticky";
+import { buildCagedAnalise } from "@/features/panels/caged/cagedAnalise";
 import { cagedNumeros } from "@/features/panels/caged/cagedIndicadores";
 import {
   CAGED_VISOES,
@@ -45,15 +46,18 @@ import {
   MESES,
   periodosYearRange,
 } from "@/features/panels/periodoMensal";
+import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 import { describeTerritorialPlace } from "@/features/panels/territorialPlace";
-import { cn } from "@/lib/utils";
 
 const LAYOUT_CLASS = `${PROTO_TEXT} ${WRAP} pt-8 pb-10 max-[1100px]:pt-6 max-[700px]:pt-5 max-[700px]:pb-8`;
 
-// INTENTIONAL: como nas Unidades de Conservação (02/12/2026), o "Veja
-// análise" fica em preparação até o time de dados escrever o texto.
-const ANALISE_EM_PREPARACAO =
-  "A análise deste painel ainda está em preparação.";
+// O "Veja análise" faltava (feedback dos painéis, 12/2026, CAGED, item 14).
+const buildAnalise = (data: CagedPanelData) =>
+  buildCagedAnalise({
+    data,
+    place: describeSelectedTerritory(data),
+    placeFull: describeTerritorialPlace(data),
+  });
 
 type CagedViewProps = { data: CagedPanelData; dashboard: CagedDashboardModel };
 
@@ -146,7 +150,7 @@ const TabPanel = ({
 /**
  * Painel do CAGED no formato dos painéis nativos: abas Visão Geral, Setor e
  * Demografia acima da barra de filtros (com Mês), o "Veja análise", a aba
- * aberta e o botão do catálogo. `failed`: a consulta falhou e os cards
+ * aberta, a fonte dos dados e o botão do catálogo. `failed`: a consulta falhou e os cards
  * mostram "Tentar de novo"; `loading`: o `loading.tsx` da rota.
  *
  * @example <CagedDashboard data={panel} catalogHref="/catalog?category=economia" macroTheme="Economia e Renda" updatedAt="12/2026" />
@@ -190,20 +194,17 @@ export const CagedDashboard = ({
       <div style={protoToneStyle("pib")} className={LAYOUT_CLASS}>
         <div className="mb-6 max-[700px]:mb-4">
           <ProtoVejaMais
-            analysis={null}
+            analysis={empty || failed ? null : buildAnalise(data)}
             state={dashboard.states.geralNumeros}
-            emptyText={ANALISE_EM_PREPARACAO}
           />
         </div>
         <ProtoCardMenuContext.Provider value={cardMenu}>
           <TabPanel {...view} ids={ids} empty={empty} />
         </ProtoCardMenuContext.Provider>
-        <Link
-          href={catalogHref ?? "/catalog"}
-          className={cn(BUTTON, "mt-4 flex w-full")}
-        >
-          Acessar o catálogo de dados
-        </Link>
+        <ProtoPanelFooter
+          source={CAGED_SOURCE_LINE}
+          catalogHref={catalogHref}
+        />
       </div>
     </ProtoToneContext.Provider>
   );

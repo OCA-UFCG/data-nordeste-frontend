@@ -70,9 +70,6 @@ const useFneMapProps = (
     label: `Mapa de ${TITLES[visao].toLowerCase()}`,
     values,
     classes: FNE_MAP_CLASSES[visao],
-
-    // Figma "Novos painéis": mapa chapado, sem ladrilhos.
-    variant: "flat",
   };
 };
 

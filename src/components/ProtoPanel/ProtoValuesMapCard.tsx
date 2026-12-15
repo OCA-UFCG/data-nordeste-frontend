@@ -12,6 +12,7 @@ import {
   type ProtoCardState,
 } from "@/components/ProtoPanel/ProtoCard";
 import { ProtoMapFullscreen } from "@/components/ProtoPanel/ProtoMapFullscreen";
+import type { MapPosterLegendItem } from "@/features/panels/mapPosterData";
 
 // Altura fixa, como no PIB e na Aridez: o mapa só enquadra na troca de recorte.
 const MAP_BOX_CLASS = "h-[480px] rounded-[8px] max-[1000px]:h-[400px]";
@@ -36,6 +37,9 @@ export type ProtoValuesMapCardProps = {
 
   // Caixa do mapa; padrão: 480 px fixos (400 abaixo de 1000 px).
   boxClassName?: string;
+
+  // Legenda do cartaz no lugar das faixas (ex.: a do tamanho dos círculos).
+  posterLegend?: MapPosterLegendItem[];
   mapProps: PanelMapProps;
   state: ProtoCardState;
   onRetry: () => void;
@@ -56,12 +60,18 @@ export const ProtoValuesMapCard = ({
   posterName,
   mapProps,
   boxClassName = MAP_BOX_CLASS,
+  posterLegend,
   state,
   onRetry,
 }: ProtoValuesMapCardProps) => {
   const card = usePanelMapCard(source, mapProps.variant === "flat");
   const [fullscreen, setFullscreen] = useState(false);
-  const poster = { name: posterName, subtitle: title, source };
+  const poster = {
+    name: posterName,
+    subtitle: title,
+    source,
+    ...(posterLegend ? { legend: posterLegend } : {}),
+  };
 
   return (
     <ProtoCard

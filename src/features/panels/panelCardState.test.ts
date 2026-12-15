@@ -52,6 +52,16 @@ describe("resolveDependentCardStates", () => {
     });
   });
 
+  it("treats an empty state list as no state", () => {
+    expect(
+      resolveDependentCardStates(
+        { failed: false, retrying: false, pending: { ano: 2021, uf: [] } },
+        { ano: 2021, uf: undefined },
+        DEPENDENCIES,
+      ),
+    ).toEqual({ map: "ok", serie: "ok" });
+  });
+
   it("shows the skeleton while a failed panel loads again", () => {
     expect(resolve({ ano: 2020, uf: ["PE"] }, true).map).toBe("loading");
   });

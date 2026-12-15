@@ -41,7 +41,7 @@ const faixas = (limits: number[], labels: string[]): readonly QgisClass[] => [
 export const FNE_MAP_CLASSES: Record<FneVisao, readonly QgisClass[]> = {
   quantidade: faixas(
     [0, 300, 600, 900, 1500],
-    ["1 a 300", "301 a 600", "601 a 900", "901 a 1.500", "Mais de 1.500"],
+    ["1 a 300", "301 a 600", "601 a 900", "901 a 1.500", "> 1.500"],
   ),
   valor: faixas(
     [0, 5e6, 5e7, 2e8, 3.5e8],
@@ -50,7 +50,7 @@ export const FNE_MAP_CLASSES: Record<FneVisao, readonly QgisClass[]> = {
       "R$ 5 a 50 Mi",
       "R$ 50 a 200 Mi",
       "R$ 200 a 350 Mi",
-      "Mais de R$ 350 Mi",
+      "> R$ 350 Mi",
     ],
   ),
 };

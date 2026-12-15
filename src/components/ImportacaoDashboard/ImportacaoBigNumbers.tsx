@@ -1,9 +1,9 @@
 "use client";
 
 import { EXPORTACAO_ICON } from "@/components/ExportacaoDashboard/exportacaoTheme";
+import { IMPORTACAO_INFO } from "@/components/ImportacaoDashboard/importacaoInfo";
 import {
   IMPORTACAO_CARD_TITLES,
-  IMPORTACAO_INFO,
   IMPORTACAO_TITLE,
 } from "@/components/ImportacaoDashboard/importacaoTexts";
 import type { ProtoCardState } from "@/components/ProtoPanel/ProtoCard";
@@ -56,7 +56,7 @@ export const importacaoBigNumbers = (
       info: fob[1],
     },
     {
-      icon: EXPORTACAO_ICON,
+      icon: "weight",
       label: kg[0],
       value: vazio ? null : formatQuilos(totais.kg),
       caption,

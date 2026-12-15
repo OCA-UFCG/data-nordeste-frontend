@@ -52,6 +52,12 @@ export type ProtoLineChartProps = {
   formatValue: (value: number) => string;
   formatTick: (value: number) => string;
 
+  // Balão com a categoria no título e o nome da série na linha do número
+  // ("Jul" / "Admissões 100"), no lugar de "série · categoria" e
+  // `valueLabel` (feedback dos painéis, 12/2026, CAGED, itens 10 e 16). Sem
+  // ele, o balão de sempre: os outros painéis não mudam.
+  tooltipRowBySeries?: boolean;
+
   // Teto mínimo do eixo (`LineChartInput.minMax`).
   minMax?: number;
 
@@ -278,15 +284,16 @@ const LineTooltip = ({
   const category = props.categories[hover.point.category];
 
   if (!series || category === undefined) return null;
+  const bySeries = props.tooltipRowBySeries ?? false;
 
   return (
     <ProtoTooltip
       at={hover}
-      title={`${series.label} · ${category}`}
+      title={bySeries ? category : `${series.label} · ${category}`}
       rows={[
         {
           color: series.color,
-          label: props.valueLabel,
+          label: bySeries ? series.label : props.valueLabel,
           value: props.formatValue(hover.point.value),
         },
       ]}

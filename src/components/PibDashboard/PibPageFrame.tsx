@@ -36,11 +36,14 @@ export const PibPageFrame = ({
       updatedAt={updatedAt}
     />
     {children}
+    {/* Revisão de conteúdo (Lucianna, 14/12): texto inteiro, sem "Ler mais",
+        como nos demais painéis. Substitui o pedido de 11/12 de voltar o botão. */}
     <ProtoSaibaMais
       tone="pib"
       title={PIB_SAIBA_MAIS_TITLE}
       summary={PIB_SAIBA_MAIS_SUMMARY}
       paragraphs={[...PIB_SAIBA_MAIS_PARAGRAPHS]}
+      alwaysOpen
       themeHref={getMacroThemeHref(macroTheme)}
     />
   </>

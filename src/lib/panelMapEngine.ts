@@ -12,6 +12,11 @@ import { type ChartImageSource, canvasImageSource } from "@/lib/chartImage";
 import type { BasemapKind } from "@/lib/panelMap/basemaps";
 import { type AridezOverlay, showAridez } from "@/lib/panelMap/panelMapAridez";
 import {
+  type BubbleLayer,
+  type BubbleMark,
+  bubbleLayer,
+} from "@/lib/panelMap/panelMapBubbles";
+import {
   type PanelMapHover,
   type PanelMapHoverLevel,
   trackHover,
@@ -42,6 +47,7 @@ import {
 
 export { BASEMAPS, type BasemapKind } from "@/lib/panelMap/basemaps";
 export type { AridezOverlay } from "@/lib/panelMap/panelMapAridez";
+export type { BubbleLayer, BubbleMark } from "@/lib/panelMap/panelMapBubbles";
 export type {
   PanelMapHover,
   PanelMapHoverLevel,
@@ -77,6 +83,13 @@ export interface PanelMapEngine {
 
   // Siglas dos estados (só no chapado): troca as anteriores; [] apaga todas.
   setStateLabels(labels: readonly StateLabel[]): void;
+
+  // Círculos do painel (Inova Cultura); null apaga. Opcionais: os dublês de
+  // motor dos outros painéis não precisam deles.
+  setBubbles?(layer: BubbleLayer | null): void;
+
+  // Números dos círculos em px da foto do `toImageSource`, para o cartaz.
+  bubbleMarks?(): readonly BubbleMark[];
   fitTo(bbox: Bounds): void;
   onMoveEnd(callback: (move: PanelMapMoveEnd) => void): void;
   onHover(callback: (hover: PanelMapHover | null) => void): void;
@@ -181,10 +194,13 @@ function engineFor(
   const moves = trackMoves(map, options.municipal);
   const hover = trackHover(map);
   const labels = stateLabelMarkers(maplibre, map);
+  const bubbles = bubbleLayer(maplibre, map);
 
   return {
     ...paintControls(map, options.flat ?? false),
     setStateLabels: labels.set,
+    setBubbles: bubbles.set,
+    bubbleMarks: bubbles.marks,
     fitTo: moves.fitTo,
     onMoveEnd: moves.onMoveEnd,
     onHover: hover.onHover,
@@ -193,6 +209,7 @@ function engineFor(
     toImageSource: () => canvasImageSource(map.getCanvas()),
     destroy: () => {
       labels.clear();
+      bubbles.clear();
       destroy();
     },
   };

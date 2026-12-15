@@ -33,26 +33,24 @@ export const INOVA_CULTURA_INFO = {
     "Quantos projetos passaram por cada etapa do edital: inscrição, habilitação e seleção.",
 } as const;
 
-// WHY chaveado pelo modo do mapa: a aba categoria desenha bolhas (o valor está
-// no tamanho do círculo), e a aba estados pinta faixas de cor. O ⓘ tem de
-// descrever o que o leitor vê na tela.
+// O ⓘ dos selecionados é chaveado pela aba: "da categoria" só faz sentido onde
+// há uma categoria escolhida.
 export const INOVA_CULTURA_INFO_MAPA = {
-  classes: {
-    inscritos: "A cor indica a faixa de projetos inscritos em cada estado.",
-    selecionados:
-      "A cor indica a faixa de projetos selecionados em cada estado.",
-  },
-  bolhas: {
-    inscritos:
-      "O tamanho do círculo indica quantos projetos da categoria se inscreveram em cada estado.",
-    selecionados:
+  inscritos: "A cor indica a faixa de projetos inscritos em cada estado.",
+  selecionados: {
+    estados:
+      "O tamanho do círculo indica quantos projetos foram selecionados em cada estado.",
+    categoria:
       "O tamanho do círculo indica quantos projetos da categoria foram selecionados em cada estado.",
   },
 } as const;
 
 export const INOVA_CULTURA_LEGENDA_BOLHAS = {
-  inscritos: "Quanto maior o círculo, mais projetos inscritos",
   selecionados: "Quanto maior o círculo, mais projetos selecionados",
+
+  // Com um estado escolhido, os círculos vão para os municípios e o tamanho
+  // passa a ser o valor total (revisão, item 2).
+  valorTotal: "Quanto maior o círculo, maior o valor total",
 } as const;
 
 // Chaveado pela aba ativa: o botão abre a lista da outra dimensão.
@@ -64,13 +62,13 @@ export const INOVA_CULTURA_DETALHE = {
   categoria: { botao: "Detalhar cada estado", titulo: "Seleção por estado" },
 } as const;
 
-export const INOVA_CULTURA_SAIBA_MAIS_TITLE =
-  "Saiba mais sobre o Inova Cultura";
+export const INOVA_CULTURA_SAIBA_MAIS_TITLE = "Saiba mais";
 
 export const INOVA_CULTURA_SAIBA_MAIS_SUMMARY =
-  "O Inova Cultura é um edital de apoio a projetos culturais na área de atuação da Sudene.";
+  "A diversidade cultural se manifesta por meio da música, da dança, da literatura, do artesanato, das festas populares e de outras expressões culturais. Essas manifestações refletem a contribuição histórica de diferentes povos e comunidades, incluindo povos indígenas, populações afro-brasileiras e comunidades tradicionais, que participam da formação e da preservação do patrimônio cultural regional.";
 
 export const INOVA_CULTURA_SAIBA_MAIS_PARAGRAPHS = [
-  "O painel mostra o resultado de cada etapa do edital: inscrição, habilitação e seleção dos projetos, por estado e por categoria cultural.",
-  "Os valores somam as subvenções e as contrapartidas dos projetos selecionados.",
+  "As políticas públicas de fomento à cultura desempenham um papel importante na valorização dessas expressões, por meio do financiamento de projetos, do incentivo à produção artística e do fortalecimento das atividades culturais. Nesse contexto, destaca-se o Edital de Chamamento Público SUDENE nº 07/2025 - Inova Cultura, lançado em novembro de 2025, como resultado de um Acordo de Cooperação Técnica entre a Superintendência do Desenvolvimento do Nordeste (Sudene) e o Ministério da Cultura (MinC).",
+  "O Inova Cultura é uma iniciativa de fomento voltada ao apoio de projetos em diferentes áreas culturais, incluindo artes cênicas, artes visuais, audiovisual, culturas indígenas e afro-brasileiras, culturas tradicionais e populares, além de atividades relacionadas à economia criativa. O acompanhamento dos resultados do edital permite conhecer a distribuição territorial dos projetos, os recursos financeiros envolvidos e a participação das diferentes categorias culturais nas etapas de inscrição, habilitação e seleção.",
+  "Por meio dessas informações, é possível compreender a abrangência territorial do edital, identificar a participação das diferentes categorias culturais e analisar os resultados do processo de seleção. Os dados contribuem para o acompanhamento das iniciativas de fomento à cultura, a elaboração de diagnósticos territoriais e o planejamento de políticas públicas voltadas ao fortalecimento da produção cultural, à valorização da diversidade e ao desenvolvimento regional.",
 ] as const;

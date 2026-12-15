@@ -25,10 +25,4 @@ describe("ProtoTooltip", () => {
 
     expect(screen.getByText("−$4,35 Bi")).toHaveClass("whitespace-nowrap");
   });
-
-  it("lets the box grow up to 280 px for long labels", () => {
-    renderSaldo();
-
-    expect(screen.getByRole("tooltip")).toHaveClass("max-w-[280px]");
-  });
 });

@@ -9,3 +9,8 @@ export const IDHM_ICON: ProtoIconName = "idh";
 // Selo da capa quando o Contentful não responde ("Painel de Desenvolvimento
 // Social", o `macroTheme` da entrada `idhm`).
 export const IDHM_MACROTHEME = "Desenvolvimento Social";
+
+// Linha "Fonte dos dados" acima do botão do catálogo, do feedback dos painéis
+// (12/2026, aba IDHM, ajustes gerais 2 e 7).
+export const IDHM_SOURCE =
+  "Fonte dos dados: Instituto Brasileiro de Geografia e Estatística (IBGE).";

@@ -49,12 +49,9 @@ const TOOLTIP_BOX_CLASS =
  *
  * @example <ProtoTooltipBox at={{ x: 120, y: 80 }} widthClassName="w-[320px]"><b>Ceará</b></ProtoTooltipBox>
  */
-// 280 px (era 240): "Saldo da balança comercial" com "−$4,35 Bi" quebrava a
-// unidade para a linha de baixo (revisão de conteúdo, Lucianna, 11/12/2026).
-// A caixa só cresce quando o texto pede; as dicas curtas não mudam.
 export const ProtoTooltipBox = ({
   at,
-  widthClassName = "max-w-[280px]",
+  widthClassName = "max-w-[240px]",
   children,
 }: {
   at: TooltipAt;
@@ -95,18 +92,23 @@ export const ProtoTooltipBox = ({
  * para o `body`, para nenhum card cortá-la; por isso leva o tom do painel no
  * próprio `style`.
  *
+ * `widthClassName` (opcional) troca a largura padrão da caixa, para um rótulo
+ * longo não quebrar linha ("Unidades de Conservação").
+ *
  * @example <ProtoTooltip at={{ x: 120, y: 80 }} title="2021" rows={[{ color: "#35b2db", label: "IDH", value: "0,702" }]} />
  */
 export const ProtoTooltip = ({
   at,
   title,
   rows,
+  widthClassName,
 }: {
   at: TooltipAt;
   title: string;
   rows: TooltipRow[];
+  widthClassName?: string;
 }) => (
-  <ProtoTooltipBox at={at}>
+  <ProtoTooltipBox at={at} widthClassName={widthClassName}>
     <b className="mb-0.5 block text-[13px]">{title}</b>
     {rows.map((row) => (
       <div

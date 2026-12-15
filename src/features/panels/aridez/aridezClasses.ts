@@ -98,11 +98,10 @@ export const rankAridezClasses = (areas: AridezAreas): RankedAridezClass[] =>
     .filter((entry) => entry.area > 0)
     .sort((a, b) => b.area - a.area);
 
-// A ausência de classificação participa apenas dos dois gráficos de área.
-export const ARIDEZ_CHART_CLASSES = [
-  ...ARIDEZ_CLASSES,
-  { key: "semDados", label: "Sem dados", color: "#dcdbdc", ink: "#1b1a1c" },
-] as const;
+// Classes dos dois gráficos de área. INTENTIONAL: sem a coluna "Sem dados" —
+// o dado do SEDES (mv_aridez_sedes) não traz área sem classe, então ela era
+// sempre 0; a equipe pediu para tirá-la (12/2026).
+export const ARIDEZ_CHART_CLASSES = ARIDEZ_CLASSES;
 
 /** Percentuais do território inteiro, sem mudar a base da ASD.
  * @example chartShares({...EMPTY_ARIDEZ_AREAS,semDados:10}).semDados // 100

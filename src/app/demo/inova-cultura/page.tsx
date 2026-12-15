@@ -14,7 +14,6 @@ import {
   type InovaCulturaPanelData,
   loadInovaCulturaPanel,
 } from "@/features/panels/inovaCultura/inovaCulturaPanel";
-import { loadInovaUfMap } from "@/features/panels/inovaCultura/inovaUfMapSource";
 import { loadDemoPanelContent } from "@/features/panels/panelContent";
 import { formatPanelUpdatedAt } from "@/features/panels/panelUpdatedAt";
 import { queryDataDb } from "@/lib/dataDb";
@@ -58,9 +57,8 @@ export default async function InovaCulturaDemoPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [panel, geometry, content] = await Promise.all([
+  const [panel, content] = await Promise.all([
     loadPanel(),
-    loadInovaUfMap(),
     loadDemoPanelContent(INOVA_CULTURA_PANEL_ID),
   ]);
   const data = panel ?? emptyInovaCulturaPanel();
@@ -76,7 +74,6 @@ export default async function InovaCulturaDemoPage({
         <InovaCulturaDashboard
           data={data}
           filters={filters}
-          geometry={geometry}
           failed={!panel}
           catalogHref={getCatalogHref(macroTheme)}
           macroTheme={macroTheme}

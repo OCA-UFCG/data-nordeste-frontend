@@ -16,12 +16,10 @@ type SaudeAnaliseInput = {
   placeFull: string;
 };
 
-// A categoria do CNES que o modelo chama de "clínicas ou centros de
-// especialidade" (20.711 no Nordeste em 2025, gamma, 03/12/2026).
-const CATEGORIA_CLINICAS = "Clínica/ Centro de especialidade";
-
-// O primeiro ano da série na view (ver SAUDE_YEAR_RANGE).
-const INICIO_SERIE = 2010;
+// O ano isolado antes de 2020 na view (ver SAUDE_YEAR_RANGE). O feedback dos
+// painéis (12/2026) pediu para não chamá-lo de "início da série": entre 2011 e
+// 2019 não há dados.
+const ANO_CENARIO = 2010;
 
 // INTENTIONAL: o modelo do time de dados (03/12/2026) foi escrito para um
 // município. Em recortes maiores, "no recorte selecionado (Nordeste)" evita
@@ -32,20 +30,19 @@ const describeLugar = ({ data, place }: SaudeAnaliseInput) =>
     ? `em ${place}`
     : `no recorte selecionado (${place})`;
 
-const totalDaCategoria = (data: SaudePanelData, categoria: string) =>
-  data.categorias.find((item) => item.categoria === categoria)?.total ?? 0;
-
 const panoramaBlock = (
   input: SaudeAnaliseInput,
   resumo: SaudeResumo,
 ): PanelAnalysisBlock => {
-  const clinicas = totalDaCategoria(input.data, CATEGORIA_CLINICAS);
-
+  // INTENTIONAL: o modelo (03/12/2026) citava as clínicas ou centros de
+  // especialidade (20.711 no Nordeste em 2025), número que não está em nenhum
+  // big number. O feedback dos painéis (12/2026) pediu o texto alinhado aos
+  // big numbers: a terceira categoria agora é a dos postos de saúde.
   return {
     title: "Panorama",
     text:
       `Em ${input.data.filters.ano}, o número de estabelecimentos de saúde cadastrados no CNES ${describeLugar(input)} foi de ${formatPessoas(resumo.total)}. ` +
-      `O número de hospitais foi de ${formatPessoas(resumo.hospitais)}, o de centros de saúde ou unidades básicas, de ${formatPessoas(resumo.ubs)}, e o de clínicas ou centros de especialidade, de ${formatPessoas(clinicas)}.`,
+      `O número de hospitais foi de ${formatPessoas(resumo.hospitais)}, o de centros de saúde ou unidades básicas, de ${formatPessoas(resumo.ubs)}, e o de postos de saúde, de ${formatPessoas(resumo.postos)}.`,
   };
 };
 
@@ -60,32 +57,28 @@ const maiorCategoriaSentence = ({ categorias }: SaudePanelData) => {
 
 // Com o Ano em 2010, a frase repetiria o número do 1º parágrafo; sem 2010 na
 // série do recorte, não há o que comparar. Nos dois casos ela some.
-const inicioSerieSentence = ({ filters, serie }: SaudePanelData) => {
-  const inicio = serie.find(({ ano }) => ano === INICIO_SERIE);
+const cenarioSentence = ({ filters, serie }: SaudePanelData) => {
+  const cenario = serie.find(({ ano }) => ano === ANO_CENARIO);
 
-  if (filters.ano === INICIO_SERIE || !inicio) return null;
+  if (filters.ano === ANO_CENARIO || !cenario) return null;
 
-  return `Em ${INICIO_SERIE} (início da série), o número total de estabelecimentos havia sido de ${formatPessoas(inicio.total)}.`;
+  return `Em ${ANO_CENARIO}, o número total de estabelecimentos havia sido de ${formatPessoas(cenario.total)}.`;
 };
 
 const AVISO_CAPACIDADE =
   "A quantidade de unidades, isoladamente, não informa a capacidade de atendimento, a disponibilidade de profissionais ou a qualidade dos serviços.";
 
 const categoriasBlock = (data: SaudePanelData): PanelAnalysisBlock => ({
-  title: "Categorias e evolução",
-  text: [
-    maiorCategoriaSentence(data),
-    inicioSerieSentence(data),
-    AVISO_CAPACIDADE,
-  ]
+  title: `Categorias e cenário em ${ANO_CENARIO}`,
+  text: [maiorCategoriaSentence(data), cenarioSentence(data), AVISO_CAPACIDADE]
     .filter(Boolean)
     .join(" "),
 });
 
 /**
  * Texto do "Veja análise" dos estabelecimentos de saúde (modelo do time de
- * dados, 03/12/2026): o total e três categorias do ano, a maior categoria e a
- * comparação com 2010. Null sem estabelecimento no recorte.
+ * dados, 03/12/2026, com o feedback dos painéis de 12/2026): o total e os três
+ * big numbers do ano, a maior categoria e o cenário em 2010. Null sem estabelecimento no recorte.
  *
  * @example buildSaudeAnalise({ data, place: "Nordeste", placeFull: "Nordeste" })?.blocks[0].title // "Panorama"
  */

@@ -9,6 +9,7 @@ import {
   IDHM_ICON,
   IDHM_MACROTHEME,
   IDHM_TITLE,
+  IDHM_SOURCE,
 } from "@/components/IdhmDashboard/idhmTheme";
 import { ProtoCardMenuContext } from "@/components/ProtoPanel/ProtoCardMenu";
 import { ProtoPanelFooter } from "@/components/ProtoPanel/ProtoPanelFooter";
@@ -134,7 +135,7 @@ export const IdhmDashboard = ({
             <IdhmGrids {...layout} />
           )}
         </ProtoCardMenuContext.Provider>
-        <ProtoPanelFooter catalogHref={catalogHref} />
+        <ProtoPanelFooter source={IDHM_SOURCE} catalogHref={catalogHref} />
       </div>
     </ProtoToneContext.Provider>
   );

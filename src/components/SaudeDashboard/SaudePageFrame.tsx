@@ -44,6 +44,7 @@ export const SaudePageFrame = ({
       title={SAUDE_SAIBA_MAIS_TITLE}
       summary={SAUDE_SAIBA_MAIS_SUMMARY}
       paragraphs={[...SAUDE_SAIBA_MAIS_PARAGRAPHS]}
+      alwaysOpen
       themeHref={getMacroThemeHref(macroTheme)}
     />
   </>

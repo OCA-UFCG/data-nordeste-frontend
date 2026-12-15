@@ -5,6 +5,15 @@ import type { ProtoIconName } from "@/components/ProtoPanel/ProtoIcon";
 // (ex.: "R$ 50 – 100 Bi"). Sem contagem de feições.
 export type MapPosterLegendItem = { color: string; label: string };
 
+// Texto escrito sobre a foto do mapa (o número de cada círculo do Inova), em
+// px da foto: o estilo do mapa não tem fontes, então o número não sai na foto.
+export type MapPosterMark = {
+  x: number;
+  y: number;
+  text: string;
+  size: number;
+};
+
 // Mini-mapa de recorte no canto do mapa (`Recorte: Nordeste`). `context` são
 // todos os estados em cinza; `highlight` é a parte recortada (área, estado ou
 // município), em destaque com a cor do painel.
@@ -41,4 +50,7 @@ export type MapPosterData = {
 
   // "MM/AAAA"; ausente quando o painel não tem data.
   updatedAt?: string;
+
+  // Textos sobre a foto do mapa; sem eles, o cartaz sai como sempre.
+  marks?: readonly MapPosterMark[];
 };

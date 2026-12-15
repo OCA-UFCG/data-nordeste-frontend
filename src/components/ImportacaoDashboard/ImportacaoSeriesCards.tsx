@@ -1,14 +1,11 @@
 "use client";
 
-import {
-  COMEX_CHART_HEIGHT,
-  EscalaNote,
-} from "@/components/ExportacaoDashboard/ExportacaoSeriesCards";
+import { COMEX_CHART_HEIGHT } from "@/components/ExportacaoDashboard/ExportacaoSeriesCards";
 import { withSecaoSubtitle } from "@/components/ExportacaoDashboard/exportacaoCardProps";
 import type { ImportacaoCardProps } from "@/components/ImportacaoDashboard/importacaoCardProps";
+import { IMPORTACAO_INFO } from "@/components/ImportacaoDashboard/importacaoInfo";
 import {
   IMPORTACAO_CARD_TITLES,
-  IMPORTACAO_INFO,
   IMPORTACAO_VALUE_LABELS,
 } from "@/components/ImportacaoDashboard/importacaoTexts";
 import { IMPORTACAO_COLORS } from "@/components/ImportacaoDashboard/importacaoTheme";
@@ -25,7 +22,6 @@ import {
   formatDolaresAxis,
   formatValorMedio,
 } from "@/features/panels/exportacao/exportacaoFormat";
-import { formatEscala } from "@/features/panels/format";
 import {
   describeMeses,
   MESES,
@@ -55,6 +51,10 @@ export const ImportacaoSerieAnualCard = ({
   const chart = useSvgChart();
   const title = IMPORTACAO_CARD_TITLES.serieAnual;
   const serie = data.geral.serieAnual ?? [];
+
+  // Sem a nota de escala (item 15 da revisão), o rótulo das colunas traz "$" e
+  // a escala do maior ano: com o maior em $2,76 Bi, um ano de $520 Mi sai
+  // "$0,52 Bi".
   const maior = Math.max(0, ...serie.map((item) => item.fob));
 
   return (
@@ -80,13 +80,12 @@ export const ImportacaoSerieAnualCard = ({
         series={SERIE_ANUAL}
         valueLabel={IMPORTACAO_VALUE_LABELS.fob}
         formatValue={(value) => formatDolares(value)}
-        formatLabel={(value) => formatEscala(value, maior)}
+        formatLabel={(value) => formatDolares(value, maior)}
         formatTick={formatDolaresAxis}
         showValues
         height={COMEX_CHART_HEIGHT}
         svgRef={chart.ref}
       />
-      <EscalaNote onde="as colunas" maior={maior} />
     </ProtoCard>
   );
 };

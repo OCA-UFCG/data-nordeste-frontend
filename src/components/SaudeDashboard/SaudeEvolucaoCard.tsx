@@ -19,6 +19,7 @@ import {
   formatNumberCompact,
   formatPessoas,
 } from "@/features/panels/format";
+import { describeYearSpans } from "@/features/panels/yearSpans";
 
 const TITLE = SAUDE_CARD_TITLES.evolucao;
 
@@ -41,8 +42,11 @@ export const SaudeEvolucaoCard = ({
   ...status
 }: SaudeCardProps) => {
   const chart = useSvgChart();
-  const anos = data.serie.map((point) => point.ano);
-  const periodo = anos.length ? ` · ${anos[0]} a ${anos[anos.length - 1]}` : "";
+
+  // Feedback dos painéis (12/2026): "2010 a 2025" dizia que havia dados entre
+  // 2011 e 2019; a série tem 2010 e de 2020 em diante.
+  const anos = describeYearSpans(data.serie.map((point) => point.ano));
+  const periodo = anos ? ` · ${anos}` : "";
 
   return (
     <ProtoCard

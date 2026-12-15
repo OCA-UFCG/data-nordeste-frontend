@@ -1,6 +1,13 @@
+import { getReadableTextColor } from "@/features/colors/contrast";
 import type { TerritorialArea } from "@/features/panels/territorialFilters";
 
-export type StateLabel = { uf: string; lng: number; lat: number };
+// `light`: sigla branca com contorno escuro, sobre um estado de cor escura.
+export type StateLabel = {
+  uf: string;
+  lng: number;
+  lat: number;
+  light?: boolean;
+};
 
 // WHY pontos à mão e não centroides: o centro de um estado côncavo (BA, PE,
 // SE) pode cair fora dele; o ponto escolhido fica dentro de cada estado.
@@ -34,4 +41,25 @@ export function stateLabelsFor(area: TerritorialArea): StateLabel[] {
   if (area === "nordeste") return [...NORDESTE_LABELS];
 
   return [...NORDESTE_LABELS, ...SUDENE_EXTRA_LABELS];
+}
+
+const WHITE_TEXT = "#ffffff";
+
+/**
+ * Marca como clara a sigla dos estados cuja cor pede texto branco (contraste
+ * WCAG, `getReadableTextColor`); sem cor, a sigla fica como está.
+ *
+ * @example withLightOnDark(stateLabelsFor("nordeste"), (uf) => (uf === "BA" ? "#512522" : null)).find((label) => label.uf === "BA")?.light // true
+ */
+export function withLightOnDark(
+  labels: readonly StateLabel[],
+  colorOf: (uf: string) => string | null,
+): StateLabel[] {
+  return labels.map((label) => {
+    const color = colorOf(label.uf);
+
+    return color && getReadableTextColor(color) === WHITE_TEXT
+      ? { ...label, light: true }
+      : label;
+  });
 }

@@ -216,14 +216,14 @@ describe("NivelInstrucaoDashboard · Ensino Superior", () => {
     );
   });
 
-  it("opens the Veja análise with the census evolution", () => {
+  it("opens the Veja análise with the census comparison", () => {
     renderPanel(superior);
 
     fireEvent.click(screen.getByRole("button", { name: /Veja análise/ }));
 
     expect(
       screen.getByRole("dialog", { name: "Veja análise" }).textContent,
-    ).toContain("Evolução");
+    ).toContain("Comparativo censitário");
   });
 
   it("without adults shows the notice and only the map; reset keeps the tab", () => {

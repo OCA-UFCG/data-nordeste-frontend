@@ -16,7 +16,6 @@ import {
 } from "@/components/RuaDashboard/ruaTheme";
 import { formatPessoas } from "@/features/panels/format";
 import type { RuaPanelData, RuaResumo } from "@/features/panels/rua/ruaPanel";
-import { withYear } from "@/features/panels/territorialFilters";
 import { describeSelectedTerritory } from "@/features/panels/territorialOptions";
 
 // null vira o "sem dado neste ano" do card, não erro: o Centro POP só tem
@@ -43,16 +42,14 @@ const RUA_BIG_NUMBERS = [
 
 /**
  * Os dois números de destaque do recorte e ano: pessoas em situação de rua e
- * Centros POP, com a legenda "{lugar} · CadÚnico {ano}" do protótipo.
+ * Centros POP, com o lugar na legenda. Sem a fonte ("CadÚnico {ano}" do
+ * protótipo), pedido do feedback dos painéis (12/2026); ela fica em "Fonte dos
+ * dados".
  *
  * @example ruaBigNumbers(panel).map(({ value }) => value) // ["57,84 mil", "69"]
  */
 export const ruaBigNumbers = (data: RuaPanelData): ProtoStatCell[] => {
-  const caption = withYear(
-    describeSelectedTerritory(data),
-    data.filters.ano,
-    " · CadÚnico ",
-  );
+  const caption = describeSelectedTerritory(data);
 
   return RUA_BIG_NUMBERS.map(({ format, ...cell }) => ({
     ...cell,

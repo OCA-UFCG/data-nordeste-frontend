@@ -4,6 +4,7 @@ import {
   CagedBarras,
   CagedChartCard,
 } from "@/components/CagedDashboard/CagedChartCard";
+import { CAGED_CHART_INFO } from "@/components/CagedDashboard/cagedInfo";
 import {
   CAGED_CARD_TITLES,
   CAGED_INFO,
@@ -112,7 +113,7 @@ export const CagedPerfilCard = ({
       {...status}
       title={title}
       subtitle={subtitle}
-      info={CAGED_INFO[dimensao]}
+      info={CAGED_CHART_INFO[dimensao]}
     >
       {(svgRef) => (
         <CagedBarras

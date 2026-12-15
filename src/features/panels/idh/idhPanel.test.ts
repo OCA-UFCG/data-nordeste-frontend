@@ -258,7 +258,7 @@ describe("describeIdhShareChips", () => {
         { filters: { ano: 2019, visao: "geral", uf: "PE" }, ufs },
         "cor",
       ),
-    ).toEqual(["Estado: Pernambuco", "Ano: 2019", "Visão por cor"]);
+    ).toEqual(["Estado: Pernambuco", "Ano: 2019", "Visão por cor ou raça"]);
     expect(
       describeIdhShareChips(
         { filters: { ano: 2021, visao: "geral" }, ufs },

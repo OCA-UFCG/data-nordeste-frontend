@@ -117,6 +117,14 @@ describe("buildNivelEtapaAnalise", () => {
     ]);
   });
 
+  // Feedback do nível de instrução (12/2026), item 4.
+  it("titles the earlier censuses block Comparativo censitário", () => {
+    expect(build(SUPERIOR_NORDESTE)?.blocks.map(({ title }) => title)).toEqual([
+      "Panorama",
+      "Comparativo censitário",
+    ]);
+  });
+
   it("only mentions the censuses before the chosen year", () => {
     const em2010 = {
       ...SUPERIOR_NORDESTE,
