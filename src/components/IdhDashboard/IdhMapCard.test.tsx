@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { FeatureCollection } from "geojson";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IdhMapCard } from "@/components/IdhDashboard/IdhMapCard";
+import { idhPanelFixture } from "@/components/IdhDashboard/idhTestFixtures";
 import { IDH_CARD_SOURCE } from "@/components/IdhDashboard/idhTheme";
 import type { PanelMapProps } from "@/components/PanelMap/PanelMap";
 import { PanelMapEngineFake } from "@/components/PanelMap/panelMapEngineFake";
@@ -76,6 +77,7 @@ describe("IdhMapCard poster download", () => {
     render(
       <ProtoCardMenuContext.Provider value={MENU}>
         <IdhMapCard
+          data={idhPanelFixture({ ano: 2021, visao: "geral" })}
           selection={{ ano: 2021, visao: "geral" }}
           state="ok"
           onRetry={vi.fn()}
@@ -110,5 +112,43 @@ describe("IdhMapCard poster download", () => {
       "Até 0,7",
       "> 0,7",
     ]);
+  });
+});
+
+describe("IdhMapCard tooltip numbers", () => {
+  beforeEach(() => {
+    panelMapRenders.length = 0;
+    vi.stubGlobal("matchMedia", DESKTOP_MEDIA);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const renderCard = (dataAno: number, selectedAno: number) =>
+    render(
+      <IdhMapCard
+        data={idhPanelFixture({ ano: dataAno, visao: "geral" })}
+        selection={{ ano: selectedAno, visao: "geral" }}
+        state="ok"
+        onRetry={vi.fn()}
+        onFiltersChange={vi.fn()}
+      />,
+    );
+
+  // Regressão (feedback dos painéis, Lucianna, 14/12/2026): o tooltip dava a
+  // posição pelo IDH de duas casas do shapefile, e não pelo do ranking.
+  it("ranks the tooltip with the panel's numbers, the same as the ranking", () => {
+    renderCard(2021, 2021);
+
+    expect(lastProps().values).toEqual(
+      new Map([
+        ["CE", 0.7],
+        ["PE", 0.72],
+      ]),
+    );
+  });
+
+  it("falls back to the shapefile while the panel still holds another year", () => {
+    renderCard(2021, 2024);
+
+    expect(lastProps().values).toBeUndefined();
   });
 });
