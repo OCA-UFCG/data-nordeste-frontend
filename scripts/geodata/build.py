@@ -70,14 +70,12 @@ MUNICIPIOS_SHP = SEMIARIDO_SOURCE_SHP
 AREA_STATES_SHP = SEMIARIDO_SOURCE_SHP
 # O Semiárido não tem polígono no Drive; listá-lo faz a lacuna aparecer no relatório.
 # Contorno das Unidades de Conservação: um GeoJSON por UC (`vector/ucs/`).
-UCS_SHP = "unidades_conservacao/shapefile/ucs_2025.shp"
-# WARNING: o shapefile das UCs veio sem `.prj` (Drive, 02/12/2026). As coordenadas
-# estão em graus no SIRGAS 2000 (lon -47,9 a -29,3; lat -20,2 a 1,0), como as outras
-# malhas; sem o `-s_srs` o ogr2ogr não reprojeta. Tirar quando o `.prj` chegar.
+UCS_SHP = "unidades_conservacao/shapefile/ucs_2026.shp"
+# SIRGAS 2000, o mesmo do `.prj` que veio com o `ucs_2026` (o de 2025 não tinha `.prj`).
 UCS_SOURCE_SRS = "EPSG:4674"
 # INTENTIONAL: sem `-simplify`. A menor UC tem 0,11 ha (~33 m), e a tolerância das
-# malhas municipais (0,002°, ~200 m) a apagaria. Quem simplifica é o servidor, em
-# relação ao tamanho de cada UC (`src/features/panels/conservacao/conservacaoUnidadeContorno.ts`).
+# malhas municipais (0,002°, ~200 m) a apagaria. Quem simplifica é o MapLibre, pelo
+# zoom (`src/lib/ucMapEngine.ts`).
 UCS_COORD_PRECISION = 6
 EXPECTED_SHAPEFILES = [
     *(spec["shp"] for spec in INDICATORS.values()),

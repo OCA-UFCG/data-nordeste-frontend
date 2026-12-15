@@ -150,5 +150,15 @@ if __name__ == "__main__":
 
 
 class UcsSelectTest(unittest.TestCase):
-    def test_selects_the_code_and_the_geometry(self):
-        self.assertEqual(sql.ucs_select("ucs_2025"), "SELECT cd_cnuc, geometry FROM ucs_2025")
+    def test_keeps_only_the_conservation_units(self):
+        # O ucs_2026.shp traz também os municípios e as UFs, sem `cd_cnuc`.
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE ucs_2026 (cd_cnuc TEXT, geometry TEXT)")
+        con.executemany(
+            "INSERT INTO ucs_2026 VALUES (?, ?)",
+            [("0000.26.1928", "uc"), (None, "municipio"), ("", "uf")],
+        )
+
+        rows = con.execute(sql.ucs_select("ucs_2026")).fetchall()
+
+        self.assertEqual(rows, [("0000.26.1928", "uc")])

@@ -78,8 +78,12 @@ def states_select(layer: str) -> str:
 
 
 def ucs_select(layer: str) -> str:
-    """Código do CNUC e polígono de cada UC; a chave do banco sai do `uc_code` (build.py)."""
-    return f"SELECT cd_cnuc, geometry FROM {layer}"
+    """Código do CNUC e polígono de cada UC; a chave do banco sai do `uc_code` (build.py).
+
+    IMPORTANT: o shapefile de 2026 traz na mesma camada os municípios e as UFs, sem
+    `cd_cnuc`. Sem o filtro, todos virariam uma UC só, de código vazio.
+    """
+    return f"SELECT cd_cnuc, geometry FROM {layer} WHERE cd_cnuc <> ''"
 
 
 def area_select(area: str, layer: str) -> str:
