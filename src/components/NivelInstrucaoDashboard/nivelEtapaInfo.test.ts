@@ -36,7 +36,9 @@ const SIGNATURE: Record<NivelKey, string> = {
   sup: "ensino superior completo",
 };
 
-const MAPA_ATUAL = "Participação, em cada município, no total de adultos.";
+// Fim comum aos ⓘ dos quatro mapas (itens 19 e 21 do feedback).
+const MAPA_FECHO =
+  "O valor é calculado sobre o total de adultos do município. Na legenda, o número entre parênteses indica quantos municípios estão em cada faixa percentual.";
 
 // Feedback do nível de instrução (12/2026), itens 8–30 das abas de etapa.
 describe("NIVEL_ETAPA_INFO", () => {
@@ -71,15 +73,29 @@ describe("NIVEL_ETAPA_INFO", () => {
     );
   });
 
-  it("fund e medio: mapa do feedback; sem e sup mantêm o atual", () => {
-    expect(plain(NIVEL_ETAPA_INFO.fund.map)).toMatch(
-      /^O mapa mostra o percentual de adultos cujo nível de escolaridade mais alto concluído é o ensino fundamental\./,
+  // Itens 19 e 21 para Fundamental e Médio; Sem Instrução e Superior seguem
+  // o mesmo molde a pedido da Lucianna (comentário de 14/12/2026).
+  it.each([
+    [
+      "sem",
+      "O mapa mostra o percentual de adultos sem instrução ou com ensino fundamental incompleto.",
+    ],
+    [
+      "fund",
+      "O mapa mostra o percentual de adultos cujo nível de escolaridade mais alto concluído é o ensino fundamental.",
+    ],
+    [
+      "medio",
+      "O mapa mostra o percentual de adultos cujo nível de escolaridade mais alto concluído é o ensino médio.",
+    ],
+    [
+      "sup",
+      "O mapa mostra o percentual de adultos cujo nível de escolaridade mais alto concluído é o ensino superior.",
+    ],
+  ] as const)("%s: mapa com o texto do feedback", (nivel, abertura) => {
+    expect(plain(NIVEL_ETAPA_INFO[nivel].map)).toBe(
+      `${abertura} ${MAPA_FECHO}`,
     );
-    expect(plain(NIVEL_ETAPA_INFO.medio.map)).toMatch(
-      /^O mapa mostra o percentual de adultos cujo nível de escolaridade mais alto concluído é o ensino médio\./,
-    );
-    expect(NIVEL_ETAPA_INFO.sem.map).toBe(MAPA_ATUAL);
-    expect(NIVEL_ETAPA_INFO.sup.map).toBe(MAPA_ATUAL);
   });
 
   it("sup: série com o texto adaptado ao superior", () => {

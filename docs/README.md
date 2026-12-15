@@ -2364,9 +2364,12 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   series text was the Médio one pasted, so it was adapted to superior
   completo; the áreas ⓘ keeps the "may not match the superior completo total"
   sentence while the data stays duplicated (WARNING in
-  `nivelInstrucaoTexts.ts`); the Sem Instrução and Superior maps keep
-  "Participação, em cada município, no total de adultos." (the doc only
-  rewrote Fundamental and Médio).
+  `nivelInstrucaoTexts.ts`). The four map ⓘ share one shape: the doc only
+  wrote Fundamental (item 19) and Médio (item 21), and Lucianna asked on
+  14/12/2026 for the same text on Sem Instrução and Superior. Superior takes
+  the template as is; Sem Instrução names the category ("adultos sem
+  instrução ou com ensino fundamental incompleto") since "nível mais alto
+  concluído" does not fit people who concluded no stage.
 - "Saiba mais" is titled "Saiba mais", always open (`alwaysOpen`) and ends
   with the bold note: `ProtoSaibaMais` takes `ProtoSaibaMaisParagraph`
   (`string` or `ProtoRichParagraph`); plain strings render as before.
