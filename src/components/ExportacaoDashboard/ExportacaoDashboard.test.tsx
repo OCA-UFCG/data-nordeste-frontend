@@ -224,6 +224,23 @@ describe("ExportacaoDashboard", () => {
     expect(titulo.nextElementSibling).toHaveTextContent(/> 1 Bi\s*Sem dados$/);
   });
 
+  // Ponto 2 (abreviações): os rótulos das séries levam a escala ("3,01 Bi")
+  // e a nota "Valores sobre as colunas em US$ bilhões" sai.
+  it("rotula as colunas da série anual com a abreviação, sem nota", () => {
+    renderPanel();
+
+    expect(screen.queryByText(/Valores sobre as colunas/)).toBeNull();
+    expect(screen.getByText("3,01 Bi")).toBeInTheDocument();
+    expect(screen.getByText("2,50 Bi")).toBeInTheDocument();
+  });
+
+  it("rotula os pontos da série mensal com a abreviação", () => {
+    renderPanel();
+    abrirAba("Produto");
+
+    expect(screen.getByText("2,90 Bi")).toBeInTheDocument();
+  });
+
   // Feedback dos painéis (12/2026): a linha "Fonte dos dados" acima do botão
   // do catálogo, como na imunização.
   it("mostra a fonte dos dados acima do botão do catálogo", () => {

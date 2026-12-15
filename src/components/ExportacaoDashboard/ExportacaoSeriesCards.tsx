@@ -22,7 +22,7 @@ import {
   formatDolares,
   formatDolaresAxis,
 } from "@/features/panels/exportacao/exportacaoFormat";
-import { formatEscala } from "@/features/panels/format";
+import { formatNumberCompact } from "@/features/panels/format";
 import {
   describeMeses,
   MESES,
@@ -107,13 +107,12 @@ export const ExportacaoSerieAnualCard = ({
         series={SERIE_ANUAL}
         valueLabel={EXPORTACAO_VALUE_LABELS.fob}
         formatValue={(value) => formatDolares(value)}
-        formatLabel={(value) => formatEscala(value, maior)}
+        formatLabel={(value) => formatNumberCompact(value, 2, maior)}
         formatTick={formatDolaresAxis}
         showValues
         height={CHART_HEIGHT}
         svgRef={chart.ref}
       />
-      <EscalaNote onde="as colunas" maior={maior} />
     </ProtoCard>
   );
 };
@@ -175,7 +174,7 @@ export const ExportacaoSerieMensalCard = ({
         valueLabel={EXPORTACAO_VALUE_LABELS.fob}
         formatValue={(value) => formatDolares(value)}
         formatTick={formatDolaresAxis}
-        formatPointLabel={(value) => formatEscala(value, maior)}
+        formatPointLabel={(value) => formatNumberCompact(value, 2, maior)}
         area
         height={CHART_HEIGHT}
         svgRef={chart.ref}
