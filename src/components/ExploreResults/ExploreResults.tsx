@@ -143,19 +143,21 @@ function ResultsGrid({
   );
 }
 
-/** Renders locally refreshed explore tabs and cards. Example: `<ExploreResults initialResults={result} headers={{}} />`. */
+/** Renders locally refreshed explore tabs and cards; `experimental` swaps the panels for the /demo ones. Example: `<ExploreResults initialResults={result} headers={{}} />`. */
 export function ExploreResults({
   headers,
   initialResults,
+  experimental = false,
 }: {
   headers: ExploreHeaders;
   initialResults: ExploreResultsState;
+  experimental?: boolean;
 }) {
   const params = useSearchParams();
   const { replaceQuery } = useExploreNavigation();
   const paramsKey = params.toString();
   const requestedTab = resolveExploreTab(params.get("type_in"));
-  const state = useLocalExploreIndex(initialResults, paramsKey);
+  const state = useLocalExploreIndex(initialResults, paramsKey, experimental);
   const activeTab = state.activeTab ?? requestedTab;
   const requestedPage = Math.max(1, Number(params.get("page")) || 1);
   const currentPage = state.currentPage ?? requestedPage;

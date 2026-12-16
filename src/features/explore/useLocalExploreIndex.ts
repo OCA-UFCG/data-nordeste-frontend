@@ -6,6 +6,7 @@ import {
   loadSearchIndexItems,
   resetSearchIndexCache,
 } from "@/features/search/clientIndex";
+import { experimentalIndexItems } from "@/features/experimental/panels";
 import type { SearchIndexItem } from "@/features/search/types";
 import type { ExploreResults } from "./contract";
 import { selectLocalExploreResults } from "./localResults";
@@ -58,6 +59,7 @@ function useExploreIndexItems(): {
 export function useLocalExploreIndex(
   initialResults: ExploreResults,
   paramsKey: string,
+  experimental = false,
 ) {
   const indexState = useExploreIndexItems();
 
@@ -65,10 +67,12 @@ export function useLocalExploreIndex(
     if (!indexState.items) return null;
 
     return selectLocalExploreResults(
-      indexState.items,
+      experimental
+        ? experimentalIndexItems(indexState.items)
+        : indexState.items,
       new URLSearchParams(paramsKey),
     );
-  }, [indexState.items, paramsKey]);
+  }, [experimental, indexState.items, paramsKey]);
 
   return {
     activeTab: selection?.activeTab,

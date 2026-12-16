@@ -64,12 +64,16 @@ function withoutTypeFilter(filter: PostsFilterForm): PostsFilterForm {
 
 function buildExploreQueryVariables(
   params: URLSearchParams,
+  panelLinks?: string[],
 ): ExploreQueryVariables {
   const state = parsePostsQueryState(params, Number.MAX_SAFE_INTEGER);
   const activeTab = resolveExploreTab(params.get("type_in"));
   const sharedFilter = withoutTypeFilter(state.filter);
   const tabFilter = (tab: ExploreTab) =>
-    buildPostsContentfulFilter(sharedFilter, { type_in: TYPE_BY_TAB[tab] });
+    buildPostsContentfulFilter(sharedFilter, {
+      type_in: TYPE_BY_TAB[tab],
+      ...(tab === "paineis" && panelLinks && { link_in: panelLinks }),
+    });
 
   return {
     order: state.sorting,
@@ -96,15 +100,19 @@ function mapExploreResponse(response: ExploreQueryResponse): ExploreResults {
   };
 }
 
-/** Fetches one atomic result for cards and tab totals. Example: `fetchExploreResults(new URLSearchParams())`. */
+/**
+ * Fetches one atomic result for cards and tab totals; `panelLinks` narrows the
+ * Painéis tab to those posts. Example: `fetchExploreResults(new URLSearchParams())`.
+ */
 export async function fetchExploreResults(
   rawParams: URLSearchParams,
   requestContentful: ExploreContentfulRequest = getContent,
+  panelLinks?: string[],
 ): Promise<ExploreResults> {
   const params = normalizeExploreParams(rawParams);
   const response = await requestContentful<ExploreQueryResponse>(
     EXPLORE_RESULTS_QUERY,
-    buildExploreQueryVariables(params),
+    buildExploreQueryVariables(params, panelLinks),
   );
 
   return mapExploreResponse(response);

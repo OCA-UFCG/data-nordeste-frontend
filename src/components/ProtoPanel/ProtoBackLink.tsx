@@ -5,11 +5,20 @@ import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
 import { ProtoIcon } from "@/components/ProtoPanel/ProtoIcon";
 
-// Veio de outra página do portal: volta para ela. Sem histórico do portal
-// (link aberto direto), o href leva a "Explorar dados".
-const cameFromPortal = () =>
-  !!document.referrer &&
-  new URL(document.referrer).origin === window.location.origin;
+// A página anterior é do portal: volta para ela. Sem histórico do portal (link
+// aberto direto), o href leva a "Explorar dados". WHY não só o referrer: a
+// navegação interna do Next não o atualiza; `canGoBack` só conta a mesma origem.
+const cameFromPortal = (): boolean => {
+  const { navigation } = window as { navigation?: { canGoBack: boolean } };
+
+  if (navigation) return navigation.canGoBack;
+
+  // Navegador sem a Navigation API.
+  return (
+    !!document.referrer &&
+    new URL(document.referrer).origin === window.location.origin
+  );
+};
 
 /**
  * Botão "Voltar" da capa (`.backbtn` do protótipo).
