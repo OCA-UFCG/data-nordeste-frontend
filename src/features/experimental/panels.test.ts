@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { BALANCA_PANEL_ID } from "@/components/BalancaDashboard/balancaTexts";
-import type { IPublication } from "@/utils/interfaces";
+import type { IPreviewCards, IPublication } from "@/utils/interfaces";
 import { EXPERIMENTAL_PANELS_QUERY } from "@/utils/queries";
-import { EXPERIMENTAL_PANELS, pickExperimentalPanels } from "./panels";
+import {
+  EXPERIMENTAL_PANELS,
+  experimentalPreviewCards,
+  pickExperimentalPanels,
+} from "./panels";
 
 const post = (link: string) => ({ title: link, link }) as IPublication;
 
@@ -68,5 +72,21 @@ describe("painel Exportação vs. Importação", () => {
 
     expect(BALANCA_PANEL_ID).toBe("importacao_exportacao");
     expect(panel?.link).toBe(`/data-panel/${BALANCA_PANEL_ID}`);
+  });
+});
+
+describe("experimentalPreviewCards", () => {
+  it("leva o card e os estados à demo e mantém o link de quem não tem", () => {
+    const card = (link: string) =>
+      ({ jsonFile: { link, states: [{ link }] } }) as unknown as IPreviewCards;
+    const links = experimentalPreviewCards([
+      card("/data-panel/saneamento?"),
+      card("/data-panel/pix"),
+    ]).map(({ jsonFile }) => [jsonFile.link, jsonFile.states[0].link]);
+
+    expect(links).toEqual([
+      ["/demo/esgotamento-sanitario", "/demo/esgotamento-sanitario"],
+      ["/data-panel/pix", "/data-panel/pix"],
+    ]);
   });
 });

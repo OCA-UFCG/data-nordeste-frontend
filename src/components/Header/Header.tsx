@@ -38,7 +38,7 @@ const Header = ({ content }: { content: ISection[] }) => {
 
   return (
     <div className="w-full border-b-2 border-grey-200 bg-white" ref={headerRef}>
-      <div className="flex w-full max-w-[1440px] items-center justify-between gap-6 px-20 py-[18px] mx-auto">
+      <div className="flex w-full max-w-[1440px] items-center justify-between gap-4 px-20 py-[18px] mx-auto">
         <Link
           href="/"
           className="flex items-center gap-2"
@@ -64,7 +64,7 @@ const Header = ({ content }: { content: ISection[] }) => {
         />
 
         <NavigationMenu className="flex-none peer-focus-within:hidden">
-          <NavigationMenuList className="flex items-center gap-2 h-10">
+          <NavigationMenuList className="flex items-center gap-1 h-10">
             {navigationSections
               .filter((item) => item.appears)
               .map((item, idx) => (
@@ -87,9 +87,11 @@ const Header = ({ content }: { content: ISection[] }) => {
                           <NavigationMenuLink
                             key={child.id}
                             href={
-                              child.id === "ver_todos"
-                                ? "/explore"
-                                : `/macrothemes/${child.id.replace(/_/g, "-")}`
+                              item.id === "experimental"
+                                ? child.path
+                                : child.id === "ver_todos"
+                                  ? "/explore"
+                                  : `/macrothemes/${child.id.replace(/_/g, "-")}`
                             }
                             className="flex flex-row items-center py-[6px] px-3 w-full whitespace-nowrap gap-2 rounded"
                           >

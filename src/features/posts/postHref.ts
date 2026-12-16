@@ -27,6 +27,9 @@ export function resolvePostHref({
     return null;
   }
 
+  // Mesma aba, como os cards do catálogo em /demo.
+  if (link.startsWith("/demo/")) return { href: link, openInNewTab: false };
+
   const embedHref = getArcGisInternalEmbedHref(link);
 
   return embedHref

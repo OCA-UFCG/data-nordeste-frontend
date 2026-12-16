@@ -1,4 +1,4 @@
-import type { IPublication } from "@/utils/interfaces";
+import type { IPreviewCards, IPublication } from "@/utils/interfaces";
 
 // Cada demo reaproveita a capa do post do painel original no Contentful
 // (link "/data-panel/<id>"). Ordem = ordem dos cards em /demo.
@@ -78,3 +78,38 @@ export function pickExperimentalPanels(
     return post ? [{ href, post }] : [];
   });
 }
+
+/**
+ * Painéis de um macrotema na versão nova: o post do painel original, com o link
+ * da demo; painel sem demo sai. Exemplo: os posts "/data-panel/pix" e
+ * "/data-panel/pib" → só o do PIB, com link "/demo/pib".
+ */
+export const experimentalPosts = (posts: IPublication[]): IPublication[] =>
+  pickExperimentalPanels(posts).map(({ href, post }) => ({
+    ...post,
+    link: href,
+  }));
+
+// Alguns links dos cards têm query vazia ("/data-panel/saneamento?").
+const demoLink = (link: string): string =>
+  EXPERIMENTAL_PANELS.find((panel) => panel.link === link?.split("?")[0])
+    ?.href ?? link;
+
+/**
+ * Cards de indicadores apontando para a demo do painel, também nos estados; sem
+ * demo, o link original fica. Ex.: "/data-panel/pib" → "/demo/pib".
+ */
+export const experimentalPreviewCards = (
+  cards: IPreviewCards[],
+): IPreviewCards[] =>
+  cards.map((card) => ({
+    ...card,
+    jsonFile: card.jsonFile && {
+      ...card.jsonFile,
+      link: demoLink(card.jsonFile.link),
+      states: card.jsonFile.states?.map((state) => ({
+        ...state,
+        link: demoLink(state.link),
+      })),
+    },
+  }));

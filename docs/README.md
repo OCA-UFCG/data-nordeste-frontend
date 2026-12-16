@@ -745,8 +745,16 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
   `EXPERIMENTAL_PANELS_QUERY` asks for up to 50 posts; it used to ask for 10,
   and the 11th panel (Destino do lixo) silently had no card. A test in
   `panels.test.ts` keeps the limit above the number of panels.
-- **Header width:** with the extra item, the desktop menu at 1440 px ends about
-  60 px past the content's right edge (still inside the viewport).
+- **Theme pages (`/demo/temas/[slug]`):** the "Experimental" dropdown repeats
+  the themes of "Explorar dados" (same Contentful items, rewritten to `/demo`
+  paths in `experimentalLink.ts`). Each one is the regular macrotheme page
+  (`src/components/MacroThemePage/`) with `experimental`, which swaps only the
+  panels: those with a demo point to it (same tab), those without one are left
+  out. The indicator cards also link to the demo when there is one; the others
+  keep the Power BI link. "Ver todos" leads to `/demo`.
+- **Header width:** the extra item and its dropdown arrow make the desktop menu
+  run past the content's right edge at 1440 px. `Header.tsx` uses tight gaps
+  (`gap-4`, `gap-1` between items) so it still fits beside a vertical scrollbar.
 - **Long municipal lists:** lists that scroll inside a card and can hold every
   municipality (Destino do lixo, Aridez, Perfil demográfico) render through
   `useProgressiveRows` (`src/components/ProtoPanel/`, rule in

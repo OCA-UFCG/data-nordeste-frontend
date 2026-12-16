@@ -30,6 +30,16 @@ describe("resolvePostHref", () => {
     ).toEqual({ href: "https://app.powerbi.com/view?r=x", openInNewTab: true });
   });
 
+  it("keeps an experimental panel in the same tab", () => {
+    expect(
+      resolvePostHref({
+        type: "data-panel",
+        link: "/demo/pib",
+        sys: { id: "p" },
+      }),
+    ).toEqual({ href: "/demo/pib", openInNewTab: false });
+  });
+
   // Regression: a Contentful draft saved without link broke the build of "/".
   it("has no destination when the entry has no link", () => {
     const draftWithoutLink: Parameters<typeof resolvePostHref>[0] = {
