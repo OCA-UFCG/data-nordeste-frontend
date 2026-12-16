@@ -9,6 +9,8 @@ export const MACROTHEME_ICON_BY_ID: { [key: string]: string } = {
   meio_ambiente: "leaf",
   instrumentos_sudene: "instruments",
   cultura: "culture",
+  inovacao: "innovation",
+  seguranca_publica: "public-security",
 };
 
 export const THEMES_NAVIGATION_ORDER = [
@@ -23,6 +25,8 @@ export const THEMES_NAVIGATION_ORDER = [
   "meio_ambiente",
   "instrumentos_sudene",
   "cultura",
+  "inovacao",
+  "seguranca_publica",
 ];
 
 export const MACROTHEME_ROUTE_BY_NAME = {
@@ -36,6 +40,8 @@ export const MACROTHEME_ROUTE_BY_NAME = {
   "Meio Ambiente": "meio-ambiente",
   "Instrumentos da Sudene": "instrumentos-sudene",
   "Cultura": "cultura",
+  "Inovação": "inovacao",
+  "Segurança Pública": "seguranca-publica",
 };
 
 // INTENTIONAL: SUDENE asked for Cultura without the Análises tab (Nov 2026).
