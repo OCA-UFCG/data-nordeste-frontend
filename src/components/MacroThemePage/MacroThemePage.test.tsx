@@ -85,7 +85,11 @@ describe("MacroThemePage", () => {
     await renderMacroThemePage("economia-e-renda", true);
 
     expect(screen.getByText("painéis: /demo/pib")).toBeInTheDocument();
-    expect(screen.getByText("ver todos: /demo")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "ver todos: /demo?category=4zH3uAR5aJqcwRPxVqBg9a&page=1",
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("narrativas: https://example.com/historia"),
     ).toBeInTheDocument();

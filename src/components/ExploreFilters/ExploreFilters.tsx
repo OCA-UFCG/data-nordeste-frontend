@@ -36,6 +36,7 @@ export function ExploreFilters({
   categoryValues,
   clientSideNavigation = false,
   mobileCatalogLayout = false,
+  themesPath = "/macrothemes",
   sortingOptions = sortingTypes,
 }: ExploreFiltersProps) {
   const params = useSearchParams();
@@ -290,7 +291,7 @@ export function ExploreFilters({
                     iconId={MACROTHEME_ICON_BY_ID[iconKey] || "list"}
                     color={theme.color || "#999999"}
                     name={theme.name}
-                    href={`/macrothemes/${theme.id.replace(/_/g, "-")}`}
+                    href={`${themesPath}/${theme.id.replace(/_/g, "-")}`}
                     checked={selectedCategories.includes(themeValue)}
                     onCheckedChange={() => toggleCategory(themeValue)}
                   />

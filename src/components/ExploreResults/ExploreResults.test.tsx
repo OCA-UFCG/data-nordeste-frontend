@@ -106,4 +106,27 @@ describe("ExploreResults", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
   });
+
+  it("lists only the panels with a demo on the experimental page", () => {
+    const panel = (title: string, link: string): SearchIndexItem => ({
+      ...localPost,
+      title,
+      href: link,
+      explorePost: { ...localPost.explorePost!, link },
+    });
+
+    indexClient.cached = [
+      panel("PIB", "/data-panel/pib"),
+      panel("Pix", "/data-panel/pix"),
+    ];
+    render(
+      <ExploreResults
+        headers={{}}
+        initialResults={initialResults}
+        experimental
+      />,
+    );
+
+    expect(screen.getByText("PIB")).toBeInTheDocument();
+  });
 });

@@ -1,64 +1,48 @@
 import { describe, expect, it } from "vitest";
 import { BALANCA_PANEL_ID } from "@/components/BalancaDashboard/balancaTexts";
+import type { SearchIndexItem } from "@/features/search/types";
 import type { IPreviewCards, IPublication } from "@/utils/interfaces";
-import { EXPERIMENTAL_PANELS_QUERY } from "@/utils/queries";
 import {
   EXPERIMENTAL_PANELS,
+  experimentalIndexItems,
+  experimentalPosts,
   experimentalPreviewCards,
-  pickExperimentalPanels,
 } from "./panels";
 
-const post = (link: string) => ({ title: link, link }) as IPublication;
+describe("experimentalPosts", () => {
+  it("troca os painéis, tira os sem demo e mantém a ordem e os outros tipos", () => {
+    const posts = [
+      { type: "data-story", link: "https://example.com" },
+      { type: "data-panel", link: "/data-panel/idhm" },
+      { type: "data-panel", link: "/data-panel/pix" },
+      { type: "data-panel", link: null },
+      { type: "data-panel", link: "/data-panel/pib" },
+    ] as IPublication[];
 
-describe("pickExperimentalPanels", () => {
-  it("segue a ordem do catálogo e aponta para a demo", () => {
-    const panels = pickExperimentalPanels([
-      post("/data-panel/populacaorua"),
-      post("/data-panel/demografia_quilombola"),
-      post("/data-panel/alfabetizacao_indigena"),
-      post("/data-panel/mortalidade"),
-      post("/data-panel/estabelecimentos"),
-      post("/data-panel/imunizacao"),
-      post("/data-panel/saneamento"),
-      post("/data-panel/analfabetismo"),
-      post("/data-panel/aridez"),
-      post("/data-panel/pib"),
-      post("/data-panel/populacao"),
-      post("/data-panel/idhm"),
-      post("/data-panel/cisternas"),
-      post("/data-panel/unidades_conservacao"),
-      post("/data-panel/inova_cultura"),
-      post("/data-panel/caged"),
-      post("/data-panel/fundo_financiamento"),
-    ]);
-    expect(panels.map((panel) => panel.href)).toEqual([
-      "/demo/pib",
+    expect(experimentalPosts(posts).map(({ link }) => link)).toEqual([
+      "https://example.com",
       "/demo/idhm",
-      "/demo/perfil-demografico",
-      "/demo/aridez",
-      "/demo/analfabetismo",
-      "/demo/alfabetizacao-indigena",
-      "/demo/estabelecimentos-de-saude",
-      "/demo/populacao-em-situacao-de-rua",
-      "/demo/populacao-quilombola",
-      "/demo/imunizacao",
-      "/demo/cisternas",
-      "/demo/mortalidade-infantil",
-      "/demo/esgotamento-sanitario",
-      "/demo/caged",
-      "/demo/unidades-de-conservacao",
-      "/demo/inova-cultura",
-      "/demo/fne",
+      "/demo/pib",
     ]);
   });
 });
 
-describe("EXPERIMENTAL_PANELS_QUERY", () => {
-  // Regressão: com `limit: 10` e 11 painéis, o último card sumia de /demo.
-  it("pede posts suficientes para todos os painéis do catálogo", () => {
-    const limit = Number(/limit: (\d+)/.exec(EXPERIMENTAL_PANELS_QUERY)?.[1]);
+describe("experimentalIndexItems", () => {
+  it("troca só o link do card e guarda o href que a busca usa", () => {
+    const item = (type: string, link: string) =>
+      ({ type, href: link, explorePost: { link } }) as SearchIndexItem;
+    const items = experimentalIndexItems([
+      item("data-panel", "/data-panel/pib"),
+      item("data-panel", "/data-panel/pix"),
+      item("newsletter", "/boletim/x"),
+    ]);
 
-    expect(limit).toBeGreaterThanOrEqual(EXPERIMENTAL_PANELS.length);
+    expect(
+      items.map(({ href, explorePost }) => [href, explorePost?.link]),
+    ).toEqual([
+      ["/data-panel/pib", "/demo/pib"],
+      ["/boletim/x", "/boletim/x"],
+    ]);
   });
 });
 

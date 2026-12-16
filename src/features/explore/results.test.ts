@@ -56,4 +56,21 @@ describe("fetchExploreResults", () => {
       order: "date_DESC",
     });
   });
+
+  it("narrows only the Painéis tab to the given panel links", async () => {
+    const fakeClient = new FakeExploreContentfulClient();
+
+    await fetchExploreResults(new URLSearchParams(), fakeClient.request, [
+      "/data-panel/pib",
+    ]);
+
+    expect(fakeClient.calls[0].variables).toMatchObject({
+      activeFilter: { type_in: "data-panel", link_in: ["/data-panel/pib"] },
+      dashboardsFilter: { link_in: ["/data-panel/pib"] },
+      datastoriesFilter: { type_in: "data-story" },
+    });
+    expect(fakeClient.calls[0].variables).not.toHaveProperty(
+      "datastoriesFilter.link_in",
+    );
+  });
 });

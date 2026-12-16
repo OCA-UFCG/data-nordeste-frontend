@@ -723,35 +723,28 @@ Fixes from the October 2026 responsiveness study (P1 and P2).
 
 ## Experimental Catalog (`/demo`)
 
-- **What:** `src/app/demo/page.tsx` lists the demos under "Experimental"
-  (header button after "Relatório"). Today: PIB, IDH, IDHM, Perfil demográfico,
-  Aridez, Analfabetismo, Alfabetização quilombola and indígena,
-  Estabelecimentos de saúde, População em situação de rua, População
-  quilombola, Imunização, Cisternas, Destino do lixo, Mortalidade infantil,
-  Esgotamento sanitário, Exportação, Unidades de Conservação, Inova
-  Cultura and Nível de instrução; FNE and the
-  `-powerbi` variants stay out of the catalog.
+- **What:** `src/app/demo/page.tsx` is the "Explorar dados" page
+  (`src/components/ExplorePage/`) with `experimental`: same search, filters,
+  tabs and pagination, with only the panels that have a demo, and its own
+  banner text. FNE is in the catalog; the `-powerbi` variants stay out.
 - **Gate:** the page sits under `src/app/demo/layout.tsx`, so it answers 404
   without `DEMOS_HABILITADAS=1`. The header button is a client component and
   cannot read that runtime variable; it shows when `NEXT_PUBLIC_APP_ENV` is
   `beta` (gamma and beta builds), in `src/features/navigation/experimentalLink.ts`.
   Turning the demos on in an environment means both together.
-- **Cards:** the `ContentPost` card body (`PostCardBody` with
-  `label="Painel experimental"`, no date) over the Contentful post of the
-  original panel, found by its `link` (`/data-panel/<id>`) in
-  `src/features/experimental/panels.ts`. The card links to `/demo/<route>` in
-  the same tab. A demo whose post is missing is left out; a Contentful failure
-  shows the page with no cards and logs `experimental_panels_contentful_failed`.
-  `EXPERIMENTAL_PANELS_QUERY` asks for up to 50 posts; it used to ask for 10,
-  and the 11th panel (Destino do lixo) silently had no card. A test in
-  `panels.test.ts` keeps the limit above the number of panels.
+- **Cards:** the regular card of the original panel's Contentful post, found by
+  its `link` (`/data-panel/<id>`) in `src/features/experimental/panels.ts`, and
+  pointing to `/demo/<route>` in the same tab. A demo whose post is missing is
+  left out without an error. The swap happens twice, as in "Explorar dados": on
+  the server (`link_in` in `fetchExploreResults`, so totals and pages are right)
+  and in the browser's search index (`experimentalIndexItems`).
 - **Theme pages (`/demo/temas/[slug]`):** the "Experimental" dropdown repeats
   the themes of "Explorar dados" (same Contentful items, rewritten to `/demo`
   paths in `experimentalLink.ts`). Each one is the regular macrotheme page
   (`src/components/MacroThemePage/`) with `experimental`, which swaps only the
   panels: those with a demo point to it (same tab), those without one are left
   out. The indicator cards also link to the demo when there is one; the others
-  keep the Power BI link. "Ver todos" leads to `/demo`.
+  keep the Power BI link. "Ver todos" leads to `/demo` filtered by the theme.
 - **Header width:** the extra item and its dropdown arrow make the desktop menu
   run past the content's right edge at 1440 px. `Header.tsx` uses tight gaps
   (`gap-4`, `gap-1` between items) so it still fits beside a vertical scrollbar.

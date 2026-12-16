@@ -65,11 +65,10 @@ export async function MacroThemePage({
   const theme = themeCollection.items?.[0];
   if (!theme) notFound();
 
-  const postsByThemeHref = `/explore?category=${encodeURIComponent(theme.sys.id)}&type_in=newsletter,additional-content&page=1`;
-  const dashboardsHref = experimental
-    ? "/demo"
-    : `/explore?category=${encodeURIComponent(theme.sys.id)}&page=1`;
-  const datastoriesHref = `/explore?category=${encodeURIComponent(theme.sys.id)}&type_in=data-story&page=1`;
+  const allHref = `${experimental ? "/demo" : "/explore"}?category=${encodeURIComponent(theme.sys.id)}`;
+  const postsByThemeHref = `${allHref}&type_in=newsletter,additional-content&page=1`;
+  const dashboardsHref = `${allHref}&page=1`;
+  const datastoriesHref = `${allHref}&type_in=data-story&page=1`;
 
   const publicacoes = postCollection.items.filter(
     (post) => post.type === "newsletter" || post.type === "additional-content",

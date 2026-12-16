@@ -20,6 +20,9 @@ export interface ExploreFiltersProps {
   categoryValues?: Record<string, string>;
   clientSideNavigation?: boolean;
   mobileCatalogLayout?: boolean;
+
+  /** Where the theme names lead, before the slug. Default: "/macrothemes". */
+  themesPath?: string;
   sortingOptions?: { [label: string]: string };
 }
 

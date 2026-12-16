@@ -1,7 +1,8 @@
+import type { SearchIndexItem } from "@/features/search/types";
 import type { IPreviewCards, IPublication } from "@/utils/interfaces";
 
 // Cada demo reaproveita a capa do post do painel original no Contentful
-// (link "/data-panel/<id>"). Ordem = ordem dos cards em /demo.
+// (link "/data-panel/<id>").
 export const EXPERIMENTAL_PANELS = [
   { link: "/data-panel/pib", href: "/demo/pib" },
   { link: "/data-panel/idh", href: "/demo/idh" },
@@ -62,38 +63,45 @@ export const EXPERIMENTAL_PANELS = [
   { link: "/data-panel/niveldeinstrucao", href: "/demo/nivel-de-instrucao" },
 ];
 
-export type ExperimentalPanel = { href: string; post: IPublication };
+export const EXPERIMENTAL_PANEL_LINKS = EXPERIMENTAL_PANELS.map(
+  ({ link }) => link,
+);
+
+const demoHref = (link?: string | null): string | undefined =>
+  EXPERIMENTAL_PANELS.find((panel) => panel.link === link)?.href;
 
 /**
- * Pairs each demo with its Contentful post, in EXPERIMENTAL_PANELS order; a demo
- * whose post is missing is left out. Example: `pickExperimentalPanels(posts)`
- * → `[{ href: "/demo/pib", post: { title: "Acessar Painel: PIB", ... } }, ...]`.
- */
-export function pickExperimentalPanels(
-  posts: IPublication[],
-): ExperimentalPanel[] {
-  return EXPERIMENTAL_PANELS.flatMap(({ link, href }) => {
-    const post = posts.find((item) => item.link === link);
-
-    return post ? [{ href, post }] : [];
-  });
-}
-
-/**
- * Painéis de um macrotema na versão nova: o post do painel original, com o link
- * da demo; painel sem demo sai. Exemplo: os posts "/data-panel/pix" e
- * "/data-panel/pib" → só o do PIB, com link "/demo/pib".
+ * Posts com os painéis na versão nova: o painel ganha o link da demo, o que não
+ * tem demo sai, e os outros tipos ficam iguais. Exemplo: os painéis
+ * "/data-panel/pix" e "/data-panel/pib" → só o do PIB, com link "/demo/pib".
  */
 export const experimentalPosts = (posts: IPublication[]): IPublication[] =>
-  pickExperimentalPanels(posts).map(({ href, post }) => ({
-    ...post,
-    link: href,
-  }));
+  posts.flatMap((post) => {
+    if (post.type !== "data-panel") return [post];
+    const link = demoHref(post.link);
+
+    return link ? [{ ...post, link }] : [];
+  });
+
+/**
+ * A mesma troca no índice de busca de "Explorar dados". O `href` do item não
+ * muda: a busca o usa para juntar o painel aos textos da página dele.
+ */
+export const experimentalIndexItems = (
+  items: SearchIndexItem[],
+): SearchIndexItem[] =>
+  items.flatMap((item) => {
+    if (item.type !== "data-panel" || !item.explorePost) return [item];
+    const link = demoHref(item.explorePost.link);
+
+    return link
+      ? [{ ...item, explorePost: { ...item.explorePost, link } }]
+      : [];
+  });
 
 // Alguns links dos cards têm query vazia ("/data-panel/saneamento?").
 const demoLink = (link: string): string =>
-  EXPERIMENTAL_PANELS.find((panel) => panel.link === link?.split("?")[0])
-    ?.href ?? link;
+  demoHref(link?.split("?")[0]) ?? link;
 
 /**
  * Cards de indicadores apontando para a demo do painel, também nos estados; sem
