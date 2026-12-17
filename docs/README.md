@@ -63,6 +63,12 @@ outside the repository and rendered through frontend route/component logic.
 - `/about` renders institutional content, contact information, collaboration
   network content, history, and values from Contentful.
 - `/connections` renders partner/project cards from Contentful.
+- `/tutoriais` lists the tutorial videos fixed in
+  `src/features/tutorials/videos.ts` and plays them through the Google Drive
+  player (`/file/d/{id}/preview`, so each file must be shared as "anyone with
+  the link"). `?video={slug}` picks the video; an unknown slug shows the first.
+  Banner, title and subtitle come from the `tutoriais` pageHeaders entry, with a
+  fixed title while that entry does not exist.
 - `/health` returns `{ "status": "ok" }` for health checks.
 
 ## Business And Content Rules

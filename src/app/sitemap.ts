@@ -15,6 +15,7 @@ const staticRoutes = [
   "/posts",
   "/explore",
   "/catalog",
+  "/tutoriais",
 ];
 
 // Routes covered directly by these sources; "post" items are only

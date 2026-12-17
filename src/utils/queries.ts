@@ -7,3 +7,4 @@ export * from "./queries/panels";
 export * from "./queries/posts";
 export * from "./queries/boletim";
 export * from "./queries/search";
+export * from "./queries/tutorials";
