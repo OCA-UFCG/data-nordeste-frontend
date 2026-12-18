@@ -1,8 +1,12 @@
 import { unstable_cache } from "next/cache";
 import { CONTENTFUL_CACHE_TAG } from "@/config/revalidation";
+import {
+  demoHref,
+  experimentalRelatedCandidates,
+} from "@/features/experimental/panels";
 import { getSearchIndex } from "@/features/search/contentful";
 import { getRelatedPanelItems } from "@/features/search/relatedPanels";
-import type { SearchResult } from "@/features/search/types";
+import type { SearchIndexItem, SearchResult } from "@/features/search/types";
 import { REVALIDATE } from "@/utils/constants";
 import { getContent } from "@/utils/contentful";
 import type { ReportData } from "@/utils/interfaces";
@@ -60,13 +64,16 @@ const getPanelSearchItems = unstable_cache(
 
 /**
  * Panel texts plus "Conteúdos relacionados", the same on the Power BI page and
- * the native demos. `href` is the panel's own page, kept out of the related list.
+ * the native demos. `href` is the panel's own page, kept out of the related list;
+ * `toCandidates` picks and rewrites the index items before they are ranked.
  *
  * @example await loadPanelContent("pib", "/data-panel/pib")
  */
 export const loadPanelContent = async (
   id: string,
   href: string,
+  toCandidates: (items: SearchIndexItem[]) => SearchIndexItem[] = (items) =>
+    items,
 ): Promise<PanelContent | null> => {
   const [panel, searchItems] = await Promise.all([
     getPanelEntry(id),
@@ -75,7 +82,7 @@ export const loadPanelContent = async (
 
   if (!panel) return null;
 
-  const relatedItems = getRelatedPanelItems(searchItems, {
+  const relatedItems = getRelatedPanelItems(toCandidates(searchItems), {
     title: panel.title,
     href,
     macroTheme: panel.macroTheme,
@@ -97,8 +104,14 @@ export const loadDemoPanelContent = async (
   id: string,
 ): Promise<PanelContent | null> => {
   try {
-    // O href da página do Power BI: assim o próprio painel não entra nos relacionados.
-    const content = await loadPanelContent(id, `/data-panel/${id}`);
+    // Relacionados só entre demos: os painéis do Power BI viram a demo deles ou
+    // saem. O href da própria demo tira o painel atual da lista.
+    const powerBiHref = `/data-panel/${id}`;
+    const content = await loadPanelContent(
+      id,
+      demoHref(powerBiHref) ?? powerBiHref,
+      experimentalRelatedCandidates,
+    );
 
     if (content) return content;
 

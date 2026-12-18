@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BALANCA_PANEL_ID } from "@/components/BalancaDashboard/balancaTexts";
+import { getRelatedPanelItems } from "@/features/search/relatedPanels";
 import type { SearchIndexItem } from "@/features/search/types";
 import type { IPreviewCards, IPublication } from "@/utils/interfaces";
 import {
@@ -7,6 +8,7 @@ import {
   experimentalIndexItems,
   experimentalPosts,
   experimentalPreviewCards,
+  experimentalRelatedCandidates,
 } from "./panels";
 
 describe("experimentalPosts", () => {
@@ -71,6 +73,34 @@ describe("experimentalPreviewCards", () => {
     expect(links).toEqual([
       ["/demo/esgotamento-sanitario", "/demo/esgotamento-sanitario"],
       ["/data-panel/pix", "/data-panel/pix"],
+    ]);
+  });
+});
+
+describe("experimentalRelatedCandidates", () => {
+  it("nos relacionados da demo, painel vira demo, sem demo sai e a própria demo fica fora", () => {
+    const item = (type: string, href: string) =>
+      ({
+        id: href,
+        type,
+        href,
+        title: href,
+        themes: [],
+        text: "renda emprego",
+      }) as unknown as SearchIndexItem;
+    const related = getRelatedPanelItems(
+      experimentalRelatedCandidates([
+        item("data-panel-detail", "/data-panel/pib"),
+        item("data-panel-detail", "/data-panel/caged"),
+        item("data-panel-detail", "/data-panel/pix"),
+        item("newsletter", "/boletim/x"),
+      ]),
+      { title: "pib", href: "/demo/pib", descriptionText: "renda emprego" },
+    );
+
+    expect(related.map(({ href }) => href).sort()).toEqual([
+      "/boletim/x",
+      "/demo/caged",
     ]);
   });
 });

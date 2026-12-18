@@ -67,8 +67,23 @@ export const EXPERIMENTAL_PANEL_LINKS = EXPERIMENTAL_PANELS.map(
   ({ link }) => link,
 );
 
-const demoHref = (link?: string | null): string | undefined =>
+export const demoHref = (link?: string | null): string | undefined =>
   EXPERIMENTAL_PANELS.find((panel) => panel.link === link)?.href;
+
+/**
+ * Candidatos a "Conteúdos relacionados" numa demo: o painel ganha o `href` da
+ * demo, o que não tem demo sai, e os outros tipos ficam iguais. Ex.: os painéis
+ * "/data-panel/pix" e "/data-panel/pib" → só o do PIB, com `href` "/demo/pib".
+ */
+export const experimentalRelatedCandidates = (
+  items: SearchIndexItem[],
+): SearchIndexItem[] =>
+  items.flatMap((item) => {
+    if (item.type !== "data-panel-detail") return [item];
+    const href = demoHref(item.href);
+
+    return href ? [{ ...item, href }] : [];
+  });
 
 /**
  * Posts com os painéis na versão nova: o painel ganha o link da demo, o que não
