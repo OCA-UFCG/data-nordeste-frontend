@@ -46,20 +46,24 @@ export default async function TutorialsPage({
   return (
     <HubTemplate>
       <PageHeader content={header} />
-      <div className="flex w-full max-w-[1440px] flex-col lg:flex-row">
-        <div className="order-2 bg-grey-100 lg:order-1 lg:w-[545px] lg:shrink-0 lg:border-r lg:border-grey-200">
-          <TutorialVideoList
-            videos={TUTORIAL_VIDEOS}
-            currentIndex={currentIndex}
-          />
-        </div>
-        <div className="order-1 flex-1 px-6 py-8 lg:order-2 lg:pr-20">
-          <TutorialPlayer
-            video={TUTORIAL_VIDEOS[currentIndex]}
-            nextVideo={getNextTutorialVideo(TUTORIAL_VIDEOS, currentIndex)}
-            position={currentIndex + 1}
-            total={TUTORIAL_VIDEOS.length}
-          />
+      {/* The list's grey runs to the left edge of the screen, as in the Figma:
+          the outer half-grey/half-white band fills the space beyond 1440px. */}
+      <div className="w-full lg:bg-[linear-gradient(to_right,var(--color-grey-100)_50%,white_50%)]">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col lg:flex-row">
+          <div className="order-2 bg-grey-100 lg:order-1 lg:w-[545px] lg:shrink-0 lg:border-r lg:border-grey-200">
+            <TutorialVideoList
+              videos={TUTORIAL_VIDEOS}
+              currentIndex={currentIndex}
+            />
+          </div>
+          <div className="order-1 flex-1 bg-white px-6 py-8 lg:order-2 lg:pr-20">
+            <TutorialPlayer
+              video={TUTORIAL_VIDEOS[currentIndex]}
+              nextVideo={getNextTutorialVideo(TUTORIAL_VIDEOS, currentIndex)}
+              position={currentIndex + 1}
+              total={TUTORIAL_VIDEOS.length}
+            />
+          </div>
         </div>
       </div>
     </HubTemplate>
