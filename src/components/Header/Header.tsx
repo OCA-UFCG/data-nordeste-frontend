@@ -19,6 +19,10 @@ import { useExploreNavigation } from "@/features/explore/navigation";
 import { setExploreSearchFocusOwner } from "@/features/explore/searchFocus";
 import { withReportsNavigation } from "@/features/navigation/reportLink";
 import { withExperimentalNavigation } from "@/features/navigation/experimentalLink";
+import {
+  buildNavigationChildHref,
+  getNavigationChildren,
+} from "@/features/navigation/headerMenu";
 import { useMergedExploreSearch } from "./useMergedExploreSearch";
 
 const Header = ({ content }: { content: ISection[] }) => {
@@ -69,7 +73,7 @@ const Header = ({ content }: { content: ISection[] }) => {
               .filter((item) => item.appears)
               .map((item, idx) => (
                 <NavigationMenuItem key={idx}>
-                  {item.childrenCollection?.items.length ? (
+                  {getNavigationChildren(item).length ? (
                     <>
                       <NavigationMenuTrigger
                         className={
@@ -81,18 +85,12 @@ const Header = ({ content }: { content: ISection[] }) => {
                       </NavigationMenuTrigger>
                       <NavigationMenuContent className="bg-white shadow-md p-2 rounded-md w-auto flex flex-col mt-15">
                         {sortContentByDesiredOrder(
-                          item.childrenCollection.items,
+                          getNavigationChildren(item),
                           THEMES_NAVIGATION_ORDER,
                         ).map((child) => (
                           <NavigationMenuLink
                             key={child.id}
-                            href={
-                              item.id === "experimental"
-                                ? child.path
-                                : child.id === "ver_todos"
-                                  ? "/explore"
-                                  : `/macrothemes/${child.id.replace(/_/g, "-")}`
-                            }
+                            href={buildNavigationChildHref(item.id, child)}
                             className="flex flex-row items-center py-[6px] px-3 w-full whitespace-nowrap gap-2 rounded"
                           >
                             <Icon
