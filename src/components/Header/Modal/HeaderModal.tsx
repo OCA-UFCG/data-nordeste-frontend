@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { SearchBar } from "@/components/SearchBar/SearchBar";
 import { withReportsNavigation } from "@/features/navigation/reportLink";
 import { withExperimentalNavigation } from "@/features/navigation/experimentalLink";
+import { getNavigationChildren } from "@/features/navigation/headerMenu";
 
 const HeaderModal = ({ content }: { content: ISection[] }) => {
   const pathname = usePathname();
@@ -81,9 +82,7 @@ const HeaderModal = ({ content }: { content: ISection[] }) => {
                   value={`item-${idx}`}
                   className="rounded-sm font-inter text-sm leading-5"
                 >
-                  {item.childrenCollection &&
-                  item.childrenCollection.items &&
-                  item.childrenCollection.items.length > 0 ? (
+                  {getNavigationChildren(item).length > 0 ? (
                     <>
                       <AccordionTrigger
                         className={cn(
@@ -96,7 +95,7 @@ const HeaderModal = ({ content }: { content: ISection[] }) => {
                       </AccordionTrigger>
                       <AccordionContent className="py-2 px-2">
                         {sortContentByDesiredOrder(
-                          item.childrenCollection.items,
+                          getNavigationChildren(item),
                           THEMES_NAVIGATION_ORDER,
                         ).map((child, i) => {
                           const isActive = isHrefActive(
